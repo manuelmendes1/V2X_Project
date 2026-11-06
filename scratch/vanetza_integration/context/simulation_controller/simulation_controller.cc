@@ -959,6 +959,26 @@ SimulationController::SendSpatemSnapshot()
         return;
     }
 
+    const char* spatemSuppressTxEnv =
+        std::getenv("V2X_SPATEM_SUPPRESS_TX");
+
+    if (spatemSuppressTxEnv != nullptr &&
+        std::string(spatemSuppressTxEnv) == "1")
+    {
+        static bool suppressionLogged = false;
+        if (!suppressionLogged)
+        {
+            NS_LOG_UNCOND(
+                "[SPATEM_RSU] TX_SUPPRESSED"
+                << " reason=V2X_SPATEM_SUPPRESS_TX"
+                << " station_id=" << m_spatemStationId
+                << " node_id=" << m_spatemEmitter->GetNode()->GetId()
+                << " dirty_snapshot=preserved");
+            suppressionLogged = true;
+        }
+        return;
+    }
+
     const auto& intersection =
         m_spatemIntersectionBuilder->GetIntersection();
 
