@@ -39,7 +39,7 @@ def main():
 
         "EXPLICIT_ITS_CLOCK_CONFIGURATION":
             "SimulationContext::itsStartTime" in controller
-            and "vanetza::Clock::at(" in controller,
+            and "ItsStartTimeParser::ParseUtc(" in controller,
 
         "VEHICLE_STATE_DISPATCH":
             "VehicleDispatcher::ForEachReadyVehicle(" in controller

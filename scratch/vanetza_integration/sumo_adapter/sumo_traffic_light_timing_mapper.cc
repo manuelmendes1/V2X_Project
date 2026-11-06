@@ -1,5 +1,7 @@
 #include "sumo_traffic_light_timing_mapper.h"
 
+#include "vanetza_integration/context/its_time/its_start_time_parser.h"
+
 #include <vanetza/common/clock.hpp>
 #include <chrono>
 
@@ -48,16 +50,20 @@ SumoTrafficLightTimingMapper::BuildReference(
         return false;
     }
 
-    std::string normalized = itsStartTime;
-    const auto separator = normalized.find('T');
-    if (separator != std::string::npos)
+    vanetza::Clock::time_point start;
+    std::string parseError;
+
+    if (!ItsStartTimeParser::ParseUtc(
+            itsStartTime,
+            start,
+            parseError))
     {
-        normalized[separator] = ' ';
+        error = "Unable to parse UTC ITS start time: " + parseError;
+        return false;
     }
 
     try
     {
-        const auto start = vanetza::Clock::at(normalized);
         const auto startUs =
             start.time_since_epoch().count();
 
