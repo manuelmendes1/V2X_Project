@@ -44,6 +44,19 @@
 
 namespace ns3 {
 
+    namespace {
+    class RejectingSignService final : public vanetza::security::SignService
+    {
+    public:
+        vanetza::security::SignConfirm sign(
+            vanetza::security::SignRequest&&) override
+        {
+            return vanetza::security::SignConfirm::failure(
+                vanetza::security::SignConfirmError::No_Service);
+        }
+    };
+    } // namespace
+
     struct VanetzaGeoNetAdapter::Impl {
 
         VehicleState& vehicle;
@@ -69,6 +82,7 @@ namespace ns3 {
         std::unique_ptr<VanetzaBtpAdapter> btpAdapter;
 
         GeoNetMid localMid{};
+        bool txEnabled = true;
 
         bool initialized = false;
 
@@ -86,6 +100,9 @@ namespace ns3 {
         if (m_impl->initialized){
             return true;
         }
+
+        const bool rxOnly = SimulationContext::vehicleRxOnly;
+        m_impl->txEnabled = !rxOnly;
 
         //=====================================================================
         // Manual runtime
@@ -107,7 +124,7 @@ namespace ns3 {
             !security.keyFile.empty() &&
             !security.vehiclePkiRunDirectory.empty();
 
-        if (!hasRealDenmCredential)
+        if (!rxOnly && !hasRealDenmCredential)
         {
             NS_LOG_UNCOND(
                 "[SECURITY] CAM/DENM V3 signer unavailable "
@@ -115,7 +132,7 @@ namespace ns3 {
             return false;
         }
 
-        if (hasRealDenmCredential &&
+        if ((rxOnly || hasRealDenmCredential) &&
             SimulationContext::itsStartTime.empty())
         {
             NS_LOG_UNCOND(
@@ -152,7 +169,9 @@ namespace ns3 {
         // DefaultSignHeaderPolicy uses it to populate generationLocation.
         //=====================================================================
 
-        m_impl->position = std::make_unique<Ns3PositionProvider>(m_impl->vehicle);
+        m_impl->position = std::make_unique<Ns3PositionProvider>(
+            m_impl->vehicle,
+            m_impl->itsStartTime);
 
         //=====================================================================
         // GeoNetworking security
@@ -163,37 +182,44 @@ namespace ns3 {
 
         std::unique_ptr<vanetza::security::SignService> signService;
         DenmV3SignService* realVehicleSigner = nullptr;
-
-        try
+        if (rxOnly)
         {
-            auto realDenmSigner =
-                std::make_unique<DenmV3SignService>(
-                    *m_impl->runtime,
-                    *m_impl->position,
-                    security.credentialPool,
-                    m_impl->denmCredentialMaterialResolver,
-                    m_impl->vehicle.security.vehiclePkiRunDirectory);
-
-            realVehicleSigner =
-                realDenmSigner.get();
-
-            signService =
-                std::move(realDenmSigner);
-
-            NS_LOG_UNCOND(
-                "[SECURITY] CAM/DENM V3 signer=REAL "
-                << "veh="
-                << m_impl->vehicle.identity.vehId
-                << " cert="
-                << m_impl->vehicle.security.certFile);
+            signService = std::make_unique<RejectingSignService>();
+            NS_LOG_UNCOND("[SECURITY] vehicle RX-only: signing service disabled");
         }
-        catch (const std::exception& error)
+        else
         {
-            NS_LOG_UNCOND(
-                "[SECURITY] CAM/DENM V3 signer initialization failed "
-                << "veh=" << m_impl->vehicle.identity.vehId
-                << " reason=" << error.what());
-            return false;
+            try
+            {
+                auto realDenmSigner =
+                    std::make_unique<DenmV3SignService>(
+                        *m_impl->runtime,
+                        *m_impl->position,
+                        security.credentialPool,
+                        m_impl->denmCredentialMaterialResolver,
+                        m_impl->vehicle.security.vehiclePkiRunDirectory);
+
+                realVehicleSigner =
+                    realDenmSigner.get();
+
+                signService =
+                    std::move(realDenmSigner);
+
+                NS_LOG_UNCOND(
+                    "[SECURITY] CAM/DENM V3 signer=REAL "
+                    << "veh="
+                    << m_impl->vehicle.identity.vehId
+                    << " cert="
+                    << m_impl->vehicle.security.certFile);
+            }
+            catch (const std::exception& error)
+            {
+                NS_LOG_UNCOND(
+                    "[SECURITY] CAM/DENM V3 signer initialization failed "
+                    << "veh=" << m_impl->vehicle.identity.vehId
+                    << " reason=" << error.what());
+                return false;
+            }
         }
 
         std::unique_ptr<vanetza::security::VerifyService> verifyService;
@@ -204,8 +230,9 @@ namespace ns3 {
                 std::make_unique<V2xV3VerifyService>(
                     *m_impl->runtime,
                     *m_impl->position,
-                    SimulationContext::cpmPkiDirectory,
-                    m_impl->vehicle.security.vehiclePkiRunDirectory);
+                    m_impl->vehicle.security.vehiclePkiRunDirectory,
+                    SimulationContext::spatemPkiDirectory,
+                    SimulationContext::cpmPkiDirectory);
         }
         catch (const std::exception& error)
         {
@@ -236,7 +263,7 @@ namespace ns3 {
 
         m_impl->mib = std::make_unique<vanetza::geonet::MIB>();
 
-        m_impl->mib->vanetzaDisableBeaconing = false;
+        m_impl->mib->vanetzaDisableBeaconing = rxOnly;
 
         m_impl->mib->itsGnSecurity = true;
 
@@ -320,7 +347,11 @@ namespace ns3 {
         // currently require direct Router/MIB references.
         //=====================================================================
 
-        m_impl->access = std::make_unique<Ns3AccessAdapter>(m_impl->vehicle, *m_impl->mib, *m_impl->router);
+        m_impl->access = std::make_unique<Ns3AccessAdapter>(
+            m_impl->vehicle,
+            *m_impl->mib,
+            *m_impl->router,
+            m_impl->txEnabled);
 
         m_impl->dccAdapter = std::make_unique<Ns3DccAdapter>(
             *m_impl->access,
@@ -767,6 +798,12 @@ bool VanetzaGeoNetAdapter::SendBtpB(
     const BtpTxRequest& request,
     const std::vector<uint8_t>& payload)
 {
+    if (!m_impl->txEnabled)
+    {
+        NS_LOG_UNCOND("[GEO_TX] rejected: vehicle RX-only mode");
+        return false;
+    }
+
     return m_impl->btpAdapter->SendBtpB(
         context,
         request,
@@ -778,6 +815,12 @@ bool VanetzaGeoNetAdapter::SendBtpB(
     uint16_t destinationPort,
     const std::vector<uint8_t>& payload)
 {
+    if (!m_impl->txEnabled)
+    {
+        NS_LOG_UNCOND("[GEO_TX] rejected: vehicle RX-only mode");
+        return false;
+    }
+
     return m_impl->btpAdapter->SendBtpB(
         context,
         destinationPort,

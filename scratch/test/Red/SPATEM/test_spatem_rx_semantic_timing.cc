@@ -121,6 +121,12 @@ ns3::PacketContext MakeContext(uint64_t packetId)
     context.geonet.hasItsAid = true;
     context.geonet.itsAid = 137;
 
+    // The fixture exercises post-verification SPATEM RX behavior.
+    // Model the successful V3 verdict normally supplied by RxVerify.
+    context.verificationPerformed = true;
+    context.verificationSucceeded = true;
+    context.verifiedItsAid = 137;
+
     context.senderStationId = 9001;
     context.senderNodeId = 5;
     context.receiverStationId = 9002;

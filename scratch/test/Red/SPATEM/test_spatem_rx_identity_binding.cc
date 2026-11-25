@@ -74,6 +74,12 @@ ns3::PacketContext MakeContext(
     context.geonet.hasItsAid = true;
     context.geonet.itsAid = 137;
 
+    // The fixture exercises post-verification SPATEM RX behavior.
+    // Model the successful V3 verdict normally supplied by RxVerify.
+    context.verificationPerformed = true;
+    context.verificationSucceeded = true;
+    context.verifiedItsAid = 137;
+
     context.senderStationId = senderStation;
     context.senderNodeId = senderNode;
     context.receiverStationId = receiverStation;
@@ -179,6 +185,50 @@ bool CheckRemoteSenderDelivery(const std::vector<uint8_t>& payload)
         passed, context, processed, replay);
 }
 
+
+bool CheckV3VerificationGate(
+    const std::vector<uint8_t>& payload,
+    const char* caseName,
+    uint64_t packetId,
+    bool verificationPerformed,
+    bool verificationSucceeded,
+    uint32_t verifiedItsAid)
+{
+    auto context = MakeContext(9001, 5, 9002, 6, packetId);
+
+    // Override the successful verdict seeded by MakeContext.
+    context.verificationPerformed = verificationPerformed;
+    context.verificationSucceeded = verificationSucceeded;
+    context.verifiedItsAid = verifiedItsAid;
+
+    SpatemMessage message{};
+    ns3::SpatemReplayContext replay;
+
+    const bool processed = ns3::SpatemRxPipeline::Process(
+        context, payload, message, replay);
+
+    const bool passed =
+        !processed &&
+        context.reason == "spatem_cryptographic_verification_failed" &&
+        context.pipelineStage == ns3::PipelineStage::VERIFY &&
+        context.payload.type == ns3::PayloadType::RAW &&
+        replay.database.empty();
+
+    std::cout
+        << (passed ? "[PASS] " : "[FAIL] ")
+        << caseName
+        << " processed=" << processed
+        << " stage=" << ns3::ToString(context.pipelineStage)
+        << " verification_performed=" << verificationPerformed
+        << " verification_succeeded=" << verificationSucceeded
+        << " verified_aid=" << verifiedItsAid
+        << " reason=\"" << context.reason << "\""
+        << " replay_entries=" << replay.database.size()
+        << '\n';
+
+    return passed;
+}
+
 } // namespace
 
 int main()
@@ -204,6 +254,41 @@ int main()
         result ? ++passed : ++failed;
     }
 
+    unsigned gatePassed = 0;
+    unsigned gateFailed = 0;
+
+    const bool verificationResults[] = {
+        CheckV3VerificationGate(
+            payload,
+            "missing_v3_verification_rejected",
+            201,
+            false, true, 137),
+        CheckV3VerificationGate(
+            payload,
+            "unsuccessful_v3_verification_rejected",
+            202,
+            true, false, 137),
+        CheckV3VerificationGate(
+            payload,
+            "wrong_verified_aid_rejected",
+            203,
+            true, true, 36)
+    };
+
+    for (const bool result : verificationResults)
+    {
+        result ? ++gatePassed : ++gateFailed;
+    }
+
+    std::cout << "SPATEM_RX_SECURITY_GATE_CASES="
+              << gatePassed + gateFailed << '\n';
+    std::cout << "SPATEM_RX_SECURITY_GATE_PASSED="
+              << gatePassed << '\n';
+    std::cout << "SPATEM_RX_SECURITY_GATE_FAILED="
+              << gateFailed << '\n';
+    std::cout << "SPATEM_RX_SECURITY_GATE_TESTS="
+              << (gateFailed == 0 ? "PASS" : "FAIL") << '\n';
+
     std::cout << "SPATEM_RX_IDENTITY_CASES="
               << passed + failed << '\n';
     std::cout << "SPATEM_RX_IDENTITY_PASSED="
@@ -213,5 +298,5 @@ int main()
     std::cout << "SPATEM_RX_IDENTITY_TESTS="
               << (failed == 0 ? "PASS" : "FAIL") << '\n';
 
-    return failed == 0 ? 0 : 1;
+    return (failed == 0 && gateFailed == 0) ? 0 : 1;
 }

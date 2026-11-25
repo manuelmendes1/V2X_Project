@@ -2,12 +2,14 @@
 
 #include <vanetza/common/its_aid.hpp>
 #include <vanetza/common/runtime.hpp>
+#include <vanetza/common/position_provider.hpp>
 #include <vanetza/security/backend.hpp>
 #include <vanetza/security/certificate_validity.hpp>
 #include <vanetza/security/straight_verify_service.hpp>
 #include <vanetza/security/verify_service.hpp>
 #include <vanetza/security/v3/certificate_cache.hpp>
 #include <vanetza/security/v3/certificate_validator.hpp>
+#include <vanetza/security/v3/location_checker.hpp>
 #include <vanetza/security/v3/issuer_memory_lookup.hpp>
 #include <vanetza/security/v3/persistence.hpp>
 #include <vanetza/security/v3/trust_store.hpp>
@@ -203,6 +205,7 @@ struct DenmV3VerifyService::Impl
     vanetza::security::v3::TrustStore trustStore;
     vanetza::security::v3::IssuerMemoryLookup issuerLookup;
 
+    vanetza::security::v3::DefaultLocationChecker locationChecker;
     vanetza::security::v3::DefaultCertificateValidator certificateValidator;
 
     std::unique_ptr<vanetza::security::StraightVerifyService> realVerifier;
@@ -212,6 +215,7 @@ struct DenmV3VerifyService::Impl
 
     explicit Impl(
         const vanetza::Runtime& runtime,
+        vanetza::PositionProvider& position,
         const std::string& vehiclePkiRunDirectory)
     {
         if (!vehiclePkiRunDirectory.empty())
@@ -284,19 +288,21 @@ struct DenmV3VerifyService::Impl
                 "Unable to create Vanetza default security backend");
         }
 
-        // V3 verification must evaluate certificate validity against
-        // the receiver's runtime. Location validation remains disabled
-        // here because geographic policy is outside this service's
-        // cryptographic verification contract.
+        // Validate certificate validity against the receiver's
+        // ITS runtime and geographic position. Neither temporal nor
+        // geographic checks may be silently disabled.
         certificateValidator.use_runtime(&runtime);
+        certificateValidator.use_position_provider(&position);
+        certificateValidator.use_location_checker(&locationChecker);
         certificateValidator.disable_time_checks(false);
-        certificateValidator.disable_location_checks(true);
+        certificateValidator.disable_location_checks(false);
 
         realVerifier =
             std::make_unique<
                 vanetza::security::StraightVerifyService>(
                     runtime,
-                    *backend);
+                    *backend,
+                    position);
 
         realVerifier->use_certificate_cache(
             &certificateCache);
@@ -318,9 +324,11 @@ struct DenmV3VerifyService::Impl
 
 DenmV3VerifyService::DenmV3VerifyService(
     const vanetza::Runtime& runtime,
+    vanetza::PositionProvider& position,
     const std::string& vehiclePkiRunDirectory) :
     m_impl(std::make_unique<Impl>(
         runtime,
+        position,
         vehiclePkiRunDirectory))
 {
 }
@@ -493,8 +501,31 @@ DenmV3VerifyService::verify(
         return m_impl->fallbackVerifier->verify(request);
     }
 
-    // Preserve the existing behavior for other non-DENM AIDs.
-    return m_impl->fallbackVerifier->verify(request);
+    // Every AID outside the explicit CAM/DENM profiles fails closed.
+    auto confirm = vanetza::security::VerifyConfirm{
+        vanetza::security::VerificationReport::Configuration_Problem,
+        aid,
+        {},
+        vanetza::security::CertificateValidity::valid(),
+        {}
+    };
+
+    PacketContext* ctx = RxBridgeContext::Current();
+    if (ctx)
+    {
+        ctx->verificationPerformed = true;
+        ctx->verificationSucceeded = false;
+        ctx->verificationReport = static_cast<uint32_t>(confirm.report);
+        ctx->verifiedItsAid = static_cast<uint32_t>(aid);
+    }
+    else
+    {
+        NS_LOG_UNCOND("[DENM_V3_VERIFY] configuration failure without RxBridgeContext");
+    }
+
+    NS_LOG_UNCOND(
+        "[DENM_V3_VERIFY] rejected unsupported AID=" << aid);
+    return confirm;
 }
 
 } // namespace ns3

@@ -1778,9 +1778,11 @@ Ns3AccessAdapter::Ns3AccessAdapter(
 Ns3AccessAdapter::Ns3AccessAdapter(
     VehicleState& vehicle,
     const vanetza::geonet::MIB& mib,
-    vanetza::geonet::Router& router)
+    vanetza::geonet::Router& router,
+    bool txEnabled)
     : Ns3AccessAdapter(vehicle.node, vehicle.socket, mib, router)
 {
+    m_txEnabled = txEnabled;
 }
 
 Ns3AccessAdapter::Ns3AccessAdapter(
@@ -1905,6 +1907,26 @@ Ns3AccessAdapter::request(
                 });
             }
         };
+
+    if (!m_txEnabled)
+    {
+        if (ctx)
+        {
+            ctx->AdvancePipeline(PipelineStage::ACCESS_TX);
+            ctx->MarkFailure();
+            ctx->reason = "vehicle_rx_only";
+            V2XWriteLog(
+                *ctx,
+                V2XLogLevel::ERROR,
+                "ACCESS",
+                "ACCESS_TX_FAIL",
+                "Vehicle RX-only policy blocks transmission");
+        }
+
+        completeFailure("vehicle_rx_only");
+        NS_LOG_UNCOND("[ACCESS_TX] rejected reason=VEHICLE_RX_ONLY");
+        return;
+    }
 
     //----------------------------------------------------------------------
     // Validation

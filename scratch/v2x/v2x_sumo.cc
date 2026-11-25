@@ -33,6 +33,7 @@ int main(int argc, char* argv[]) {
     double simDurationSec = 60.0;
 
     bool enableCam = true;
+    bool vehicleRxOnly = false;
     bool enableDenm = false;
     bool enableSpatem = false;
     uint32_t spatemStationId = 0;
@@ -50,6 +51,7 @@ int main(int argc, char* argv[]) {
     std::string vehiclePkiRunDir;
     std::string vehicleCredentialMapFile;
     std::string cpmPkiDir;
+    std::string spatemPkiDir;
 
     std::string itsStartTime;
     std::string sumoNetFile;
@@ -104,6 +106,11 @@ int main(int argc, char* argv[]) {
         "enableCam",
         "Ativa o scheduler de transmissão CAM",
         enableCam);
+
+    cmd.AddValue(
+        "vehicleRxOnly",
+        "Inicializa endpoints de veículo apenas para receção V2X",
+        vehicleRxOnly);
 
     cmd.AddValue(
         "enableDenm",
@@ -170,6 +177,11 @@ int main(int argc, char* argv[]) {
         "enableSpatem",
         "Ativa a inicialização do endpoint de rede RSU SPATEM",
         enableSpatem);
+
+    cmd.AddValue(
+        "spatemPkiDir",
+        "Diretório com certificados e chave ETSI ITS Security V3 da RSU SPATEM",
+        spatemPkiDir);
 
     cmd.AddValue(
         "spatemStationId",
@@ -376,6 +388,37 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
+    if (vehicleRxOnly && (enableCam || enableDenm))
+    {
+        std::cerr
+            << "[VEHICLE_RX_ONLY] RX_ONLY_TX_FLAGS_CONFLICT: "
+               "--enableCam=false and --enableDenm=false are required\n";
+        return 2;
+    }
+
+    if (vehicleRxOnly && spatemPkiDir.empty())
+    {
+        std::cerr
+            << "[SPATEM_SECURITY] SPATEM_PKIDIR_REQUIRED: "
+               "--spatemPkiDir is mandatory in vehicle RX-only mode\n";
+        return 2;
+    }
+
+    if (vehicleRxOnly && itsStartTime.empty())
+    {
+        std::cerr
+            << "[VEHICLE_RX_ONLY] ITS_START_TIME_REQUIRED: "
+               "--itsStartTime is mandatory for V3 certificate validation\n";
+        return 2;
+    }
+
+    if (enableSpatem && spatemPkiDir.empty())
+    {
+        std::cerr << "[SPATEM_SECURITY] SPATEM_PKIDIR_REQUIRED: "
+                     "--spatemPkiDir is mandatory when --enableSpatem=true\n";
+        return 2;
+    }
+
     SimulationController::ConfigureSpatemEmitter(
         enableSpatem,
         spatemStationId,
@@ -386,8 +429,11 @@ int main(int argc, char* argv[]) {
         spatemNs3X,
         spatemNs3Y);
 
+    SimulationContext::vehicleRxOnly = vehicleRxOnly;
     SimulationContext::itsStartTime = itsStartTime;
+    SimulationContext::vehiclePkiRunDirectory = vehiclePkiRunDir;
     SimulationContext::cpmPkiDirectory = cpmPkiDir;
+    SimulationContext::spatemPkiDirectory = spatemPkiDir;
     SimulationContext::sumoProjection = sumoProjection;
 
 

@@ -92,6 +92,7 @@ private:
     VehicleState& m_vehicle;
 
     bool m_initialized = false;
+    bool m_txEnabled = true;
 
     std::unique_ptr<VanetzaGeoNetAdapter>
         m_geonet;

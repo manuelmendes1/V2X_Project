@@ -1,5 +1,6 @@
 #include "vanetza_integration/cpm/types/cpm_message.h"
 #include "vanetza_runtime.h"
+#include "vanetza_integration/context/simulation_context/simulation_context.h"
 #include "vanetza_integration/context/station_registry/station_endpoint_registry.h"
 
 #include "vanetza_integration/spatem/rx/spatem_rx_pipeline.h"
@@ -166,6 +167,8 @@ VanetzaRuntime::Initialize()
     {
         return true;
     }
+
+    m_txEnabled = !SimulationContext::vehicleRxOnly;
 
     //=========================================================================
     // Identity preconditions
@@ -825,6 +828,12 @@ VanetzaRuntime::Vehicle()
 bool
 VanetzaRuntime::PrepareTx()
 {
+    if (!m_txEnabled)
+    {
+        NS_LOG_UNCOND("[VRT_TX] rejected: vehicle RX-only mode");
+        return false;
+    }
+
     if (!m_initialized || !m_geonet)
     {
         NS_LOG_UNCOND(
@@ -847,6 +856,12 @@ VanetzaRuntime::SendBtpB(
     const BtpTxRequest& request,
     const std::vector<uint8_t>& payload)
 {
+    if (!m_txEnabled)
+    {
+        NS_LOG_UNCOND("[VRT_TX] rejected: vehicle RX-only mode");
+        return false;
+    }
+
     if (!m_initialized || !m_geonet)
     {
         NS_LOG_UNCOND(
@@ -867,6 +882,12 @@ VanetzaRuntime::SendBtpB(
     uint16_t destinationPort,
     const std::vector<uint8_t>& payload)
 {
+    if (!m_txEnabled)
+    {
+        NS_LOG_UNCOND("[VRT_TX] rejected: vehicle RX-only mode");
+        return false;
+    }
+
     if (!m_initialized || !m_geonet)
     {
         NS_LOG_UNCOND(

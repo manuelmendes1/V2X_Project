@@ -1,6 +1,7 @@
 #include "vehicle_security_initializer.h"
 
 #include "vanetza_integration/security/vehicle_crypto/vehicle_crypto.h"
+#include "vanetza_integration/context/simulation_context/simulation_context.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -780,6 +781,15 @@ VehicleSecurityInitializer::Initialize(
     state.security.keyFile.clear();
     state.security.certLoaded = false;
     state.security.vehiclePkiRunDirectory.clear();
+
+    // RX-only vehicles receive and verify V2X messages but do not
+    // provision local CAM/DENM signing credentials.
+    if (SimulationContext::vehicleRxOnly)
+    {
+        state.security.credentialPool.SetCredentials({});
+        error.clear();
+        return true;
+    }
 
     // ----------------------------------------------------------------------
     // Explicit vehicle PKI mode.

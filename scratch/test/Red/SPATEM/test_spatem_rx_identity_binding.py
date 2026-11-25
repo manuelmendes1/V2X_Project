@@ -125,6 +125,8 @@ class TestSpatemRxIdentityBinding(unittest.TestCase):
         )
         self.assertIn("SPATEM_RX_IDENTITY_TESTS=PASS", result.stdout)
         self.assertIn("SPATEM_RX_IDENTITY_PASSED=4", result.stdout)
+        self.assertIn("SPATEM_RX_SECURITY_GATE_TESTS=PASS", result.stdout)
+        self.assertIn("SPATEM_RX_SECURITY_GATE_PASSED=3", result.stdout)
         print(result.stdout, end="")
 
 
