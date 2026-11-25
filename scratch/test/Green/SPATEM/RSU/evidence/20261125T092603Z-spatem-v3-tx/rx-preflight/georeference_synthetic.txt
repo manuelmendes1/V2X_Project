@@ -1,0 +1,31 @@
+SPATEM RX TEST — SYNTHETIC GEOREFERENCE
+
+Purpose:
+  Isolated receive-path test for the RiLSA TLS 0 scenario.
+
+SUMO network:
+  rilsa3.net.xml
+  projParameter="!"
+  No valid UTM/WGS84 projection is declared.
+
+Synthetic local anchor:
+  SUMO/NS-3 x=500.0 m, y=500.0 m
+  WGS84 latitude=41.4 degrees, longitude=-8.6 degrees
+
+Transformation:
+  Local tangent-plane approximation.
+  Earth radius=6378137 m.
+  Vehicle SUMO x/y coordinates remain unchanged.
+  The copied bridge publishes the derived WGS84 values in the
+  nine-field vehicle datagram.
+
+Important:
+  These coordinates are synthetic and are NOT the real geolocation
+  of the RiLSA network. They are used only to align the receiver's
+  GeoNetworking position with the RSU's configured test position.
+  This test must not be represented as real-world geospatial validation.
+
+Production files:
+  The original v2x_bridge_16.py is not modified.
+  The production SumoGeodeticTransform and projection loader are
+  not modified.

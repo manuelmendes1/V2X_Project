@@ -1,0 +1,9 @@
+7871d02640a9eb4086bccca1bbff88a3eeb08f536ac9e72e1e8d5dbb8f9d6a16  /home/mmendes/worktrees/ns3-c02-integration/scratch/test/Green/SPATEM/RSU/evidence/20261125T092603Z-spatem-v3-tx/spatem_first_secured_frame.bin
+e3230b09ef7017b3dca5f29d73709d45b9198d13f7263e775884f518efb9cb2e  /home/mmendes/final/v2x-pki-lab/pki/domains/rsu-spatem-v3/issuance/runs/spatem-rsu-20261124T165937Z-71117-e22d5253/ns3-runtime/spatem-root.cert
+ab1753f76f46b0d826e92195a3e1b2b6fc0771091b1e67e6dd026acb01b70a0f  /home/mmendes/final/v2x-pki-lab/pki/domains/rsu-spatem-v3/issuance/runs/spatem-rsu-20261124T165937Z-71117-e22d5253/ns3-runtime/spatem-aa.cert
+67c53aa7e9fd61473e856eabdd7466cc4c3baf4099babb63a663261a6f323b2f  /home/mmendes/final/v2x-pki-lab/pki/domains/rsu-spatem-v3/issuance/runs/spatem-rsu-20261124T165937Z-71117-e22d5253/ns3-runtime/spatem-rsu-ticket-000.cert
+1cda7758c371f2fcca6fb902ca23aa0e5e21f41eabaea4ac9a51a22c22d1f4be  /home/mmendes/worktrees/ns3-c02-integration/scratch/test/Green/SPATEM/RSU/evidence/20261125T092603Z-spatem-v3-tx/ns3_spatem_v3_tx.log
+acb63d7559d6938c7bee84ac332331c516dd46d8e06326c5632bbd526864cf90  /home/mmendes/worktrees/ns3-c02-integration/scratch/test/Green/SPATEM/RSU/evidence/20261125T092603Z-spatem-v3-tx/sumo_traci_tls_publisher.log
+0df27ebe68bbaa8ec7a82841f7bb89e6517ecc7466392180660912d50378f803  /home/mmendes/worktrees/ns3-c02-integration/scratch/test/Green/SPATEM/RSU/evidence/20261125T092603Z-spatem-v3-tx/offline-crypto-verification/main.cc
+fc6f350c7b6bb7df55ddee8979dfaf6afe692f616b92a57f9b94877c93184058  /home/mmendes/worktrees/ns3-c02-integration/scratch/test/Green/SPATEM/RSU/evidence/20261125T092603Z-spatem-v3-tx/offline-crypto-verification/CMakeLists.txt
+e06f2d355d7fde61cbaec168777d7343ddc6d674d7a94cd4b8e047a8c8f58581  /home/mmendes/worktrees/ns3-c02-integration/scratch/test/Green/SPATEM/RSU/evidence/20261125T092603Z-spatem-v3-tx/offline-crypto-verification/verification.log

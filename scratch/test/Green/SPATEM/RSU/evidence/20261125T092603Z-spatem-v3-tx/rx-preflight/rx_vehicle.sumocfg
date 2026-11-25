@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<configuration>
+    <input>
+        <net-file value="/home/mmendes/final/ns3-venv/lib/python3.12/site-packages/sumolib/scenario/scenarios/RealWorld/RiLSA_example3/rilsa3.net.xml" />
+        <route-files value="/home/mmendes/worktrees/ns3-c02-integration/scratch/test/Green/SPATEM/RSU/evidence/20261125T092603Z-spatem-v3-tx/rx-preflight/rx_vehicle.rou.xml" />
+    </input>
+    <time>
+        <begin value="0" />
+        <end value="45" />
+        <step-length value="0.1" />
+    </time>
+</configuration>

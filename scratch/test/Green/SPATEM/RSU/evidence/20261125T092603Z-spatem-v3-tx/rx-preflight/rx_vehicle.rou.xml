@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<routes>
+    <vType id="rxPassenger" vClass="passenger" length="5.0" maxSpeed="13.9" accel="2.6" decel="4.5" sigma="0.0" />
+    <route id="rxNorthToEast" edges="nm me" />
+    <vehicle id="rx-spatem-vehicle-0" type="rxPassenger" route="rxNorthToEast" depart="0.0" departLane="1" departPos="470" departSpeed="0" />
+</routes>
