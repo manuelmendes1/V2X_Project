@@ -123,14 +123,36 @@ class TestCpmSecurityWiring(unittest.TestCase):
         self.assertTrue(path.is_file(), "V2X_V3_VERIFY_DISPATCHER_MISSING")
         source = path.read_text(encoding="utf-8")
 
+        profile_path = (
+            self.base
+            / "wrappers/vanetza/security/v2x_v3_security_profile.h"
+        )
+        self.assertTrue(
+            profile_path.is_file(),
+            "V2X_V3_SECURITY_PROFILE_CLASSIFIER_MISSING",
+        )
+        profile = profile_path.read_text(encoding="utf-8")
+
         for required in (
-            "CpmV3VerifyService",
-            "DenmV3VerifyService",
-            "kCpmItsAid",
+            "ClassifyV2xV3SecurityProfile(aid)",
+            "V2xV3SecurityProfile::VehicleCamDenm",
+            "V2xV3SecurityProfile::CpmRsu",
+            "m_vehicleVerifier->verify(request)",
+            "m_cpmVerifier->verify(request)",
             "VerificationReport::Configuration_Problem",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, source)
+
+        for required in (
+            "case 36:",
+            "case 37:",
+            "return V2xV3SecurityProfile::VehicleCamDenm;",
+            "case 639:",
+            "return V2xV3SecurityProfile::CpmRsu;",
+        ):
+            with self.subTest(profile_required=required):
+                self.assertIn(required, profile)
 
     def test_cpm_pki_argument_is_separate_from_denm_pki(self):
         self.assertIn("cpmPkiDir", self.main)

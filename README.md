@@ -35,9 +35,9 @@ The analyzer is under scratch/v2x_analyzer/.
 
 ## Documentation
 
-The operational baseline is scratch/vanetza_integration/docs/CURRENT_STATE.md.
-The Vanetza architecture reference is scratch/vanetza_integration/docs/vanetza_architecture.md.
-Historical material is separated under scratch/vanetza_integration/docs/historical/.
+The operational baseline is docs/development/CURRENT_STATE.md.
+The architecture overview is docs/ARCHITECTURE.md.
+The consolidation design is docs/superpowers/specs/2026-11-27-v2x-consolidation-design.md.
 
 ## Build
 

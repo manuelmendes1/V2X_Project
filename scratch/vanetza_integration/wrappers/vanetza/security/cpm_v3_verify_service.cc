@@ -1,4 +1,6 @@
 #include "cpm_v3_verify_service.h"
+#include "v2x_pki_path_validator.h"
+#include "v2x_v3_crl_loader.h"
 
 #include <filesystem>
 #include <stdexcept>
@@ -24,22 +26,6 @@ namespace ns3
 
 namespace
 {
-std::filesystem::path
-RequirePkiFile(
-    const std::filesystem::path& directory,
-    const char* filename)
-{
-    const auto path = directory / filename;
-    std::error_code ec;
-
-    if (!std::filesystem::is_regular_file(path, ec) || ec)
-    {
-        throw std::runtime_error(
-            "CPM PKI configuration is incomplete");
-    }
-
-    return path;
-}
 } // namespace
 
 struct CpmV3VerifyService::Impl
@@ -50,6 +36,8 @@ struct CpmV3VerifyService::Impl
     vanetza::security::v3::TrustStore trustStore;
     vanetza::security::v3::IssuerMemoryLookup issuerLookup;
     vanetza::security::v3::DefaultLocationChecker locationChecker;
+    // Destroy the validator before the lookup whose address it retains.
+    std::unique_ptr<vanetza::security::v3::RevocationMemoryLookup> revocationLookup;
     vanetza::security::v3::DefaultCertificateValidator certificateValidator;
 
     std::unique_ptr<vanetza::security::StraightVerifyService> verifier;
@@ -57,19 +45,32 @@ struct CpmV3VerifyService::Impl
     Impl(
         const vanetza::Runtime& runtime,
         vanetza::PositionProvider& position,
-        const std::string& pkiDirectory)
+        const std::string& pkiDirectory,
+        const std::string& revocationDirectory)
     {
         if (pkiDirectory.empty())
         {
             throw std::runtime_error(
                 "CPM PKI directory is required");
         }
+        if (revocationDirectory.empty())
+        {
+            throw std::runtime_error(
+                "CPM CRL directory is required with CPM PKI");
+        }
 
-        const std::filesystem::path directory(pkiDirectory);
+        const auto directory = V2xPkiPathValidator::RequireDirectory(
+            std::filesystem::path(pkiDirectory), "CPM");
         const auto rootPath =
-            RequirePkiFile(directory, "cpm-root.cert");
+            V2xPkiPathValidator::RequireFile(
+                directory,
+                "cpm-root.cert",
+                "CPM", "certificate");
         const auto aaPath =
-            RequirePkiFile(directory, "cpm-aa.cert");
+            V2xPkiPathValidator::RequireFile(
+                directory,
+                "cpm-aa.cert",
+                "CPM", "certificate");
 
         const auto root =
             vanetza::security::v3::load_certificate_from_file(
@@ -83,6 +84,12 @@ struct CpmV3VerifyService::Impl
         {
             throw std::runtime_error(
                 "CPM PKI issuer configuration is invalid");
+        }
+
+        const auto rootHash = root.calculate_digest();
+        if (!rootHash)
+        {
+            throw std::runtime_error("CPM trust Root digest is unavailable");
         }
 
         // Trust is anchored only at the configured root certificate.
@@ -115,15 +122,27 @@ struct CpmV3VerifyService::Impl
 
         verifier->use_certificate_cache(&certificateCache);
         verifier->use_certificate_validator(&certificateValidator);
+
+        // Authenticate the CRL with this domain's verifier and Root.
+        revocationLookup = V2xV3CrlLoader::Load(
+            std::filesystem::path(revocationDirectory),
+            "CPM",
+            *rootHash,
+            *verifier,
+            runtime.now());
+
+        certificateValidator.use_revocation_lookup(
+            revocationLookup.get());
     }
 };
 
 CpmV3VerifyService::CpmV3VerifyService(
     const vanetza::Runtime& runtime,
     vanetza::PositionProvider& position,
-    const std::string& pkiDirectory)
+    const std::string& pkiDirectory,
+    const std::string& revocationDirectory)
     : m_impl(std::make_unique<Impl>(
-          runtime, position, pkiDirectory))
+          runtime, position, pkiDirectory, revocationDirectory))
 {
 }
 

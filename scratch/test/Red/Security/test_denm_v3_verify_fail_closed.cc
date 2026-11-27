@@ -1,0 +1,101 @@
+#include "vanetza_integration/wrappers/vanetza/security/denm_v3_verify_service.h"
+#include "vanetza_integration/context/rx_bridge/rx_bridge_context.h"
+
+#include <vanetza/common/manual_runtime.hpp>
+#include <vanetza/common/stored_position_provider.hpp>
+#include <vanetza/security/secured_message.hpp>
+#include <vanetza/security/v3/secured_message.hpp>
+#include <vanetza/security/verify_service.hpp>
+
+#include <cstdint>
+#include <iostream>
+#include <string>
+#include <utility>
+
+namespace
+{
+
+bool
+CheckUnavailableProfile(
+    ns3::DenmV3VerifyService& verifier,
+    vanetza::ItsAid aid)
+{
+    using namespace vanetza::security;
+
+    auto message = v3::SecuredMessage::with_signed_data();
+    message.set_its_aid(aid);
+
+    SecuredMessage envelope{std::move(message)};
+    SecuredMessageView view{envelope};
+    VerifyRequest request{view};
+
+    ns3::PacketContext context{};
+
+    const auto confirm = [&]() {
+        ns3::RxBridgeContext::Scope scope(&context);
+        return verifier.verify(request);
+    }();
+
+    const auto expectedReport =
+        VerificationReport::Configuration_Problem;
+
+    const auto expectedNumericReport =
+        static_cast<std::uint32_t>(expectedReport);
+
+    const bool reportCorrect =
+        confirm.report == expectedReport;
+
+    const bool aidCorrect =
+        confirm.its_aid == aid;
+
+    const bool contextCorrect =
+        context.verificationPerformed &&
+        !context.verificationSucceeded &&
+        context.verificationReport == expectedNumericReport &&
+        context.verifiedItsAid == static_cast<std::uint32_t>(aid);
+
+    const bool success =
+        reportCorrect && aidCorrect && contextCorrect;
+
+    std::cout
+        << "AID=" << aid
+        << " REPORT="
+        << (reportCorrect ? "CONFIGURATION_PROBLEM" : "UNEXPECTED")
+        << " AID_MATCH=" << (aidCorrect ? 1 : 0)
+        << " CONTEXT_PERFORMED="
+        << (context.verificationPerformed ? 1 : 0)
+        << " CONTEXT_SUCCESS="
+        << (context.verificationSucceeded ? 1 : 0)
+        << " CONTEXT_REPORT="
+        << context.verificationReport
+        << " CONTEXT_AID="
+        << context.verifiedItsAid
+        << " RESULT=" << (success ? "PASS" : "FAIL")
+        << '\n';
+
+    return success;
+}
+
+} // namespace
+
+int
+main()
+{
+    vanetza::ManualRuntime runtime;
+    vanetza::StoredPositionProvider position;
+
+    // Direct construction intentionally has no vehicle PKI directory.
+    ns3::DenmV3VerifyService verifier(runtime, position, "", "");
+
+    const bool cam = CheckUnavailableProfile(verifier, 36);
+    const bool denm = CheckUnavailableProfile(verifier, 37);
+
+    if (!cam || !denm)
+    {
+        std::cerr << "DENM_V3_VERIFY_NO_PKI=FAIL\n";
+        return 1;
+    }
+
+    std::cout << "DENM_V3_VERIFY_NO_PKI=PASS\n";
+    return 0;
+}

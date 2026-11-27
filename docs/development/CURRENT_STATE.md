@@ -1,0 +1,27 @@
+# V2X current state
+
+Audit date: 2026-11-27.
+Base commit: e3da0b69aac8350beb7471a6daaf3555cccb1e92.
+Integration branch: integration/v2x-consolidation-phase0.
+
+## Implemented in the current working tree
+
+- Modular CAM, DENM, SPATEM, CPM and VAM evaluation/encoding components.
+- BTP-B and GeoNetworking envelopes over an explicit UDP broadcast access bridge.
+- Domain-scoped Vehicle, SPATEM and CPM V3 sign/verify services.
+- Strict AID/version gates, PKI path validation and signed CRL loading.
+- PacketContext logging, analyzer and Green/Red test harnesses.
+
+## Not yet demonstrated
+
+- Fresh build, full Green/Red suite, PKI runtime and end-to-end simulation for this exact state.
+- Binding between verified certificate identity and stationId/MID.
+- Correct absolute ITS time in CAM and DENM.
+- Continuous CRL validity through nextUpdate.
+- Terminal TX completion semantics for every service.
+- External ETSI/ITS-G5 interoperability.
+- Operational VAM TX/RX with AID 638.
+
+## Documentation rule
+
+Historical logs and reports are evidence for their dated snapshot only. They are not proof of the current working tree. Every campaign must record HEAD, diff, binary, fixtures, credentials, launcher and hashes.

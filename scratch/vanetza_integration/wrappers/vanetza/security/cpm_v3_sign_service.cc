@@ -1,4 +1,5 @@
 #include "cpm_v3_sign_service.h"
+#include "v2x_pki_path_validator.h"
 #include "vanetza_integration/context/vehicle_security/vehicle_credential.h"
 #include "vanetza_integration/context/vehicle_security/vehicle_credential_binding_validator.h"
 
@@ -27,22 +28,6 @@ namespace
 {
 constexpr vanetza::ItsAid kCpmItsAid = 639;
 
-std::filesystem::path
-RequirePkiFile(
-    const std::filesystem::path& directory,
-    const char* filename)
-{
-    const auto path = directory / filename;
-    std::error_code ec;
-
-    if (!std::filesystem::is_regular_file(path, ec) || ec)
-    {
-        throw std::runtime_error(
-            "CPM PKI configuration is incomplete");
-    }
-
-    return path;
-}
 } // namespace
 
 struct CpmV3SignService::Impl
@@ -81,16 +66,29 @@ struct CpmV3SignService::Impl
                 "CPM PKI directory is required");
         }
 
-        const std::filesystem::path directory(pkiDirectory);
+        const auto directory = V2xPkiPathValidator::RequireDirectory(
+            std::filesystem::path(pkiDirectory), "CPM");
 
         const auto rootPath =
-            RequirePkiFile(directory, "cpm-root.cert");
+            V2xPkiPathValidator::RequireFile(
+                directory,
+                "cpm-root.cert",
+                "CPM", "certificate");
         const auto aaPath =
-            RequirePkiFile(directory, "cpm-aa.cert");
+            V2xPkiPathValidator::RequireFile(
+                directory,
+                "cpm-aa.cert",
+                "CPM", "certificate");
         const auto ticketPath =
-            RequirePkiFile(directory, "cpm-rsu-ticket-000.cert");
+            V2xPkiPathValidator::RequireFile(
+                directory,
+                "cpm-rsu-ticket-000.cert",
+                "CPM", "certificate");
         const auto keyPath =
-            RequirePkiFile(directory, "cpm-rsu-ticket-000.pem");
+            V2xPkiPathValidator::RequireFile(
+                directory,
+                "cpm-rsu-ticket-000.pem",
+                "CPM", "private key");
 
         const auto root =
             vanetza::security::v3::load_certificate_from_file(

@@ -2,6 +2,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -178,6 +179,109 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
         )
 
         return resolved
+
+
+    def vehicle_empty_crl_directory(self, run_directory, label):
+        run_directory = Path(run_directory).resolve(strict=True)
+
+        if label not in ("legacy", "dual"):
+            self.fail(f"INVALID_VEHICLE_CRL_FIXTURE_LABEL={label}")
+
+        output_directory = (
+            Path(self.tempdir.name) / f"crl-fixtures-{label}"
+        )
+        crl_directory = (
+            output_directory
+            / "vehicle-v3"
+            / "loader-negative-cases"
+            / "empty-crl"
+        )
+        crl_file = crl_directory / "crl.oer"
+        completion_marker = output_directory / ".fixture-complete"
+
+        if completion_marker.is_file() and crl_file.is_file():
+            return crl_directory.resolve(strict=True)
+
+        fixture_runner = (
+            self.root
+            / "scratch/test/Red/Security/"
+              "test_v3_crl_oer_roundtrip_runtime.py"
+        )
+
+        fixture_env = self.env.copy()
+        fixture_env["V2X_TEST_CRL_OUTPUT_DIR"] = str(output_directory)
+        fixture_env["V2X_TEST_CRL_VEHICLE_RUN_DIR"] = str(run_directory)
+
+        fixture_result = subprocess.run(
+            [sys.executable, str(fixture_runner)],
+            cwd=self.root,
+            env=fixture_env,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+
+        fixture_output = fixture_result.stdout + fixture_result.stderr
+
+        if fixture_result.returncode != 0:
+            self.fail(
+                f"VEHICLE_CRL_FIXTURE_GENERATION_FAILED label={label}\\n"
+                + fixture_output[-12000:]
+            )
+
+        self.assertIn(
+            "CRL_SIGNED_PAYLOAD_TEST=PASS",
+            fixture_output,
+            msg=f"VEHICLE_CRL_FIXTURE_MARKER_MISSING label={label}",
+        )
+        self.assertTrue(
+            crl_file.is_file(),
+            f"VEHICLE_EMPTY_CRL_NOT_FOUND label={label}: {crl_file}",
+        )
+
+        completion_marker.write_text(
+            str(run_directory) + "\\n",
+            encoding="utf-8",
+        )
+
+        print(
+            f"VEHICLE_EMPTY_CRL_FIXTURE label={label} "
+            f"run={run_directory} directory={crl_directory}",
+            flush=True,
+        )
+
+        return crl_directory.resolve(strict=True)
+
+
+    def vehicle_revoking_crl_directory(self, run_directory, label):
+        # Ensure the same fixture generator has produced both the empty
+        # and the revoking CRLs for this exact Vehicle PKI run.
+        self.vehicle_empty_crl_directory(run_directory, label)
+
+        output_directory = (
+            Path(self.tempdir.name) / f"crl-fixtures-{label}"
+        )
+        crl_directory = output_directory / "vehicle-v3"
+        crl_file = crl_directory / "crl.oer"
+
+        self.assertTrue(
+            crl_file.is_file(),
+            f"VEHICLE_REVOKING_CRL_NOT_FOUND: {crl_file}",
+        )
+        self.assertGreater(
+            crl_file.stat().st_size,
+            0,
+            f"VEHICLE_REVOKING_CRL_EMPTY: {crl_file}",
+        )
+
+        print(
+            f"VEHICLE_REVOKING_CRL_FIXTURE label={label} "
+            f"directory={crl_directory}",
+            flush=True,
+        )
+
+        return crl_directory.resolve(strict=True)
 
 
     def test_vehicle_pki_cli_and_controller_wiring(self):
@@ -372,6 +476,9 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
 
     def test_vehicle_factory_rejects_missing_denm_trust_chain(self):
         source_run = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
+        crl_directory = self.vehicle_empty_crl_directory(
+            source_run, "legacy"
+        )
 
         relative_files = (
             "trust-store/trusted-root.cert",
@@ -422,6 +529,7 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                     "--real-factory",
                     str(broken_run),
                     str(mapping_file),
+                    str(crl_directory),
                 ],
                 cwd=self.root,
                 env=self.env,
@@ -442,12 +550,16 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                     + output
                 ),
             )
+            # The shared CAM/DENM signer is initialized before the
+            # V2X verifier dispatcher. It therefore rejects the incomplete
+            # vehicle trust chain first. Direct verifier rejection is
+            # exercised independently by --denm-trust-config above.
             self.assertIn(
-                "V2X V3 verifier initialization failed",
+                "[SECURITY] CAM/DENM V3 signer initialization failed",
                 output,
             )
             self.assertIn(
-                "DENM vehicle PKI certificate must be a regular "
+                "Vehicle V3 PKI certificate must be a regular "
                 "non-symlink file",
                 output,
             )
@@ -457,6 +569,9 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
 
     def test_real_vehicle_factory_runtime_integration(self):
         run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
+        crl_directory = self.vehicle_empty_crl_directory(
+            run_dir, "legacy"
+        )
 
         certificate = (
             run_dir / "issued-tickets/dual-aid/veh0-ticket-000.cert"
@@ -504,6 +619,7 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                     "--real-factory",
                     str(run_dir),
                     str(mapping_file),
+                    str(crl_directory),
                 ],
                 cwd=self.root,
                 env=self.env,
@@ -535,6 +651,9 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
 
     def test_real_vehicle_denm_v3_signature_and_tx_complete(self):
         run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
+        crl_directory = self.vehicle_empty_crl_directory(
+            run_dir, "legacy"
+        )
 
         certificate = (
             run_dir / "issued-tickets/dual-aid/veh0-ticket-000.cert"
@@ -582,6 +701,7 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                     "--real-denm-signature",
                     str(run_dir),
                     str(mapping_file),
+                    str(crl_directory),
                 ],
                 cwd=self.root,
                 env=self.env,
@@ -620,6 +740,9 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
 
     def test_real_vehicle_denm_v3_end_to_end_receive(self):
         run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR")
+        crl_directory = self.vehicle_empty_crl_directory(
+            run_dir, "dual"
+        )
 
         self.assertTrue(run_dir.is_dir(), "DUAL_VEHICLE_ISSUANCE_RUN_MISSING")
 
@@ -692,6 +815,7 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                     "--real-denm-rx",
                     str(run_dir),
                     str(mapping_file),
+                    str(crl_directory),
                 ],
                 cwd=self.root,
                 env=self.env,
@@ -769,6 +893,122 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
 
             print("REAL_DENM_RX_CONTRACT=PASS", flush=True)
 
+            # Reuse the same PKI run and credential mapping. Only the
+            # authenticated Vehicle CRL changes: this one revokes its AA.
+            revoking_crl_directory = self.vehicle_revoking_crl_directory(
+                run_dir, "dual"
+            )
+
+            revoked_result = subprocess.run(
+                [
+                    str(self.binary),
+                    "--real-denm-rx",
+                    str(run_dir),
+                    str(mapping_file),
+                    str(revoking_crl_directory),
+                ],
+                cwd=self.root,
+                env=self.env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+
+            revoked_output = (
+                revoked_result.stdout + revoked_result.stderr
+            )
+            print(
+                "===== REAL VEHICLE DENM WITH REVOKED AA =====",
+                flush=True,
+            )
+            print(revoked_output, end="", flush=True)
+
+            self.assertEqual(
+                revoked_result.returncode,
+                0,
+                msg=revoked_output,
+            )
+
+            for marker in (
+                "REAL_DENM_RX_PKI_CONFIG=PASS",
+                "REAL_DENM_RX_ITS_TIME=PASS",
+                "REAL_DENM_RX_TWO_VEHICLES=PASS",
+                "REAL_DENM_RX_CREDENTIALS=PASS",
+                "REAL_DENM_RX_MOBILITY=PASS",
+                "REAL_DENM_RX_GENERATION=PASS",
+                "REAL_DENM_RX_ROUTER_ACCEPTED=PASS",
+                "REAL_DENM_RX_SIGNER_CREDENTIAL_ID=PASS",
+                "REAL_DENM_RX_TX_COMPLETE=PASS",
+                "REAL_DENM_RX_HARNESS_CONTRACT=PASS",
+            ):
+                self.assertIn(
+                    marker,
+                    revoked_output,
+                    msg=f"REVOKED_DENM_COMMON_MARKER_MISSING: {marker}",
+                )
+
+            verify_pattern = (
+                r"\[DENM_V3_VERIFY\]\s+"
+                r"protocol_version=3\s+aid=37\s+"
+                r"report=INVALID_CERTIFICATE\s+"
+                r"cryptographic=FAIL\s+context=BOUND"
+            )
+
+            verify_matches = list(
+                re.finditer(verify_pattern, revoked_output)
+            )
+
+            self.assertEqual(
+                len(verify_matches),
+                1,
+                "DENM_REVOKED_AA_CRYPTOGRAPHIC_REJECTION_NOT_OBSERVED",
+            )
+
+            # Vanetza Router::PacketDropReason is zero-based:
+            # 5 = Decap_Unsuccessful_Non_Strict
+            # 6 = Decap_Unsuccessful_Strict
+            # The security rejection must therefore be followed by
+            # the strict GeoNetworking decapsulation drop.
+            strict_drop_pattern = (
+                r"\[ROUTER_DROP\]\s+reason=6\b"
+            )
+
+            strict_drop_matches = list(
+                re.finditer(strict_drop_pattern, revoked_output)
+            )
+
+            self.assertEqual(
+                len(strict_drop_matches),
+                1,
+                "DENM_REVOKED_AA_STRICT_ROUTER_DROP_NOT_OBSERVED",
+            )
+
+            self.assertLess(
+                verify_matches[0].start(),
+                strict_drop_matches[0].start(),
+                "DENM_REVOKED_AA_ROUTER_DROP_PRECEDES_VERIFY_RESULT",
+            )
+
+            # Strict decapsulation discards the frame before BTP and
+            # the application DENM receive pipeline.
+            revoked_delivery_lines = re.findall(
+                r"(?m)^\[SIM_STEP=.*\[VEH=1\].*"
+                r"\[EV=DENM_DELIVER_OK\] sender=0 .*receiver=1\b.*$",
+                revoked_output,
+            )
+
+            self.assertEqual(
+                len(revoked_delivery_lines),
+                0,
+                "DENM_REVOKED_AA_MUST_NOT_BE_DELIVERED",
+            )
+
+            print(
+                "REAL_DENM_RX_REVOKED_AA_CONTRACT=PASS",
+                flush=True,
+            )
+
     def test_denm_v3_trust_chain_configuration(self):
         new_run = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR")
         old_run = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
@@ -842,23 +1082,35 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 mismatched_root / relative_files[2],
             )
 
-            cases = (
-                ("valid-chain", str(valid), "accept"),
-                ("missing-trust-root", str(missing_trust_root), "reject"),
-                ("missing-aa", str(missing_aa), "reject"),
-                ("missing-chain-root", str(missing_chain_root), "reject"),
-                ("symlink-chain-root", str(symlink_root), "reject"),
-                ("mismatched-root", str(mismatched_root), "reject"),
-                ("legacy-mode", "", "accept"),
+            empty_crl_directory = self.vehicle_empty_crl_directory(
+                new_run, "dual"
             )
 
-            for label, run_directory, expected in cases:
+            cases = (
+                ("valid-chain", str(valid), str(empty_crl_directory), "accept"),
+                ("valid-chain-missing-crl", str(valid), "", "reject"),
+                ("missing-trust-root", str(missing_trust_root),
+                 str(empty_crl_directory), "reject"),
+                ("missing-aa", str(missing_aa),
+                 str(empty_crl_directory), "reject"),
+                ("missing-chain-root", str(missing_chain_root),
+                 str(empty_crl_directory), "reject"),
+                ("symlink-chain-root", str(symlink_root),
+                 str(empty_crl_directory), "reject"),
+                ("mismatched-root", str(mismatched_root),
+                 str(empty_crl_directory), "reject"),
+                ("crl-without-pki", "", str(empty_crl_directory), "reject"),
+                ("legacy-mode", "", "", "accept"),
+            )
+
+            for label, run_directory, revocation_directory, expected in cases:
                 with self.subTest(case=label):
                     result = subprocess.run(
                         [
                             str(self.binary),
                             "--denm-trust-config",
                             run_directory,
+                            revocation_directory,
                             expected,
                         ],
                         cwd=self.root,

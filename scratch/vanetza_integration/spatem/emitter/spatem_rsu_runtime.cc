@@ -5,6 +5,7 @@
 #include "vanetza_integration/wrappers/vanetza/btp/vanetza_btp_adapter.h"
 
 
+#include <exception>
 #include <utility>
 
 #include <ns3/log.h>
@@ -15,8 +16,6 @@
 #include <vanetza/geonet/mib.hpp>
 #include <vanetza/geonet/router.hpp>
 #include <vanetza/security/delegating_security_entity.hpp>
-#include <vanetza/security/sign_service.hpp>
-#include <vanetza/security/v3/sign_service.hpp>
 
 #include "vanetza_integration/context/its_time/its_start_time_parser.h"
 #include "vanetza_integration/context/simulation_context/simulation_context.h"
@@ -25,7 +24,8 @@
 #include "vanetza_integration/spatem/emitter/spatem_rsu_position_provider.h"
 #include "vanetza_integration/spatem/service/spatem_service.h"
 #include "vanetza_integration/spatem/transport/spatem_transport_gateway.h"
-#include "vanetza_integration/wrappers/vanetza/security/denm_v3_verify_service.h"
+#include "vanetza_integration/wrappers/vanetza/security/spatem_v3_sign_service.h"
+#include "vanetza_integration/wrappers/vanetza/security/v2x_v3_verify_service.h"
 
 namespace ns3
 {
@@ -59,6 +59,14 @@ SpatemRsuRuntime::Initialize()
         return false;
     }
 
+    if (SimulationContext::spatemPkiDirectory.empty())
+    {
+        NS_LOG_UNCOND(
+            "[SPATEM_RSU_RUNTIME] ERROR SPATEM_PKIDIR_REQUIRED: "
+            "--spatemPkiDir must be configured");
+        return false;
+    }
+
     if (SimulationContext::itsStartTime.empty())
     {
         NS_LOG_UNCOND(
@@ -89,23 +97,46 @@ SpatemRsuRuntime::Initialize()
             m_endpoint.LatitudeDeg(),
             m_endpoint.LongitudeDeg());
 
-    // Match the existing GeoNetworking runtime's dummy signer policy.
-    // This provides a transmission path, not proof of production PKI signing.
-    auto signService =
-        std::make_unique<vanetza::security::v3::DummySignService>(
-            *m_runtime);
+    // SPATEM signing and verification require the dedicated ETSI V3 PKI.
+    // Constructor failures are fatal: do not downgrade to dummy security.
+    try
+    {
+        auto signService =
+            std::make_unique<SpatemV3SignService>(
+                *m_runtime,
+                *m_position,
+                SimulationContext::spatemPkiDirectory);
 
-    auto verifyService =
-        std::make_unique<DenmV3VerifyService>(*m_runtime);
+        auto verifyService =
+            std::make_unique<V2xV3VerifyService>(
+                *m_runtime,
+                *m_position,
+                SimulationContext::vehiclePkiRunDirectory,
+                SimulationContext::spatemPkiDirectory,
+                SimulationContext::cpmPkiDirectory,
+                SimulationContext::vehicleRevocationDirectory,
+                SimulationContext::spatemRevocationDirectory,
+                SimulationContext::cpmRevocationDirectory);
 
-    m_securityEntity =
-        std::make_unique<vanetza::security::DelegatingSecurityEntity>(
-            std::move(signService),
-            std::move(verifyService));
+        m_securityEntity =
+            std::make_unique<vanetza::security::DelegatingSecurityEntity>(
+                std::move(signService),
+                std::move(verifyService));
+    }
+    catch (const std::exception& error)
+    {
+        NS_LOG_UNCOND(
+            "[SPATEM_RSU_RUNTIME] ERROR SPATEM_PKI_INITIALIZATION_FAILED: "
+            << "pki_dir=" << SimulationContext::spatemPkiDirectory
+            << " reason=" << error.what());
+        Shutdown();
+        return false;
+    }
 
     m_mib = std::make_unique<vanetza::geonet::MIB>();
     m_mib->vanetzaDisableBeaconing = false;
     m_mib->itsGnSecurity = true;
+    m_mib->itsGnSnDecapResultHandling = vanetza::geonet::SecurityDecapHandling::Strict;
 
     vanetza::geonet::Address localAddress;
 
@@ -171,7 +202,7 @@ SpatemRsuRuntime::Initialize()
         << " logical_id=" << m_endpoint.LogicalId()
         << " station_id=" << m_endpoint.StationId()
         << " node_id=" << station.node->GetId()
-        << " signer=DUMMY");
+        << " signer=ETSI_V3");
 
     return true;
 }

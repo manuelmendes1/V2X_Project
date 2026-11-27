@@ -1,13 +1,17 @@
 #include "denm_v3_verify_service.h"
+#include "v2x_pki_path_validator.h"
+#include "v2x_v3_crl_loader.h"
 
 #include <vanetza/common/its_aid.hpp>
 #include <vanetza/common/runtime.hpp>
+#include <vanetza/common/position_provider.hpp>
 #include <vanetza/security/backend.hpp>
 #include <vanetza/security/certificate_validity.hpp>
 #include <vanetza/security/straight_verify_service.hpp>
 #include <vanetza/security/verify_service.hpp>
 #include <vanetza/security/v3/certificate_cache.hpp>
 #include <vanetza/security/v3/certificate_validator.hpp>
+#include <vanetza/security/v3/location_checker.hpp>
 #include <vanetza/security/v3/issuer_memory_lookup.hpp>
 #include <vanetza/security/v3/persistence.hpp>
 #include <vanetza/security/v3/trust_store.hpp>
@@ -26,104 +30,6 @@ namespace ns3
 
 namespace
 {
-
-std::filesystem::path
-RequireVehiclePkiRunDirectory(
-    const std::string& directory)
-{
-    namespace fs = std::filesystem;
-
-    std::error_code ec;
-
-    const fs::path absoluteDirectory =
-        fs::absolute(fs::path(directory), ec).lexically_normal();
-
-    if (ec)
-    {
-        throw std::runtime_error(
-            "DENM vehicle PKI run directory cannot be resolved");
-    }
-
-    const fs::path canonicalDirectory =
-        fs::canonical(absoluteDirectory, ec);
-
-    if (ec || canonicalDirectory != absoluteDirectory)
-    {
-        throw std::runtime_error(
-            "DENM vehicle PKI run directory must be canonical "
-            "and contain no symlink path components");
-    }
-
-    const auto status =
-        fs::symlink_status(canonicalDirectory, ec);
-
-    if (ec ||
-        fs::is_symlink(status) ||
-        !fs::is_directory(status))
-    {
-        throw std::runtime_error(
-            "DENM vehicle PKI run path is not a regular directory");
-    }
-
-    return canonicalDirectory;
-}
-
-std::filesystem::path
-RequireVehiclePkiFile(
-    const std::filesystem::path& directory,
-    const char* relativeName)
-{
-    namespace fs = std::filesystem;
-
-    const fs::path relativePath(relativeName);
-    const fs::path parentPath =
-        directory / relativePath.parent_path();
-
-    std::error_code ec;
-
-    const auto parentStatus =
-        fs::symlink_status(parentPath, ec);
-
-    if (ec ||
-        fs::is_symlink(parentStatus) ||
-        !fs::is_directory(parentStatus))
-    {
-        throw std::runtime_error(
-            "DENM vehicle PKI certificate directory is missing "
-            "or is a symlink");
-    }
-
-    const fs::path filePath =
-        directory / relativePath;
-
-    ec.clear();
-
-    const auto fileStatus =
-        fs::symlink_status(filePath, ec);
-
-    if (ec ||
-        fs::is_symlink(fileStatus) ||
-        !fs::is_regular_file(fileStatus))
-    {
-        throw std::runtime_error(
-            "DENM vehicle PKI certificate must be a regular "
-            "non-symlink file: " + filePath.string());
-    }
-
-    ec.clear();
-
-    const auto size =
-        fs::file_size(filePath, ec);
-
-    if (ec || size == 0)
-    {
-        throw std::runtime_error(
-            "DENM vehicle PKI certificate is empty or unreadable: " +
-            filePath.string());
-    }
-
-    return filePath;
-}
 
 bool
 SameCertificateEncoding(
@@ -203,37 +109,51 @@ struct DenmV3VerifyService::Impl
     vanetza::security::v3::TrustStore trustStore;
     vanetza::security::v3::IssuerMemoryLookup issuerLookup;
 
+    vanetza::security::v3::DefaultLocationChecker locationChecker;
+    // This lookup must outlive the validator that retains its pointer.
+    std::unique_ptr<vanetza::security::v3::RevocationMemoryLookup> revocationLookup;
     vanetza::security::v3::DefaultCertificateValidator certificateValidator;
 
     std::unique_ptr<vanetza::security::StraightVerifyService> realVerifier;
     bool vehiclePkiConfigured{false};
 
-    std::unique_ptr<vanetza::security::DummyVerifyService> fallbackVerifier;
 
     explicit Impl(
         const vanetza::Runtime& runtime,
-        const std::string& vehiclePkiRunDirectory)
+        vanetza::PositionProvider& position,
+        const std::string& vehiclePkiRunDirectory,
+        const std::string& revocationDirectory)
     {
+        if (vehiclePkiRunDirectory.empty() && !revocationDirectory.empty())
+        {
+            throw std::runtime_error(
+                "DENM vehicle CRL directory requires explicit Vehicle PKI");
+        }
+        vanetza::security::HashedId8 expectedRoot{};
+        bool hasExpectedRoot = false;
+
         if (!vehiclePkiRunDirectory.empty())
         {
             const auto directory =
-                RequireVehiclePkiRunDirectory(
-                    vehiclePkiRunDirectory);
+                V2xPkiPathValidator::RequireDirectory(std::filesystem::path(vehiclePkiRunDirectory), "DENM vehicle");
 
             const auto trustedRootPath =
-                RequireVehiclePkiFile(
+                V2xPkiPathValidator::RequireFile(
                     directory,
-                    "trust-store/trusted-root.cert");
+                    "trust-store/trusted-root.cert",
+                    "DENM vehicle", "certificate");
 
             const auto aaPath =
-                RequireVehiclePkiFile(
+                V2xPkiPathValidator::RequireFile(
                     directory,
-                    "certificate-chain/aa.cert");
+                    "certificate-chain/aa.cert",
+                    "DENM vehicle", "certificate");
 
             const auto chainRootPath =
-                RequireVehiclePkiFile(
+                V2xPkiPathValidator::RequireFile(
                     directory,
-                    "certificate-chain/root.cert");
+                    "certificate-chain/root.cert",
+                    "DENM vehicle", "certificate");
 
             const auto trustedRoot =
                 vanetza::security::v3::load_certificate_from_file(
@@ -256,6 +176,15 @@ struct DenmV3VerifyService::Impl
                     "issuer-chain Root");
             }
 
+            const auto rootHash = trustedRoot.calculate_digest();
+            if (!rootHash)
+            {
+                throw std::runtime_error(
+                    "DENM vehicle trust Root digest is unavailable");
+            }
+            expectedRoot = *rootHash;
+            hasExpectedRoot = true;
+
             // The issuer lookup must contain the AA and Root so that
             // the AT -> AA -> Root chain can be resolved.
             if (!issuerLookup.insert(aa) ||
@@ -275,6 +204,14 @@ struct DenmV3VerifyService::Impl
                 &trustStore);
         }
 
+        // Validate the PKI chain first so malformed or incomplete
+        // trust configuration is not masked by a missing CRL directory.
+        if (!vehiclePkiRunDirectory.empty() && revocationDirectory.empty())
+        {
+            throw std::runtime_error(
+                "DENM vehicle CRL directory is required with Vehicle PKI");
+        }
+
         backend =
             vanetza::security::create_backend("default");
 
@@ -284,19 +221,21 @@ struct DenmV3VerifyService::Impl
                 "Unable to create Vanetza default security backend");
         }
 
-        // V3 verification must evaluate certificate validity against
-        // the receiver's runtime. Location validation remains disabled
-        // here because geographic policy is outside this service's
-        // cryptographic verification contract.
+        // Validate certificate validity against the receiver's
+        // ITS runtime and geographic position. Neither temporal nor
+        // geographic checks may be silently disabled.
         certificateValidator.use_runtime(&runtime);
+        certificateValidator.use_position_provider(&position);
+        certificateValidator.use_location_checker(&locationChecker);
         certificateValidator.disable_time_checks(false);
-        certificateValidator.disable_location_checks(true);
+        certificateValidator.disable_location_checks(false);
 
         realVerifier =
             std::make_unique<
                 vanetza::security::StraightVerifyService>(
                     runtime,
-                    *backend);
+                    *backend,
+                    position);
 
         realVerifier->use_certificate_cache(
             &certificateCache);
@@ -304,24 +243,42 @@ struct DenmV3VerifyService::Impl
         realVerifier->use_certificate_validator(
             &certificateValidator);
 
-        // Preserve existing CAM / non-DENM behavior.
-        fallbackVerifier =
-            std::make_unique<
-                vanetza::security::DummyVerifyService>(
-                    vanetza::security::VerificationReport::Success,
-                    vanetza::security::CertificateValidity::valid());
+        // Authenticate the CRL against the Vehicle Root before publishing
+        // the revocation lookup to the application-message validator.
+        if (!vehiclePkiRunDirectory.empty())
+        {
+            if (!hasExpectedRoot)
+            {
+                throw std::runtime_error(
+                    "DENM vehicle trust Root digest was not initialized");
+            }
 
-        // Strict vehicle PKI is active only after successful initialization.
-        vehiclePkiConfigured = !vehiclePkiRunDirectory.empty();
+            revocationLookup = V2xV3CrlLoader::Load(
+                std::filesystem::path(revocationDirectory),
+                "DENM vehicle",
+                expectedRoot,
+                *realVerifier,
+                runtime.now());
+
+            certificateValidator.use_revocation_lookup(
+                revocationLookup.get());
+
+            // Activate this profile only after PKI and CRL initialization.
+            vehiclePkiConfigured = true;
+        }
     }
 };
 
 DenmV3VerifyService::DenmV3VerifyService(
     const vanetza::Runtime& runtime,
-    const std::string& vehiclePkiRunDirectory) :
+    vanetza::PositionProvider& position,
+    const std::string& vehiclePkiRunDirectory,
+    const std::string& revocationDirectory) :
     m_impl(std::make_unique<Impl>(
         runtime,
-        vehiclePkiRunDirectory))
+        position,
+        vehiclePkiRunDirectory,
+        revocationDirectory))
 {
 }
 
@@ -344,8 +301,8 @@ DenmV3VerifyService::verify(
     //
     // Real ETSI Security V3 verification.
     //----------------------------------------------------------------------
-    if (aid == 37)
-{
+    if (aid == 37 && m_impl->vehiclePkiConfigured)
+    {
     struct SignerDiagnosticVisitor
     {
         using result_type = void;
@@ -482,19 +439,40 @@ DenmV3VerifyService::verify(
         return confirm;
     }
 
-    // Compatibility mode: fallback is explicit and only applies
-    // when no vehicle PKI directory was configured.
-    if (aid == 36 && !m_impl->vehiclePkiConfigured)
-    {
-        NS_LOG_UNCOND(
-            "[CAM_V3_VERIFY] aid=36 mode=LEGACY_FALLBACK "
-            "cryptographic=NOT_PERFORMED");
+    // No CAM/DENM profile may be verified without its configured PKI.
+    // Unknown AIDs also fail closed.
+    auto confirm = vanetza::security::VerifyConfirm{
+        vanetza::security::VerificationReport::Configuration_Problem,
+        aid,
+        {},
+        vanetza::security::CertificateValidity::valid(),
+        {}
+    };
 
-        return m_impl->fallbackVerifier->verify(request);
+    PacketContext* ctx = RxBridgeContext::Current();
+    if (ctx)
+    {
+        ctx->verificationPerformed = true;
+        ctx->verificationSucceeded = false;
+        ctx->verificationReport = static_cast<uint32_t>(confirm.report);
+        ctx->verifiedItsAid = static_cast<uint32_t>(aid);
+    }
+    else
+    {
+        NS_LOG_UNCOND("[DENM_V3_VERIFY] configuration failure without RxBridgeContext");
     }
 
-    // Preserve the existing behavior for other non-DENM AIDs.
-    return m_impl->fallbackVerifier->verify(request);
+    const char* rejectionReason =
+        (aid == 36 || aid == 37)
+            ? "vehicle_pki_not_configured"
+            : "unsupported_aid";
+
+    NS_LOG_UNCOND(
+        "[DENM_V3_VERIFY] rejected AID="
+        << aid
+        << " reason="
+        << rejectionReason);
+    return confirm;
 }
 
 } // namespace ns3

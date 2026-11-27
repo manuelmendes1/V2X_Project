@@ -250,3 +250,16 @@ scratch/sumo/**/*.pfx
 
 # VAM: plano principal na raiz e documentos da etapa
 !/scratch/docs/VAM/Etapa/Etapa-11-6-Plano-VAM.md
+
+# ------------------------------------------------------------
+# Approved architecture and development documentation
+# ------------------------------------------------------------
+!/docs/
+!/docs/development/
+!/docs/development/THIRD_PARTY_NOTICES.md
+!/docs/development/CURRENT_STATE.md
+!/docs/superpowers/
+!/docs/superpowers/specs/
+!/docs/superpowers/specs/*.md
+!/docs/superpowers/plans/
+!/docs/superpowers/plans/*.md

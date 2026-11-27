@@ -159,6 +159,23 @@ SpatemRxPipeline::Process(PacketContext& context,
         return false;
     }
 
+    if (!context.verificationPerformed ||
+        !context.verificationSucceeded ||
+        context.verifiedItsAid != 137)
+    {
+        context.MarkFailure();
+        context.reason = "spatem_cryptographic_verification_failed";
+
+        V2XWriteLog(
+            context,
+            V2XLogLevel::ERROR,
+            "SPATEM",
+            "SPATEM_VERIFY_FAIL",
+            "V3 cryptographic verification was not successful for aid=137");
+
+        return false;
+    }
+
     context.MarkSuccess();
 
     V2XWriteLog(
@@ -166,7 +183,7 @@ SpatemRxPipeline::Process(PacketContext& context,
         V2XLogLevel::DEBUG,
         "SPATEM",
         "SPATEM_VERIFY_OK",
-        "aid=137");
+        "aid=137 cryptographic=PASS");
 
     //----------------------------------------------------------------------
     // DECODE

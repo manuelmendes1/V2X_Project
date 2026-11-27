@@ -13,30 +13,33 @@ bool SimulationSync::m_pendingStep = false;
 void SimulationSync::ProcessVehicle(const VehicleState& parsedVs){
     auto& registry = VehicleRegistry::Instance();
 
-    // Garantir existência do veículo
+    // Capture lifecycle state before CreateOrGet materializes a new entry.
+    const bool vehicleAlreadyExists =
+        registry.Exists(parsedVs.identity.vehId);
 
-    if (!registry.Exists(parsedVs.identity.vehId)){
-        VehicleFactory::CreateVehicle(parsedVs.identity.vehId);
-    }
-
-    // Obter (ou criar) o VehicleState
-
-    VehicleState* state = registry.CreateOrGet(SimulationContext::simulationStep, parsedVs.identity.vehId);
+    // Obtain the persistent state before provisioning the runtime.
+    VehicleState* state = registry.CreateOrGet(
+        SimulationContext::simulationStep,
+        parsedVs.identity.vehId);
 
     if (!state){
         return;
     }
 
-    // Atualizar estado proveniente do SUMO
-
+    // Apply the first SUMO observation, including WGS84, before
+    // VehicleBuilder initializes VanetzaRuntime and its position provider.
     VehicleStateUpdater::Apply(*state, parsedVs);
 
-    // Aplicar ao modelo de mobilidade do ns-3
+    // The persistent state now contains the first mobility observation.
+    // VehicleBuilder reuses this same registry entry.
+    if (!vehicleAlreadyExists){
+        VehicleFactory::CreateVehicle(parsedVs.identity.vehId);
+    }
 
+    // Apply the accepted position to the ns-3 mobility model.
     VehicleMobilityUpdater::Apply(*state);
 
-    // Existe pelo menos uma atualização do SUMO pronta
-
+    // At least one SUMO update is now ready.
     NotifyStepReceived();
 }
 
