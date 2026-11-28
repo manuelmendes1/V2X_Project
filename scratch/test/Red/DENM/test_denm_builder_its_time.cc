@@ -40,6 +40,15 @@ int main()
     {
         generated = ns3::DenmBuilder::Build(vehicle, trigger, lifecycleResult);
     });
+
+    auto futureTrigger = trigger;
+    futureTrigger.triggerTimestampUs = 3500000;
+    ns3::DenmGenerationContext futureGenerated;
+    ns3::Simulator::Schedule(ns3::MilliSeconds(3000), [&]()
+    {
+        futureGenerated = ns3::DenmBuilder::Build(
+            vehicle, futureTrigger, lifecycleResult);
+    });
     ns3::Simulator::Run();
 
     const auto epochMs =
@@ -57,7 +66,10 @@ int main()
         generated.denmInput.referenceTimeItsMs == epochMs + 2000 &&
         encoded.success && decoded.success &&
         decoded.message.detectionTimeItsMs == epochMs + 500 &&
-        decoded.message.referenceTimeItsMs == epochMs + 2000;
+        decoded.message.referenceTimeItsMs == epochMs + 2000 &&
+        futureGenerated.packetContext != nullptr &&
+        futureGenerated.packetContext->reason == "denm_detection_after_reference" &&
+        futureGenerated.denmInput.actionId.sequenceNumber == 0;
 
     std::cout << (ok ? "DENM_BUILDER_ITS_TIME=PASS\n"
                       : "DENM_BUILDER_ITS_TIME=FAIL\n");

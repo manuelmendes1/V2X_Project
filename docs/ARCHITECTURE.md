@@ -89,6 +89,7 @@ flowchart LR
 - CPM, VAM and the ns-3/SPATEM/CPM position providers use the same converter.
 - `PacketContext.itsTimestampMs` is the immutable ITS reception instant. Missing or invalid RX time aborts before routing.
 - Freshness is enforced after decode and before replay/delivery with initial project policy: CAM 1000 ms age/1000 ms future skew, DENM 5000/1000 ms, SPATEM 1000/1000 ms and CPM 1000/1000 ms. CAM windows must sum to less than 32768 ms to avoid modular ambiguity.
+- SPATEM UTC references are converted back to ITS for the previous/current/next year and the closest instant is selected; year length and leap seconds are handled explicitly. DENM detection time may not follow its reference time.
 - These thresholds are project policy, not an ETSI conformance claim; performance calibration remains future work.
 
 ## TX Flow

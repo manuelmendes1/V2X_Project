@@ -97,6 +97,36 @@ int main()
                     kSpatemFreshnessPolicy, error),
                 "utc_freshness_stale_rejected");
 
+    vanetza::Clock::time_point newYear{};
+    ok &= ItsStartTimeParser::ParseUtc("2027-01-01T00:00:00", newYear, error);
+    ItsUtcTimeReference previousNonLeapYear{
+        525599, 59500, 0, 2026};
+    ok &= Check(ItsTimeConverter::ValidateUtcFreshness(
+                    previousNonLeapYear,
+                    newYear.time_since_epoch().count() / 1000,
+                    kSpatemFreshnessPolicy, error),
+                "utc_non_leap_year_wrap_accept");
+
+    vanetza::Clock::time_point afterLeap{};
+    ok &= ItsStartTimeParser::ParseUtc("2017-01-01T00:00:01", afterLeap, error);
+    ItsUtcTimeReference leapSecondStart{
+        527039, 60000, 0, 2016};
+    ok &= Check(!ItsTimeConverter::ValidateUtcFreshness(
+                    leapSecondStart,
+                    afterLeap.time_since_epoch().count() / 1000,
+                    kSpatemFreshnessPolicy, error),
+                "utc_leap_second_stale_rejected");
+    ItsUtcTimeReference leapSecondHalf{
+        527039, 60500, 0, 2016};
+    vanetza::Clock::time_point afterLeapBoundary{};
+    ok &= ItsStartTimeParser::ParseUtc(
+        "2017-01-01T00:00:00", afterLeapBoundary, error);
+    ok &= Check(ItsTimeConverter::ValidateUtcFreshness(
+                    leapSecondHalf,
+                    afterLeapBoundary.time_since_epoch().count() / 1000,
+                    kSpatemFreshnessPolicy, error),
+                "utc_leap_second_fresh_accept");
+
     ItsFreshnessPolicy ambiguous{40000, 40000};
     ok &= Check(!ItsTimeConverter::ValidateCamFreshness(
                     1, 2, ambiguous, error),

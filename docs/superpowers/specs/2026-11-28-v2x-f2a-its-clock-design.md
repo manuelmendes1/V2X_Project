@@ -61,6 +61,7 @@ Responsabilidades:
 - Verificar o intervalo TimestampIts `0..2^42-1`.
 - Derivar `generationDeltaTime = timestampItsMs % 65536`.
 - Validar freshness absoluta e modular com janelas explícitas.
+- Resolver referências UTC SPATEM para ITS usando anos candidatos e a conversão inversa exacta, incluindo duração real do ano e segundos extra.
 
 Interface conceptual:
 
@@ -124,6 +125,7 @@ O conversor não conhece ns-3, serviços, certificados ou pipelines. A dependên
 - `DenmBuilder` calcula:
   - `detectionTimeItsMs = itsEpoch + triggerTimestampUs`;
   - `referenceTimeItsMs = itsEpoch + now`.
+- Se a deteção for posterior à referência, a geração falha com `denm_detection_after_reference` e o ActionID não é consumido.
 - Os dois campos deixam de ser artificialmente iguais.
 - A validação de identidade e posição existente é preservada.
 - Falha de tempo invalida o contexto antes do encode.
@@ -143,7 +145,7 @@ O conversor não conhece ns-3, serviços, certificados ou pipelines. A dependên
 - As fixtures de teste passam a fornecer explicitamente o instante ITS; não há bypass de produção.
 - CAM valida `generationDeltaTime` com diferença modular wrap-aware.
 - DENM valida `referenceTimeItsMs`, não `detectionTimeItsMs`, para freshness.
-- SPATEM valida o timestamp absoluto decodificado.
+- SPATEM valida o timestamp absoluto decodificado. `ItsUtcTimeReference` inclui o ano; `ItsStartTimeParser::ConvertToIts` resolve `minuteOfYear/dSecond` com leap seconds. A freshness testa os anos anterior/actual/seguinte e escolhe o instante ITS mais próximo, evitando wrap fixo de 527040 minutos.
 - CPM valida `referenceTimeItsMs`.
 - VAM não recebe operacionalmente nesta fase.
 
@@ -176,6 +178,7 @@ A verificação criptográfica continua antes do decode. A freshness temporal é
 |---|---|
 | `itsStartTime` ausente ou inválido num serviço temporal ativo | Arranque ou geração falha fechada |
 | Elapsed negativo ou soma overflow | Geração falha; timestamp não é publicado |
+| DENM detection posterior a reference | Geração falha com `denm_detection_after_reference` |
 | TimestampIts fora de `0..2^42-1` | Geração/decode falha |
 | Timestamp RX ausente | Freshness falha; mensagem não avança |
 | Mensagem mais antiga que a política | Drop `*_stale` antes de replay |
@@ -196,6 +199,8 @@ As razões são neutras, estáveis e observáveis no `PacketContext` e nos logs.
 - Overflow de `int64_t` e de TimestampIts.
 - Freshness absoluta: dentro, antiga, futura e ausente.
 - Freshness CAM: antes/depois do wrap e rejeição ambígua.
+- Freshness UTC SPATEM: wrap de ano não bissexto, leap second no fim do ano e rejeição stale.
+- Round-trip UTC→ITS→UTC no limite superior do ano 9999.
 
 ### 7.2 Contrato e UPER
 
@@ -219,8 +224,10 @@ As razões são neutras, estáveis e observáveis no `PacketContext` e nos logs.
 4. Overflow, época ausente e elapsed negativo falham sem fallback.
 5. Freshness aceita as fronteiras e rejeita stale/future antes de replay.
 6. O wrap CAM é determinístico e não aceita janelas ambíguas.
-7. A suite All fica verde, sem aumento do número de skips.
-8. `docs/ARCHITECTURE.md` e `docs/development/CURRENT_STATE.md` descrevem o novo contrato temporal.
+7. O wrap UTC SPATEM usa a duração real do ano e normaliza leap seconds.
+8. DENM rejeita deteção posterior à referência.
+9. A suite All fica verde, sem aumento do número de skips.
+10. `docs/ARCHITECTURE.md` e `docs/development/CURRENT_STATE.md` descrevem o novo contrato temporal.
 
 ## 9. Riscos e mitigação
 

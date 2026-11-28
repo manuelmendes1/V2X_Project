@@ -109,6 +109,21 @@ DenmBuilder::Build(
         return context;
     }
 
+    if (detection.millisecondsIts > reference.millisecondsIts)
+    {
+        V2XWriteLog(
+            pkt,
+            V2XLogLevel::ERROR,
+            "DENM",
+            "TRIGGER_TIME_FAIL",
+            "DENM detection time follows its reference time");
+
+        pkt.MarkFailure();
+        pkt.reason = "denm_detection_after_reference";
+        context.denmInput.actionId.sequenceNumber = 0;
+        return context;
+    }
+
     pkt.itsTimestampMs = reference.millisecondsIts;
     context.denmInput.detectionTimeItsMs =
         static_cast<std::uint64_t>(detection.millisecondsIts);

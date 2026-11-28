@@ -64,6 +64,7 @@ int
 main()
 {
     bool allPassed = true;
+    std::string error;
 
     constexpr std::int64_t knownItsStartUs =
         719748005000000LL;
@@ -176,6 +177,17 @@ main()
     allPassed &= CheckReject(
         "2003-12-31T23:59:59",
         "reject_before_its_epoch");
+
+    vanetza::Clock::time_point upperYear{};
+    ItsUtcTimeReference upperUtc{};
+    vanetza::Clock::time_point upperRoundTrip{};
+    allPassed &= Check(
+        ItsStartTimeParser::ParseUtc("9999-06-01T00:00:00", upperYear, error) &&
+        ItsStartTimeParser::ConvertToUtc(upperYear, upperUtc, error) &&
+        upperUtc.year == 9999 &&
+        ItsStartTimeParser::ConvertToIts(upperUtc, upperRoundTrip, error) &&
+        upperRoundTrip == upperYear,
+        "upper_year_utc_its_roundtrip");
 
     std::cout
         << (allPassed

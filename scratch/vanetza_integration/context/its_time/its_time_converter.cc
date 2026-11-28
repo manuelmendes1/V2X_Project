@@ -9,7 +9,6 @@ constexpr std::int64_t kMicrosecondsPerMillisecond = 1000;
 constexpr std::int64_t kMaxTimestampItsMs = 4398046511103LL;
 constexpr std::int64_t kGenerationDeltaModulus = 65536;
 constexpr std::int64_t kCamAmbiguityLimit = 32768;
-constexpr std::int64_t kMinutesPerYear = 527040;
 
 bool Reject(std::string& error, const char* reason)
 {
@@ -157,27 +156,60 @@ bool ItsTimeConverter::ValidateUtcFreshness(
         return false;
     }
 
-    if (message.minuteOfYear >= kMinutesPerYear || message.dSecond > 60999)
+    if (message.minuteOfYear >= 527040 || message.dSecond > 60999)
     {
         return Reject(error, "SPATEM UTC reference is outside its valid range");
     }
 
-    const auto minuteDifference = WrapDifference(
-        static_cast<std::int64_t>(message.minuteOfYear) -
-            static_cast<std::int64_t>(reception.minuteOfYear) +
-            kMinutesPerYear / 2,
-        kMinutesPerYear) - kMinutesPerYear / 2;
+    bool foundCandidate = false;
+    std::int64_t closestMessageMs = -1;
+    std::int64_t closestDistance = std::numeric_limits<std::int64_t>::max();
 
-    const auto differenceMs =
-        minuteDifference * 60000LL +
-        static_cast<std::int64_t>(message.dSecond) -
-        static_cast<std::int64_t>(reception.dSecond);
+    for (std::uint32_t year = reception.year - 1U;
+         year <= reception.year + 1U;
+         ++year)
+    {
+        if (year < 2004 || year > 9999)
+        {
+            continue;
+        }
 
-    if (differenceMs < -static_cast<std::int64_t>(policy.maximumAgeMs))
+        ItsUtcTimeReference candidate = message;
+        candidate.year = static_cast<std::uint16_t>(year);
+        vanetza::Clock::time_point candidateIts{};
+        if (!ItsStartTimeParser::ConvertToIts(candidate, candidateIts, error))
+        {
+            continue;
+        }
+
+        const auto candidateMs = candidateIts.time_since_epoch().count() / 1000;
+        if (!ValidTimestamp(candidateMs))
+        {
+            continue;
+        }
+
+        const auto distance = candidateMs > receptionTimestampItsMs
+            ? candidateMs - receptionTimestampItsMs
+            : receptionTimestampItsMs - candidateMs;
+        if (!foundCandidate || distance < closestDistance)
+        {
+            foundCandidate = true;
+            closestMessageMs = candidateMs;
+            closestDistance = distance;
+        }
+    }
+
+    if (!foundCandidate)
+    {
+        return Reject(error, "SPATEM UTC reference cannot be resolved to ITS");
+    }
+
+    const auto ageMs = receptionTimestampItsMs - closestMessageMs;
+    if (ageMs > static_cast<std::int64_t>(policy.maximumAgeMs))
     {
         return Reject(error, "SPATEM message is stale");
     }
-    if (differenceMs > static_cast<std::int64_t>(policy.maximumFutureSkewMs))
+    if (ageMs < -static_cast<std::int64_t>(policy.maximumFutureSkewMs))
     {
         return Reject(error, "SPATEM message is in the future");
     }

@@ -1376,3 +1376,65 @@ Run the full suite once more on the exact final commit, then present:
 3. Push e PR apenas com autorização separada.
 
 Não eliminar a branch nem fazer push sem decisão explícita.
+
+---
+
+### Task 8: Correcções da revisão temporal
+
+**Files:**
+- Modify: `scratch/vanetza_integration/context/its_time/its_start_time_parser.{h,cc}`
+- Modify: `scratch/vanetza_integration/context/its_time/its_time_converter.cc`
+- Modify: `scratch/vanetza_integration/denm/builder/denm_builder.cc`
+- Modify: `scratch/test/Red/Context/test_its_time_converter.cc`
+- Modify: `scratch/test/Red/DENM/test_denm_builder_its_time.cc`
+- Modify: `docs/superpowers/specs/2026-11-28-v2x-f2a-its-clock-design.md`
+- Modify: `docs/ARCHITECTURE.md`
+- Modify: `docs/superpowers/plans/2026-11-28-v2x-f2a-its-clock.md`
+
+**Interfaces:**
+- Consumes: `ItsUtcTimeReference`, `ItsStartTimeParser`.
+- Produces: `ItsUtcTimeReference::year`, `ItsStartTimeParser::ConvertToIts`, freshness UTC com anos candidatos e `denm_detection_after_reference`.
+
+- [ ] **Step 1: Write failing year-wrap, leap-second and future-DENM tests**
+
+Add converter checks for 2026-12-31 23:59:59.500 versus 2027-01-01 00:00:00.000, 2016-12-31 23:59:60.000 versus 2017-01-01 00:00:01.000, and 23:59:60.500 versus 00:00:00.000. Add a parser round-trip for 9999-06-01. Add a DENM builder case with trigger 3500 ms and generation 3000 ms.
+
+- [ ] **Step 2: Run tests and verify RED**
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Context/test_its_time_converter.py
+PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/DENM/test_denm_builder_its_time.py
+```
+
+Expected: missing `year`/inverse conversion and DENM future detection accepted.
+
+- [ ] **Step 3: Implement exact UTC inversion and DENM ordering**
+
+Add `year` to `ItsUtcTimeReference`, populate it in `ConvertToUtc`, and implement `ConvertToIts` with real year length, leap boundaries, support through year 9999 and overflow checks. In `ValidateUtcFreshness`, resolve previous/current/next year candidates and choose the closest ITS instant. In `DenmBuilder`, reject `detectionTimeItsMs > referenceTimeItsMs` with `denm_detection_after_reference`.
+
+- [ ] **Step 4: Run focused regressions and build**
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Context/test_its_time_converter.py
+PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Context/test_its_start_time_parser.py
+PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/DENM/test_denm_builder_its_time.py
+PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SPATEM/test_spatem_rx_semantic_timing.py
+PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Context/test_its_time_cross_service.py
+ninja -C cmake-cache -j4 ns3.47-v2x_sumo-default
+```
+
+- [ ] **Step 5: Run All and commit after explicit confirmation**
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite all
+git add scratch/vanetza_integration/context/its_time/its_start_time_parser.h \
+        scratch/vanetza_integration/context/its_time/its_start_time_parser.cc \
+        scratch/vanetza_integration/context/its_time/its_time_converter.cc \
+        scratch/vanetza_integration/denm/builder/denm_builder.cc \
+        scratch/test/Red/Context/test_its_time_converter.cc \
+        scratch/test/Red/DENM/test_denm_builder_its_time.cc \
+        docs/superpowers/specs/2026-11-28-v2x-f2a-its-clock-design.md \
+        docs/ARCHITECTURE.md \
+        docs/superpowers/plans/2026-11-28-v2x-f2a-its-clock.md
+git commit -m "fix(v2x): handle UTC year wrap and future DENM detection"
+```
