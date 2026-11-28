@@ -232,6 +232,29 @@ main()
                     ancestorLink / "pki");
             }) && success;
 
+        auto secureDirectoryHandle =
+            ns3::V2xPkiPathValidator::OpenCanonicalDirectory(
+                ancestorRealPki);
+        const bool secureDirectoryBeforeRelease =
+            secureDirectoryHandle.get() >= 0 &&
+            !secureDirectoryHandle.path().empty();
+        const int releasedDirectory =
+            secureDirectoryHandle.release();
+        const bool secureDirectoryAfterRelease =
+            secureDirectoryHandle.get() == -1 &&
+            secureDirectoryHandle.path().empty();
+        if (releasedDirectory >= 0)
+        {
+            ::close(releasedDirectory);
+        }
+        std::cout
+            << "SECURE_DIRECTORY_RELEASE_INVARIANT="
+            << (secureDirectoryBeforeRelease &&
+                secureDirectoryAfterRelease ? "PASS" : "FAIL")
+            << '\n';
+        success = success && secureDirectoryBeforeRelease &&
+            secureDirectoryAfterRelease;
+
         const fs::path rootLink = base / "pki-link";
         fs::create_directory_symlink(root, rootLink);
 

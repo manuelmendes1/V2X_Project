@@ -483,6 +483,7 @@ V2xPkiSecureDirectory::release() noexcept
 {
     const int descriptor = m_descriptor;
     m_descriptor = -1;
+    m_path.clear();
     return descriptor;
 }
 
