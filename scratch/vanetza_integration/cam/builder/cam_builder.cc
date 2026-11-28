@@ -1,11 +1,13 @@
 #include "cam_builder.h"
 
 #include "vanetza_integration/context/simulation_context/simulation_context.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
 #include "vanetza_integration/cam/validation/cam_validator.h"
 #include "vanetza_integration/sumo_adapter/sumo_geodetic_transform.h"
 
 #include "ns3/simulator.h"
 
+#include <limits>
 #include <memory>
 
 namespace ns3 {
@@ -118,9 +120,24 @@ namespace ns3 {
         // conforme EN 302 637-2.
         //-------------------------------------------------------------------------
 
-        const uint64_t nowMs = Simulator::Now().GetMilliSeconds();
+        ItsTimestamp itsTimestamp{};
+        std::string itsTimeError;
+        if (!SimulationContext::itsEpoch.has_value() ||
+            now.GetMicroSeconds() > static_cast<std::uint64_t>(
+                std::numeric_limits<std::int64_t>::max()) ||
+            !ItsTimeConverter::Resolve(
+                *SimulationContext::itsEpoch,
+                static_cast<std::int64_t>(now.GetMicroSeconds()),
+                itsTimestamp,
+                itsTimeError))
+        {
+            pkt.MarkFailure();
+            pkt.reason = "cam_its_time_unavailable";
+            return std::nullopt;
+        }
 
-        ctx.camInput.generationDeltaTime = static_cast<uint16_t>(nowMs % 65536);
+        pkt.itsTimestampMs = itsTimestamp.millisecondsIts;
+        ctx.camInput.generationDeltaTime = itsTimestamp.generationDeltaTime;
 
         //=========================================================================
         // Security Context

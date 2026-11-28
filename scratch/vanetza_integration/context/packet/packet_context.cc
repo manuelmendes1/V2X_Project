@@ -254,6 +254,7 @@ namespace ns3 {
         simulationStep = 0;
         simulationTime = 0.0;
         timestamp = 0;
+        itsTimestampMs = -1;
 
         senderVehId.clear();
         senderNodeId = 0;

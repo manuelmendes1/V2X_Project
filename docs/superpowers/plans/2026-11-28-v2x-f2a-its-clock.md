@@ -716,7 +716,7 @@ int main()
     vehicle.identity.vehId = "veh0";
     vehicle.identity.nodeId = 1;
     vehicle.identity.stationId = 9001;
-    vehicle.mobility.geodeticPosition = Wgs84Position{38.7223, -9.1393};
+    vehicle.mobility.geodeticPosition = ns3::VehicleGeodeticPosition{-9.1393, 38.7223};
     vehicle.mobility.speed = 10.0;
     vehicle.mobility.heading = 90.0;
 
