@@ -4,8 +4,13 @@ from pathlib import Path
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from production_build import require_up_to_date_target
 
 
 def repository_root(start: Path) -> Path:
@@ -45,35 +50,7 @@ class TestVamGenerationScheduler(unittest.TestCase):
             "VAM_PRODUCTION_EXECUTABLE_MISSING",
         )
 
-        configure = subprocess.run(
-            ["cmake", "-S", ".", "-B", "cmake-cache"],
-            cwd=root,
-            text=True,
-            capture_output=True,
-            timeout=120,
-        )
-        self.assertEqual(
-            configure.returncode,
-            0,
-            "VAM_SCHEDULER_CMAKE_CONFIGURE_FAILED\n"
-            f"STDOUT:\n{configure.stdout}\n"
-            f"STDERR:\n{configure.stderr}",
-        )
-
-        production_build = subprocess.run(
-            ["ninja", "-C", "cmake-cache", "-j2", target],
-            cwd=root,
-            text=True,
-            capture_output=True,
-            timeout=240,
-        )
-        self.assertEqual(
-            production_build.returncode,
-            0,
-            "VAM_SCHEDULER_PRODUCTION_BUILD_FAILED\n"
-            f"STDOUT:\n{production_build.stdout}\n"
-            f"STDERR:\n{production_build.stderr}",
-        )
+        require_up_to_date_target(root, target, main_executable)
 
         command_result = subprocess.run(
             ["ninja", "-C", "cmake-cache", "-t", "commands", target],

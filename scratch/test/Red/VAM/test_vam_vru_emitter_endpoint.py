@@ -4,8 +4,13 @@ from pathlib import Path
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from production_build import require_up_to_date_target
 
 
 def repository_root(start: Path) -> Path:
@@ -44,39 +49,7 @@ class TestVamVruEmitterEndpoint(unittest.TestCase):
             "VAM_PRODUCTION_MAIN_SOURCE_MISSING",
         )
 
-        configure = subprocess.run(
-            ["cmake", "-S", ".", "-B", "cmake-cache"],
-            cwd=root,
-            text=True,
-            capture_output=True,
-            timeout=120,
-        )
-        self.assertEqual(
-            configure.returncode,
-            0,
-            "VAM_VRU_ENDPOINT_CMAKE_CONFIGURE_FAILED\n"
-            f"STDOUT:\n{configure.stdout}\n"
-            f"STDERR:\n{configure.stderr}",
-        )
-
-        production_build = subprocess.run(
-            ["ninja", "-C", "cmake-cache", "-j2", target],
-            cwd=root,
-            text=True,
-            capture_output=True,
-            timeout=300,
-        )
-        self.assertEqual(
-            production_build.returncode,
-            0,
-            "VAM_VRU_ENDPOINT_PRODUCTION_BUILD_FAILED\n"
-            f"STDOUT:\n{production_build.stdout[-8000:]}\n"
-            f"STDERR:\n{production_build.stderr[-16000:]}",
-        )
-        self.assertTrue(
-            main_executable.is_file(),
-            "VAM_PRODUCTION_EXECUTABLE_MISSING_AFTER_BUILD",
-        )
+        require_up_to_date_target(root, target, main_executable)
 
         command_result = subprocess.run(
             ["ninja", "-C", "cmake-cache", "-t", "commands", target],
