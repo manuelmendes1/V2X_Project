@@ -30,6 +30,10 @@ SOURCES = [
     "cpm_track_history.cc",
     SCRATCH / "vanetza_integration/cpm/perception/"
     "cpm_synthetic_perception_source.cc",
+    SCRATCH / "vanetza_integration/context/its_time/"
+    "its_time_converter.cc",
+    SCRATCH / "vanetza_integration/context/its_time/"
+    "its_start_time_parser.cc",
 ]
 
 
@@ -63,12 +67,18 @@ def main() -> int:
         read_cmake_cache_value(cache_path, "CMAKE_CXX_COMPILER")
     )
 
+    vanetza_root = Path(
+        read_cmake_cache_value(cache_path, "V2X_VANETZA_ROOT")
+    )
+
     if not compiler.is_file():
         print(f"Compilador configurado nao encontrado: {compiler}")
         return 2
 
     include = GEOLIB / "include"
     lib = GEOLIB / "lib"
+    vanetza_include = vanetza_root / "include"
+    vanetza_lib = vanetza_root / "lib"
 
     required = [TEST, *SOURCES]
     missing = [path for path in required if not path.is_file()]
@@ -80,6 +90,9 @@ def main() -> int:
 
     if not include.is_dir() or not lib.is_dir():
         print(f"GeographicLib prefix incompleto: {GEOLIB}")
+        return 2
+    if not vanetza_include.is_dir() or not vanetza_lib.is_dir():
+        print(f"Vanetza prefix incompleto: {vanetza_root}")
         return 2
 
     with tempfile.TemporaryDirectory(
@@ -97,11 +110,15 @@ def main() -> int:
             "-Werror",
             "-I", str(SCRATCH),
             "-I", str(include),
+            "-I", str(vanetza_include),
             str(TEST),
             str(IMPLEMENTATION),
             *(str(path) for path in SOURCES),
             "-L", str(lib),
             f"-Wl,-rpath,{lib}",
+            "-L", str(vanetza_lib),
+            f"-Wl,-rpath,{vanetza_lib}",
+            "-lvanetza_common",
             f"-Wl,-Map={link_map}",
             "-lGeographicLib",
             "-o", str(binary),

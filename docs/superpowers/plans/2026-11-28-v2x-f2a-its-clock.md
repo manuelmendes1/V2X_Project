@@ -949,6 +949,13 @@ git commit -m "fix(denm): use absolute ITS detection and reference times"
 - Create: `scratch/test/Red/Context/test_its_time_converter_wiring.py`
 - Create: `scratch/test/Red/Context/test_its_time_cross_service.cc`
 - Create: `scratch/test/Red/Context/test_its_time_cross_service.py`
+- Modify: `scratch/test/Green/CPM/test_cpm_synthetic_perception_source.py`
+- Modify: `scratch/test/Green/CPM/test_cpm_temporal_epoch_reference.py`
+- Modify: `scratch/test/Green/CPM/test_cpm_temporal_transform.py`
+- Modify: `scratch/test/Green/CPM/test_cpm_track_history.py`
+- Modify: `scratch/test/Red/CPM/test_cpm_vehicle_perception_source.py`
+- Modify: `scratch/test/Red/SPATEM/test_sumo_spatem_intersection_builder_boundary.py`
+- Modify: `scratch/test/Red/VAM/test_vam_poti_contract.py`
 
 **Interfaces:**
 - Consumes: `ItsTimeConverter`, `SimulationContext::itsEpoch`.
@@ -1000,6 +1007,8 @@ For `Ns3PositionProvider`, resolve from `m_itsStartTime` and `Simulator::Now()` 
 For SPATEM/CPM RSU position providers, require `SimulationContext::itsEpoch`, resolve the current elapsed and throw on failure. Do not change their constructors.
 
 For `SumoTrafficLightTimingMapper::BuildReference`, keep the public string signature but parse once into a local epoch and call `ItsTimeConverter::Resolve`; pass `resolved.millisecondsIts` to `ItsStartTimeParser::ConvertToUtc`.
+
+Update every direct harness that compiles `cpm_temporal_transform.cc`, `vam_poti_temporal_transform.cc` or `sumo_traffic_light_timing_mapper.cc` to compile `its_time_converter.cc` and `its_start_time_parser.cc` and link `libvanetza_common`. Prefer `build_cpp_test` so include/library paths come from CMakeCache.
 
 - [ ] **Step 4: Add the cross-service reference test and run temporal/service tests**
 
@@ -1081,7 +1090,15 @@ git add scratch/vanetza_integration/cpm/perception/cpm_temporal_transform.cc \
         scratch/vanetza_integration/sumo_adapter/sumo_traffic_light_timing_mapper.cc \
         scratch/test/Red/Context/test_its_time_converter_wiring.py \
         scratch/test/Red/Context/test_its_time_cross_service.cc \
-        scratch/test/Red/Context/test_its_time_cross_service.py
+        scratch/test/Red/Context/test_its_time_cross_service.py \
+        scratch/test/Green/CPM/test_cpm_synthetic_perception_source.py \
+        scratch/test/Green/CPM/test_cpm_temporal_epoch_reference.py \
+        scratch/test/Green/CPM/test_cpm_temporal_transform.py \
+        scratch/test/Green/CPM/test_cpm_track_history.py \
+        scratch/test/Red/CPM/test_cpm_vehicle_perception_source.py \
+        scratch/test/Red/SPATEM/test_sumo_spatem_intersection_builder_boundary.py \
+        scratch/test/Red/VAM/test_vam_poti_contract.py \
+        docs/superpowers/plans/2026-11-28-v2x-f2a-its-clock.md
 git commit -m "refactor(v2x): share checked ITS time across services"
 ```
 

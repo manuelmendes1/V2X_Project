@@ -73,6 +73,8 @@ class TestSumoSpatemIntersectionBuilderBoundary(unittest.TestCase):
             "sumo_traffic_light_timing_mapper.cc",
             integration / "context/its_time/"
             "its_start_time_parser.cc",
+            integration / "context/its_time/"
+            "its_time_converter.cc",
         ]
 
         missing = [

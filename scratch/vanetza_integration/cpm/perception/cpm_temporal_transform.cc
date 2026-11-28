@@ -1,11 +1,12 @@
 #include "vanetza_integration/cpm/perception/cpm_temporal_transform.h"
 
-#include <limits>
+#include "vanetza_integration/context/its_time/its_time_converter.h"
+
+#include <chrono>
 
 namespace
 {
 
-constexpr std::int64_t kMicrosecondsPerMillisecond = 1000;
 constexpr std::int64_t kMaxTimestampItsMs = 4398046511103LL;
 constexpr std::int64_t kMinMeasurementDeltaMs = -2048;
 constexpr std::int64_t kMaxMeasurementDeltaMs = 2047;
@@ -31,46 +32,15 @@ CpmTemporalTransform::BuildReferenceTime(
     std::int64_t& outputReferenceTimeItsMs,
     std::string& error)
 {
-    if (itsStartClockUs < 0)
+    const auto epoch = vanetza::Clock::time_point{
+        std::chrono::microseconds(itsStartClockUs)};
+    ItsTimestamp resolved{};
+    if (!ItsTimeConverter::Resolve(epoch, elapsedSimulationUs, resolved, error))
     {
-        return Reject(
-            error,
-            "ITS start clock must be non-negative");
+        return false;
     }
 
-    if (elapsedSimulationUs < 0)
-    {
-        return Reject(
-            error,
-            "Elapsed simulation time must be non-negative");
-    }
-
-    if (itsStartClockUs >
-        std::numeric_limits<std::int64_t>::max() -
-            elapsedSimulationUs)
-    {
-        return Reject(
-            error,
-            "Absolute ITS time overflows int64 microseconds");
-    }
-
-    const std::int64_t absoluteTimeUs =
-        itsStartClockUs + elapsedSimulationUs;
-
-    // TimestampIts uses milliseconds. Sub-millisecond precision is
-    // truncated explicitly rather than rounded implicitly.
-    const std::int64_t referenceTimeMs =
-        absoluteTimeUs / kMicrosecondsPerMillisecond;
-
-    if (!IsValidTimestamp(referenceTimeMs))
-    {
-        return Reject(
-            error,
-            "Reference time is outside the TimestampIts range");
-    }
-
-    outputReferenceTimeItsMs = referenceTimeMs;
-    error.clear();
+    outputReferenceTimeItsMs = resolved.millisecondsIts;
     return true;
 }
 
