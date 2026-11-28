@@ -263,3 +263,11 @@ scratch/sumo/**/*.pfx
 !/docs/superpowers/specs/*.md
 !/docs/superpowers/plans/
 !/docs/superpowers/plans/*.md
+
+# ------------------------------------------------------------
+# Approved CI workflows
+# ------------------------------------------------------------
+!/.github/
+!/.github/workflows/
+!/.github/workflows/problem-resolution.yml
+!/.github/workflows/v2x-ci.yml

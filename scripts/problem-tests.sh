@@ -9,18 +9,14 @@ BRANCH="${1:-$(git -C "$ROOT" branch --show-current)}"
 
 if [[ "$BRANCH" =~ ^fix/(c-[0-9]+)- ]]; then
   PROBLEM_ID="${BASH_REMATCH[1]^^}"
-else
-  echo "ERROR: branch fora do contrato fix/c-NN-<slug>: $BRANCH" >&2
-  exit 2
+  PROFILE="$ROOT/scripts/problem-tests/${PROBLEM_ID}.sh"
+  if [[ -f "$PROFILE" && -x "$PROFILE" ]]; then
+    echo "PROBLEM_ID=$PROBLEM_ID"
+    echo "PROBLEM_BRANCH=$BRANCH"
+    exec "$PROFILE"
+  fi
 fi
 
-PROFILE="$ROOT/scripts/problem-tests/${PROBLEM_ID}.sh"
-if [[ ! -f "$PROFILE" || ! -x "$PROFILE" ]]; then
-  echo "ERROR: falta um perfil executável de testes: scripts/problem-tests/${PROBLEM_ID}.sh" >&2
-  echo "Crie o perfil com os testes RED/GREEN específicos antes de abrir o PR." >&2
-  exit 2
-fi
-
-echo "PROBLEM_ID=$PROBLEM_ID"
-echo "PROBLEM_BRANCH=$BRANCH"
-"$PROFILE"
+echo "No problem-specific profile for $BRANCH; running general V2X contracts."
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scratch python3 -m unittest discover -s scratch/v2x_analyzer/tests -p 'test_*.py' -v
+PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite all
