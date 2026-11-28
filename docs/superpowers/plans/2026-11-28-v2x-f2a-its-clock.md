@@ -101,9 +101,9 @@ int main()
     std::string error;
 
     ok &= Check(ItsTimeConverter::Resolve(EpochMs(12345), 6789, timestamp, error) &&
-                timestamp.microsecondsIts == 12345678 &&
-                timestamp.millisecondsIts == 12345 &&
-                timestamp.generationDeltaTime == 12345,
+                timestamp.microsecondsIts == 12351789 &&
+                timestamp.millisecondsIts == 12351 &&
+                timestamp.generationDeltaTime == 12351,
                 "offset_epoch_and_floor_milliseconds");
 
     ok &= Check(ItsTimeConverter::Resolve(EpochMs(65535), 2000, timestamp, error) &&
@@ -150,7 +150,7 @@ int main()
 
     ItsUtcTimeReference utc{};
     const vanetza::Clock::time_point utcEpoch =
-        vanetza::Clock::at("2007-01-01T00:00:00");
+        vanetza::Clock::at("2007-01-01 00:00:00");
     ok &= ItsStartTimeParser::ConvertToUtc(utcEpoch, utc, error);
     ok &= Check(ItsTimeConverter::ValidateUtcFreshness(
                     utc, utcEpoch.time_since_epoch().count() / 1000,
@@ -194,7 +194,7 @@ from cpp_harness import build_cpp_test
 
 class TestItsTimeConverter(unittest.TestCase):
     def test_converter_contract(self):
-        root = Path(__file__).resolve().parents[3]
+        root = Path(__file__).resolve().parents[4]
         integration = root / "scratch/vanetza_integration"
         with tempfile.TemporaryDirectory(prefix="its-time-converter-") as directory:
             binary = Path(directory) / "test_its_time_converter"
@@ -730,7 +730,11 @@ int main()
     const auto expectedMs =
         SimulationContext::itsEpoch->time_since_epoch().count() / 1000 + 1234;
     const auto encoded = VanetzaCamCodec::Encode(generated.camInput);
-    const auto decoded = VanetzaCamCodec::Decode(encoded.bytes);
+    VanetzaCamDecodeResult decoded{};
+    if (encoded.success)
+    {
+        decoded = VanetzaCamCodec::Decode(encoded.bytes, 0);
+    }
     const bool ok = generated.packetContext &&
         generated.packetContext->itsTimestampMs == expectedMs &&
         generated.camInput.generationDeltaTime == expectedMs % 65536 &&
