@@ -9,6 +9,7 @@
 #include <vector>
 
 #include <fcntl.h>
+#include <linux/fs.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -104,9 +105,70 @@ public:
         return m_descriptor;
     }
 
+    int release() noexcept
+    {
+        const int descriptor = m_descriptor;
+        m_descriptor = -1;
+        return descriptor;
+    }
+
 private:
     int m_descriptor;
 };
+
+std::string SystemError(const char* operation);
+
+FileDescriptor
+OpenCanonicalDirectory(const fs::path& directory)
+{
+    struct stat expected{};
+    if (::stat(directory.c_str(), &expected) != 0 ||
+        !S_ISDIR(expected.st_mode))
+    {
+        throw std::runtime_error(
+            "PKI directory changed before secure open: " +
+            SystemError("stat"));
+    }
+
+    FileDescriptor current{
+        ::open("/", O_RDONLY | O_CLOEXEC | O_DIRECTORY)};
+
+    if (current.get() < 0)
+    {
+        throw std::runtime_error(
+            "Cannot open filesystem root for PKI traversal: " +
+            SystemError("open"));
+    }
+
+    for (const auto& component : directory.relative_path())
+    {
+        FileDescriptor next{
+            ::openat(
+                current.get(),
+                component.c_str(),
+                O_RDONLY | O_CLOEXEC | O_DIRECTORY | O_NOFOLLOW)};
+
+        if (next.get() < 0)
+        {
+            throw std::runtime_error(
+                "Cannot securely traverse PKI directory: " +
+                SystemError("openat"));
+        }
+
+        current = std::move(next);
+    }
+
+    struct stat opened{};
+    if (::fstat(current.get(), &opened) != 0 ||
+        opened.st_dev != expected.st_dev ||
+        opened.st_ino != expected.st_ino)
+    {
+        throw std::runtime_error(
+            "PKI directory identity changed during secure open");
+    }
+
+    return current;
+}
 
 std::string
 SystemError(const char* operation)
@@ -384,16 +446,7 @@ V2xPkiPathValidator::RequireSecureFile(
     }
 
     FileDescriptor directoryFd{
-        ::open(
-            canonicalDirectory.c_str(),
-            O_RDONLY | O_CLOEXEC | O_DIRECTORY | O_NOFOLLOW)};
-
-    if (directoryFd.get() < 0)
-    {
-        throw std::runtime_error(
-            OwnerName(owner) + " cannot securely open PKI directory: " +
-            SystemError("open"));
-    }
+        OpenCanonicalDirectory(canonicalDirectory)};
 
     for (auto component = relativeFile.begin();
          component != relativeFile.end();
@@ -479,29 +532,41 @@ V2xPkiPathValidator::RequireSecureFile(
             " changed while it was being read");
     }
 
-    const int snapshotFd =
-        ::memfd_create("v2x-pki-secure-file", MFD_CLOEXEC);
+    FileDescriptor snapshotOwner{
+        ::memfd_create(
+            "v2x-pki-secure-file",
+            MFD_CLOEXEC | MFD_ALLOW_SEALING)};
 
-    if (snapshotFd < 0)
+    if (snapshotOwner.get() < 0)
     {
         throw std::runtime_error(
             OwnerName(owner) + " cannot create secure PKI snapshot: " +
             SystemError("memfd_create"));
     }
 
-    try
+    WriteFileDescriptor(snapshotOwner.get(), bytes);
+
+    if (::fchmod(snapshotOwner.get(), 0600) != 0)
     {
-        WriteFileDescriptor(snapshotFd, bytes);
-    }
-    catch (...)
-    {
-        ::close(snapshotFd);
-        throw;
+        throw std::runtime_error(
+            OwnerName(owner) + " cannot restrict secure PKI snapshot: " +
+            SystemError("fchmod"));
     }
 
+    const int seals =
+        F_SEAL_WRITE | F_SEAL_GROW | F_SEAL_SHRINK | F_SEAL_SEAL;
+    if (::fcntl(snapshotOwner.get(), F_ADD_SEALS, seals) != 0)
+    {
+        throw std::runtime_error(
+            OwnerName(owner) + " cannot seal secure PKI snapshot: " +
+            SystemError("fcntl"));
+    }
+
+    std::string snapshotPath =
+        "/proc/self/fd/" + std::to_string(snapshotOwner.get());
     return V2xPkiSecureFile(
-        snapshotFd,
-        "/proc/self/fd/" + std::to_string(snapshotFd));
+        snapshotOwner.release(),
+        std::move(snapshotPath));
 }
 
 } // namespace ns3

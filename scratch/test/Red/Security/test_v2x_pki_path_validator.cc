@@ -1,13 +1,17 @@
 #include "v2x_pki_path_validator.h"
 
+#include <cerrno>
 #include <chrono>
 #include <filesystem>
+#include <fcntl.h>
 #include <fstream>
 #include <functional>
 #include <iostream>
 #include <iterator>
 #include <string>
 #include <system_error>
+#include <sys/stat.h>
+#include <unistd.h>
 
 namespace
 {
@@ -156,17 +160,50 @@ main()
         const bool secureSnapshotBefore =
             readSecureFile() == "SNAPSHOT-CERTIFICATE";
 
-        WriteFile(snapshotFile, "REPLACED-CERTIFICATE");
+        const fs::path replacementFile =
+            trustStore / "snapshot-replacement.cert";
+        WriteFile(replacementFile, "REPLACED-CERTIFICATE");
+        fs::rename(replacementFile, snapshotFile);
 
         const bool secureSnapshotAfter =
             readSecureFile() == "SNAPSHOT-CERTIFICATE";
+
+        struct stat snapshotStat{};
+        const bool secureSnapshotMode =
+            ::stat(secureFile.path().c_str(), &snapshotStat) == 0 &&
+            (snapshotStat.st_mode & 0777) == 0600;
+
+        bool secureSnapshotSealed = false;
+        const int writableSnapshot =
+            ::open(secureFile.path().c_str(), O_RDWR | O_CLOEXEC);
+        if (writableSnapshot >= 0)
+        {
+            const char mutation = 'X';
+            const ssize_t written =
+                ::write(writableSnapshot, &mutation, sizeof(mutation));
+            secureSnapshotSealed = written < 0 && errno == EPERM;
+            ::close(writableSnapshot);
+        }
+        else
+        {
+            secureSnapshotSealed = errno == EPERM;
+        }
 
         std::cout
             << "SECURE_FILE_SNAPSHOT="
             << (secureSnapshotBefore && secureSnapshotAfter ? "PASS" : "FAIL")
             << '\n';
+        std::cout
+            << "SECURE_FILE_MODE="
+            << (secureSnapshotMode ? "PASS" : "FAIL")
+            << '\n';
+        std::cout
+            << "SECURE_FILE_SEALED="
+            << (secureSnapshotSealed ? "PASS" : "FAIL")
+            << '\n';
 
-        success = success && secureSnapshotBefore && secureSnapshotAfter;
+        success = success && secureSnapshotBefore && secureSnapshotAfter &&
+            secureSnapshotMode && secureSnapshotSealed;
 
         fs::create_directory_symlink(ancestorReal, ancestorLink);
 
@@ -186,6 +223,15 @@ main()
             [&]() {
                 ns3::V2xPkiPathValidator::RequireDirectory(
                     rootLink,
+                    "TEST");
+            }) && success;
+
+        success = ExpectRejected(
+            "SECURE_ROOT_SYMLINK_REJECTED",
+            [&]() {
+                ns3::V2xPkiPathValidator::RequireSecureFile(
+                    rootLink,
+                    "trust-store/snapshot.cert",
                     "TEST");
             }) && success;
 
@@ -209,6 +255,15 @@ main()
             "PARENT_SYMLINK_REJECTED",
             [&]() {
                 ns3::V2xPkiPathValidator::RequireFile(
+                    root,
+                    "linked-chain/external.cert",
+                    "TEST");
+            }) && success;
+
+        success = ExpectRejected(
+            "SECURE_PARENT_SYMLINK_REJECTED",
+            [&]() {
+                ns3::V2xPkiPathValidator::RequireSecureFile(
                     root,
                     "linked-chain/external.cert",
                     "TEST");
@@ -241,6 +296,70 @@ main()
                     "trust-store/oversized.cert",
                     "TEST");
             }) && success;
+
+        auto expectSecureRejected =
+            [&](const char* label, const fs::path& relative) {
+                return ExpectRejected(
+                    label,
+                    [&]() {
+                        ns3::V2xPkiPathValidator::RequireSecureFile(
+                            root,
+                            relative,
+                            "TEST");
+                    });
+            };
+
+        const fs::path secureLink =
+            trustStore / "secure-link.cert";
+        fs::create_symlink(snapshotFile, secureLink);
+        success = expectSecureRejected(
+            "SECURE_FILE_SYMLINK_REJECTED",
+            "trust-store/secure-link.cert") && success;
+
+        success = expectSecureRejected(
+            "SECURE_EMPTY_FILE_REJECTED",
+            "trust-store/empty.cert") && success;
+
+        success = expectSecureRejected(
+            "SECURE_OVERSIZED_FILE_REJECTED",
+            "trust-store/oversized.cert") && success;
+
+        const fs::path secureDirectory =
+            trustStore / "secure-directory.cert";
+        fs::create_directory(secureDirectory);
+        success = expectSecureRejected(
+            "SECURE_NON_REGULAR_FILE_REJECTED",
+            "trust-store/secure-directory.cert") && success;
+
+        const fs::path secureFifo =
+            trustStore / "secure-fifo.cert";
+        if (::mkfifo(secureFifo.c_str(), 0600) != 0)
+        {
+            throw std::runtime_error("Cannot create secure FIFO fixture");
+        }
+        success = expectSecureRejected(
+            "SECURE_FIFO_REJECTED",
+            "trust-store/secure-fifo.cert") && success;
+
+        const fs::path exactLimitFile =
+            trustStore / "exact-limit.cert";
+        WriteFile(
+            exactLimitFile,
+            std::string(1024U * 1024U, 'Y'));
+        const auto exactLimitSecure =
+            ns3::V2xPkiPathValidator::RequireSecureFile(
+                root,
+                "trust-store/exact-limit.cert",
+                "TEST");
+        struct stat exactLimitStat{};
+        const bool exactLimitAccepted =
+            ::stat(exactLimitSecure.path().c_str(), &exactLimitStat) == 0 &&
+            exactLimitStat.st_size == 1024U * 1024U;
+        std::cout
+            << "SECURE_EXACT_LIMIT_ACCEPTED="
+            << (exactLimitAccepted ? "PASS" : "FAIL")
+            << '\n';
+        success = success && exactLimitAccepted;
 
         const fs::path unreadableFile =
             trustStore / "unreadable.cert";

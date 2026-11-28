@@ -28,7 +28,8 @@ namespace ns3
  *
  * Supported policy: a Root-signed HashedId8 CRL that revokes the domain AA.
  * Leaf AT ticket revocation and linkage-value CRLs are outside the current
- * Vanetza certificate-policy scope and are rejected rather than inferred.
+ * Vanetza certificate-policy scope; their semantics are not interpreted or
+ * enforced by this loader.
  */
 class V2xV3CrlLoader final
 {
