@@ -61,23 +61,23 @@ struct CpmV3VerifyService::Impl
 
         const auto directory = V2xPkiPathValidator::RequireDirectory(
             std::filesystem::path(pkiDirectory), "CPM");
-        const auto rootPath =
-            V2xPkiPathValidator::RequireFile(
+        const auto rootFile =
+            V2xPkiPathValidator::RequireSecureFile(
                 directory,
                 "cpm-root.cert",
                 "CPM", "certificate");
-        const auto aaPath =
-            V2xPkiPathValidator::RequireFile(
+        const auto aaFile =
+            V2xPkiPathValidator::RequireSecureFile(
                 directory,
                 "cpm-aa.cert",
                 "CPM", "certificate");
 
         const auto root =
             vanetza::security::v3::load_certificate_from_file(
-                rootPath.string());
+                rootFile.path());
         const auto aa =
             vanetza::security::v3::load_certificate_from_file(
-                aaPath.string());
+                aaFile.path());
 
         if (!issuerLookup.insert(aa) ||
             !issuerLookup.insert(root))

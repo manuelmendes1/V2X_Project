@@ -1,7 +1,17 @@
 #include "v2x_pki_path_validator.h"
 
+#include <cerrno>
+#include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <system_error>
+#include <utility>
+#include <vector>
+
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 namespace ns3
 {
@@ -10,6 +20,8 @@ namespace
 {
 
 namespace fs = std::filesystem;
+
+constexpr std::uintmax_t kMaximumPkiFileBytes = 1024U * 1024U;
 
 std::string
 OwnerName(const std::string& owner)
@@ -46,6 +58,116 @@ ThrowInvalidFile(
     throw std::runtime_error(
         OwnerName(owner) + " PKI " + artifact +
         " must be a regular non-symlink file: " + path.string());
+}
+
+class FileDescriptor final
+{
+public:
+    explicit FileDescriptor(int descriptor = -1) noexcept :
+        m_descriptor(descriptor)
+    {
+    }
+
+    ~FileDescriptor()
+    {
+        if (m_descriptor >= 0)
+        {
+            ::close(m_descriptor);
+        }
+    }
+
+    FileDescriptor(const FileDescriptor&) = delete;
+    FileDescriptor& operator=(const FileDescriptor&) = delete;
+
+    FileDescriptor(FileDescriptor&& other) noexcept :
+        m_descriptor(other.m_descriptor)
+    {
+        other.m_descriptor = -1;
+    }
+
+    FileDescriptor& operator=(FileDescriptor&& other) noexcept
+    {
+        if (this != &other)
+        {
+            if (m_descriptor >= 0)
+            {
+                ::close(m_descriptor);
+            }
+            m_descriptor = other.m_descriptor;
+            other.m_descriptor = -1;
+        }
+        return *this;
+    }
+
+    int get() const noexcept
+    {
+        return m_descriptor;
+    }
+
+private:
+    int m_descriptor;
+};
+
+std::string
+SystemError(const char* operation)
+{
+    return std::string(operation) + ": " + std::strerror(errno);
+}
+
+std::vector<std::uint8_t>
+ReadFileDescriptor(int descriptor, std::size_t size)
+{
+    std::vector<std::uint8_t> bytes(size);
+    std::size_t offset = 0;
+
+    while (offset < bytes.size())
+    {
+        const ssize_t count =
+            ::read(descriptor, bytes.data() + offset, bytes.size() - offset);
+
+        if (count < 0 && errno == EINTR)
+        {
+            continue;
+        }
+
+        if (count <= 0)
+        {
+            throw std::runtime_error("PKI file changed or ended while reading");
+        }
+
+        offset += static_cast<std::size_t>(count);
+    }
+
+    return bytes;
+}
+
+void
+WriteFileDescriptor(int descriptor, const std::vector<std::uint8_t>& bytes)
+{
+    std::size_t offset = 0;
+
+    while (offset < bytes.size())
+    {
+        const ssize_t count =
+            ::write(descriptor, bytes.data() + offset, bytes.size() - offset);
+
+        if (count < 0 && errno == EINTR)
+        {
+            continue;
+        }
+
+        if (count <= 0)
+        {
+            throw std::runtime_error("Cannot create secure PKI snapshot");
+        }
+
+        offset += static_cast<std::size_t>(count);
+    }
+
+    if (::lseek(descriptor, 0, SEEK_SET) < 0)
+    {
+        throw std::runtime_error(SystemError("Cannot rewind secure PKI snapshot"));
+    }
 }
 
 } // namespace
@@ -175,6 +297,13 @@ V2xPkiPathValidator::RequireFile(
             " is empty or unreadable: " + current.string());
     }
 
+    if (size > kMaximumPkiFileBytes)
+    {
+        throw std::runtime_error(
+            OwnerName(owner) + " PKI " + artifact +
+            " exceeds the 1 MiB size limit: " + current.string());
+    }
+
     std::ifstream input(current, std::ios::binary);
     char firstByte{};
 
@@ -186,6 +315,193 @@ V2xPkiPathValidator::RequireFile(
     }
 
     return current;
+}
+
+V2xPkiSecureFile::V2xPkiSecureFile(
+    int descriptor,
+    std::string path) :
+    m_descriptor(descriptor),
+    m_path(std::move(path))
+{
+}
+
+V2xPkiSecureFile::~V2xPkiSecureFile()
+{
+    if (m_descriptor >= 0)
+    {
+        ::close(m_descriptor);
+    }
+}
+
+V2xPkiSecureFile::V2xPkiSecureFile(
+    V2xPkiSecureFile&& other) noexcept :
+    m_descriptor(other.m_descriptor),
+    m_path(std::move(other.m_path))
+{
+    other.m_descriptor = -1;
+}
+
+V2xPkiSecureFile&
+V2xPkiSecureFile::operator=(V2xPkiSecureFile&& other) noexcept
+{
+    if (this != &other)
+    {
+        if (m_descriptor >= 0)
+        {
+            ::close(m_descriptor);
+        }
+        m_descriptor = other.m_descriptor;
+        m_path = std::move(other.m_path);
+        other.m_descriptor = -1;
+    }
+    return *this;
+}
+
+const std::string&
+V2xPkiSecureFile::path() const noexcept
+{
+    return m_path;
+}
+
+V2xPkiSecureFile
+V2xPkiPathValidator::RequireSecureFile(
+    const fs::path& directory,
+    const fs::path& relativeFile,
+    const std::string& owner,
+    const std::string& artifact)
+{
+    const fs::path canonicalDirectory =
+        RequireDirectory(directory, owner);
+
+    if (relativeFile.empty() ||
+        relativeFile.is_absolute() ||
+        relativeFile.has_root_name() ||
+        relativeFile.has_root_directory())
+    {
+        throw std::runtime_error(
+            OwnerName(owner) +
+            " PKI file path must be relative to its configured directory");
+    }
+
+    FileDescriptor directoryFd{
+        ::open(
+            canonicalDirectory.c_str(),
+            O_RDONLY | O_CLOEXEC | O_DIRECTORY | O_NOFOLLOW)};
+
+    if (directoryFd.get() < 0)
+    {
+        throw std::runtime_error(
+            OwnerName(owner) + " cannot securely open PKI directory: " +
+            SystemError("open"));
+    }
+
+    for (auto component = relativeFile.begin();
+         component != relativeFile.end();
+         ++component)
+    {
+        if (*component == "." || *component == "..")
+        {
+            throw std::runtime_error(
+                OwnerName(owner) +
+                " PKI file path contains an invalid relative component");
+        }
+
+        const bool finalComponent =
+            std::next(component) == relativeFile.end();
+
+        const int flags =
+            O_RDONLY | O_CLOEXEC | O_NOFOLLOW |
+            (finalComponent ? O_NONBLOCK : O_DIRECTORY);
+
+        FileDescriptor next{
+            ::openat(directoryFd.get(), component->c_str(), flags)};
+
+        if (next.get() < 0)
+        {
+            throw std::runtime_error(
+                OwnerName(owner) + " cannot securely open PKI " +
+                artifact + ": " + SystemError("openat"));
+        }
+
+        directoryFd = std::move(next);
+    }
+
+    struct stat before{};
+    if (::fstat(directoryFd.get(), &before) != 0 ||
+        !S_ISREG(before.st_mode))
+    {
+        throw std::runtime_error(
+            OwnerName(owner) + " PKI " + artifact +
+            " must be a regular non-symlink file");
+    }
+
+    if (before.st_size <= 0)
+    {
+        throw std::runtime_error(
+            OwnerName(owner) + " PKI " + artifact + " is empty");
+    }
+
+    if (static_cast<std::uintmax_t>(before.st_size) >
+        kMaximumPkiFileBytes)
+    {
+        throw std::runtime_error(
+            OwnerName(owner) + " PKI " + artifact +
+            " exceeds the 1 MiB size limit");
+    }
+
+    const auto bytes =
+        ReadFileDescriptor(
+            directoryFd.get(),
+            static_cast<std::size_t>(before.st_size));
+
+    std::uint8_t trailingByte{};
+    ssize_t trailingCount = -1;
+    do
+    {
+        trailingCount =
+            ::read(directoryFd.get(), &trailingByte, sizeof(trailingByte));
+    }
+    while (trailingCount < 0 && errno == EINTR);
+
+    struct stat after{};
+    if (trailingCount != 0 ||
+        ::fstat(directoryFd.get(), &after) != 0 ||
+        before.st_dev != after.st_dev ||
+        before.st_ino != after.st_ino ||
+        before.st_size != after.st_size ||
+        before.st_mtim.tv_sec != after.st_mtim.tv_sec ||
+        before.st_mtim.tv_nsec != after.st_mtim.tv_nsec ||
+        before.st_ctim.tv_sec != after.st_ctim.tv_sec ||
+        before.st_ctim.tv_nsec != after.st_ctim.tv_nsec)
+    {
+        throw std::runtime_error(
+            OwnerName(owner) + " PKI " + artifact +
+            " changed while it was being read");
+    }
+
+    const int snapshotFd =
+        ::memfd_create("v2x-pki-secure-file", MFD_CLOEXEC);
+
+    if (snapshotFd < 0)
+    {
+        throw std::runtime_error(
+            OwnerName(owner) + " cannot create secure PKI snapshot: " +
+            SystemError("memfd_create"));
+    }
+
+    try
+    {
+        WriteFileDescriptor(snapshotFd, bytes);
+    }
+    catch (...)
+    {
+        ::close(snapshotFd);
+        throw;
+    }
+
+    return V2xPkiSecureFile(
+        snapshotFd,
+        "/proc/self/fd/" + std::to_string(snapshotFd));
 }
 
 } // namespace ns3

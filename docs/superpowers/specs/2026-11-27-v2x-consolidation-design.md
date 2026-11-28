@@ -1,6 +1,6 @@
 # Proposta de especificação — consolidação do V2X e fronteira MQTT
 
-Estado: proposta para revisão, não aprovada e não implementada. Data: 27 de novembro de 2026.
+Estado: proposta aprovada em 27 de novembro de 2026. A Fase 0 foi consolidada no commit local `b9765d0445d5def701a65c05cabffae99097ab1b`; o corpo abaixo preserva a baseline de design aprovada. Data: 27 de novembro de 2026.
 
 ## 1. Objetivo
 
@@ -296,4 +296,4 @@ O utilizador deve aprovar ou ajustar:
 4. Ordem do roadmap e primeiro pacote de trabalho da Fase 0.
 5. Autorização para elaborar o plano detalhado de implementação com TDD e revisões independentes.
 
-Sem essa aprovação, o trabalho termina nesta auditoria e proposta; nenhuma fonte, commit, branch ou configuração remota será alterada.
+A aprovação foi registada e a Fase 0 produziu o commit local `b9765d0445d5def701a65c05cabffae99097ab1b` na branch `integration/v2x-consolidation-phase0`. Nenhum push ou alteração remota foi efetuado. As fases seguintes continuam sujeitas aos gates do roadmap e à confirmação de cada integração local.

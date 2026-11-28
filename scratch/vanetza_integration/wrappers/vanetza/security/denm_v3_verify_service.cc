@@ -137,35 +137,35 @@ struct DenmV3VerifyService::Impl
             const auto directory =
                 V2xPkiPathValidator::RequireDirectory(std::filesystem::path(vehiclePkiRunDirectory), "DENM vehicle");
 
-            const auto trustedRootPath =
-                V2xPkiPathValidator::RequireFile(
+            const auto trustedRootFile =
+                V2xPkiPathValidator::RequireSecureFile(
                     directory,
                     "trust-store/trusted-root.cert",
                     "DENM vehicle", "certificate");
 
-            const auto aaPath =
-                V2xPkiPathValidator::RequireFile(
+            const auto aaFile =
+                V2xPkiPathValidator::RequireSecureFile(
                     directory,
                     "certificate-chain/aa.cert",
                     "DENM vehicle", "certificate");
 
-            const auto chainRootPath =
-                V2xPkiPathValidator::RequireFile(
+            const auto chainRootFile =
+                V2xPkiPathValidator::RequireSecureFile(
                     directory,
                     "certificate-chain/root.cert",
                     "DENM vehicle", "certificate");
 
             const auto trustedRoot =
                 vanetza::security::v3::load_certificate_from_file(
-                    trustedRootPath.string());
+                    trustedRootFile.path());
 
             const auto aa =
                 vanetza::security::v3::load_certificate_from_file(
-                    aaPath.string());
+                    aaFile.path());
 
             const auto chainRoot =
                 vanetza::security::v3::load_certificate_from_file(
-                    chainRootPath.string());
+                    chainRootFile.path());
 
             // The trust-store anchor and the issuer-chain Root must be
             // exactly the same OER-encoded ETSI certificate.

@@ -78,35 +78,35 @@ SameCertificateEncoding(
         const auto directory =
             V2xPkiPathValidator::RequireDirectory(std::filesystem::path(vehiclePkiRunDirectory), "Vehicle V3");
 
-        const auto trustedRootPath =
-            V2xPkiPathValidator::RequireFile(
+        const auto trustedRootFile =
+            V2xPkiPathValidator::RequireSecureFile(
                     directory,
                     "trust-store/trusted-root.cert",
                     "Vehicle V3", "certificate");
 
-        const auto aaPath =
-            V2xPkiPathValidator::RequireFile(
+        const auto aaFile =
+            V2xPkiPathValidator::RequireSecureFile(
                     directory,
                     "certificate-chain/aa.cert",
                     "Vehicle V3", "certificate");
 
-        const auto chainRootPath =
-            V2xPkiPathValidator::RequireFile(
+        const auto chainRootFile =
+            V2xPkiPathValidator::RequireSecureFile(
                     directory,
                     "certificate-chain/root.cert",
                     "Vehicle V3", "certificate");
 
         const auto trustedRoot =
             vanetza::security::v3::load_certificate_from_file(
-                trustedRootPath.string());
+                trustedRootFile.path());
 
         const auto aa =
             vanetza::security::v3::load_certificate_from_file(
-                aaPath.string());
+                aaFile.path());
 
         const auto chainRoot =
             vanetza::security::v3::load_certificate_from_file(
-                chainRootPath.string());
+                chainRootFile.path());
 
         // Only the configured Root is a trust anchor. The Root in the
         // issuer chain must be exactly the same OER certificate.

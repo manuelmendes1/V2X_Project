@@ -5,6 +5,7 @@
 #include <fstream>
 #include <functional>
 #include <iostream>
+#include <iterator>
 #include <string>
 #include <system_error>
 
@@ -135,6 +136,38 @@ main()
 
         success = success && nestedFileValid;
 
+        const fs::path snapshotFile =
+            trustStore / "snapshot.cert";
+        WriteFile(snapshotFile, "SNAPSHOT-CERTIFICATE");
+
+        const auto secureFile =
+            ns3::V2xPkiPathValidator::RequireSecureFile(
+                root,
+                "trust-store/snapshot.cert",
+                "TEST");
+
+        auto readSecureFile = [&]() {
+            std::ifstream input(secureFile.path());
+            return std::string(
+                std::istreambuf_iterator<char>(input),
+                std::istreambuf_iterator<char>());
+        };
+
+        const bool secureSnapshotBefore =
+            readSecureFile() == "SNAPSHOT-CERTIFICATE";
+
+        WriteFile(snapshotFile, "REPLACED-CERTIFICATE");
+
+        const bool secureSnapshotAfter =
+            readSecureFile() == "SNAPSHOT-CERTIFICATE";
+
+        std::cout
+            << "SECURE_FILE_SNAPSHOT="
+            << (secureSnapshotBefore && secureSnapshotAfter ? "PASS" : "FAIL")
+            << '\n';
+
+        success = success && secureSnapshotBefore && secureSnapshotAfter;
+
         fs::create_directory_symlink(ancestorReal, ancestorLink);
 
         success = ExpectRejected(
@@ -191,6 +224,21 @@ main()
                 ns3::V2xPkiPathValidator::RequireFile(
                     root,
                     "trust-store/empty.cert",
+                    "TEST");
+            }) && success;
+
+        const fs::path oversizedFile =
+            trustStore / "oversized.cert";
+        WriteFile(
+            oversizedFile,
+            std::string(1024U * 1024U + 1U, 'X'));
+
+        success = ExpectRejected(
+            "OVERSIZED_FILE_REJECTED",
+            [&]() {
+                ns3::V2xPkiPathValidator::RequireFile(
+                    root,
+                    "trust-store/oversized.cert",
                     "TEST");
             }) && success;
 

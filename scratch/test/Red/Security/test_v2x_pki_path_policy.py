@@ -59,7 +59,7 @@ class TestV2xPkiPathPolicy(unittest.TestCase):
         for name, source in self.sources.items():
             with self.subTest(service=name):
                 self.assertIn(
-                    "V2xPkiPathValidator::RequireFile(",
+                    "V2xPkiPathValidator::RequireSecureFile(",
                     source,
                     f"{name}: ficheiros PKI não usam o validador partilhado",
                 )

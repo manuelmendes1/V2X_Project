@@ -25,6 +25,10 @@ namespace ns3
  * The directory contains crl.oer, the complete signed V3 envelope.
  * The returned lookup is independent of the active certificate validator.
  * The caller publishes it only after Load() returns successfully.
+ *
+ * Supported policy: a Root-signed HashedId8 CRL that revokes the domain AA.
+ * Leaf AT ticket revocation and linkage-value CRLs are outside the current
+ * Vanetza certificate-policy scope and are rejected rather than inferred.
  */
 class V2xV3CrlLoader final
 {

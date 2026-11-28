@@ -73,10 +73,10 @@ flowchart LR
 
 - **Simulation entry point:** `scratch/v2x/v2x_sumo.cc` coordinates the SUMO-based scenario and ns-3 simulation.
 - **Vanetza integration:** `scratch/vanetza_integration/` contains CAM, DENM, CPM, SPATEM, VAM, and VRU handling, plus runtime, security, context, reception, and SUMO adapters.
-- **Message processing:** generated ETSI facilities are encoded, signed, sent through BTP and GeoNetworking, received, verified, decoded, and replayed.
+- **Message processing:** CAM, DENM, SPATEM and CPM have static generation, encoding, BTP/GeoNetworking, security and reception pipelines. VAM currently evaluates and encodes candidates only; it has no operational production TX/RX path. Terminal TX completion semantics remain a separate hardening item.
 - **SUMO synchronization:** the SUMO adapter supplies vehicle state and scenario mobility to the simulation.
 - **Analyzer:** `scratch/v2x_analyzer/` parses V2X logs and computes validation metrics and reports.
-- **Tests:** `scratch/test/` contains positive and negative CAM, DENM, and SPATEM suites.
+- **Tests:** `scratch/test/` contains positive and negative CAM, DENM, SPATEM, CPM, VAM, security and SUMO contracts. The complete All suite and runtime evidence are tracked separately from static wiring tests.
 - **Evidence:** runtime logs and collected evidence support functional validation.
 
 ## TX Flow

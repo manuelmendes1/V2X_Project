@@ -69,45 +69,45 @@ struct CpmV3SignService::Impl
         const auto directory = V2xPkiPathValidator::RequireDirectory(
             std::filesystem::path(pkiDirectory), "CPM");
 
-        const auto rootPath =
-            V2xPkiPathValidator::RequireFile(
+        const auto rootFile =
+            V2xPkiPathValidator::RequireSecureFile(
                 directory,
                 "cpm-root.cert",
                 "CPM", "certificate");
-        const auto aaPath =
-            V2xPkiPathValidator::RequireFile(
+        const auto aaFile =
+            V2xPkiPathValidator::RequireSecureFile(
                 directory,
                 "cpm-aa.cert",
                 "CPM", "certificate");
-        const auto ticketPath =
-            V2xPkiPathValidator::RequireFile(
+        const auto ticketFile =
+            V2xPkiPathValidator::RequireSecureFile(
                 directory,
                 "cpm-rsu-ticket-000.cert",
                 "CPM", "certificate");
-        const auto keyPath =
-            V2xPkiPathValidator::RequireFile(
+        const auto privateKeyFile =
+            V2xPkiPathValidator::RequireSecureFile(
                 directory,
                 "cpm-rsu-ticket-000.pem",
                 "CPM", "private key");
 
         const auto root =
             vanetza::security::v3::load_certificate_from_file(
-                rootPath.string());
+                rootFile.path());
         const auto aa =
             vanetza::security::v3::load_certificate_from_file(
-                aaPath.string());
+                aaFile.path());
         const auto ticket =
             vanetza::security::v3::load_certificate_from_file(
-                ticketPath.string());
+                ticketFile.path());
         const auto privateKey =
             vanetza::security::load_private_key_from_pem_file(
-                keyPath.string());
+                privateKeyFile.path());
 
         // Reject an incorrectly paired ticket/key before the signer is
         // initialized. Reuse the existing credential binding validator.
         VehicleCredential signingCredential{};
-        signingCredential.certFile = ticketPath.string();
-        signingCredential.keyFile = keyPath.string();
+        signingCredential.certFile = ticketFile.path();
+        signingCredential.keyFile = privateKeyFile.path();
 
         if (!VehicleCredentialBindingValidator::Validate(signingCredential))
         {
