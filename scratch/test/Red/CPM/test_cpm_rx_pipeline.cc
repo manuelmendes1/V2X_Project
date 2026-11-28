@@ -76,6 +76,7 @@ ns3::PacketContext MakeVerifiedContext()
     context.verificationSucceeded = true;
     context.verificationReport = 0;
     context.verifiedItsAid = ns3::kCpmItsAid;
+    context.itsTimestampMs = 123456;
     return context;
 }
 
@@ -340,6 +341,42 @@ int main()
     Check(
         "APPLICATION_QUEUE_CONTAINS_DELIVERED_CPM",
         receptionQueue.Size() == 1);
+
+    auto staleInput = MakeValidInput();
+    staleInput.referenceTimeItsMs = 122455;
+    const auto staleEncoded = CpmUperEncoder::Encode(staleInput);
+    PacketContext staleContext = MakeVerifiedContext();
+    CpmReplayContext staleReplay{};
+    CpmReceptionQueue staleQueue{};
+    CpmMessage staleMessage{};
+    const bool staleResult = CpmRxPipeline::Process(
+        staleContext, staleEncoded.bytes, staleMessage,
+        987654321, staleReplay, staleQueue);
+    Check("STALE_CPM_REJECTED", !staleResult);
+    Check(
+        "STALE_CPM_STOPS_BEFORE_REPLAY",
+        staleContext.pipelineStage == PipelineStage::DECODE &&
+            staleContext.pipelineResult == PipelineResult::DROP &&
+            staleContext.reason == "cpm_stale" &&
+            staleReplay.fingerprints.empty() && staleQueue.Size() == 0);
+
+    auto futureInput = MakeValidInput();
+    futureInput.referenceTimeItsMs = 124457;
+    const auto futureEncoded = CpmUperEncoder::Encode(futureInput);
+    PacketContext futureContext = MakeVerifiedContext();
+    CpmReplayContext futureReplay{};
+    CpmReceptionQueue futureQueue{};
+    CpmMessage futureMessage{};
+    const bool futureResult = CpmRxPipeline::Process(
+        futureContext, futureEncoded.bytes, futureMessage,
+        987654321, futureReplay, futureQueue);
+    Check("FUTURE_CPM_REJECTED", !futureResult);
+    Check(
+        "FUTURE_CPM_STOPS_BEFORE_REPLAY",
+        futureContext.pipelineStage == PipelineStage::DECODE &&
+            futureContext.pipelineResult == PipelineResult::DROP &&
+            futureContext.reason == "cpm_future" &&
+            futureReplay.fingerprints.empty() && futureQueue.Size() == 0);
 
     PacketContext duplicateContext = MakeVerifiedContext();
     CpmMessage duplicateMessage{};

@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "vanetza_integration/context/packet/packet_context.h"
+#include "vanetza_integration/context/its_time/its_start_time_parser.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/spatem/rx/spatem_rx_pipeline.h"
 #include "vanetza_integration/spatem/replay/spatem_replay_context.h"
@@ -80,6 +81,12 @@ ns3::PacketContext MakeContext()
     ns3::PacketContext context;
     context.packetId = 901;
     context.timestamp = 1234567;
+    vanetza::Clock::time_point reception{};
+    std::string timeError;
+    if (ItsStartTimeParser::ParseUtc("2007-01-01T01:40:02", reception, timeError))
+    {
+        context.itsTimestampMs = reception.time_since_epoch().count() / 1000;
+    }
 
     context.btpDestinationPort = 2004;
     context.geonet.hasItsAid = true;

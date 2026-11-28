@@ -2,6 +2,8 @@
 #include "vanetza_integration/cpm/rx/cpm_rx_pipeline.h"
 
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
+#include "vanetza_integration/context/its_time/its_freshness_policy.h"
 #include "vanetza_integration/cpm/codec/cpm_uper_decoder.h"
 #include "vanetza_integration/cpm/transport/cpm_transport_policy.h"
 
@@ -408,6 +410,25 @@ CpmRxPipeline::Process(
             context,
             "CPM_SEMANTIC_VALIDATION_FAIL",
             semanticError);
+    }
+
+    std::string freshnessError;
+    if (!ItsTimeConverter::ValidateAbsoluteFreshness(
+            decoded.message->referenceTimeItsMs,
+            context.itsTimestampMs,
+            kCpmFreshnessPolicy,
+            freshnessError))
+    {
+        const std::string reason =
+            freshnessError.find("stale") != std::string::npos
+                ? "cpm_stale"
+                : freshnessError.find("future") != std::string::npos
+                    ? "cpm_future" : "cpm_freshness_invalid";
+        return Fail(
+            context,
+            "CPM_FRESHNESS_DROP",
+            reason,
+            PipelineResult::DROP);
     }
 
     // Bind the semantic origin to the identity resolved by the RX boundary.

@@ -33,6 +33,8 @@ class TestCpmRxPipeline(unittest.TestCase):
             base / "context/packet/packet_payload.cc",
             base / "context/packet/packet_types.cc",
             base / "core/v2x_log.cc",
+            base / "context/its_time/its_start_time_parser.cc",
+            base / "context/its_time/its_time_converter.cc",
         ]
 
         for source in sources:
@@ -63,6 +65,7 @@ class TestCpmRxPipeline(unittest.TestCase):
                 "-lvanetza_asn1_its_r2",
                 "-lvanetza_asn1",
                 "-lvanetza_asn1_support",
+            "-lvanetza_common",
                 "-o",
                 str(binary),
             ]

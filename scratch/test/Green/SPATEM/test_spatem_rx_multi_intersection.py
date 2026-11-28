@@ -48,6 +48,8 @@ class TestSpatemRxMultiIntersection(unittest.TestCase):
             integration / "context/packet/packet_context.cc",
             integration / "context/packet/packet_payload.cc",
             integration / "context/packet/packet_types.cc",
+            integration / "context/its_time/its_start_time_parser.cc",
+            integration / "context/its_time/its_time_converter.cc",
         ]
 
         libraries = [

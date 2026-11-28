@@ -1115,10 +1115,19 @@ git commit -m "refactor(v2x): share checked ITS time across services"
 - Modify: `scratch/vanetza_integration/spatem/rx/spatem_rx_pipeline.cc:180-245`
 - Modify: `scratch/vanetza_integration/cpm/rx/cpm_rx_pipeline.cc` after decode
 - Modify: `scratch/test/Red/CAM/test_cam_rx_identity_binding.cc`
+- Modify: `scratch/test/Red/CAM/test_cam_rx_identity_binding.py`
 - Modify: `scratch/test/Red/SPATEM/test_spatem_rx_semantic_timing.cc`
+- Modify: `scratch/test/Red/SPATEM/test_spatem_rx_semantic_timing.py`
 - Modify: `scratch/test/Red/SPATEM/test_spatem_rx_identity_binding.cc`
+- Modify: `scratch/test/Red/SPATEM/test_spatem_rx_identity_binding.py`
+- Modify: `scratch/test/Red/SPATEM/test_spatem_rx_wrong_btp_dispatch.py`
 - Modify: `scratch/test/Green/SPATEM/test_spatem_rx_multi_intersection.cc`
+- Modify: `scratch/test/Green/SPATEM/test_spatem_rx_multi_intersection.py`
 - Modify: `scratch/test/Red/CPM/test_cpm_rx_pipeline.cc`
+- Modify: `scratch/test/Red/CPM/test_cpm_rx_pipeline.py`
+- Modify: `scratch/test/Red/CPM/test_cpm_synthetic_e2e.cc`
+- Modify: `scratch/test/Red/VAM/test_vam_scenario_subject_runtime_udp.cc`
+- Modify: `scratch/test/Red/VAM/test_vam_vru_endpoint_lifecycle.cc`
 - Create: `scratch/test/Red/DENM/test_denm_rx_freshness.cc`
 - Create: `scratch/test/Red/DENM/test_denm_rx_freshness.py`
 
@@ -1141,7 +1150,7 @@ Extend SPATEM semantic fixture with a context whose `itsTimestampMs` corresponds
 
 Extend CPM `MakeVerifiedContext()` with `itsTimestampMs = 123456`, then add payload cases at reference 122455 (stale) and 124457 (future).
 
-Create a focused DENM harness that decodes valid DENMs and processes them with: reference 1000/reception 2000 (accept), reference 1000/reception 2001 (1001 ms stale), and reference 2001/reception 999 (1002 ms future). Require marker `DENM_RX_FRESHNESS=PASS`.
+Create a focused DENM harness that decodes valid DENMs and processes them with: reference 1000/reception 2000 (accept), reference 1000/reception 6001 (5001 ms stale), and reference 2001/reception 999 (1002 ms future). Require marker `DENM_RX_FRESHNESS=PASS`.
 
 - [ ] **Step 2: Run freshness tests and verify RED**
 
@@ -1279,12 +1288,22 @@ git add scratch/vanetza_integration/context/packet/packet_context.h \
         scratch/vanetza_integration/spatem/rx/spatem_rx_pipeline.cc \
         scratch/vanetza_integration/cpm/rx/cpm_rx_pipeline.cc \
         scratch/test/Red/CAM/test_cam_rx_identity_binding.cc \
+        scratch/test/Red/CAM/test_cam_rx_identity_binding.py \
         scratch/test/Red/SPATEM/test_spatem_rx_semantic_timing.cc \
+        scratch/test/Red/SPATEM/test_spatem_rx_semantic_timing.py \
         scratch/test/Red/SPATEM/test_spatem_rx_identity_binding.cc \
+        scratch/test/Red/SPATEM/test_spatem_rx_identity_binding.py \
+        scratch/test/Red/SPATEM/test_spatem_rx_wrong_btp_dispatch.py \
         scratch/test/Green/SPATEM/test_spatem_rx_multi_intersection.cc \
+        scratch/test/Green/SPATEM/test_spatem_rx_multi_intersection.py \
         scratch/test/Red/CPM/test_cpm_rx_pipeline.cc \
+        scratch/test/Red/CPM/test_cpm_rx_pipeline.py \
+        scratch/test/Red/CPM/test_cpm_synthetic_e2e.cc \
+        scratch/test/Red/VAM/test_vam_scenario_subject_runtime_udp.cc \
+        scratch/test/Red/VAM/test_vam_vru_endpoint_lifecycle.cc \
         scratch/test/Red/DENM/test_denm_rx_freshness.cc \
-        scratch/test/Red/DENM/test_denm_rx_freshness.py
+        scratch/test/Red/DENM/test_denm_rx_freshness.py \
+        docs/superpowers/plans/2026-11-28-v2x-f2a-its-clock.md
 git commit -m "fix(v2x): reject stale and future ITS messages"
 ```
 

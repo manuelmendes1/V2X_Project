@@ -3,6 +3,8 @@
 #include "vanetza_integration/context/vehicle_registry/vehicle_registry.h"
 #include "vanetza_integration/context/vehicle_security/vehicle_security_context.h"
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
+#include "vanetza_integration/context/its_time/its_freshness_policy.h"
 #include "vanetza_integration/denm/replay/denm_replay_protection.h"
 #include "vanetza_integration/rx/rx_context/rx_context.h"
 #include "vanetza_integration/wrappers/vanetza/denm/vanetza_denm_codec.h"
@@ -172,6 +174,34 @@ DenmRxPipeline::Process(
 
     const DenmMessage& message =
         decoded.message;
+
+    if (message.referenceTimeItsMs > 4398046511103ULL)
+    {
+        ctx.MarkDrop();
+        ctx.reason = "denm_reference_time_out_of_range";
+        return;
+    }
+
+    std::string freshnessError;
+    if (!ItsTimeConverter::ValidateAbsoluteFreshness(
+            static_cast<std::int64_t>(message.referenceTimeItsMs),
+            ctx.itsTimestampMs,
+            kDenmFreshnessPolicy,
+            freshnessError))
+    {
+        ctx.MarkDrop();
+        ctx.reason = freshnessError.find("stale") != std::string::npos
+            ? "denm_stale"
+            : freshnessError.find("future") != std::string::npos
+                ? "denm_future" : "denm_freshness_invalid";
+        V2XWriteLog(
+            ctx,
+            V2XLogLevel::WARN,
+            "DENM",
+            "FRESHNESS_DROP",
+            freshnessError);
+        return;
+    }
 
     //----------------------------------------------------------------------
     // Semantic DENM identity validation
