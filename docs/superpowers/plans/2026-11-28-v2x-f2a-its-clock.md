@@ -832,7 +832,7 @@ The harness creates a valid `DenmLifecycleResult`, a trigger at 500 ms and sched
 
 ```cpp
 auto lifecycleResult = ns3::DenmLifecycleResult{};
-lifecycleResult.action = ns3::DenmManagementAction::NEW;
+lifecycleResult.action = DenmManagementAction::NEW;
 lifecycleResult.actionId.originatingStationId = 9001;
 lifecycleResult.actionId.sequenceNumber = 1;
 

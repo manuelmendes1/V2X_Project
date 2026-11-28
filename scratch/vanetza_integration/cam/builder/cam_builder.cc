@@ -7,7 +7,6 @@
 
 #include "ns3/simulator.h"
 
-#include <limits>
 #include <memory>
 
 namespace ns3 {
@@ -122,12 +121,11 @@ namespace ns3 {
 
         ItsTimestamp itsTimestamp{};
         std::string itsTimeError;
-        if (!SimulationContext::itsEpoch.has_value() ||
-            now.GetMicroSeconds() > static_cast<std::uint64_t>(
-                std::numeric_limits<std::int64_t>::max()) ||
+        const auto nowUs = now.GetMicroSeconds();
+        if (!SimulationContext::itsEpoch.has_value() || nowUs < 0 ||
             !ItsTimeConverter::Resolve(
                 *SimulationContext::itsEpoch,
-                static_cast<std::int64_t>(now.GetMicroSeconds()),
+                nowUs,
                 itsTimestamp,
                 itsTimeError))
         {

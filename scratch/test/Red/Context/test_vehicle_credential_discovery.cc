@@ -389,29 +389,19 @@ int main(int argc, char** argv)
         const std::string startTimeUtc = CurrentUtcItsStartTime();
 
         SimulationContext::simulationStep = 0;
-        SimulationContext::itsStartTime = startTimeUtc;
+        std::string timeParseError;
+        const bool timeParsed = SimulationContext::ConfigureItsTime(
+            startTimeUtc, timeParseError);
+        const vanetza::Clock::time_point itsStartTime =
+            timeParsed ? *SimulationContext::itsEpoch
+                       : vanetza::Clock::time_point{};
+        const auto triggerTimestampUs =
+            ns3::Simulator::Now().GetMicroSeconds();
         SimulationContext::cpmPkiDirectory.clear();
         SimulationContext::vehicleRevocationDirectory =
             revocationDirectory;
 
-        vanetza::Clock::time_point itsStartTime{};
-        std::string timeParseError;
-
-        const bool timeParsed =
-            ItsStartTimeParser::ParseUtc(
-                startTimeUtc,
-                itsStartTime,
-                timeParseError);
-
-        const auto triggerTimestampUs =
-            timeParsed
-                ? std::chrono::duration_cast<std::chrono::microseconds>(
-                      itsStartTime.time_since_epoch())
-                      .count()
-                : 0;
-
-        const bool itsTimeReady =
-            timeParsed && triggerTimestampUs > 0;
+        const bool itsTimeReady = timeParsed;
 
         std::cout
             << "REAL_DENM_RX_ITS_TIME="
@@ -660,8 +650,12 @@ int main(int argc, char** argv)
                     lifecycleResult);
         }
 
-        const std::uint64_t expectedItsMs =
-            static_cast<std::uint64_t>(triggerTimestampUs) / 1000ULL;
+        const auto epochMs =
+            itsStartTime.time_since_epoch().count() / 1000;
+        const auto expectedDetectionMs =
+            epochMs + triggerTimestampUs / 1000;
+        const auto expectedReferenceMs =
+            epochMs + ns3::Simulator::Now().GetMicroSeconds() / 1000;
 
         const bool generationBuilt =
             actionIdCorrect &&
@@ -670,8 +664,8 @@ int main(int argc, char** argv)
             generation.denmInput.actionId.originatingStationId ==
                 senderState->identity.stationId &&
             generation.denmInput.actionId.sequenceNumber != 0 &&
-            generation.denmInput.detectionTimeItsMs == expectedItsMs &&
-            generation.denmInput.referenceTimeItsMs == expectedItsMs &&
+            generation.denmInput.detectionTimeItsMs == expectedDetectionMs &&
+            generation.denmInput.referenceTimeItsMs == expectedReferenceMs &&
             generation.denmInput.eventType.causeCode == 2 &&
             !generation.denmInput.validityDurationMs.has_value() &&
             !generation.denmInput.transmissionIntervalMs.has_value();
@@ -855,29 +849,19 @@ int main(int argc, char** argv)
         const std::string startTimeUtc = CurrentUtcItsStartTime();
 
         SimulationContext::simulationStep = 0;
-        SimulationContext::itsStartTime = startTimeUtc;
+        std::string timeParseError;
+        const bool timeParsed = SimulationContext::ConfigureItsTime(
+            startTimeUtc, timeParseError);
+        const vanetza::Clock::time_point itsStartTime =
+            timeParsed ? *SimulationContext::itsEpoch
+                       : vanetza::Clock::time_point{};
+        const auto triggerTimestampUs =
+            ns3::Simulator::Now().GetMicroSeconds();
         SimulationContext::cpmPkiDirectory.clear();
         SimulationContext::vehicleRevocationDirectory =
             revocationDirectory;
 
-        vanetza::Clock::time_point itsStartTime{};
-        std::string timeParseError;
-
-        const bool timeParsed =
-            ItsStartTimeParser::ParseUtc(
-                startTimeUtc,
-                itsStartTime,
-                timeParseError);
-
-        const auto triggerTimestampUs =
-            timeParsed
-                ? std::chrono::duration_cast<std::chrono::microseconds>(
-                      itsStartTime.time_since_epoch())
-                      .count()
-                : 0;
-
-        const bool itsTimeReady =
-            timeParsed && triggerTimestampUs > 0;
+        const bool itsTimeReady = timeParsed;
 
         std::cout << "REAL_DENM_ITS_TIME="
                   << (itsTimeReady ? "PASS" : "FAIL") << '\n';
@@ -994,8 +978,12 @@ int main(int argc, char** argv)
                     lifecycleResult);
         }
 
-        const std::uint64_t expectedItsMs =
-            static_cast<std::uint64_t>(triggerTimestampUs) / 1000ULL;
+        const auto epochMs =
+            itsStartTime.time_since_epoch().count() / 1000;
+        const auto expectedDetectionMs =
+            epochMs + triggerTimestampUs / 1000;
+        const auto expectedReferenceMs =
+            epochMs + ns3::Simulator::Now().GetMicroSeconds() / 1000;
 
         const bool generationBuilt =
             actionIdCorrect &&
@@ -1004,8 +992,8 @@ int main(int argc, char** argv)
             generation.denmInput.actionId.originatingStationId ==
                 state->identity.stationId &&
             generation.denmInput.actionId.sequenceNumber != 0 &&
-            generation.denmInput.detectionTimeItsMs == expectedItsMs &&
-            generation.denmInput.referenceTimeItsMs == expectedItsMs &&
+            generation.denmInput.detectionTimeItsMs == expectedDetectionMs &&
+            generation.denmInput.referenceTimeItsMs == expectedReferenceMs &&
             generation.denmInput.eventType.causeCode == 2 &&
             !generation.denmInput.validityDurationMs.has_value() &&
             !generation.denmInput.transmissionIntervalMs.has_value();
@@ -1168,7 +1156,14 @@ int main(int argc, char** argv)
         }
 
         SimulationContext::simulationStep = 0;
-        SimulationContext::itsStartTime = CurrentUtcItsStartTime();
+        std::string itsTimeError;
+        if (!SimulationContext::ConfigureItsTime(
+                CurrentUtcItsStartTime(), itsTimeError))
+        {
+            std::cerr << "REAL_FACTORY_ITS_TIME_ERROR="
+                      << itsTimeError << '\n';
+            return 11;
+        }
         SimulationContext::cpmPkiDirectory.clear();
         SimulationContext::vehicleRevocationDirectory =
             revocationDirectory;
