@@ -172,6 +172,7 @@ namespace ns3 {
                 std::make_unique<DenmV3SignService>(
                     *m_impl->runtime,
                     *m_impl->position,
+                    m_impl->vehicle.identity.stationId,
                     security.credentialPool,
                     m_impl->denmCredentialMaterialResolver,
                     m_impl->vehicle.security.vehiclePkiRunDirectory);

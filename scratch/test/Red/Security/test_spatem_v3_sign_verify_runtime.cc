@@ -225,6 +225,7 @@ main(int argc, char** argv)
         ns3::SpatemV3SignService signer(
             runtime,
             position,
+            9001,
             pkiDirectory);
 
         ns3::SpatemV3VerifyService directSpatemVerifier(

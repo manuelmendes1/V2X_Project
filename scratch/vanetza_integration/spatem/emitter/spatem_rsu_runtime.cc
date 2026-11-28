@@ -105,6 +105,7 @@ SpatemRsuRuntime::Initialize()
             std::make_unique<SpatemV3SignService>(
                 *m_runtime,
                 *m_position,
+                m_endpoint.StationId(),
                 SimulationContext::spatemPkiDirectory);
 
         auto verifyService =

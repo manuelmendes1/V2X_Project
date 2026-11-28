@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "vanetza_integration/context/packet/packet_context.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/context/its_time/its_start_time_parser.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/spatem/rx/spatem_rx_pipeline.h"
@@ -136,6 +137,7 @@ ns3::PacketContext MakeContext(uint64_t packetId)
     context.verificationPerformed = true;
     context.verificationSucceeded = true;
     context.verifiedItsAid = 137;
+    context.verifiedCertificateIdHex = "aaaaaaaaaaaaaaaa";
 
     context.senderStationId = 9001;
     context.senderNodeId = 5;
@@ -249,6 +251,16 @@ bool CheckFreshnessRejectedBeforeReplay(
 
 int main()
 {
+    vanetza::security::HashedId8 certificateId{};
+    certificateId.fill(0xaa);
+    std::string registrationError;
+    auto& identityRegistry = ns3::V2xV3IdentityRegistry::Instance();
+    identityRegistry.Clear();
+    if (!identityRegistry.Register(certificateId, 9001, registrationError))
+    {
+        return 2;
+    }
+
     unsigned passed = 0;
     unsigned failed = 0;
 

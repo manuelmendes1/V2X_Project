@@ -1,4 +1,5 @@
 #include "vanetza_integration/context/packet/packet_context.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/context/vehicle_registry/vehicle_registry.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/denm/rx/denm_rx_pipeline.h"
@@ -60,6 +61,7 @@ ns3::PacketContext MakeContext(
     context.verificationPerformed = true;
     context.verificationSucceeded = true;
     context.verifiedItsAid = 37;
+    context.verifiedCertificateIdHex = "aaaaaaaaaaaaaaaa";
     context.itsTimestampMs = receptionItsMs;
     return context;
 }
@@ -71,10 +73,13 @@ bool CheckCase(
     const ns3::GeoNetMid& mid,
     const ns3::Mac48Address& linkMac,
     const std::string& expectedReason,
-    bool expectedDelivered)
+    bool expectedDelivered,
+    ns3::PipelineStage expectedStage = ns3::PipelineStage::DECODE,
+    const char* certificateIdHex = "aaaaaaaaaaaaaaaa")
 {
     static std::uint64_t packetId = 1000;
     auto context = MakeContext(++packetId, receptionMs, mid, linkMac);
+    context.verifiedCertificateIdHex = certificateIdHex;
     ns3::DenmRxPipeline::Process(context, payload);
 
     const bool passed = expectedDelivered
@@ -82,7 +87,7 @@ bool CheckCase(
             context.pipelineResult == ns3::PipelineResult::OK &&
             context.reason.empty()
         : !expectedDelivered &&
-            context.pipelineStage == ns3::PipelineStage::DECODE &&
+            context.pipelineStage == expectedStage &&
             context.pipelineResult == ns3::PipelineResult::DROP &&
             context.reason == expectedReason;
 
@@ -95,6 +100,16 @@ bool CheckCase(
 
 int main()
 {
+    vanetza::security::HashedId8 certificateId{};
+    certificateId.fill(0xaa);
+    std::string registrationError;
+    auto& identityRegistry = ns3::V2xV3IdentityRegistry::Instance();
+    identityRegistry.Clear();
+    if (!identityRegistry.Register(certificateId, 9001, registrationError))
+    {
+        return 2;
+    }
+
     auto& registry = ns3::VehicleRegistry::Instance();
     registry.Clear();
     auto* sender = registry.CreateOrGet(0, "sender");
@@ -120,6 +135,14 @@ int main()
     registry.RegisterMid(mid, *sender);
     registry.RegisterLinkMac(linkMac, *sender);
 
+    vanetza::security::HashedId8 mismatchedCertificateId{};
+    mismatchedCertificateId.fill(0xbb);
+    if (!identityRegistry.Register(
+            mismatchedCertificateId, 9003, registrationError))
+    {
+        return 2;
+    }
+
     std::vector<std::uint8_t> acceptedPayload;
     std::vector<std::uint8_t> stalePayload;
     std::vector<std::uint8_t> futurePayload;
@@ -137,6 +160,10 @@ int main()
                     mid, linkMac, "denm_stale", false);
     ok &= CheckCase("future_rejected_before_replay", 999, futurePayload,
                     mid, linkMac, "denm_future", false);
+    ok &= CheckCase(
+        "certificate_identity_mismatch_rejected", 2000, acceptedPayload,
+        mid, linkMac, "v3_certificate_identity_mismatch", false,
+        ns3::PipelineStage::VERIFY, "bbbbbbbbbbbbbbbb");
 
     registry.Clear();
     std::cout << (ok ? "DENM_RX_FRESHNESS=PASS\n"

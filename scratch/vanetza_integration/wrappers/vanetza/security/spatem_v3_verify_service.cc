@@ -1,6 +1,7 @@
 #include "spatem_v3_verify_service.h"
 #include "v2x_pki_path_validator.h"
 #include "v2x_v3_crl_loader.h"
+#include "v2x_v3_certificate_id.h"
 
 #include <filesystem>
 #include <stdexcept>
@@ -189,6 +190,11 @@ SpatemV3VerifyService::verify(
 
     if (context != nullptr)
     {
+        if (confirm.certificate_id)
+        {
+            context->verifiedCertificateIdHex =
+                V2xV3CertificateId::ToHex(*confirm.certificate_id);
+        }
         context->verificationPerformed = true;
         context->verificationSucceeded =
             confirm.report ==

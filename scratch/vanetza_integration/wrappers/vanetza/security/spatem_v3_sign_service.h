@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -20,6 +21,7 @@ public:
     SpatemV3SignService(
         vanetza::ManualRuntime& runtime,
         vanetza::PositionProvider& position,
+        std::uint32_t stationId,
         const std::string& pkiDirectory);
 
     ~SpatemV3SignService() override;

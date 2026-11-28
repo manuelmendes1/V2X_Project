@@ -45,6 +45,8 @@ class TestSpatemRxIdentityBinding(unittest.TestCase):
             integration / "wrappers/vanetza/spatem/spatem_converter.cc",
             integration / "wrappers/vanetza/spatem/uper/spatem_uper_encoder.cc",
             integration / "wrappers/vanetza/spatem/uper/spatem_uper_decoder.cc",
+            integration / "wrappers/vanetza/security/v2x_v3_certificate_id.cc",
+            integration / "context/its_station_identity/v2x_v3_identity_registry.cc",
             integration / "context/packet/packet_context.cc",
             integration / "context/packet/packet_payload.cc",
             integration / "context/packet/packet_types.cc",
@@ -126,7 +128,7 @@ class TestSpatemRxIdentityBinding(unittest.TestCase):
             msg=f"STDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}",
         )
         self.assertIn("SPATEM_RX_IDENTITY_TESTS=PASS", result.stdout)
-        self.assertIn("SPATEM_RX_IDENTITY_PASSED=4", result.stdout)
+        self.assertIn("SPATEM_RX_IDENTITY_PASSED=5", result.stdout)
         print(result.stdout, end="")
 
 

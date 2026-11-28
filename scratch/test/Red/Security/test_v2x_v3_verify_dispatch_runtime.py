@@ -98,6 +98,8 @@ class TestV2xV3VerifyDispatchRuntime(unittest.TestCase):
             source_root
             / "wrappers/vanetza/security/denm_v3_verify_service.cc",
             source_root
+            / "wrappers/vanetza/security/v2x_v3_certificate_id.cc",
+            source_root
             / "wrappers/vanetza/security/spatem_v3_verify_service.cc",
             source_root
             / "wrappers/vanetza/security/cpm_v3_verify_service.cc",

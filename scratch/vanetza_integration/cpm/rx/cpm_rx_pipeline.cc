@@ -2,6 +2,7 @@
 #include "vanetza_integration/cpm/rx/cpm_rx_pipeline.h"
 
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/context/its_time/its_time_converter.h"
 #include "vanetza_integration/context/its_time/its_freshness_policy.h"
 #include "vanetza_integration/cpm/codec/cpm_uper_decoder.h"
@@ -367,6 +368,23 @@ CpmRxPipeline::Process(
             context,
             "CPM_CRYPTO_VERIFY_FAIL",
             "cpm_verified_its_aid_mismatch",
+            PipelineResult::DROP);
+    }
+
+    std::string identityError;
+    if (!V2xV3IdentityRegistry::Instance().Validate(
+            context, context.senderStationId, identityError))
+    {
+        const std::string reason =
+            identityError.find("missing") != std::string::npos
+                ? "v3_certificate_identity_missing"
+                : identityError.find("unregistered") != std::string::npos
+                    ? "v3_certificate_identity_unregistered"
+                    : "v3_certificate_identity_mismatch";
+        return Fail(
+            context,
+            "CPM_IDENTITY_BINDING_FAIL",
+            reason,
             PipelineResult::DROP);
     }
 

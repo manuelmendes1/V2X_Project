@@ -97,6 +97,7 @@ CpmRsuRuntime::Initialize()
             std::make_unique<CpmV3SignService>(
                 *m_runtime,
                 *m_position,
+                m_endpoint.StationId(),
                 SimulationContext::cpmPkiDirectory);
 
         auto verifyService =

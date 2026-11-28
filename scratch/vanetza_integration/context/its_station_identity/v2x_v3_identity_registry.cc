@@ -1,9 +1,9 @@
 #include "v2x_v3_identity_registry.h"
 
 #include "vanetza_integration/context/packet/packet_context.h"
+#include "vanetza_integration/wrappers/vanetza/security/v2x_v3_certificate_id.h"
 
 #include <string_view>
-
 namespace ns3
 {
 namespace
@@ -12,35 +12,7 @@ namespace
 std::string CertificateIdHex(
     const vanetza::security::HashedId8& certificateId)
 {
-    constexpr char digits[] = "0123456789abcdef";
-    std::string output(certificateId.size() * 2, '0');
-
-    for (std::size_t index = 0; index < certificateId.size(); ++index)
-    {
-        output[index * 2] = digits[certificateId[index] >> 4];
-        output[index * 2 + 1] = digits[certificateId[index] & 0x0fU];
-    }
-
-    return output;
-}
-
-bool IsCanonicalCertificateId(std::string_view value)
-{
-    if (value.size() != 16)
-    {
-        return false;
-    }
-
-    for (const char character : value)
-    {
-        if (!((character >= '0' && character <= '9') ||
-              (character >= 'a' && character <= 'f')))
-        {
-            return false;
-        }
-    }
-
-    return true;
+    return V2xV3CertificateId::ToHex(certificateId);
 }
 
 bool Reject(std::string& error, const char* reason)
@@ -114,7 +86,9 @@ V2xV3IdentityRegistry::Validate(
         return Reject(error, "Verified certificate identity is missing");
     }
 
-    if (!IsCanonicalCertificateId(context.verifiedCertificateIdHex))
+    vanetza::security::HashedId8 certificateId{};
+    if (!V2xV3CertificateId::FromHex(
+            context.verifiedCertificateIdHex, certificateId))
     {
         return Reject(error, "Verified certificate identity is malformed");
     }

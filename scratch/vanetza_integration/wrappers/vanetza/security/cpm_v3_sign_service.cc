@@ -2,6 +2,7 @@
 #include "v2x_pki_path_validator.h"
 #include "vanetza_integration/context/vehicle_security/vehicle_credential.h"
 #include "vanetza_integration/context/vehicle_security/vehicle_credential_binding_validator.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 
 #include <filesystem>
 #include <stdexcept>
@@ -56,6 +57,7 @@ struct CpmV3SignService::Impl
     Impl(
         vanetza::ManualRuntime& rt,
         vanetza::PositionProvider& pos,
+        std::uint32_t stationId,
         const std::string& pkiDirectory)
         : runtime(rt),
           position(pos)
@@ -113,6 +115,21 @@ struct CpmV3SignService::Impl
         {
             throw std::runtime_error(
                 "CPM ticket certificate/private key binding validation failed");
+        }
+
+        const auto certificateId = ticket.calculate_digest();
+        if (!certificateId)
+        {
+            throw std::runtime_error("CPM ticket certificate digest is unavailable");
+        }
+
+        std::string registrationError;
+        if (!V2xV3IdentityRegistry::Instance().Register(
+                *certificateId, stationId, registrationError))
+        {
+            throw std::runtime_error(
+                "CPM certificate identity registration failed: " +
+                registrationError);
         }
 
         if (!issuerLookup.insert(aa) ||
@@ -174,9 +191,10 @@ struct CpmV3SignService::Impl
 CpmV3SignService::CpmV3SignService(
     vanetza::ManualRuntime& runtime,
     vanetza::PositionProvider& position,
+    std::uint32_t stationId,
     const std::string& pkiDirectory)
     : m_impl(std::make_unique<Impl>(
-          runtime, position, pkiDirectory))
+          runtime, position, stationId, pkiDirectory))
 {
 }
 

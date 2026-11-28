@@ -21,6 +21,7 @@ class TestV2xV3IdentityRegistry(unittest.TestCase):
                 root / "scratch/test/Red/Context/test_v2x_v3_identity_registry.cc",
                 [
                     integration / "context/its_station_identity/v2x_v3_identity_registry.cc",
+                    integration / "wrappers/vanetza/security/v2x_v3_certificate_id.cc",
                     integration / "context/packet/packet_context.cc",
                     integration / "context/packet/packet_payload.cc",
                     integration / "context/packet/packet_types.cc",

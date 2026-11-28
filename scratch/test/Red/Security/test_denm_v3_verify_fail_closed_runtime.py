@@ -109,6 +109,12 @@ class TestDenmV3VerifyFailsClosedWithoutPki(unittest.TestCase):
               "v2x_v3_crl_loader.cc"
         )
 
+        certificate_id_source = (
+            cls.root
+            / "scratch/vanetza_integration/wrappers/vanetza/security/"
+              "v2x_v3_certificate_id.cc"
+        )
+
         test_source = (
             cls.root
             / "scratch/test/Red/Security/"
@@ -120,6 +126,7 @@ class TestDenmV3VerifyFailsClosedWithoutPki(unittest.TestCase):
             rx_bridge_source,
             path_validator_source,
             crl_loader_source,
+            certificate_id_source,
             test_source,
             geographiclib,
             cryptopp,
@@ -184,6 +191,7 @@ class TestDenmV3VerifyFailsClosedWithoutPki(unittest.TestCase):
             str(rx_bridge_source),
             str(path_validator_source),
             str(crl_loader_source),
+            str(certificate_id_source),
             f"-L{cls.vanetza_root / 'lib'}",
             f"-Wl,-rpath,{cls.vanetza_root / 'lib'}",
             "-Wl,--start-group",

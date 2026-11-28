@@ -1,6 +1,7 @@
 #include "denm_v3_verify_service.h"
 #include "v2x_pki_path_validator.h"
 #include "v2x_v3_crl_loader.h"
+#include "v2x_v3_certificate_id.h"
 
 #include <vanetza/common/its_aid.hpp>
 #include <vanetza/common/runtime.hpp>
@@ -351,6 +352,11 @@ DenmV3VerifyService::verify(
 
         if (ctx)
         {
+            if (confirm.certificate_id)
+            {
+                ctx->verifiedCertificateIdHex =
+                    V2xV3CertificateId::ToHex(*confirm.certificate_id);
+            }
             ctx->verificationPerformed = true;
             ctx->verificationSucceeded =
                 confirm.report ==
@@ -404,6 +410,11 @@ DenmV3VerifyService::verify(
 
         if (ctx)
         {
+            if (confirm.certificate_id)
+            {
+                ctx->verifiedCertificateIdHex =
+                    V2xV3CertificateId::ToHex(*confirm.certificate_id);
+            }
             ctx->verificationPerformed = true;
             ctx->verificationSucceeded =
                 confirm.report ==

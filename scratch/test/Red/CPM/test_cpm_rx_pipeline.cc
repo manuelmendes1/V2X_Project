@@ -1,6 +1,7 @@
 #include "vanetza_integration/cpm/codec/cpm_uper_encoder.h"
 #include "vanetza_integration/cpm/rx/cpm_rx_pipeline.h"
 #include "vanetza_integration/cpm/transport/cpm_transport_policy.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/cpm/types/cpm_input.h"
 
 #include <vanetza/asn1/cpm.hpp>
@@ -76,6 +77,7 @@ ns3::PacketContext MakeVerifiedContext()
     context.verificationSucceeded = true;
     context.verificationReport = 0;
     context.verifiedItsAid = ns3::kCpmItsAid;
+    context.verifiedCertificateIdHex = "aaaaaaaaaaaaaaaa";
     context.itsTimestampMs = 123456;
     return context;
 }
@@ -156,6 +158,23 @@ std::vector<std::uint8_t> ReencodeWithDuplicateObjectId(
 int main()
 {
     using namespace ns3;
+
+    vanetza::security::HashedId8 certificateId{};
+    certificateId.fill(0xaa);
+    std::string registrationError;
+    auto& identityRegistry = V2xV3IdentityRegistry::Instance();
+    identityRegistry.Clear();
+    if (!identityRegistry.Register(certificateId, 9001, registrationError))
+    {
+        return 2;
+    }
+    vanetza::security::HashedId8 mismatchedCertificateId{};
+    mismatchedCertificateId.fill(0xbb);
+    if (!identityRegistry.Register(
+            mismatchedCertificateId, 9003, registrationError))
+    {
+        return 2;
+    }
 
     const auto encoded = CpmUperEncoder::Encode(MakeValidInput());
 
@@ -378,6 +397,23 @@ int main()
             futureContext.reason == "cpm_future" &&
             futureReplay.fingerprints.empty() && futureQueue.Size() == 0);
 
+    PacketContext identityMismatchContext = MakeVerifiedContext();
+    identityMismatchContext.verifiedCertificateIdHex = "bbbbbbbbbbbbbbbb";
+    CpmReplayContext identityBindingReplay{};    CpmReceptionQueue identityBindingQueue{};
+    CpmMessage identityBindingMessage{};
+    const bool identityBindingResult = CpmRxPipeline::Process(
+        identityMismatchContext, encoded.bytes, identityBindingMessage,
+        987654321, identityBindingReplay, identityBindingQueue);
+    Check("CERTIFICATE_IDENTITY_MISMATCH_REJECTED", !identityBindingResult);
+    Check(
+        "CERTIFICATE_IDENTITY_MISMATCH_STOPS_AT_VERIFY",
+        identityMismatchContext.pipelineStage == PipelineStage::VERIFY &&
+            identityMismatchContext.pipelineResult == PipelineResult::DROP &&
+            identityMismatchContext.reason ==
+                "v3_certificate_identity_mismatch" &&
+            identityBindingReplay.fingerprints.empty() &&
+            identityBindingQueue.Size() == 0);
+
     PacketContext duplicateContext = MakeVerifiedContext();
     CpmMessage duplicateMessage{};
 
@@ -455,25 +491,25 @@ int main()
         badAidContext.pipelineStage == PipelineStage::VERIFY &&
             badAidContext.pipelineResult == PipelineResult::FAIL);
 
-    PacketContext identityMismatchContext = MakeVerifiedContext();
-    identityMismatchContext.senderStationId = 9003;
-    CpmReplayContext identityMismatchReplay{};
-    CpmReceptionQueue identityMismatchQueue{};
-    CpmMessage identityMismatchMessage{};
+    PacketContext senderMismatchContext = MakeVerifiedContext();
+    senderMismatchContext.senderStationId = 9003;
+    CpmReplayContext senderMismatchReplay{};
+    CpmReceptionQueue senderMismatchQueue{};
+    CpmMessage senderMismatchMessage{};
 
-    const bool identityMismatchResult = CpmRxPipeline::Process(
-        identityMismatchContext,
+    const bool senderMismatchResult = CpmRxPipeline::Process(
+        senderMismatchContext,
         encoded.bytes,
-        identityMismatchMessage,
+        senderMismatchMessage,
         987654325,
-        identityMismatchReplay,
-        identityMismatchQueue);
+        senderMismatchReplay,
+        senderMismatchQueue);
 
-    Check("SENDER_STATION_MISMATCH_REJECTED", !identityMismatchResult);
+    Check("SENDER_STATION_MISMATCH_REJECTED", !senderMismatchResult);
     Check(
         "IDENTITY_MISMATCH_DOES_NOT_DELIVER",
-        identityMismatchContext.pipelineStage == PipelineStage::DECODE &&
-            identityMismatchContext.pipelineResult == PipelineResult::DROP);
+        senderMismatchContext.pipelineStage == PipelineStage::VERIFY &&
+            senderMismatchContext.pipelineResult == PipelineResult::DROP);
 
     PacketContext fullQueueContext = MakeVerifiedContext();
     CpmReplayContext fullQueueReplay{};

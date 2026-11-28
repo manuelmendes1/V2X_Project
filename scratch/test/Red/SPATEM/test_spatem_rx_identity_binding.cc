@@ -2,7 +2,9 @@
 #include <string>
 #include <vector>
 
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/context/packet/packet_context.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/context/its_time/its_start_time_parser.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/spatem/rx/spatem_rx_pipeline.h"
@@ -87,6 +89,7 @@ ns3::PacketContext MakeContext(
     context.verificationPerformed = true;
     context.verificationSucceeded = true;
     context.verifiedItsAid = 137;
+    context.verifiedCertificateIdHex = "aaaaaaaaaaaaaaaa";
 
     context.senderStationId = senderStation;
     context.senderNodeId = senderNode;
@@ -119,6 +122,7 @@ bool Report(
 bool CheckMissingSenderIdentity(const std::vector<uint8_t>& payload)
 {
     auto context = MakeContext(0, 5, 9002, 6, 101);
+    context.verifiedCertificateIdHex.clear();
     SpatemMessage message{};
     ns3::SpatemReplayContext replay;
 
@@ -127,7 +131,8 @@ bool CheckMissingSenderIdentity(const std::vector<uint8_t>& payload)
 
     const bool passed =
         !processed &&
-        context.reason == "spatem_sender_identity_missing" &&
+        context.reason == "v3_certificate_identity_missing" &&
+        context.pipelineStage == ns3::PipelineStage::VERIFY &&
         replay.database.empty();
 
     return Report(
@@ -138,6 +143,16 @@ bool CheckMissingSenderIdentity(const std::vector<uint8_t>& payload)
 bool CheckWrongSenderIdentity(const std::vector<uint8_t>& payload)
 {
     auto context = MakeContext(9002, 5, 9003, 6, 102);
+    std::string bindingError;
+    if (!ns3::V2xV3IdentityRegistry::Instance().Register(
+            vanetza::security::HashedId8{{
+                0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc, 0xcc}},
+            9003, bindingError))
+    {
+        std::cerr << "TEST_SETUP_FAILURE=wrong_sender_registry\n";
+        return false;
+    }
+    context.verifiedCertificateIdHex = "cccccccccccccccc";
     SpatemMessage message{};
     ns3::SpatemReplayContext replay;
 
@@ -146,7 +161,8 @@ bool CheckWrongSenderIdentity(const std::vector<uint8_t>& payload)
 
     const bool passed =
         !processed &&
-        context.reason == "spatem_sender_identity_mismatch" &&
+        context.reason == "v3_certificate_identity_mismatch" &&
+        context.pipelineStage == ns3::PipelineStage::VERIFY &&
         replay.database.empty();
 
     return Report(
@@ -193,10 +209,48 @@ bool CheckRemoteSenderDelivery(const std::vector<uint8_t>& payload)
         passed, context, processed, replay);
 }
 
+bool CheckCertificateIdentityMismatch(const std::vector<uint8_t>& payload)
+{
+    auto context = MakeContext(9001, 5, 9002, 6, 105);
+    context.verifiedCertificateIdHex = "bbbbbbbbbbbbbbbb";
+    std::string bindingError;
+    if (!ns3::V2xV3IdentityRegistry::Instance().Register(
+            vanetza::security::HashedId8{{
+                0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb}},
+            9003, bindingError))
+    {
+        std::cerr << "TEST_SETUP_FAILURE=binding_registry\n";
+        return false;
+    }
+    SpatemMessage message{};
+    ns3::SpatemReplayContext replay;
+
+    const bool processed = ns3::SpatemRxPipeline::Process(
+        context, payload, message, replay);
+    const bool passed = !processed &&
+        context.reason == "v3_certificate_identity_mismatch" &&
+        context.pipelineStage == ns3::PipelineStage::VERIFY &&
+        replay.database.empty();
+
+    return Report(
+        "certificate_identity_mismatch_rejected",
+        passed, context, processed, replay);
+}
+
 } // namespace
 
 int main()
 {
+    vanetza::security::HashedId8 certificateId{};
+    certificateId.fill(0xaa);
+    std::string registrationError;
+    auto& identityRegistry = ns3::V2xV3IdentityRegistry::Instance();
+    identityRegistry.Clear();
+    if (!identityRegistry.Register(certificateId, 9001, registrationError))
+    {
+        return 2;
+    }
+
     std::vector<uint8_t> payload;
     if (!BuildPayload(payload))
     {
@@ -210,7 +264,8 @@ int main()
         CheckMissingSenderIdentity(payload),
         CheckWrongSenderIdentity(payload),
         CheckSelfOrigin(payload),
-        CheckRemoteSenderDelivery(payload)
+        CheckRemoteSenderDelivery(payload),
+        CheckCertificateIdentityMismatch(payload)
     };
 
     for (const bool result : results)

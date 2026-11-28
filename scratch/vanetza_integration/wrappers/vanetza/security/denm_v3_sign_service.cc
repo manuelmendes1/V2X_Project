@@ -1,6 +1,7 @@
 #include "denm_v3_sign_service.h"
 #include "v2x_pki_path_validator.h"
 #include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/core/v2x_log.h"
 
 
@@ -51,6 +52,7 @@ SameCertificateEncoding(
     DenmV3SignService::DenmV3SignService(
         vanetza::ManualRuntime& runtime,
         vanetza::PositionProvider& position,
+        std::uint32_t stationId,
         const ActiveCredentialProvider& credentialProvider,
         CredentialMaterialResolver& materialResolver,
         const std::string& vehiclePkiRunDirectory)
@@ -67,7 +69,8 @@ SameCertificateEncoding(
         m_materialResolver(materialResolver),
 
         m_runtime(runtime),
-        m_position(position)
+        m_position(position),
+        m_stationId(stationId)
     {
         if (!m_backend)
         {
@@ -184,6 +187,19 @@ SameCertificateEncoding(
                 vanetza::security::v3::CertificateValidator::Verdict::Valid ||
             denmCredentialVerdict !=
                 vanetza::security::v3::CertificateValidator::Verdict::Valid)
+        {
+            return false;
+        }
+
+        const auto certificateId = material->certificate.calculate_digest();
+        if (!certificateId)
+        {
+            return false;
+        }
+
+        std::string registrationError;
+        if (!V2xV3IdentityRegistry::Instance().Register(
+                *certificateId, m_stationId, registrationError))
         {
             return false;
         }

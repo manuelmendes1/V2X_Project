@@ -98,6 +98,8 @@ class TestSpatemV3SignVerifyRuntime(unittest.TestCase):
         production_sources = [
             security_root / "spatem_v3_sign_service.cc",
             security_root / "spatem_v3_verify_service.cc",
+            security_root / "v2x_v3_certificate_id.cc",
+            source_root / "context/its_station_identity/v2x_v3_identity_registry.cc",
             security_root / "v2x_v3_verify_service.cc",
             security_root / "denm_v3_verify_service.cc",
             security_root / "cpm_v3_verify_service.cc",

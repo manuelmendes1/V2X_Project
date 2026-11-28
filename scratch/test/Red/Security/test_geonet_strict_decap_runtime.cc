@@ -401,7 +401,7 @@ int main(int argc, char** argv)
         position.position_fix(positionFix);
 
         ns3::SpatemV3SignService productionSigner{
-            runtime, position, pkiDirectory};
+            runtime, position, 9001, pkiDirectory};
 
         auto txMib = MakeMib(
             vanetza::geonet::SecurityDecapHandling::Strict);

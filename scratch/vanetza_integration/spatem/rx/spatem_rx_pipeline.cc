@@ -1,6 +1,7 @@
 #include "spatem_rx_pipeline.h"
 
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/context/its_time/its_time_converter.h"
 #include "vanetza_integration/context/its_time/its_freshness_policy.h"
 #include "vanetza_integration/spatem/replay/spatem_replay_protection.h"
@@ -175,6 +176,20 @@ SpatemRxPipeline::Process(PacketContext& context,
             "SPATEM_VERIFY_FAIL",
             "V3 cryptographic verification was not successful for aid=137");
 
+        return false;
+    }
+
+    std::string identityError;
+    if (!V2xV3IdentityRegistry::Instance().Validate(
+            context, context.senderStationId, identityError))
+    {
+        context.MarkDrop();
+        context.reason =
+            identityError.find("missing") != std::string::npos
+                ? "v3_certificate_identity_missing"
+                : identityError.find("unregistered") != std::string::npos
+                    ? "v3_certificate_identity_unregistered"
+                    : "v3_certificate_identity_mismatch";
         return false;
     }
 
