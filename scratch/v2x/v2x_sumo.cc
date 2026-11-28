@@ -461,7 +461,22 @@ int main(int argc, char* argv[]) {
         spatemNs3X,
         spatemNs3Y);
 
-    SimulationContext::itsStartTime = itsStartTime;
+    std::string itsTimeError;
+    if (!SimulationContext::ConfigureItsTime(itsStartTime, itsTimeError))
+    {
+        std::cerr << "[ITS_TIME] invalid --itsStartTime: " << itsTimeError << '\n';
+        return 2;
+    }
+
+    const bool temporalServiceEnabled =
+        enableCam || enableDenm || enableSpatem || enableCpm ||
+        enableVamGeneration || enableVamEvaluationScenario;
+    if (temporalServiceEnabled && !SimulationContext::itsEpoch.has_value())
+    {
+        std::cerr << "[ITS_TIME] --itsStartTime is required for temporal services\n";
+        return 2;
+    }
+
     SimulationContext::vehiclePkiRunDirectory = vehiclePkiRunDir;
     SimulationContext::cpmPkiDirectory = cpmPkiDir;
     SimulationContext::spatemPkiDirectory = spatemPkiDir;
