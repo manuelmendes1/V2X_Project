@@ -119,7 +119,7 @@ private:
 std::string SystemError(const char* operation);
 
 FileDescriptor
-OpenCanonicalDirectory(const fs::path& directory)
+OpenDirectoryComponentwise(const fs::path& directory)
 {
     struct stat expected{};
     if (::stat(directory.c_str(), &expected) != 0 ||
@@ -425,6 +425,80 @@ V2xPkiSecureFile::path() const noexcept
     return m_path;
 }
 
+V2xPkiSecureDirectory::V2xPkiSecureDirectory(
+    int descriptor,
+    std::string path) :
+    m_descriptor(descriptor),
+    m_path(std::move(path))
+{
+}
+
+V2xPkiSecureDirectory::~V2xPkiSecureDirectory()
+{
+    if (m_descriptor >= 0)
+    {
+        ::close(m_descriptor);
+    }
+}
+
+V2xPkiSecureDirectory::V2xPkiSecureDirectory(
+    V2xPkiSecureDirectory&& other) noexcept :
+    m_descriptor(other.m_descriptor),
+    m_path(std::move(other.m_path))
+{
+    other.m_descriptor = -1;
+}
+
+V2xPkiSecureDirectory&
+V2xPkiSecureDirectory::operator=(
+    V2xPkiSecureDirectory&& other) noexcept
+{
+    if (this != &other)
+    {
+        if (m_descriptor >= 0)
+        {
+            ::close(m_descriptor);
+        }
+        m_descriptor = other.m_descriptor;
+        m_path = std::move(other.m_path);
+        other.m_descriptor = -1;
+    }
+    return *this;
+}
+
+const std::string&
+V2xPkiSecureDirectory::path() const noexcept
+{
+    return m_path;
+}
+
+int
+V2xPkiSecureDirectory::get() const noexcept
+{
+    return m_descriptor;
+}
+
+int
+V2xPkiSecureDirectory::release() noexcept
+{
+    const int descriptor = m_descriptor;
+    m_descriptor = -1;
+    return descriptor;
+}
+
+V2xPkiSecureDirectory
+V2xPkiPathValidator::OpenCanonicalDirectory(
+    const fs::path& canonicalDirectory)
+{
+    FileDescriptor descriptor{
+        OpenDirectoryComponentwise(canonicalDirectory)};
+    std::string path =
+        "/proc/self/fd/" + std::to_string(descriptor.get());
+    return V2xPkiSecureDirectory(
+        descriptor.release(),
+        std::move(path));
+}
+
 V2xPkiSecureFile
 V2xPkiPathValidator::RequireSecureFile(
     const fs::path& directory,
@@ -445,8 +519,9 @@ V2xPkiPathValidator::RequireSecureFile(
             " PKI file path must be relative to its configured directory");
     }
 
-    FileDescriptor directoryFd{
-        OpenCanonicalDirectory(canonicalDirectory)};
+    auto secureDirectory =
+        OpenCanonicalDirectory(canonicalDirectory);
+    FileDescriptor directoryFd{secureDirectory.release()};
 
     for (auto component = relativeFile.begin();
          component != relativeFile.end();
@@ -544,14 +619,14 @@ V2xPkiPathValidator::RequireSecureFile(
             SystemError("memfd_create"));
     }
 
-    WriteFileDescriptor(snapshotOwner.get(), bytes);
-
     if (::fchmod(snapshotOwner.get(), 0600) != 0)
     {
         throw std::runtime_error(
             OwnerName(owner) + " cannot restrict secure PKI snapshot: " +
             SystemError("fchmod"));
     }
+
+    WriteFileDescriptor(snapshotOwner.get(), bytes);
 
     const int seals =
         F_SEAL_WRITE | F_SEAL_GROW | F_SEAL_SHRINK | F_SEAL_SEAL;

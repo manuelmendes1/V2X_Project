@@ -173,21 +173,31 @@ main()
             ::stat(secureFile.path().c_str(), &snapshotStat) == 0 &&
             (snapshotStat.st_mode & 0777) == 0600;
 
-        bool secureSnapshotSealed = false;
+        bool secureSnapshotOpened = false;
+        bool secureSnapshotWriteRejected = false;
+        bool secureSnapshotSealsMatch = false;
         const int writableSnapshot =
             ::open(secureFile.path().c_str(), O_RDWR | O_CLOEXEC);
         if (writableSnapshot >= 0)
         {
+            secureSnapshotOpened = true;
             const char mutation = 'X';
             const ssize_t written =
                 ::write(writableSnapshot, &mutation, sizeof(mutation));
-            secureSnapshotSealed = written < 0 && errno == EPERM;
+            secureSnapshotWriteRejected = written < 0 && errno == EPERM;
+            const int actualSeals =
+                ::fcntl(writableSnapshot, F_GET_SEALS);
+            const int expectedSeals =
+                F_SEAL_WRITE | F_SEAL_GROW | F_SEAL_SHRINK | F_SEAL_SEAL;
+            secureSnapshotSealsMatch =
+                actualSeals >= 0 &&
+                (actualSeals & expectedSeals) == expectedSeals;
             ::close(writableSnapshot);
         }
-        else
-        {
-            secureSnapshotSealed = errno == EPERM;
-        }
+        const bool secureSnapshotSealed =
+            secureSnapshotOpened &&
+            secureSnapshotWriteRejected &&
+            secureSnapshotSealsMatch;
 
         std::cout
             << "SECURE_FILE_SNAPSHOT="
@@ -213,6 +223,13 @@ main()
                 ns3::V2xPkiPathValidator::RequireDirectory(
                     ancestorLink / "pki",
                     "TEST");
+            }) && success;
+
+        success = ExpectRejected(
+            "SECURE_DIRECTORY_ANCESTOR_SYMLINK_REJECTED",
+            [&]() {
+                ns3::V2xPkiPathValidator::OpenCanonicalDirectory(
+                    ancestorLink / "pki");
             }) && success;
 
         const fs::path rootLink = base / "pki-link";
