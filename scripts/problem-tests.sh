@@ -17,6 +17,12 @@ if [[ "$BRANCH" =~ ^fix/(c-[0-9]+)- ]]; then
   fi
 fi
 
-echo "No problem-specific profile for $BRANCH; running general V2X contracts."
+cd "$ROOT"
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scratch python3 -m unittest discover -s scratch/v2x_analyzer/tests -p 'test_*.py' -v
+
+if [[ ! -x "$ROOT/ns3" ]]; then
+  echo "Overlay checkout: full V2X suite runs in the self-hosted full-v2x job with an ns-3.47 workspace."
+  exit 0
+fi
+
 PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite all
