@@ -121,6 +121,11 @@ ns3::PacketContext MakeContext(uint64_t packetId)
     context.geonet.hasItsAid = true;
     context.geonet.itsAid = 137;
 
+    // These cases exercise semantic timing after successful V3 verification.
+    context.verificationPerformed = true;
+    context.verificationSucceeded = true;
+    context.verifiedItsAid = 137;
+
     context.senderStationId = 9001;
     context.senderNodeId = 5;
     context.receiverStationId = 9002;

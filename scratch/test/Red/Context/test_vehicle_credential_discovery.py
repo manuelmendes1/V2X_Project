@@ -396,6 +396,10 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
             self.assertIn(expected_message, output)
 
 
+    @unittest.skipUnless(
+        os.environ.get("V2X_TEST_VEHICLE_PKI_RUN_DIR"),
+        "requires V2X_TEST_VEHICLE_PKI_RUN_DIR with an issued PKI fixture",
+    )
     def test_real_vehicle_pki_credential_activation(self):
         run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
 
@@ -474,6 +478,10 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 self.assertIn(marker, output)
 
 
+    @unittest.skipUnless(
+        os.environ.get("V2X_TEST_VEHICLE_PKI_RUN_DIR"),
+        "requires V2X_TEST_VEHICLE_PKI_RUN_DIR with an issued PKI fixture",
+    )
     def test_vehicle_factory_rejects_missing_denm_trust_chain(self):
         source_run = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
         crl_directory = self.vehicle_empty_crl_directory(
@@ -567,6 +575,10 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
             print("VEHICLE_PKI_ADAPTER_TRUST_FAILURE=PASS", flush=True)
 
 
+    @unittest.skipUnless(
+        os.environ.get("V2X_TEST_VEHICLE_PKI_RUN_DIR"),
+        "requires V2X_TEST_VEHICLE_PKI_RUN_DIR with an issued PKI fixture",
+    )
     def test_real_vehicle_factory_runtime_integration(self):
         run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
         crl_directory = self.vehicle_empty_crl_directory(
@@ -649,6 +661,10 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 self.assertIn(marker, output)
 
 
+    @unittest.skipUnless(
+        os.environ.get("V2X_TEST_VEHICLE_PKI_RUN_DIR"),
+        "requires V2X_TEST_VEHICLE_PKI_RUN_DIR with an issued PKI fixture",
+    )
     def test_real_vehicle_denm_v3_signature_and_tx_complete(self):
         run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
         crl_directory = self.vehicle_empty_crl_directory(
@@ -738,6 +754,10 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 "REAL_DENM_V3_SIGNED_MESSAGE_NOT_OBSERVED",
             )
 
+    @unittest.skipUnless(
+        os.environ.get("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR"),
+        "requires V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR with an issued dual-AID PKI fixture",
+    )
     def test_real_vehicle_denm_v3_end_to_end_receive(self):
         run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR")
         crl_directory = self.vehicle_empty_crl_directory(
@@ -1009,6 +1029,10 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 flush=True,
             )
 
+    @unittest.skipUnless(
+        os.environ.get("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR"),
+        "requires V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR with an issued dual-AID PKI fixture",
+    )
     def test_denm_v3_trust_chain_configuration(self):
         new_run = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR")
         old_run = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")

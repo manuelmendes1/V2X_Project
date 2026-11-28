@@ -74,6 +74,11 @@ ns3::PacketContext MakeContext(
     context.geonet.hasItsAid = true;
     context.geonet.itsAid = 137;
 
+    // These cases exercise identity binding after successful V3 verification.
+    context.verificationPerformed = true;
+    context.verificationSucceeded = true;
+    context.verifiedItsAid = 137;
+
     context.senderStationId = senderStation;
     context.senderNodeId = senderNode;
     context.receiverStationId = receiverStation;
