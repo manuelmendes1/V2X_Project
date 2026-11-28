@@ -3,6 +3,8 @@
 #include <vector>
 
 #include "vanetza_integration/context/packet/packet_context.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
+#include "vanetza_integration/context/its_time/its_start_time_parser.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/spatem/rx/spatem_rx_pipeline.h"
 #include "vanetza_integration/spatem/replay/spatem_replay_context.h"
@@ -23,7 +25,9 @@ namespace
 
 bool BuildPayload(
     unsigned invalidTimingCase,
-    std::vector<uint8_t>& payload)
+    std::vector<uint8_t>& payload,
+    uint32_t minuteOfYear = 100U,
+    uint16_t dSecond = 1000U)
 {
     SpatemInput input;
     input.stationId = 9001;
@@ -31,10 +35,8 @@ bool BuildPayload(
     SpatemIntersection intersection;
     intersection.intersectionId = 42;
     intersection.revision = 7;
-    intersection.minuteOfYear =
-        invalidTimingCase == 0 ? 100U : 101U;
-    intersection.dSecond =
-        invalidTimingCase == 0 ? 1000U : 1001U;
+    intersection.minuteOfYear = minuteOfYear;
+    intersection.dSecond = dSecond;
 
     SpatemTiming timing;
     timing.minEndTime = 100;
@@ -116,10 +118,26 @@ ns3::PacketContext MakeContext(uint64_t packetId)
     ns3::PacketContext context;
     context.packetId = packetId;
     context.timestamp = 123456 + packetId;
+    vanetza::Clock::time_point reception{};
+    std::string timeError;
+    if (!ItsStartTimeParser::ParseUtc("2007-01-01T01:40:01", reception, timeError))
+    {
+        context.itsTimestampMs = -1;
+    }
+    else
+    {
+        context.itsTimestampMs = reception.time_since_epoch().count() / 1000;
+    }
     context.btpDestinationPort = 2004;
 
     context.geonet.hasItsAid = true;
     context.geonet.itsAid = 137;
+
+    // These cases exercise semantic timing after successful V3 verification.
+    context.verificationPerformed = true;
+    context.verificationSucceeded = true;
+    context.verifiedItsAid = 137;
+    context.verifiedCertificateIdHex = "aaaaaaaaaaaaaaaa";
 
     context.senderStationId = 9001;
     context.senderNodeId = 5;
@@ -202,10 +220,47 @@ bool CheckInvalidTimingRejectedBeforeReplay(
     return passed;
 }
 
+bool CheckFreshnessRejectedBeforeReplay(
+    uint32_t minuteOfYear,
+    uint16_t dSecond,
+    uint64_t packetId,
+    const char* reason,
+    const char* caseName)
+{
+    std::vector<uint8_t> payload;
+    if (!BuildPayload(0, payload, minuteOfYear, dSecond))
+    {
+        return false;
+    }
+
+    auto context = MakeContext(packetId);
+    SpatemMessage message{};
+    ns3::SpatemReplayContext replay;
+    const bool processed = ns3::SpatemRxPipeline::Process(
+        context, payload, message, replay);
+
+    const bool passed = !processed && context.reason == reason &&
+        context.pipelineStage == ns3::PipelineStage::DECODE &&
+        replay.database.empty();
+    std::cout << (passed ? "[PASS] " : "[FAIL] ") << caseName
+              << " reason=\"" << context.reason << "\"\n";
+    return passed;
+}
+
 } // namespace
 
 int main()
 {
+    vanetza::security::HashedId8 certificateId{};
+    certificateId.fill(0xaa);
+    std::string registrationError;
+    auto& identityRegistry = ns3::V2xV3IdentityRegistry::Instance();
+    identityRegistry.Clear();
+    if (!identityRegistry.Register(certificateId, 9001, registrationError))
+    {
+        return 2;
+    }
+
     unsigned passed = 0;
     unsigned failed = 0;
 
@@ -226,6 +281,18 @@ int main()
     {
         result ? ++passed : ++failed;
     }
+
+    if (CheckFreshnessRejectedBeforeReplay(
+            99, 58999, 505, "spatem_stale", "stale_reference_rejected"))
+        ++passed;
+    else
+        ++failed;
+
+    if (CheckFreshnessRejectedBeforeReplay(
+            100, 2001, 506, "spatem_future", "future_reference_rejected"))
+        ++passed;
+    else
+        ++failed;
 
     std::cout << "SPATEM_RX_SEMANTIC_TIMING_CASES="
               << passed + failed << '\n';

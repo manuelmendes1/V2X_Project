@@ -4,6 +4,8 @@
 #include <vector>
 
 #include "vanetza_integration/context/packet/packet_context.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
+#include "vanetza_integration/context/its_time/its_start_time_parser.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/spatem/rx/spatem_rx_pipeline.h"
 #include "vanetza_integration/spatem/replay/spatem_replay_context.h"
@@ -80,10 +82,23 @@ ns3::PacketContext MakeContext()
     ns3::PacketContext context;
     context.packetId = 901;
     context.timestamp = 1234567;
+    vanetza::Clock::time_point reception{};
+    std::string timeError;
+    if (ItsStartTimeParser::ParseUtc("2007-01-01T01:40:02", reception, timeError))
+    {
+        context.itsTimestampMs = reception.time_since_epoch().count() / 1000;
+    }
 
     context.btpDestinationPort = 2004;
     context.geonet.hasItsAid = true;
     context.geonet.itsAid = 137;
+
+    // This fixture exercises SPATEM decoding and replay, not cryptography.
+    // Negative cryptographic behavior is covered by the Red security tests.
+    context.verificationPerformed = true;
+    context.verificationSucceeded = true;
+    context.verifiedItsAid = 137;
+    context.verifiedCertificateIdHex = "aaaaaaaaaaaaaaaa";
 
     context.senderStationId = 9001;
     context.senderNodeId = 5;
@@ -182,6 +197,16 @@ bool CheckRxMultiIntersection(
 
 int main()
 {
+    vanetza::security::HashedId8 certificateId{};
+    certificateId.fill(0xaa);
+    std::string registrationError;
+    auto& identityRegistry = ns3::V2xV3IdentityRegistry::Instance();
+    identityRegistry.Clear();
+    if (!identityRegistry.Register(certificateId, 9001, registrationError))
+    {
+        return 2;
+    }
+
     std::vector<uint8_t> payload;
     if (!BuildPayload(payload))
     {

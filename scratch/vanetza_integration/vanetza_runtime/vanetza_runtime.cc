@@ -1017,6 +1017,17 @@ VanetzaRuntime::ReceivePacket(
             0,
             m_vehicle);
 
+        if (ctx.itsTimestampMs < 0)
+        {
+            V2XWriteLog(
+                ctx,
+                V2XLogLevel::ERROR,
+                "RX",
+                "ITS_TIME_UNAVAILABLE",
+                ctx.reason);
+            return;
+        }
+
     //-------------------------------------------------------------------------
     // Establish sender identity already known at RX boundary.
     //-------------------------------------------------------------------------

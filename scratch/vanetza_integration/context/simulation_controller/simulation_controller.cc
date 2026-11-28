@@ -30,6 +30,7 @@
 #include "vanetza_integration/denm/scheduler/denm_scheduler.h"
 #include "vanetza_integration/context/its_time/its_start_time_parser.h"
 #include "vanetza_integration/context/its_station_identity/its_station_identity_authority.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/context/simulation_context/simulation_context.h"
 #include "vanetza_integration/sumo_adapter/sumo_geodetic_transform.h"
 #include "vanetza_integration/context/simulation_step/simulation_step.h"
@@ -134,6 +135,7 @@ std::unique_ptr<::CpmVehiclePerceptionSource>
 void
 SimulationController::Start(Time stepLength)
 {
+    V2xV3IdentityRegistry::Instance().Clear();
     m_stepLength = stepLength;
     m_sumoPersonRegistry.Clear();
     m_sumoVruSubjectRegistry.Clear();
@@ -233,6 +235,7 @@ SimulationController::Start(Time stepLength)
 void
 SimulationController::StopSimulation()
 {
+    V2xV3IdentityRegistry::Instance().Clear();
     Simulator::Stop();
 }
 

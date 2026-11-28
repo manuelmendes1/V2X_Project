@@ -4,7 +4,9 @@
 #include <cstdint>
 #include <cstddef>
 #include <exception>
+#include <iomanip>
 #include <limits>
+#include <sstream>
 #include <string>
 
 namespace
@@ -79,6 +81,16 @@ HasStrictDateTimeFormat(const std::string& value)
     }
 
     return true;
+}
+
+bool IsLeapYear(std::uint16_t year)
+{
+    return (year % 4U == 0U && year % 100U != 0U) || year % 400U == 0U;
+}
+
+std::int64_t MinutesInYear(std::uint16_t year)
+{
+    return (IsLeapYear(year) ? 366 : 365) * 1440;
 }
 
 } // namespace
@@ -260,6 +272,8 @@ ItsStartTimeParser::ConvertToUtc(
                 // DSecond retains the millisecond position when this
                 // timestamp itself is inside the inserted second.
                 candidate.timeMark = 35991U;
+                candidate.year =
+                    static_cast<std::uint16_t>(previousSecond.date().year());
 
                 output = candidate;
                 error.clear();
@@ -332,6 +346,7 @@ ItsStartTimeParser::ConvertToUtc(
             static_cast<std::uint16_t>(dSecond);
         candidate.timeMark =
             static_cast<std::uint16_t>(timeMark);
+        candidate.year = static_cast<std::uint16_t>(date.year());
 
         output = candidate;
         error.clear();
@@ -345,6 +360,127 @@ ItsStartTimeParser::ConvertToUtc(
     catch (...)
     {
         error = "Unexpected failure converting ITS timestamp to UTC";
+        return false;
+    }
+}
+
+bool
+ItsStartTimeParser::ConvertToIts(
+    const ItsUtcTimeReference& input,
+    vanetza::Clock::time_point& output,
+    std::string& error)
+{
+    output = vanetza::Clock::time_point{};
+
+    if (input.year < 2004 || input.year > 9999 ||
+        input.dSecond > 60999)
+    {
+        error = "UTC reference year or dSecond is outside the supported range";
+        return false;
+    }
+
+    try
+    {
+        std::ostringstream january;
+        january << std::setfill('0') << std::setw(4) << input.year
+                << "-01-01 00:00:00";
+        const auto yearStart = vanetza::Clock::at(january.str());
+
+        const auto minutesThisYear = MinutesInYear(input.year);
+        if (minutesThisYear <= 0 ||
+            input.minuteOfYear >= static_cast<std::uint32_t>(minutesThisYear))
+        {
+            error = "UTC minuteOfYear is outside the selected year";
+            return false;
+        }
+
+        const auto minuteOffset =
+            std::chrono::minutes(input.minuteOfYear);
+        std::int64_t leapSeconds = 0;
+        vanetza::Clock::time_point utc{};
+
+        if (input.dSecond < 60000)
+        {
+            utc = yearStart + minuteOffset +
+                std::chrono::seconds(input.dSecond / 1000) +
+                std::chrono::milliseconds(input.dSecond % 1000);
+
+            for (const char* effective : kLeapEffectiveUtcDates)
+            {
+                if (utc >= vanetza::Clock::at(effective))
+                {
+                    ++leapSeconds;
+                }
+            }
+        }
+        else
+        {
+            const auto previousSecond =
+                yearStart + minuteOffset + std::chrono::seconds(59);
+            const auto boundary = previousSecond + std::chrono::seconds(1);
+            bool isLeapBoundary = false;
+
+            for (const char* effective : kLeapEffectiveUtcDates)
+            {
+                const auto effectiveTime = vanetza::Clock::at(effective);
+                if (boundary == effectiveTime)
+                {
+                    isLeapBoundary = true;
+                }
+                if (effectiveTime < boundary)
+                {
+                    ++leapSeconds;
+                }
+            }
+
+            if (!isLeapBoundary)
+            {
+                error = "UTC dSecond denotes a leap second at a non-leap boundary";
+                return false;
+            }
+
+            utc = previousSecond;
+            const auto maxClock =
+                std::numeric_limits<std::int64_t>::max();
+            const auto utcUs = utc.time_since_epoch().count();
+            const auto totalLeapSeconds = leapSeconds + 1;
+            if (utcUs < 0 ||
+                totalLeapSeconds >
+                    (maxClock - utcUs) / kMicrosecondsPerSecond)
+            {
+                error = "UTC leap-second reference overflows the ITS clock";
+                return false;
+            }
+
+            utc += std::chrono::seconds(totalLeapSeconds);
+            utc += std::chrono::milliseconds(input.dSecond - 60000);
+            output = utc;
+            error.clear();
+            return true;
+        }
+
+        const auto maxClock =
+            std::numeric_limits<std::int64_t>::max();
+        const auto utcUs = utc.time_since_epoch().count();
+        if (utcUs < 0 ||
+            leapSeconds > (maxClock - utcUs) / kMicrosecondsPerSecond)
+        {
+            error = "UTC reference overflows the ITS clock";
+            return false;
+        }
+
+        output = utc + std::chrono::seconds(leapSeconds);
+        error.clear();
+        return true;
+    }
+    catch (const std::exception&)
+    {
+        error = "Unable to convert UTC reference to ITS";
+        return false;
+    }
+    catch (...)
+    {
+        error = "Unexpected failure converting UTC reference to ITS";
         return false;
     }
 }

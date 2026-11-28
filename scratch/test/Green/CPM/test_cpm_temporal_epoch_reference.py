@@ -1,9 +1,13 @@
-import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from cpp_harness import build_cpp_test
 
 
 def repository_root(start):
@@ -20,47 +24,23 @@ class TestCpmTemporalEpochReference(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.root = repository_root(Path(__file__))
-        compiler = shutil.which("g++")
-        if not compiler:
-            raise RuntimeError("Compilador g++ não encontrado.")
-
         cls.tempdir = tempfile.TemporaryDirectory(
             prefix="cpm-temporal-epoch-reference-"
         )
         cls.binary = Path(cls.tempdir.name) / "test_temporal_epoch"
+        integration = cls.root / "scratch/vanetza_integration"
 
-        test_source = (
-            cls.root / "scratch/test/Green/CPM/"
-            "test_cpm_temporal_epoch_reference.cc"
+        build_cpp_test(
+            cls.root / "scratch/test/Green/CPM/test_cpm_temporal_epoch_reference.cc",
+            [
+                integration / "cpm/perception/cpm_temporal_transform.cc",
+                integration / "context/its_time/its_time_converter.cc",
+                integration / "context/its_time/its_start_time_parser.cc",
+            ],
+            ["-lvanetza_common"],
+            cls.binary,
+            cls.root,
         )
-        implementation = (
-            cls.root / "scratch/vanetza_integration/cpm/perception/"
-            "cpm_temporal_transform.cc"
-        )
-
-        command = [
-            compiler,
-            "-std=c++17",
-            "-Wall",
-            "-Wextra",
-            "-Wpedantic",
-            "-Werror",
-            f"-I{cls.root / 'scratch'}",
-            str(test_source),
-            str(implementation),
-            "-o",
-            str(cls.binary),
-        ]
-        result = subprocess.run(
-            command, capture_output=True, text=True, check=False
-        )
-        if result.returncode != 0:
-            cls.tempdir.cleanup()
-            raise RuntimeError(
-                "Falha a compilar o teste temporal:\n"
-                + result.stdout + result.stderr
-            )
-
         print("CPM_TEMPORAL_EPOCH_BUILD=PASS")
 
     @classmethod

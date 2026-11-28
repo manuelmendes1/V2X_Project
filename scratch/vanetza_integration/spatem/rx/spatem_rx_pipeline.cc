@@ -1,6 +1,9 @@
 #include "spatem_rx_pipeline.h"
 
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
+#include "vanetza_integration/context/its_time/its_freshness_policy.h"
 #include "vanetza_integration/spatem/replay/spatem_replay_protection.h"
 #include "vanetza_integration/wrappers/vanetza/spatem/vanetza_spatem_codec.h"
 
@@ -159,6 +162,37 @@ SpatemRxPipeline::Process(PacketContext& context,
         return false;
     }
 
+    if (!context.verificationPerformed ||
+        !context.verificationSucceeded ||
+        context.verifiedItsAid != 137)
+    {
+        context.MarkFailure();
+        context.reason = "spatem_cryptographic_verification_failed";
+
+        V2XWriteLog(
+            context,
+            V2XLogLevel::ERROR,
+            "SPATEM",
+            "SPATEM_VERIFY_FAIL",
+            "V3 cryptographic verification was not successful for aid=137");
+
+        return false;
+    }
+
+    std::string identityError;
+    if (!V2xV3IdentityRegistry::Instance().Validate(
+            context, context.senderStationId, identityError))
+    {
+        context.MarkDrop();
+        context.reason =
+            identityError.find("missing") != std::string::npos
+                ? "v3_certificate_identity_missing"
+                : identityError.find("unregistered") != std::string::npos
+                    ? "v3_certificate_identity_unregistered"
+                    : "v3_certificate_identity_mismatch";
+        return false;
+    }
+
     context.MarkSuccess();
 
     V2XWriteLog(
@@ -166,7 +200,7 @@ SpatemRxPipeline::Process(PacketContext& context,
         V2XLogLevel::DEBUG,
         "SPATEM",
         "SPATEM_VERIFY_OK",
-        "aid=137");
+        "aid=137 cryptographic=PASS");
 
     //----------------------------------------------------------------------
     // DECODE
@@ -209,6 +243,43 @@ SpatemRxPipeline::Process(PacketContext& context,
             "one or more timing fields violate SPATEM bounds or ordering");
 
         return false;
+    }
+
+    for (const auto& intersection : message.intersections)
+    {
+        if (!intersection.minuteOfYear.has_value() ||
+            !intersection.dSecond.has_value())
+        {
+            context.MarkDrop();
+            context.reason = "spatem_timestamp_missing";
+            return false;
+        }
+
+        const ItsUtcTimeReference reference{
+            *intersection.minuteOfYear,
+            *intersection.dSecond,
+            0};
+        std::string freshnessError;
+        if (!ItsTimeConverter::ValidateUtcFreshness(
+                reference,
+                context.itsTimestampMs,
+                kSpatemFreshnessPolicy,
+                freshnessError))
+        {
+            context.MarkDrop();
+            context.reason =
+                freshnessError.find("stale") != std::string::npos
+                    ? "spatem_stale"
+                    : freshnessError.find("future") != std::string::npos
+                        ? "spatem_future" : "spatem_freshness_invalid";
+            V2XWriteLog(
+                context,
+                V2XLogLevel::WARN,
+                "SPATEM",
+                "FRESHNESS_DROP",
+                freshnessError);
+            return false;
+        }
     }
 
     if (message.stationId == 0 ||

@@ -7,6 +7,7 @@
 
 namespace vanetza
 {
+class PositionProvider;
 class Runtime;
 
 namespace security
@@ -31,9 +32,11 @@ class DenmV3VerifyService final :
     public vanetza::security::VerifyService
 {
 public:
-    explicit DenmV3VerifyService(
+    DenmV3VerifyService(
         const vanetza::Runtime& runtime,
-        const std::string& vehiclePkiRunDirectory = {});
+        vanetza::PositionProvider& position,
+        const std::string& vehiclePkiRunDirectory,
+        const std::string& revocationDirectory);
 
     ~DenmV3VerifyService();
 

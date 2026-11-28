@@ -1,5 +1,7 @@
 #include "denm_v3_sign_service.h"
+#include "v2x_pki_path_validator.h"
 #include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/core/v2x_log.h"
 
 
@@ -26,110 +28,6 @@ namespace
 constexpr vanetza::ItsAid kCamItsAid = 36;
 constexpr vanetza::ItsAid kDenmItsAid = 37;
 
-std::filesystem::path
-RequireVehiclePkiRunDirectory(
-    const std::string& directory)
-{
-    namespace fs = std::filesystem;
-
-    if (directory.empty())
-    {
-        throw std::runtime_error(
-            "Vehicle V3 PKI run directory is required");
-    }
-
-    std::error_code ec;
-
-    const fs::path absoluteDirectory =
-        fs::absolute(fs::path(directory), ec).lexically_normal();
-
-    if (ec)
-    {
-        throw std::runtime_error(
-            "Vehicle V3 PKI run directory cannot be resolved");
-    }
-
-    const fs::path canonicalDirectory =
-        fs::canonical(absoluteDirectory, ec);
-
-    if (ec || canonicalDirectory != absoluteDirectory)
-    {
-        throw std::runtime_error(
-            "Vehicle V3 PKI run directory must be canonical "
-            "and contain no symlink path components");
-    }
-
-    const auto status =
-        fs::symlink_status(canonicalDirectory, ec);
-
-    if (ec ||
-        fs::is_symlink(status) ||
-        !fs::is_directory(status))
-    {
-        throw std::runtime_error(
-            "Vehicle V3 PKI run path is not a regular directory");
-    }
-
-    return canonicalDirectory;
-}
-
-std::filesystem::path
-RequireVehiclePkiFile(
-    const std::filesystem::path& directory,
-    const char* relativeName)
-{
-    namespace fs = std::filesystem;
-
-    const fs::path relativePath(relativeName);
-    const fs::path parentPath =
-        directory / relativePath.parent_path();
-
-    std::error_code ec;
-
-    const auto parentStatus =
-        fs::symlink_status(parentPath, ec);
-
-    if (ec ||
-        fs::is_symlink(parentStatus) ||
-        !fs::is_directory(parentStatus))
-    {
-        throw std::runtime_error(
-            "Vehicle V3 PKI certificate directory is missing "
-            "or is a symlink");
-    }
-
-    const fs::path filePath =
-        directory / relativePath;
-
-    ec.clear();
-
-    const auto fileStatus =
-        fs::symlink_status(filePath, ec);
-
-    if (ec ||
-        fs::is_symlink(fileStatus) ||
-        !fs::is_regular_file(fileStatus))
-    {
-        throw std::runtime_error(
-            "Vehicle V3 PKI certificate must be a regular "
-            "non-symlink file: " + filePath.string());
-    }
-
-    ec.clear();
-
-    const auto size =
-        fs::file_size(filePath, ec);
-
-    if (ec || size == 0)
-    {
-        throw std::runtime_error(
-            "Vehicle V3 PKI certificate is empty or unreadable: " +
-            filePath.string());
-    }
-
-    return filePath;
-}
-
 bool
 SameCertificateEncoding(
     const vanetza::security::v3::Certificate& left,
@@ -154,6 +52,7 @@ SameCertificateEncoding(
     DenmV3SignService::DenmV3SignService(
         vanetza::ManualRuntime& runtime,
         vanetza::PositionProvider& position,
+        std::uint32_t stationId,
         const ActiveCredentialProvider& credentialProvider,
         CredentialMaterialResolver& materialResolver,
         const std::string& vehiclePkiRunDirectory)
@@ -170,7 +69,8 @@ SameCertificateEncoding(
         m_materialResolver(materialResolver),
 
         m_runtime(runtime),
-        m_position(position)
+        m_position(position),
+        m_stationId(stationId)
     {
         if (!m_backend)
         {
@@ -179,34 +79,37 @@ SameCertificateEncoding(
         }
 
         const auto directory =
-            RequireVehiclePkiRunDirectory(vehiclePkiRunDirectory);
+            V2xPkiPathValidator::RequireDirectory(std::filesystem::path(vehiclePkiRunDirectory), "Vehicle V3");
 
-        const auto trustedRootPath =
-            RequireVehiclePkiFile(
-                directory,
-                "trust-store/trusted-root.cert");
+        const auto trustedRootFile =
+            V2xPkiPathValidator::RequireSecureFile(
+                    directory,
+                    "trust-store/trusted-root.cert",
+                    "Vehicle V3", "certificate");
 
-        const auto aaPath =
-            RequireVehiclePkiFile(
-                directory,
-                "certificate-chain/aa.cert");
+        const auto aaFile =
+            V2xPkiPathValidator::RequireSecureFile(
+                    directory,
+                    "certificate-chain/aa.cert",
+                    "Vehicle V3", "certificate");
 
-        const auto chainRootPath =
-            RequireVehiclePkiFile(
-                directory,
-                "certificate-chain/root.cert");
+        const auto chainRootFile =
+            V2xPkiPathValidator::RequireSecureFile(
+                    directory,
+                    "certificate-chain/root.cert",
+                    "Vehicle V3", "certificate");
 
         const auto trustedRoot =
             vanetza::security::v3::load_certificate_from_file(
-                trustedRootPath.string());
+                trustedRootFile.path());
 
         const auto aa =
             vanetza::security::v3::load_certificate_from_file(
-                aaPath.string());
+                aaFile.path());
 
         const auto chainRoot =
             vanetza::security::v3::load_certificate_from_file(
-                chainRootPath.string());
+                chainRootFile.path());
 
         // Only the configured Root is a trust anchor. The Root in the
         // issuer chain must be exactly the same OER certificate.
@@ -284,6 +187,19 @@ SameCertificateEncoding(
                 vanetza::security::v3::CertificateValidator::Verdict::Valid ||
             denmCredentialVerdict !=
                 vanetza::security::v3::CertificateValidator::Verdict::Valid)
+        {
+            return false;
+        }
+
+        const auto certificateId = material->certificate.calculate_digest();
+        if (!certificateId)
+        {
+            return false;
+        }
+
+        std::string registrationError;
+        if (!V2xV3IdentityRegistry::Instance().Register(
+                *certificateId, m_stationId, registrationError))
         {
             return false;
         }

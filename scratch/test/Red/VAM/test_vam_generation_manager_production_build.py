@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 
 import subprocess
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from production_build import require_configured_build
 
 
 def repository_root(start: Path) -> Path:
@@ -24,19 +29,7 @@ class TestVamGenerationManagerProductionBuild(unittest.TestCase):
             cls.root / "scratch" / "CMakeLists.txt"
         ).read_text(encoding="utf-8")
 
-        configure = subprocess.run(
-            ["cmake", "-S", ".", "-B", "cmake-cache"],
-            cwd=cls.root,
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
-        if configure.returncode != 0:
-            raise RuntimeError(
-                "VAM_PRODUCTION_CMAKE_RECONFIGURE_FAILED\n"
-                f"STDOUT:\n{configure.stdout}\n"
-                f"STDERR:\n{configure.stderr}"
-            )
+        require_configured_build(cls.root)
 
         result = subprocess.run(
             [

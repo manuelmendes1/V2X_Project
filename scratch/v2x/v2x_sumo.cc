@@ -50,6 +50,10 @@ int main(int argc, char* argv[]) {
     std::string vehiclePkiRunDir;
     std::string vehicleCredentialMapFile;
     std::string cpmPkiDir;
+    std::string spatemPkiDir;
+    std::string vehicleRevocationDir;
+    std::string spatemRevocationDir;
+    std::string cpmRevocationDir;
 
     std::string itsStartTime;
     std::string sumoNetFile;
@@ -170,6 +174,26 @@ int main(int argc, char* argv[]) {
         "enableSpatem",
         "Ativa a inicialização do endpoint de rede RSU SPATEM",
         enableSpatem);
+
+    cmd.AddValue(
+        "spatemPkiDir",
+        "Diretório com certificados e chave ETSI ITS Security V3 da RSU SPATEM",
+        spatemPkiDir);
+
+    cmd.AddValue(
+        "vehicleRevocationDir",
+        "Diretório de CRLs ETSI ITS V3 do domínio Vehicle",
+        vehicleRevocationDir);
+
+    cmd.AddValue(
+        "spatemRevocationDir",
+        "Diretório de CRLs ETSI ITS V3 do domínio SPATEM",
+        spatemRevocationDir);
+
+    cmd.AddValue(
+        "cpmRevocationDir",
+        "Diretório de CRLs ETSI ITS V3 do domínio CPM",
+        cpmRevocationDir);
 
     cmd.AddValue(
         "spatemStationId",
@@ -300,6 +324,22 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
+    if (vehiclePkiConfigured && vehicleRevocationDir.empty())
+    {
+        std::cerr
+            << "[VEHICLE_CRL] VEHICLE_CRL_REQUIRED: "
+               "--vehicleRevocationDir is mandatory with strict vehicle PKI\n";
+        return 2;
+    }
+
+    if (!vehiclePkiConfigured && !vehicleRevocationDir.empty())
+    {
+        std::cerr
+            << "[VEHICLE_CRL] VEHICLE_CRL_WITHOUT_PKI: "
+               "--vehicleRevocationDir requires explicit vehicle PKI\n";
+        return 2;
+    }
+
     std::string vehiclePkiConfigurationError;
 
     if (!SimulationController::ConfigureVehiclePki(
@@ -376,6 +416,41 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
+    if (!cpmPkiDir.empty() && cpmRevocationDir.empty())
+    {
+        std::cerr << "[CPM_CRL] CPM_CRL_REQUIRED: "
+                     "--cpmRevocationDir is mandatory with --cpmPkiDir\n";
+        return 2;
+    }
+
+    if (cpmPkiDir.empty() && !cpmRevocationDir.empty())
+    {
+        std::cerr << "[CPM_CRL] CPM_CRL_WITHOUT_PKI: "
+                     "--cpmRevocationDir requires --cpmPkiDir\n";
+        return 2;
+    }
+
+    if (enableSpatem && spatemPkiDir.empty())
+    {
+        std::cerr << "[SPATEM_SECURITY] SPATEM_PKIDIR_REQUIRED: "
+                     "--spatemPkiDir is mandatory when --enableSpatem=true\n";
+        return 2;
+    }
+
+    if (!spatemPkiDir.empty() && spatemRevocationDir.empty())
+    {
+        std::cerr << "[SPATEM_CRL] SPATEM_CRL_REQUIRED: "
+                     "--spatemRevocationDir is mandatory with --spatemPkiDir\n";
+        return 2;
+    }
+
+    if (spatemPkiDir.empty() && !spatemRevocationDir.empty())
+    {
+        std::cerr << "[SPATEM_CRL] SPATEM_CRL_WITHOUT_PKI: "
+                     "--spatemRevocationDir requires --spatemPkiDir\n";
+        return 2;
+    }
+
     SimulationController::ConfigureSpatemEmitter(
         enableSpatem,
         spatemStationId,
@@ -386,8 +461,28 @@ int main(int argc, char* argv[]) {
         spatemNs3X,
         spatemNs3Y);
 
-    SimulationContext::itsStartTime = itsStartTime;
+    std::string itsTimeError;
+    if (!SimulationContext::ConfigureItsTime(itsStartTime, itsTimeError))
+    {
+        std::cerr << "[ITS_TIME] invalid --itsStartTime: " << itsTimeError << '\n';
+        return 2;
+    }
+
+    const bool temporalServiceEnabled =
+        enableCam || enableDenm || enableSpatem || enableCpm ||
+        enableVamGeneration || enableVamEvaluationScenario;
+    if (temporalServiceEnabled && !SimulationContext::itsEpoch.has_value())
+    {
+        std::cerr << "[ITS_TIME] --itsStartTime is required for temporal services\n";
+        return 2;
+    }
+
+    SimulationContext::vehiclePkiRunDirectory = vehiclePkiRunDir;
     SimulationContext::cpmPkiDirectory = cpmPkiDir;
+    SimulationContext::spatemPkiDirectory = spatemPkiDir;
+    SimulationContext::vehicleRevocationDirectory = vehicleRevocationDir;
+    SimulationContext::spatemRevocationDirectory = spatemRevocationDir;
+    SimulationContext::cpmRevocationDirectory = cpmRevocationDir;
     SimulationContext::sumoProjection = sumoProjection;
 
 

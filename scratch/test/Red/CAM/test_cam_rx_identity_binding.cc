@@ -62,6 +62,7 @@ bool SetCamPayload(
 
     ctx.senderStationId = resolvedSenderStationId;
     ctx.timestamp = receptionTimestamp;
+    ctx.itsTimestampMs = generationDeltaTime;
     ctx.payload.type = ns3::PayloadType::CAM;
     ctx.payload.bytes = encoded.bytes;
     ctx.payload.signatureSize = 0;
@@ -257,6 +258,46 @@ void TestMatchingStationIdReachesReplay()
         replayStateUpdated);
 }
 
+void TestStaleCamRejectedBeforeReplay()
+{
+    ns3::PacketContext ctx;
+    ns3::ReplayContext replay;
+    if (!SetCamPayload(ctx, 1001, 999, 1001, 2'000'000))
+    {
+        Expect("CAM_STALE_FIXTURE_ENCODED", false);
+        Expect("CAM_STALE_REJECTED_BEFORE_REPLAY", false);
+        return;
+    }
+    ctx.itsTimestampMs = 2000;
+
+    CamMessage message{};
+    const auto outcome = ProcessDecodeThenReplay(ctx, replay, message);
+    Expect(
+        "CAM_STALE_REJECTED_BEFORE_REPLAY",
+        !outcome.decoded && !outcome.replayInvoked &&
+        ctx.reason == "cam_stale" && replay.database.empty());
+}
+
+void TestFutureCamRejectedBeforeReplay()
+{
+    ns3::PacketContext ctx;
+    ns3::ReplayContext replay;
+    if (!SetCamPayload(ctx, 1001, 3001, 1001, 2'000'000))
+    {
+        Expect("CAM_FUTURE_FIXTURE_ENCODED", false);
+        Expect("CAM_FUTURE_REJECTED_BEFORE_REPLAY", false);
+        return;
+    }
+    ctx.itsTimestampMs = 2000;
+
+    CamMessage message{};
+    const auto outcome = ProcessDecodeThenReplay(ctx, replay, message);
+    Expect(
+        "CAM_FUTURE_REJECTED_BEFORE_REPLAY",
+        !outcome.decoded && !outcome.replayInvoked &&
+        ctx.reason == "cam_future" && replay.database.empty());
+}
+
 void TestZeroCamStationIdRemainsInvalid()
 {
     ns3::PacketContext ctx;
@@ -314,6 +355,8 @@ int main()
     TestMismatchedStationIdCannotPoisonReplayState();
     TestMissingContextSenderStationIdFailsClosed();
     TestMatchingStationIdReachesReplay();
+    TestStaleCamRejectedBeforeReplay();
+    TestFutureCamRejectedBeforeReplay();
     TestZeroCamStationIdRemainsInvalid();
 
     std::cout << "CAM_RX_IDENTITY_BINDING_PASSED=" << g_passed << '\n';

@@ -1,8 +1,12 @@
-import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from cpp_harness import build_cpp_test
 
 
 def find_repository_root(start):
@@ -30,11 +34,6 @@ class TestCpmSyntheticPerceptionSource(unittest.TestCase):
             / "test_cpm_synthetic_perception_source"
         )
 
-        compiler = shutil.which("g++")
-        if not compiler:
-            cls.tempdir.cleanup()
-            raise RuntimeError("Não foi encontrado o compilador g++.")
-
         test_source = (
             cls.root
             / "scratch/test/Green/CPM/"
@@ -43,43 +42,24 @@ class TestCpmSyntheticPerceptionSource(unittest.TestCase):
         implementation_dir = (
             cls.root / "scratch/vanetza_integration/cpm/perception"
         )
-
-        command = [
-            compiler,
-            "-std=c++17",
-            "-Wall",
-            "-Wextra",
-            "-Wpedantic",
-            "-Werror",
-            f"-I{cls.root / 'scratch'}",
-            str(test_source),
-            str(implementation_dir / "cpm_coordinate_transform.cc"),
-            str(implementation_dir / "cpm_temporal_transform.cc"),
-            str(implementation_dir / "cpm_track_history.cc"),
-            str(
-                implementation_dir
-                / "cpm_synthetic_perception_source.cc"
-            ),
-            "-o",
-            str(cls.binary),
-        ]
-
-        result = subprocess.run(
-            command,
-            cwd=cls.root,
-            capture_output=True,
-            text=True,
-            check=False,
+        its_time_dir = (
+            cls.root / "scratch/vanetza_integration/context/its_time"
         )
 
-        if result.returncode != 0:
-            cls.tempdir.cleanup()
-            raise RuntimeError(
-                "Compilação/link do teste de fonte sintética CPM falhou.\n"
-                f"Comando: {' '.join(command)}\n"
-                f"STDOUT:\n{result.stdout}\n"
-                f"STDERR:\n{result.stderr}"
-            )
+        build_cpp_test(
+            test_source,
+            [
+                implementation_dir / "cpm_coordinate_transform.cc",
+                implementation_dir / "cpm_temporal_transform.cc",
+                implementation_dir / "cpm_track_history.cc",
+                implementation_dir / "cpm_synthetic_perception_source.cc",
+                its_time_dir / "its_time_converter.cc",
+                its_time_dir / "its_start_time_parser.cc",
+            ],
+            ["-lvanetza_common"],
+            cls.binary,
+            cls.root,
+        )
 
         print("CPM_SYNTHETIC_PERCEPTION_BUILD=PASS")
 

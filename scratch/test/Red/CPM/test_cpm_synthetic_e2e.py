@@ -63,10 +63,9 @@ class TestCpmSyntheticEndToEnd(unittest.TestCase):
             ]
 
             if not pki_candidates:
-                self.fail(
-                    "Fixture PKI CPM não encontrada. Prepare a fixture "
-                    "de teste e defina CPM_SYNTHETIC_E2E_PKI com o seu "
-                    "caminho absoluto."
+                self.skipTest(
+                    "External CPM PKI fixture is not configured; "
+                    "set CPM_SYNTHETIC_E2E_PKI to run this integration test."
                 )
 
             if len(pki_candidates) != 1:

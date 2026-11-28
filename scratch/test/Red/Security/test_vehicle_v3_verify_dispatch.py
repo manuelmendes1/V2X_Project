@@ -58,15 +58,44 @@ class TestVehicleV3VerifyDispatch(unittest.TestCase):
         self.assertIn("ctx->verifiedItsAid", body)
         self.assertIn("CAM_V3_VERIFY", body)
 
-    def test_cam_aid36_legacy_fallback_is_explicitly_unconfigured_only(self):
+    def test_cam_without_vehicle_pki_has_no_dummy_fallback(self):
+        self.assertNotIn("DummyVerifyService", self.source)
+        self.assertNotIn("fallbackVerifier", self.source)
+        self.assertNotIn("LEGACY_FALLBACK", self.verify_method)
+
         body = extract_block(
             self.verify_method,
-            "if (aid == 36 && !m_impl->vehiclePkiConfigured)",
+            "if (aid == 36 && m_impl->vehiclePkiConfigured)",
         )
-        self.assertIn("m_impl->fallbackVerifier->verify(request)", body)
+        self.assertIn("m_impl->realVerifier->verify(request)", body)
+
+        failure = self.verify_method[
+            self.verify_method.index(
+                "// No CAM/DENM profile may be verified without its configured PKI."
+            ):
+        ]
+        self.assertIn(
+            "VerificationReport::Configuration_Problem",
+            failure,
+        )
+        self.assertIn("ctx->verificationSucceeded = false", failure)
+
+    def test_unavailable_vehicle_profiles_record_configuration_failure(self):
+        failure = self.verify_method[
+            self.verify_method.index(
+                "// No CAM/DENM profile may be verified without its configured PKI."
+            ):
+        ]
+        self.assertIn("ctx->verificationPerformed = true", failure)
+        self.assertIn("ctx->verificationSucceeded = false", failure)
+        self.assertIn("ctx->verificationReport", failure)
+        self.assertIn("ctx->verifiedItsAid", failure)
 
     def test_denm_aid37_keeps_real_v3_verification(self):
-        body = extract_block(self.verify_method, "if (aid == 37)")
+        body = extract_block(
+            self.verify_method,
+            "if (aid == 37 && m_impl->vehiclePkiConfigured)",
+        )
         self.assertIn("m_impl->realVerifier->verify(request)", body)
         self.assertIn("ctx->verifiedItsAid", body)
         self.assertIn("DENM_V3_VERIFY", body)

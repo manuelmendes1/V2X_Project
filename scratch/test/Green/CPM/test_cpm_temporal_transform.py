@@ -1,8 +1,12 @@
-import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from cpp_harness import build_cpp_test
 
 
 def find_repository_root(start):
@@ -26,54 +30,19 @@ class TestCpmTemporalTransform(unittest.TestCase):
             prefix="cpm-temporal-transform-"
         )
         cls.binary = Path(cls.tempdir.name) / "test_cpm_temporal_transform"
+        integration = cls.root / "scratch/vanetza_integration"
 
-        compiler = shutil.which("g++")
-        if not compiler:
-            cls.tempdir.cleanup()
-            raise RuntimeError("Não foi encontrado o compilador g++.")
-
-        test_source = (
-            cls.root
-            / "scratch/test/Green/CPM/"
-            "test_cpm_temporal_transform.cc"
+        build_cpp_test(
+            cls.root / "scratch/test/Green/CPM/test_cpm_temporal_transform.cc",
+            [
+                integration / "cpm/perception/cpm_temporal_transform.cc",
+                integration / "context/its_time/its_time_converter.cc",
+                integration / "context/its_time/its_start_time_parser.cc",
+            ],
+            ["-lvanetza_common"],
+            cls.binary,
+            cls.root,
         )
-        implementation_source = (
-            cls.root
-            / "scratch/vanetza_integration/cpm/perception/"
-            "cpm_temporal_transform.cc"
-        )
-
-        command = [
-            compiler,
-            "-std=c++17",
-            "-Wall",
-            "-Wextra",
-            "-Wpedantic",
-            "-Werror",
-            f"-I{cls.root / 'scratch'}",
-            str(test_source),
-            str(implementation_source),
-            "-o",
-            str(cls.binary),
-        ]
-
-        result = subprocess.run(
-            command,
-            cwd=cls.root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-
-        if result.returncode != 0:
-            cls.tempdir.cleanup()
-            raise RuntimeError(
-                "Compilação/link do teste temporal CPM falhou.\n"
-                f"Comando: {' '.join(command)}\n"
-                f"STDOUT:\n{result.stdout}\n"
-                f"STDERR:\n{result.stderr}"
-            )
-
         print("CPM_TEMPORAL_TRANSFORM_BUILD=PASS")
 
     @classmethod

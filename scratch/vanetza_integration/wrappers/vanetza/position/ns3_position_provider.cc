@@ -1,6 +1,7 @@
 #include "ns3_position_provider.h"
 #include "vanetza_integration/context/vehicle_state.h"
 #include "vanetza_integration/context/simulation_context/simulation_context.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
 #include "vanetza_integration/sumo_adapter/sumo_geodetic_transform.h"
 
 #include <vanetza/units/angle.hpp>
@@ -12,16 +13,29 @@
 
 namespace ns3 {
 
-    Ns3PositionProvider::Ns3PositionProvider(VehicleState& vehicle) : m_vehicle(vehicle) {}
+    Ns3PositionProvider::Ns3PositionProvider(
+        VehicleState& vehicle,
+        vanetza::Clock::time_point itsStartTime)
+        : m_vehicle(vehicle),
+          m_itsStartTime(itsStartTime)
+    {
+    }
 
     const vanetza::PositionFix& Ns3PositionProvider::position_fix() {
 
-        // Vanetza::Clock usa a época 2004-01-01.
-        // Simulator::Now() já representa o tempo decorrido da simulação,
-        // portanto deve ser convertido diretamente para a duração do Clock.
-        const auto now_us = static_cast<vanetza::Clock::rep>(Simulator::Now().GetMicroSeconds());
-
-        m_fix.timestamp = vanetza::Clock::time_point{std::chrono::microseconds(now_us)};
+        // A época ITS configurada define a origem absoluta do relógio Vanetza.
+        // O tempo decorrido no ns-3 é somado a essa época para manter os timestamps
+        // de posição no mesmo domínio temporal da validação dos certificados.
+        const auto elapsedUs = Simulator::Now().GetMicroSeconds();
+        ItsTimestamp timestamp{};
+        std::string timeError;
+        if (elapsedUs < 0 ||
+            !ItsTimeConverter::Resolve(m_itsStartTime, elapsedUs, timestamp, timeError))
+        {
+            throw std::runtime_error("Cannot resolve ITS position timestamp: " + timeError);
+        }
+        m_fix.timestamp = vanetza::Clock::time_point{
+            std::chrono::microseconds(timestamp.microsecondsIts)};
 
         std::optional<Wgs84Position> suppliedGeodetic;
         if (m_vehicle.mobility.geodeticPosition.has_value())

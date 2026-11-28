@@ -499,7 +499,12 @@ bool RunIntegration()
         return false;
     }
 
-    SimulationContext::itsStartTime = "2026-10-22T10:00:00";
+    if (!Check(
+            SimulationContext::ConfigureItsTime("2026-10-22T10:00:00", error),
+            "ITS_TIME_CONFIGURED"))
+    {
+        return false;
+    }
 
     const auto generation = GenerationConfig();
     const auto evaluation = EvaluationConfig();

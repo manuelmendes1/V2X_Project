@@ -452,7 +452,12 @@ bool RunLifecycleIntegration()
         return false;
     }
 
-    SimulationContext::itsStartTime = "2026-10-22T10:00:00";
+    if (!Check(
+            SimulationContext::ConfigureItsTime("2026-10-22T10:00:00", error),
+            "ITS_TIME_CONFIGURED"))
+    {
+        return false;
+    }
 
     vanetza_integration::vam::VamGenerationConfig generation{};
     generation.tCheckVamGenMs = 100;

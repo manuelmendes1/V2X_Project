@@ -54,6 +54,7 @@ struct PacketContext
     // Timestamp temporal imutável do PacketContext,
     // expresso em microssegundos do relógio de simulação ns-3.
     uint64_t timestamp = 0;
+    int64_t itsTimestampMs = -1;
 
     //=========================================================================
     // Sender identity
@@ -161,6 +162,9 @@ struct PacketContext
 
     // ITS-AID actually verified by the security layer.
     uint32_t verifiedItsAid = 0;
+
+    // HashedId8 of the certificate that produced the successful V3 verdict.
+    std::string verifiedCertificateIdHex;
 
     //=========================================================================
     // Pipeline control

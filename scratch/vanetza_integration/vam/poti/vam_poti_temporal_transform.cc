@@ -1,9 +1,11 @@
 #include "vanetza_integration/vam/poti/vam_poti_temporal_transform.h"
 
+#include "vanetza_integration/context/its_time/its_time_converter.h"
+#include "vanetza_integration/vam/poti/vam_poti_validation.h"
+
+#include <chrono>
 #include <cstdint>
 #include <limits>
-
-#include "vanetza_integration/vam/poti/vam_poti_validation.h"
 
 bool VamPotiTemporalTransform::ComputeGenerationDeltaTime(
     std::int64_t positionTimestampItsUs,
@@ -18,16 +20,17 @@ bool VamPotiTemporalTransform::ComputeGenerationDeltaTime(
         return false;
     }
 
-    constexpr std::int64_t microsecondsPerMillisecond = 1000;
-    constexpr std::int64_t generationDeltaTimeModulus = 65536;
+    ItsTimestamp resolved{};
+    if (!ItsTimeConverter::Resolve(
+            vanetza::Clock::time_point{},
+            positionTimestampItsUs,
+            resolved,
+            error))
+    {
+        return false;
+    }
 
-    const std::int64_t positionTimestampItsMs =
-        positionTimestampItsUs / microsecondsPerMillisecond;
-
-    const auto candidate = static_cast<std::uint16_t>(
-        positionTimestampItsMs % generationDeltaTimeModulus);
-
-    outputGenerationDeltaTime = candidate;
+    outputGenerationDeltaTime = resolved.generationDeltaTime;
     return true;
 }
 
@@ -69,25 +72,35 @@ bool VamPotiTemporalTransform::BuildReference(
     const auto maxClock =
         std::numeric_limits<std::int64_t>::max();
 
-    const auto maxStartForSimulation =
-        static_cast<std::uint64_t>(maxClock - itsStartClockUs);
-
-    if (*sample.generationTimeSimulationUs > maxStartForSimulation)
+    if (*sample.positionTimeSimulationUs >
+            static_cast<std::uint64_t>(maxClock) ||
+        *sample.generationTimeSimulationUs >
+            static_cast<std::uint64_t>(maxClock))
     {
-        return reject("ITS generation timestamp addition overflows int64");
+        return reject("ITS timestamp addition exceeds int64 range");
     }
 
-    const auto positionTimestamp =
-        itsStartClockUs +
-        static_cast<std::int64_t>(*sample.positionTimeSimulationUs);
-
-    const auto generationTimestamp =
-        itsStartClockUs +
-        static_cast<std::int64_t>(*sample.generationTimeSimulationUs);
+    const auto epoch = vanetza::Clock::time_point{
+        std::chrono::microseconds(itsStartClockUs)};
+    ItsTimestamp position{};
+    ItsTimestamp generation{};
+    if (!ItsTimeConverter::Resolve(
+            epoch,
+            static_cast<std::int64_t>(*sample.positionTimeSimulationUs),
+            position,
+            error) ||
+        !ItsTimeConverter::Resolve(
+            epoch,
+            static_cast<std::int64_t>(*sample.generationTimeSimulationUs),
+            generation,
+            error))
+    {
+        return false;
+    }
 
     VamPotiTimeReference candidate;
-    candidate.positionTimestampItsUs = positionTimestamp;
-    candidate.generationTimestampItsUs = generationTimestamp;
+    candidate.positionTimestampItsUs = position.microsecondsIts;
+    candidate.generationTimestampItsUs = generation.microsecondsIts;
     candidate.positionAgeUs = static_cast<std::int64_t>(ageUs);
 
     // Commit output only after every validation has succeeded.

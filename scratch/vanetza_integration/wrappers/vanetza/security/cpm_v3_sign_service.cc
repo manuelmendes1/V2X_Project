@@ -1,6 +1,8 @@
 #include "cpm_v3_sign_service.h"
+#include "v2x_pki_path_validator.h"
 #include "vanetza_integration/context/vehicle_security/vehicle_credential.h"
 #include "vanetza_integration/context/vehicle_security/vehicle_credential_binding_validator.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 
 #include <filesystem>
 #include <stdexcept>
@@ -27,22 +29,6 @@ namespace
 {
 constexpr vanetza::ItsAid kCpmItsAid = 639;
 
-std::filesystem::path
-RequirePkiFile(
-    const std::filesystem::path& directory,
-    const char* filename)
-{
-    const auto path = directory / filename;
-    std::error_code ec;
-
-    if (!std::filesystem::is_regular_file(path, ec) || ec)
-    {
-        throw std::runtime_error(
-            "CPM PKI configuration is incomplete");
-    }
-
-    return path;
-}
 } // namespace
 
 struct CpmV3SignService::Impl
@@ -71,6 +57,7 @@ struct CpmV3SignService::Impl
     Impl(
         vanetza::ManualRuntime& rt,
         vanetza::PositionProvider& pos,
+        std::uint32_t stationId,
         const std::string& pkiDirectory)
         : runtime(rt),
           position(pos)
@@ -81,40 +68,68 @@ struct CpmV3SignService::Impl
                 "CPM PKI directory is required");
         }
 
-        const std::filesystem::path directory(pkiDirectory);
+        const auto directory = V2xPkiPathValidator::RequireDirectory(
+            std::filesystem::path(pkiDirectory), "CPM");
 
-        const auto rootPath =
-            RequirePkiFile(directory, "cpm-root.cert");
-        const auto aaPath =
-            RequirePkiFile(directory, "cpm-aa.cert");
-        const auto ticketPath =
-            RequirePkiFile(directory, "cpm-rsu-ticket-000.cert");
-        const auto keyPath =
-            RequirePkiFile(directory, "cpm-rsu-ticket-000.pem");
+        const auto rootFile =
+            V2xPkiPathValidator::RequireSecureFile(
+                directory,
+                "cpm-root.cert",
+                "CPM", "certificate");
+        const auto aaFile =
+            V2xPkiPathValidator::RequireSecureFile(
+                directory,
+                "cpm-aa.cert",
+                "CPM", "certificate");
+        const auto ticketFile =
+            V2xPkiPathValidator::RequireSecureFile(
+                directory,
+                "cpm-rsu-ticket-000.cert",
+                "CPM", "certificate");
+        const auto privateKeyFile =
+            V2xPkiPathValidator::RequireSecureFile(
+                directory,
+                "cpm-rsu-ticket-000.pem",
+                "CPM", "private key");
 
         const auto root =
             vanetza::security::v3::load_certificate_from_file(
-                rootPath.string());
+                rootFile.path());
         const auto aa =
             vanetza::security::v3::load_certificate_from_file(
-                aaPath.string());
+                aaFile.path());
         const auto ticket =
             vanetza::security::v3::load_certificate_from_file(
-                ticketPath.string());
+                ticketFile.path());
         const auto privateKey =
             vanetza::security::load_private_key_from_pem_file(
-                keyPath.string());
+                privateKeyFile.path());
 
         // Reject an incorrectly paired ticket/key before the signer is
         // initialized. Reuse the existing credential binding validator.
         VehicleCredential signingCredential{};
-        signingCredential.certFile = ticketPath.string();
-        signingCredential.keyFile = keyPath.string();
+        signingCredential.certFile = ticketFile.path();
+        signingCredential.keyFile = privateKeyFile.path();
 
         if (!VehicleCredentialBindingValidator::Validate(signingCredential))
         {
             throw std::runtime_error(
                 "CPM ticket certificate/private key binding validation failed");
+        }
+
+        const auto certificateId = ticket.calculate_digest();
+        if (!certificateId)
+        {
+            throw std::runtime_error("CPM ticket certificate digest is unavailable");
+        }
+
+        std::string registrationError;
+        if (!V2xV3IdentityRegistry::Instance().Register(
+                *certificateId, stationId, registrationError))
+        {
+            throw std::runtime_error(
+                "CPM certificate identity registration failed: " +
+                registrationError);
         }
 
         if (!issuerLookup.insert(aa) ||
@@ -176,9 +191,10 @@ struct CpmV3SignService::Impl
 CpmV3SignService::CpmV3SignService(
     vanetza::ManualRuntime& runtime,
     vanetza::PositionProvider& position,
+    std::uint32_t stationId,
     const std::string& pkiDirectory)
     : m_impl(std::make_unique<Impl>(
-          runtime, position, pkiDirectory))
+          runtime, position, stationId, pkiDirectory))
 {
 }
 

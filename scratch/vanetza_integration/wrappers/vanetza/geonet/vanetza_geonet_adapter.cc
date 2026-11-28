@@ -152,7 +152,9 @@ namespace ns3 {
         // DefaultSignHeaderPolicy uses it to populate generationLocation.
         //=====================================================================
 
-        m_impl->position = std::make_unique<Ns3PositionProvider>(m_impl->vehicle);
+        m_impl->position = std::make_unique<Ns3PositionProvider>(
+            m_impl->vehicle,
+            m_impl->itsStartTime);
 
         //=====================================================================
         // GeoNetworking security
@@ -170,6 +172,7 @@ namespace ns3 {
                 std::make_unique<DenmV3SignService>(
                     *m_impl->runtime,
                     *m_impl->position,
+                    m_impl->vehicle.identity.stationId,
                     security.credentialPool,
                     m_impl->denmCredentialMaterialResolver,
                     m_impl->vehicle.security.vehiclePkiRunDirectory);
@@ -204,8 +207,12 @@ namespace ns3 {
                 std::make_unique<V2xV3VerifyService>(
                     *m_impl->runtime,
                     *m_impl->position,
+                    m_impl->vehicle.security.vehiclePkiRunDirectory,
+                    SimulationContext::spatemPkiDirectory,
                     SimulationContext::cpmPkiDirectory,
-                    m_impl->vehicle.security.vehiclePkiRunDirectory);
+                    SimulationContext::vehicleRevocationDirectory,
+                    SimulationContext::spatemRevocationDirectory,
+                    SimulationContext::cpmRevocationDirectory);
         }
         catch (const std::exception& error)
         {
@@ -239,6 +246,7 @@ namespace ns3 {
         m_impl->mib->vanetzaDisableBeaconing = false;
 
         m_impl->mib->itsGnSecurity = true;
+        m_impl->mib->itsGnSnDecapResultHandling = vanetza::geonet::SecurityDecapHandling::Strict;
 
         NS_LOG_UNCOND(
             "[GEONET_MIB]"

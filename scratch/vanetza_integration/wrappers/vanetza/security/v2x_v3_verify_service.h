@@ -20,8 +20,12 @@ public:
     V2xV3VerifyService(
         const vanetza::Runtime& runtime,
         vanetza::PositionProvider& position,
+        const std::string& vehiclePkiRunDirectory,
+        const std::string& spatemPkiDirectory,
         const std::string& cpmPkiDirectory,
-        const std::string& vehiclePkiRunDirectory = {});
+        const std::string& vehicleRevocationDirectory,
+        const std::string& spatemRevocationDirectory,
+        const std::string& cpmRevocationDirectory);
 
     ~V2xV3VerifyService() override;
 
@@ -32,7 +36,13 @@ public:
         const vanetza::security::VerifyRequest& request) override;
 
 private:
-    std::unique_ptr<vanetza::security::VerifyService> m_denmVerifier;
+    // Domain-scoped CRL paths; consumed by the domain verifier loaders.
+    std::string m_vehicleRevocationDirectory;
+    std::string m_spatemRevocationDirectory;
+    std::string m_cpmRevocationDirectory;
+
+    std::unique_ptr<vanetza::security::VerifyService> m_vehicleVerifier;
+    std::unique_ptr<vanetza::security::VerifyService> m_spatemVerifier;
     std::unique_ptr<vanetza::security::VerifyService> m_cpmVerifier;
 };
 

@@ -50,6 +50,8 @@ SOURCES = (
     INTEGRATION / "context/packet/packet_context.cc",
     INTEGRATION / "context/packet/packet_payload.cc",
     INTEGRATION / "context/packet/packet_types.cc",
+    INTEGRATION / "context/its_time/its_start_time_parser.cc",
+    INTEGRATION / "context/its_time/its_time_converter.cc",
 )
 
 
@@ -263,6 +265,12 @@ class TestCamRxIdentityBinding(unittest.TestCase):
 
     def test_matching_station_id_reaches_replay_and_updates_own_entry(self):
         self.assert_marker("CAM_MATCH_REACHES_REPLAY_AND_UPDATES_OWN_ENTRY")
+
+    def test_stale_cam_is_rejected_before_replay(self):
+        self.assert_marker("CAM_STALE_REJECTED_BEFORE_REPLAY")
+
+    def test_future_cam_is_rejected_before_replay(self):
+        self.assert_marker("CAM_FUTURE_REJECTED_BEFORE_REPLAY")
 
     def test_zero_cam_station_id_remains_invalid(self):
         self.assert_marker("CAM_ZERO_STATION_ID_REMAINS_INVALID")

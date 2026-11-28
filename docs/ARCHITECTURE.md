@@ -73,11 +73,24 @@ flowchart LR
 
 - **Simulation entry point:** `scratch/v2x/v2x_sumo.cc` coordinates the SUMO-based scenario and ns-3 simulation.
 - **Vanetza integration:** `scratch/vanetza_integration/` contains CAM, DENM, CPM, SPATEM, VAM, and VRU handling, plus runtime, security, context, reception, and SUMO adapters.
-- **Message processing:** generated ETSI facilities are encoded, signed, sent through BTP and GeoNetworking, received, verified, decoded, and replayed.
+- **Message processing:** CAM, DENM, SPATEM and CPM have static generation, encoding, BTP/GeoNetworking, security and reception pipelines. VAM currently evaluates and encodes candidates only; it has no operational production TX/RX path. Terminal TX completion semantics remain a separate hardening item.
+- **ITS time:** `--itsStartTime` is parsed once into `SimulationContext::itsEpoch`. `ItsTimeConverter` resolves overflow-checked ITS timestamps for TX and RX. CAM, DENM, SPATEM and CPM enforce freshness after decode and before replay/delivery.
 - **SUMO synchronization:** the SUMO adapter supplies vehicle state and scenario mobility to the simulation.
 - **Analyzer:** `scratch/v2x_analyzer/` parses V2X logs and computes validation metrics and reports.
-- **Tests:** `scratch/test/` contains positive and negative CAM, DENM, and SPATEM suites.
+- **Tests:** `scratch/test/` contains positive and negative CAM, DENM, SPATEM, CPM, VAM, security and SUMO contracts. The complete All suite and runtime evidence are tracked separately from static wiring tests.
 - **Evidence:** runtime logs and collected evidence support functional validation.
+
+## Temporal contract
+
+- The simulation keeps SUMO logical time, ns-3 elapsed time and absolute ITS time as separate domains.
+- `ItsStartTimeParser` converts the configured UTC start to the TAI/ITS epoch; `SimulationContext::ConfigureItsTime` publishes it only after successful parsing.
+- `ItsTimeConverter` rejects negative elapsed time, `int64_t` overflow and TimestampIts values outside `0..2^42-1`; sub-millisecond elapsed time is truncated deterministically.
+- CAM `generationDeltaTime` is the absolute ITS timestamp modulo 65536. DENM detection uses the trigger elapsed time; DENM reference uses the current generation instant.
+- CPM, VAM and the ns-3/SPATEM/CPM position providers use the same converter.
+- `PacketContext.itsTimestampMs` is the immutable ITS reception instant. Missing or invalid RX time aborts before routing.
+- Freshness is enforced after decode and before replay/delivery with initial project policy: CAM 1000 ms age/1000 ms future skew, DENM 5000/1000 ms, SPATEM 1000/1000 ms and CPM 1000/1000 ms. CAM windows must sum to less than 32768 ms to avoid modular ambiguity.
+- SPATEM UTC references are converted back to ITS for the previous/current/next year and the closest instant is selected; year length and leap seconds are handled explicitly. DENM detection time may not follow its reference time.
+- These thresholds are project policy, not an ETSI conformance claim; performance calibration remains future work.
 
 ## TX Flow
 

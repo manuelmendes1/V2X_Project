@@ -254,6 +254,7 @@ namespace ns3 {
         simulationStep = 0;
         simulationTime = 0.0;
         timestamp = 0;
+        itsTimestampMs = -1;
 
         senderVehId.clear();
         senderNodeId = 0;
@@ -284,6 +285,7 @@ namespace ns3 {
         verificationSucceeded = false;
         verificationReport = 0;
         verifiedItsAid = 0;
+        verifiedCertificateIdHex.clear();
     }
 
 } // namespace ns3

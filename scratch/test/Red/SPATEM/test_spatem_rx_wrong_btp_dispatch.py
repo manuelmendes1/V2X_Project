@@ -47,9 +47,13 @@ class TestSpatemRxWrongBtpDispatch(unittest.TestCase):
             integration / "wrappers/vanetza/spatem/spatem_converter.cc",
             integration / "wrappers/vanetza/spatem/uper/spatem_uper_encoder.cc",
             integration / "wrappers/vanetza/spatem/uper/spatem_uper_decoder.cc",
+            integration / "wrappers/vanetza/security/v2x_v3_certificate_id.cc",
+            integration / "context/its_station_identity/v2x_v3_identity_registry.cc",
             integration / "context/packet/packet_context.cc",
             integration / "context/packet/packet_payload.cc",
             integration / "context/packet/packet_types.cc",
+            integration / "context/its_time/its_start_time_parser.cc",
+            integration / "context/its_time/its_time_converter.cc",
         ]
 
         libraries = [

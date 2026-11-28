@@ -97,13 +97,19 @@ CpmRsuRuntime::Initialize()
             std::make_unique<CpmV3SignService>(
                 *m_runtime,
                 *m_position,
+                m_endpoint.StationId(),
                 SimulationContext::cpmPkiDirectory);
 
         auto verifyService =
             std::make_unique<V2xV3VerifyService>(
                 *m_runtime,
                 *m_position,
-                SimulationContext::cpmPkiDirectory);
+                SimulationContext::vehiclePkiRunDirectory,
+                SimulationContext::spatemPkiDirectory,
+                SimulationContext::cpmPkiDirectory,
+                SimulationContext::vehicleRevocationDirectory,
+                SimulationContext::spatemRevocationDirectory,
+                SimulationContext::cpmRevocationDirectory);
 
         m_securityEntity =
             std::make_unique<vanetza::security::DelegatingSecurityEntity>(
@@ -121,6 +127,7 @@ CpmRsuRuntime::Initialize()
     m_mib = std::make_unique<vanetza::geonet::MIB>();
     m_mib->vanetzaDisableBeaconing = false;
     m_mib->itsGnSecurity = true;
+    m_mib->itsGnSnDecapResultHandling = vanetza::geonet::SecurityDecapHandling::Strict;
 
     vanetza::geonet::Address localAddress;
     if (!ItsStationAddressBuilder::Build(station.identity, localAddress))

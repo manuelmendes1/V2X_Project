@@ -1,8 +1,12 @@
-import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from cpp_harness import build_cpp_test
 
 
 def find_repository_root(start):
@@ -27,10 +31,6 @@ class TestSpatemRxMultiIntersection(unittest.TestCase):
             Path(cls.tempdir.name) / "test_spatem_rx_multi_intersection"
         )
 
-        compiler = shutil.which("g++-11") or shutil.which("g++")
-        if not compiler:
-            raise RuntimeError("Não foi encontrado g++-11 nem g++.")
-
         integration = cls.root / "scratch/vanetza_integration"
         test_source = (
             cls.root / "scratch/test/Green/SPATEM/"
@@ -45,9 +45,13 @@ class TestSpatemRxMultiIntersection(unittest.TestCase):
             integration / "wrappers/vanetza/spatem/spatem_converter.cc",
             integration / "wrappers/vanetza/spatem/uper/spatem_uper_encoder.cc",
             integration / "wrappers/vanetza/spatem/uper/spatem_uper_decoder.cc",
+            integration / "wrappers/vanetza/security/v2x_v3_certificate_id.cc",
+            integration / "context/its_station_identity/v2x_v3_identity_registry.cc",
             integration / "context/packet/packet_context.cc",
             integration / "context/packet/packet_payload.cc",
             integration / "context/packet/packet_types.cc",
+            integration / "context/its_time/its_start_time_parser.cc",
+            integration / "context/its_time/its_time_converter.cc",
         ]
 
         libraries = [
@@ -68,42 +72,13 @@ class TestSpatemRxMultiIntersection(unittest.TestCase):
             "-lcrypto",
         ]
 
-        command = [
-            compiler,
-            "-std=c++23",
-            "-O0",
-            "-g",
-            f"-I{cls.root / 'scratch'}",
-            f"-I{cls.root / 'build/include'}",
-            f"-I{integration}",
-            "-I/usr/local/include",
-            "-I/usr/local/include/vanetza",
-            "-I/usr/local/include/vanetza/asn1",
-            "-I/usr/local/include/vanetza/asn1/support",
-            str(test_source),
-            *(str(source) for source in sources),
-            "-L/usr/local/lib",
-            "-Wl,-rpath,/usr/local/lib",
-            *libraries,
-            "-o",
-            str(cls.binary),
-        ]
-
-        compiled = subprocess.run(
-            command,
-            cwd=cls.root,
-            capture_output=True,
-            text=True,
-            check=False,
+        build_cpp_test(
+            test_source,
+            sources,
+            libraries,
+            cls.binary,
+            cls.root,
         )
-
-        if compiled.returncode != 0:
-            raise RuntimeError(
-                "Compilação do teste C++ falhou.\n"
-                f"Comando: {' '.join(command)}\n"
-                f"STDOUT:\n{compiled.stdout}\n"
-                f"STDERR:\n{compiled.stderr}"
-            )
 
     @classmethod
     def tearDownClass(cls):

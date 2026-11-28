@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -30,6 +31,7 @@ public:
     DenmV3SignService(
         vanetza::ManualRuntime& runtime,
         vanetza::PositionProvider& position,
+        std::uint32_t stationId,
         const ActiveCredentialProvider& credentialProvider,
         CredentialMaterialResolver& materialResolver,
         const std::string& vehiclePkiRunDirectory);
@@ -69,6 +71,7 @@ private:
 
     vanetza::ManualRuntime& m_runtime;
     vanetza::PositionProvider& m_position;
+    std::uint32_t m_stationId;
 };
 
 } // namespace ns3

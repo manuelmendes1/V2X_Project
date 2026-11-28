@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 
 import subprocess
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from production_build import require_configured_build
 
 
 def repository_root(start: Path) -> Path:
@@ -83,20 +88,7 @@ class TestVamProductionBuildWiring(unittest.TestCase):
         )
 
     def test_ninja_generates_provider_compile_and_link_commands(self):
-        configure = subprocess.run(
-            ["cmake", "-S", ".", "-B", "cmake-cache"],
-            cwd=self.root,
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
-        self.assertEqual(
-            configure.returncode,
-            0,
-            "VAM_PRODUCTION_CMAKE_RECONFIGURE_FAILED\n"
-            f"STDOUT:\n{configure.stdout}\n"
-            f"STDERR:\n{configure.stderr}",
-        )
+        require_configured_build(self.root)
 
         result = subprocess.run(
             [

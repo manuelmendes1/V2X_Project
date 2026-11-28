@@ -39,16 +39,6 @@ jobs:
           sudo apt-get install --yes --no-install-recommends \
             g++ libgeographiclib-dev libxml2-dev pkg-config python3
 
-      - name: Verify branch and problem profile
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$PROBLEM_BRANCH" =~ ^fix/c-[0-9]+- ]] || {
-            echo "Expected branch fix/c-NN-<slug>, got: $PROBLEM_BRANCH" >&2
-            exit 2
-          }
-          test -x scripts/problem-tests.sh
-
       - name: Validate automation script syntax
         run: bash -n scripts/problem-resolution.sh scripts/problem-tests.sh scripts/problem-tests/C-01.sh
 

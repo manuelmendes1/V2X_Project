@@ -1,6 +1,7 @@
 #include "sumo_traffic_light_timing_mapper.h"
 
 #include "vanetza_integration/context/its_time/its_start_time_parser.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
 
 #include <vanetza/common/clock.hpp>
 #include <chrono>
@@ -57,24 +58,15 @@ SumoTrafficLightTimingMapper::BuildReference(
         return false;
     }
 
-    const std::int64_t startUs =
-        start.time_since_epoch().count();
-
-    const std::int64_t maxClock =
-        std::numeric_limits<std::int64_t>::max();
-
-    if (startUs < 0 ||
-        elapsedMicroseconds > maxClock - startUs)
+    ItsTimestamp resolved{};
+    if (!ItsTimeConverter::Resolve(start, elapsedMicroseconds, resolved, error))
     {
-        error = "Absolute ITS time overflows the Vanetza clock";
+        error = "Unable to resolve SPATEM ITS reference: " + error;
         return false;
     }
 
-    const std::int64_t absoluteItsTimestampUs =
-        startUs + elapsedMicroseconds;
-
     const vanetza::Clock::time_point current{
-        std::chrono::microseconds(absoluteItsTimestampUs)
+        std::chrono::microseconds(resolved.microsecondsIts)
     };
 
     ItsUtcTimeReference utc;
@@ -90,7 +82,7 @@ SumoTrafficLightTimingMapper::BuildReference(
     SumoSpatemTimeReference candidate;
     candidate.minuteOfYear = utc.minuteOfYear;
     candidate.dSecond = utc.dSecond;
-    candidate.absoluteItsTimestampUs = absoluteItsTimestampUs;
+    candidate.absoluteItsTimestampUs = resolved.microsecondsIts;
 
     // Commit output only after parsing and conversion succeed.
     output = candidate;

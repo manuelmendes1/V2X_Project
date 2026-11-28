@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 
-import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from cpp_harness import build_cpp_test
 
 
 def find_repository_root(start):
@@ -37,52 +41,23 @@ def run_contract(root, test_source):
             print(f"  - {item}")
         return 1
 
-    compiler = shutil.which("g++")
-    if not compiler:
-        print("ERRO: não foi encontrado o compilador g++.")
-        return 2
-
-    with tempfile.TemporaryDirectory(
-        prefix="cpm-track-history-"
-    ) as temp:
+    its_time = root / "scratch/vanetza_integration/context/its_time"
+    with tempfile.TemporaryDirectory(prefix="cpm-track-history-") as temp:
         binary = Path(temp) / "test_cpm_track_history"
-
-        perception = root / "scratch/vanetza_integration/cpm/perception"
-
-        command = [
-            compiler,
-            "-std=c++17",
-            "-Wall",
-            "-Wextra",
-            "-Wpedantic",
-            "-Werror",
-            f"-I{root / 'scratch'}",
-            str(test_source),
-            str(implementation),
-            str(perception / "cpm_coordinate_transform.cc"),
-            str(perception / "cpm_temporal_transform.cc"),
-            str(perception / "cpm_synthetic_perception_source.cc"),
-            "-o",
-            str(binary),
-        ]
-
-        build = subprocess.run(
-            command,
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
+        build_cpp_test(
+            test_source,
+            [
+                implementation,
+                base / "cpm_coordinate_transform.cc",
+                base / "cpm_temporal_transform.cc",
+                base / "cpm_synthetic_perception_source.cc",
+                its_time / "its_time_converter.cc",
+                its_time / "its_start_time_parser.cc",
+            ],
+            ["-lvanetza_common"],
+            binary,
+            root,
         )
-
-        if build.stdout:
-            print(build.stdout, end="")
-        if build.stderr:
-            print(build.stderr, end="")
-
-        if build.returncode != 0:
-            print(f"CPM_TRACK_HISTORY_BUILD=FAIL ({build.returncode})")
-            return build.returncode
-
         print("CPM_TRACK_HISTORY_BUILD=PASS")
 
         result = subprocess.run(

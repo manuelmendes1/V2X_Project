@@ -1,6 +1,8 @@
 #include "rx_decode.h"
 
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
+#include "vanetza_integration/context/its_time/its_freshness_policy.h"
 
 #include <string>
 
@@ -42,6 +44,27 @@ bool RxDecode::Process(ns3::PacketContext& ctx, const std::vector<uint8_t>& payl
                 " cam_station=" +
                 std::to_string(message.stationId));
 
+        return false;
+    }
+
+    std::string freshnessError;
+    if (!ItsTimeConverter::ValidateCamFreshness(
+            message.generationDeltaTime,
+            ctx.itsTimestampMs,
+            kCamFreshnessPolicy,
+            freshnessError))
+    {
+        ctx.MarkDrop();
+        ctx.reason = freshnessError.find("stale") != std::string::npos
+            ? "cam_stale"
+            : freshnessError.find("future") != std::string::npos
+                ? "cam_future" : "cam_freshness_invalid";
+        V2XWriteLog(
+            ctx,
+            V2XLogLevel::WARN,
+            "CAM",
+            "FRESHNESS_DROP",
+            freshnessError);
         return false;
     }
 

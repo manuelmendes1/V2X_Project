@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-BRIDGE_PATH = ROOT / "sumo/current/integration/v2x_bridge_16.py"
+BRIDGE_PATH = ROOT / "scratch/sumo/current/integration/v2x_bridge_16.py"
 
 spec = importlib.util.spec_from_file_location("v2x_bridge_16", BRIDGE_PATH)
 if spec is None or spec.loader is None:

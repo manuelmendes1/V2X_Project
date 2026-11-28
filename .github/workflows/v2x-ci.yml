@@ -1,0 +1,68 @@
+name: V2X integration gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Analyzer contracts
+        run: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scratch python3 -m unittest discover -s scratch/v2x_analyzer/tests -p 'test_*.py' -v
+      - name: Patch whitespace
+        run: git diff origin/main...HEAD --check
+
+  full-v2x:
+    runs-on: [self-hosted, linux, v2x-ns3]
+    timeout-minutes: 60
+    env:
+      NS3_WORKSPACE: /home/runner/ns-3.47
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify disposable ns-3 workspace and toolchain
+        run: |
+          test -x "$NS3_WORKSPACE/ns3"
+          test -f "$NS3_WORKSPACE/scratch/CMakeLists.txt"
+          command -v sumo
+          command -v g++-11
+          command -v rsync
+      - name: Sync project overlay into disposable ns-3 workspace
+        run: |
+          rsync -a --delete scratch/ "$NS3_WORKSPACE/scratch/"
+          rsync -a --delete docs/ "$NS3_WORKSPACE/docs/"
+          rsync -a --delete scripts/ "$NS3_WORKSPACE/scripts/"
+          rsync -a --delete .github/ "$NS3_WORKSPACE/.github/"
+          cp .gitignore README.md "$NS3_WORKSPACE/"
+      - name: Configure
+        working-directory: ${{ env.NS3_WORKSPACE }}
+        run: ./ns3 configure --enable-tests
+      - name: Build
+        working-directory: ${{ env.NS3_WORKSPACE }}
+        run: ./ns3 build -j4
+      - name: Full V2X suite
+        working-directory: ${{ env.NS3_WORKSPACE }}
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite all
+      - name: Analyzer
+        working-directory: ${{ env.NS3_WORKSPACE }}
+        run: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scratch python3 -m unittest discover -s scratch/v2x_analyzer/tests -p 'test_*.py' -v
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2x-evidence
+          path: |
+            ${{ env.NS3_WORKSPACE }}/build/scratch/ns3.47-v2x_sumo-default
+            ${{ env.NS3_WORKSPACE }}/cmake-cache/CMakeCache.txt

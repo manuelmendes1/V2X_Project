@@ -130,6 +130,7 @@ add_library(vanetza_cam_encoder_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/packet/packet_id_manager.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/rx_bridge/rx_bridge_context.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_time/its_start_time_parser.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_time/its_time_converter.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/simulation_context/simulation_context.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/simulation_controller/simulation_controller.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/simulation_export/simulation_export.cc
@@ -193,6 +194,9 @@ add_library(vanetza_cam_encoder_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/denm_v3_sign_service.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/vehicle_security/file_credential_material_resolver.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/denm_v3_verify_service.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/v2x_pki_path_validator.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_crl_loader.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_certificate_id.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vanetza_runtime/vanetza_runtime.cc
 
 )
@@ -271,6 +275,8 @@ add_library(vanetza_spatem_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/spatem/service/spatem_service.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/spatem/emitter/spatem_emitter_endpoint.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/spatem/emitter/spatem_rsu_runtime.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/spatem_v3_sign_service.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/spatem_v3_verify_service.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/spatem/emitter/spatem_rsu_position_provider.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/spatem/rx/spatem_rx_pipeline.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/spatem/replay/spatem_replay_protection.cc
@@ -299,6 +305,7 @@ add_library(vanetza_its_station_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_station/address/its_station_address_builder.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_station/network/its_station_network_builder.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_station_identity/its_station_identity_authority.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.cc
 )
 
 target_include_directories(vanetza_its_station_obj PUBLIC

@@ -339,21 +339,17 @@ int main(int argc, char** argv)
         return 2;
     }
 
-    SimulationContext::itsStartTime = CurrentUtcItsStartTime();
-    SimulationContext::cpmPkiDirectory = argv[1];
-    SimulationContext::simulationStep = 0;
-
-    vanetza::Clock::time_point itsStart{};
+    const std::string startTimeUtc = CurrentUtcItsStartTime();
     std::string itsStartTimeError;
-    if (!ItsStartTimeParser::ParseUtc(
-            SimulationContext::itsStartTime,
-            itsStart,
-            itsStartTimeError))
+    if (!SimulationContext::ConfigureItsTime(startTimeUtc, itsStartTimeError))
     {
         std::cerr << "CPM_SYNTHETIC_E2E_FAIL=invalid ITS start time: "
                   << itsStartTimeError << '\n';
         return 3;
     }
+    const auto itsStart = *SimulationContext::itsEpoch;
+    SimulationContext::cpmPkiDirectory = argv[1];
+    SimulationContext::simulationStep = 0;
 
     g_referenceTimeItsMs =
         std::chrono::duration_cast<std::chrono::milliseconds>(

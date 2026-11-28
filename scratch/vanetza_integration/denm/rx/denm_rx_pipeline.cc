@@ -3,6 +3,9 @@
 #include "vanetza_integration/context/vehicle_registry/vehicle_registry.h"
 #include "vanetza_integration/context/vehicle_security/vehicle_security_context.h"
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
+#include "vanetza_integration/context/its_time/its_freshness_policy.h"
 #include "vanetza_integration/denm/replay/denm_replay_protection.h"
 #include "vanetza_integration/rx/rx_context/rx_context.h"
 #include "vanetza_integration/wrappers/vanetza/denm/vanetza_denm_codec.h"
@@ -23,6 +26,8 @@ DenmRxPipeline::Process(
 {
     VehicleState* sender = nullptr;
     VehicleState* receiver = nullptr;
+    VehicleState* gnSource = nullptr;
+    std::ostringstream sourceMidText;
 
     //----------------------------------------------------------------------
     // GEONET_RX
@@ -146,6 +151,52 @@ DenmRxPipeline::Process(
                 ctx.verificationReport));
 
     //----------------------------------------------------------------------
+    // GeoNetworking origin and certificate binding
+    //
+    // senderLinkMac and senderMid represent different identities:
+    // senderLinkMac is the immediate L2 sender; senderMid identifies the
+    // GeoNetworking source that must own the signed DENM.
+    //----------------------------------------------------------------------
+    if (!ctx.geonet.hasSenderMid)
+    {
+        ctx.MarkFailure();
+        ctx.reason = "denm_gn_source_mid_missing";
+        return;
+    }
+
+    for (std::size_t i = 0; i < ctx.geonet.senderMid.size(); ++i)
+    {
+        if (i != 0)
+        {
+            sourceMidText << ":";
+        }
+        sourceMidText << std::hex << std::setw(2) << std::setfill('0')
+                      << static_cast<unsigned>(ctx.geonet.senderMid[i]);
+    }
+
+    gnSource = VehicleRegistry::Instance().GetByMid(ctx.geonet.senderMid);
+    if (!gnSource)
+    {
+        ctx.MarkFailure();
+        ctx.reason = "denm_gn_source_mid_unknown";
+        return;
+    }
+
+    std::string identityError;
+    if (!V2xV3IdentityRegistry::Instance().Validate(
+            ctx, gnSource->identity.stationId, identityError))
+    {
+        ctx.MarkDrop();
+        ctx.reason =
+            identityError.find("missing") != std::string::npos
+                ? "v3_certificate_identity_missing"
+                : identityError.find("unregistered") != std::string::npos
+                    ? "v3_certificate_identity_unregistered"
+                    : "v3_certificate_identity_mismatch";
+        return;
+    }
+
+    //----------------------------------------------------------------------
     // DECODE
     //----------------------------------------------------------------------
     ctx.AdvancePipeline(
@@ -172,6 +223,34 @@ DenmRxPipeline::Process(
 
     const DenmMessage& message =
         decoded.message;
+
+    if (message.referenceTimeItsMs > 4398046511103ULL)
+    {
+        ctx.MarkDrop();
+        ctx.reason = "denm_reference_time_out_of_range";
+        return;
+    }
+
+    std::string freshnessError;
+    if (!ItsTimeConverter::ValidateAbsoluteFreshness(
+            static_cast<std::int64_t>(message.referenceTimeItsMs),
+            ctx.itsTimestampMs,
+            kDenmFreshnessPolicy,
+            freshnessError))
+    {
+        ctx.MarkDrop();
+        ctx.reason = freshnessError.find("stale") != std::string::npos
+            ? "denm_stale"
+            : freshnessError.find("future") != std::string::npos
+                ? "denm_future" : "denm_freshness_invalid";
+        V2XWriteLog(
+            ctx,
+            V2XLogLevel::WARN,
+            "DENM",
+            "FRESHNESS_DROP",
+            freshnessError);
+        return;
+    }
 
     //----------------------------------------------------------------------
     // Semantic DENM identity validation
@@ -224,76 +303,9 @@ DenmRxPipeline::Process(
     }
 
     //----------------------------------------------------------------------
-    // GeoNetworking source identity
-    //
-    // senderLinkMac and senderMid represent different identities:
-    //
-    //   senderLinkMac = immediate ns-3/L2 sender
-    //   senderMid     = GeoNetworking source MID
-    //
-    // The source MID is correlated with the DENM ActionID origin.
+    // The decoded ActionID origin must match the GeoNetworking source
+    // resolved and certificate-bound before decode.
     //----------------------------------------------------------------------
-    VehicleState* gnSource =
-        nullptr;
-
-    std::ostringstream sourceMidText;
-
-    if (ctx.geonet.hasSenderMid)
-    {
-        for (std::size_t i = 0;
-             i < ctx.geonet.senderMid.size();
-             ++i)
-        {
-            if (i != 0)
-            {
-                sourceMidText << ":";
-            }
-
-            sourceMidText
-                << std::hex
-                << std::setw(2)
-                << std::setfill('0')
-                << static_cast<unsigned>(
-                       ctx.geonet.senderMid[i]);
-        }
-
-        gnSource =
-            VehicleRegistry::Instance().GetByMid(
-                ctx.geonet.senderMid);
-    }
-
-    if (!ctx.geonet.hasSenderMid)
-    {
-        ctx.MarkFailure();
-        ctx.reason =
-            "denm_gn_source_mid_missing";
-
-        V2XWriteLog(
-            ctx,
-            V2XLogLevel::ERROR,
-            "DENM",
-            "DENM_VALIDATE_FAIL",
-            "GeoNetworking source MID missing");
-
-        return;
-    }
-
-    if (!gnSource)
-    {
-        ctx.MarkFailure();
-        ctx.reason =
-            "denm_gn_source_mid_unknown";
-
-        V2XWriteLog(
-            ctx,
-            V2XLogLevel::ERROR,
-            "DENM",
-            "DENM_VALIDATE_FAIL",
-            "GeoNetworking source MID not registered");
-
-        return;
-    }
-
     if (gnSource->identity.stationId !=
         message.actionId.originatingStationId)
     {

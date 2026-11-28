@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[4]
 class TestCpmSumoStepBoundary(unittest.TestCase):
     def test_bridge_marks_end_of_each_sumo_step(self):
         source = (
-            ROOT / "sumo/current/integration/v2x_bridge_16.py"
+            ROOT / "scratch/sumo/current/integration/v2x_bridge_16.py"
         ).read_text()
 
         loop_start = source.find("while should_continue_simulation_us(")

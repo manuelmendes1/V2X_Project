@@ -33,7 +33,12 @@
 #include "vanetza_integration/denm/sender/denm_sender.h"
 #include "vanetza_integration/vanetza_runtime/vanetza_runtime.h"
 #include "vanetza_integration/wrappers/vanetza/security/denm_v3_verify_service.h"
+#include <vanetza/common/clock.hpp>
 #include <vanetza/common/manual_runtime.hpp>
+#include <vanetza/common/position_fix.hpp>
+#include <vanetza/common/stored_position_provider.hpp>
+#include <vanetza/units/angle.hpp>
+#include <vanetza/units/length.hpp>
 
 #include <cstdint>
 
@@ -59,18 +64,40 @@ CurrentUtcItsStartTime()
     return output.str();
 }
 
+void
+ConfigureVehicleTestGeodeticOrigin()
+{
+    // Controlled test-network origin derived from the validated UTM29N
+    // golden reference:
+    //   projected = (20374.270, 9640.360)
+    //   SUMO netOffset = (-526913.640, -4576484.190)
+    //   WGS84 = (41.425290000, -8.434076200)
+    //
+    // The test VehicleState starts at local/projected (0, 0). Therefore
+    // this equivalent netOffset maps that local origin to the same
+    // independently validated WGS84 reference point.
+    SimulationContext::sumoProjection =
+        ns3::SumoUtmWgs84ProjectionConfig{
+            29,
+            true,
+            -547287.910,
+            -4586124.550
+        };
+}
+
 } // namespace
 
 int main(int argc, char** argv)
 {
 
-    if (argc == 4 &&
+    if (argc == 5 &&
         std::string(argv[1]) == "--denm-trust-config")
     {
         using namespace ns3;
 
         const std::string runDirectory = argv[2];
-        const std::string expectedText = argv[3];
+        const std::string revocationDirectory = argv[3];
+        const std::string expectedText = argv[4];
 
         if (expectedText != "accept" && expectedText != "reject")
         {
@@ -78,12 +105,46 @@ int main(int argc, char** argv)
             return 2;
         }
 
-        vanetza::ManualRuntime runtime;
+        // Match the deterministic temporal and geographic context used
+        // by the signed CRL fixture. Keep certificate time/location checks
+        // enabled in the production DenmV3VerifyService.
+        vanetza::ManualRuntime runtime{
+            vanetza::Clock::at("2026-11-26 14:00:00")
+        };
+
+        vanetza::PositionFix fix{};
+        fix.timestamp = runtime.now();
+        fix.latitude = vanetza::units::GeoAngle::from_value(0.0);
+        fix.longitude = vanetza::units::GeoAngle::from_value(0.0);
+        fix.confidence.semi_major =
+            vanetza::units::Length::from_value(1.0);
+        fix.confidence.semi_minor =
+            vanetza::units::Length::from_value(1.0);
+        fix.confidence.orientation =
+            vanetza::units::TrueNorth::from_value(0.0);
+
+        if (!static_cast<bool>(fix.confidence))
+        {
+            std::cerr << "DENM_TRUST_CONFIG_POSITION_FIX=FAIL\\n";
+            return 3;
+        }
+
+        vanetza::StoredPositionProvider position;
+        position.position_fix(fix);
+
+        std::cout
+            << "DENM_TRUST_CONFIG_RUNTIME=2026-11-26T14:00:00 "
+            << "POSITION_FIX=VALID\\n";
+
         bool constructed = false;
 
         try
         {
-            DenmV3VerifyService verifier(runtime, runDirectory);
+            DenmV3VerifyService verifier(
+                runtime,
+                position,
+                runDirectory,
+                revocationDirectory);
             constructed = true;
         }
         catch (const std::exception& error)
@@ -296,12 +357,13 @@ int main(int argc, char** argv)
         return contract ? 0 : 1;
     }
 
-    if (argc == 4 && std::string(argv[1]) == "--real-denm-rx")
+    if (argc == 5 && std::string(argv[1]) == "--real-denm-rx")
     {
         using namespace ns3;
 
         const std::string runDirectory = argv[2];
         const std::string mappingFile = argv[3];
+        const std::string revocationDirectory = argv[4];
 
         std::string configurationError;
 
@@ -327,27 +389,19 @@ int main(int argc, char** argv)
         const std::string startTimeUtc = CurrentUtcItsStartTime();
 
         SimulationContext::simulationStep = 0;
-        SimulationContext::itsStartTime = startTimeUtc;
-        SimulationContext::cpmPkiDirectory.clear();
-
-        vanetza::Clock::time_point itsStartTime{};
         std::string timeParseError;
-
-        const bool timeParsed =
-            ItsStartTimeParser::ParseUtc(
-                startTimeUtc,
-                itsStartTime,
-                timeParseError);
-
+        const bool timeParsed = SimulationContext::ConfigureItsTime(
+            startTimeUtc, timeParseError);
+        const vanetza::Clock::time_point itsStartTime =
+            timeParsed ? *SimulationContext::itsEpoch
+                       : vanetza::Clock::time_point{};
         const auto triggerTimestampUs =
-            timeParsed
-                ? std::chrono::duration_cast<std::chrono::microseconds>(
-                      itsStartTime.time_since_epoch())
-                      .count()
-                : 0;
+            ns3::Simulator::Now().GetMicroSeconds();
+        SimulationContext::cpmPkiDirectory.clear();
+        SimulationContext::vehicleRevocationDirectory =
+            revocationDirectory;
 
-        const bool itsTimeReady =
-            timeParsed && triggerTimestampUs > 0;
+        const bool itsTimeReady = timeParsed;
 
         std::cout
             << "REAL_DENM_RX_ITS_TIME="
@@ -378,6 +432,8 @@ int main(int argc, char** argv)
 
         Ipv4AddressHelper ipv4;
         ipv4.SetBase("10.0.0.0", "255.255.255.0");
+
+        ConfigureVehicleTestGeodeticOrigin();
 
         VehicleFactory::Initialize(
             channel,
@@ -594,8 +650,12 @@ int main(int argc, char** argv)
                     lifecycleResult);
         }
 
-        const std::uint64_t expectedItsMs =
-            static_cast<std::uint64_t>(triggerTimestampUs) / 1000ULL;
+        const auto epochMs =
+            itsStartTime.time_since_epoch().count() / 1000;
+        const auto expectedDetectionMs =
+            epochMs + triggerTimestampUs / 1000;
+        const auto expectedReferenceMs =
+            epochMs + ns3::Simulator::Now().GetMicroSeconds() / 1000;
 
         const bool generationBuilt =
             actionIdCorrect &&
@@ -604,8 +664,8 @@ int main(int argc, char** argv)
             generation.denmInput.actionId.originatingStationId ==
                 senderState->identity.stationId &&
             generation.denmInput.actionId.sequenceNumber != 0 &&
-            generation.denmInput.detectionTimeItsMs == expectedItsMs &&
-            generation.denmInput.referenceTimeItsMs == expectedItsMs &&
+            generation.denmInput.detectionTimeItsMs == expectedDetectionMs &&
+            generation.denmInput.referenceTimeItsMs == expectedReferenceMs &&
             generation.denmInput.eventType.causeCode == 2 &&
             !generation.denmInput.validityDurationMs.has_value() &&
             !generation.denmInput.transmissionIntervalMs.has_value();
@@ -759,12 +819,13 @@ int main(int argc, char** argv)
         return harnessContract ? 0 : 1;
     }
 
-    if (argc == 4 && std::string(argv[1]) == "--real-denm-signature")
+    if (argc == 5 && std::string(argv[1]) == "--real-denm-signature")
     {
         using namespace ns3;
 
         const std::string runDirectory = argv[2];
         const std::string mappingFile = argv[3];
+        const std::string revocationDirectory = argv[4];
 
         std::string configurationError;
 
@@ -788,27 +849,19 @@ int main(int argc, char** argv)
         const std::string startTimeUtc = CurrentUtcItsStartTime();
 
         SimulationContext::simulationStep = 0;
-        SimulationContext::itsStartTime = startTimeUtc;
-        SimulationContext::cpmPkiDirectory.clear();
-
-        vanetza::Clock::time_point itsStartTime{};
         std::string timeParseError;
-
-        const bool timeParsed =
-            ItsStartTimeParser::ParseUtc(
-                startTimeUtc,
-                itsStartTime,
-                timeParseError);
-
+        const bool timeParsed = SimulationContext::ConfigureItsTime(
+            startTimeUtc, timeParseError);
+        const vanetza::Clock::time_point itsStartTime =
+            timeParsed ? *SimulationContext::itsEpoch
+                       : vanetza::Clock::time_point{};
         const auto triggerTimestampUs =
-            timeParsed
-                ? std::chrono::duration_cast<std::chrono::microseconds>(
-                      itsStartTime.time_since_epoch())
-                      .count()
-                : 0;
+            ns3::Simulator::Now().GetMicroSeconds();
+        SimulationContext::cpmPkiDirectory.clear();
+        SimulationContext::vehicleRevocationDirectory =
+            revocationDirectory;
 
-        const bool itsTimeReady =
-            timeParsed && triggerTimestampUs > 0;
+        const bool itsTimeReady = timeParsed;
 
         std::cout << "REAL_DENM_ITS_TIME="
                   << (itsTimeReady ? "PASS" : "FAIL") << '\n';
@@ -837,6 +890,8 @@ int main(int argc, char** argv)
 
         Ipv4AddressHelper ipv4;
         ipv4.SetBase("10.0.0.0", "255.255.255.0");
+
+        ConfigureVehicleTestGeodeticOrigin();
 
         VehicleFactory::Initialize(
             channel,
@@ -923,8 +978,12 @@ int main(int argc, char** argv)
                     lifecycleResult);
         }
 
-        const std::uint64_t expectedItsMs =
-            static_cast<std::uint64_t>(triggerTimestampUs) / 1000ULL;
+        const auto epochMs =
+            itsStartTime.time_since_epoch().count() / 1000;
+        const auto expectedDetectionMs =
+            epochMs + triggerTimestampUs / 1000;
+        const auto expectedReferenceMs =
+            epochMs + ns3::Simulator::Now().GetMicroSeconds() / 1000;
 
         const bool generationBuilt =
             actionIdCorrect &&
@@ -933,8 +992,8 @@ int main(int argc, char** argv)
             generation.denmInput.actionId.originatingStationId ==
                 state->identity.stationId &&
             generation.denmInput.actionId.sequenceNumber != 0 &&
-            generation.denmInput.detectionTimeItsMs == expectedItsMs &&
-            generation.denmInput.referenceTimeItsMs == expectedItsMs &&
+            generation.denmInput.detectionTimeItsMs == expectedDetectionMs &&
+            generation.denmInput.referenceTimeItsMs == expectedReferenceMs &&
             generation.denmInput.eventType.causeCode == 2 &&
             !generation.denmInput.validityDurationMs.has_value() &&
             !generation.denmInput.transmissionIntervalMs.has_value();
@@ -1070,12 +1129,13 @@ int main(int argc, char** argv)
         return contract ? 0 : 1;
     }
 
-    if (argc == 4 && std::string(argv[1]) == "--real-factory")
+    if (argc == 5 && std::string(argv[1]) == "--real-factory")
     {
         using namespace ns3;
 
         const std::string runDirectory = argv[2];
         const std::string mappingFile = argv[3];
+        const std::string revocationDirectory = argv[4];
 
         std::string configurationError;
 
@@ -1096,8 +1156,17 @@ int main(int argc, char** argv)
         }
 
         SimulationContext::simulationStep = 0;
-        SimulationContext::itsStartTime = CurrentUtcItsStartTime();
+        std::string itsTimeError;
+        if (!SimulationContext::ConfigureItsTime(
+                CurrentUtcItsStartTime(), itsTimeError))
+        {
+            std::cerr << "REAL_FACTORY_ITS_TIME_ERROR="
+                      << itsTimeError << '\n';
+            return 11;
+        }
         SimulationContext::cpmPkiDirectory.clear();
+        SimulationContext::vehicleRevocationDirectory =
+            revocationDirectory;
 
         YansWifiChannelHelper channelHelper;
 
@@ -1115,6 +1184,8 @@ int main(int argc, char** argv)
 
         Ipv4AddressHelper ipv4;
         ipv4.SetBase("10.0.0.0", "255.255.255.0");
+
+        ConfigureVehicleTestGeodeticOrigin();
 
         VehicleFactory::Initialize(
             channel,

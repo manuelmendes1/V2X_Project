@@ -1,10 +1,13 @@
 #include "denm_builder.h"
 
 #include "vanetza_integration/context/simulation_context/simulation_context.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
 #include "vanetza_integration/sumo_adapter/sumo_geodetic_transform.h"
 #include "vanetza_integration/core/v2x_log.h"
 
 #include "ns3/simulator.h"
+
+#include <limits>
 
 namespace ns3
 {
@@ -75,26 +78,57 @@ DenmBuilder::Build(
     context.denmInput.actionId =
         lifecycleResult.actionId;
 
-    const uint64_t triggerMs =
-        request.triggerTimestampUs / 1000;
-
-    if (triggerMs == 0)
+    ItsTimestamp detection{};
+    ItsTimestamp reference{};
+    std::string itsTimeError;
+    const auto nowUs = now.GetMicroSeconds();
+    if (!SimulationContext::itsEpoch.has_value() || nowUs < 0 ||
+        request.triggerTimestampUs > static_cast<std::uint64_t>(
+            std::numeric_limits<std::int64_t>::max()) ||
+        !ItsTimeConverter::Resolve(
+            *SimulationContext::itsEpoch,
+            static_cast<std::int64_t>(request.triggerTimestampUs),
+            detection,
+            itsTimeError) ||
+        !ItsTimeConverter::Resolve(
+            *SimulationContext::itsEpoch,
+            nowUs,
+            reference,
+            itsTimeError))
     {
         V2XWriteLog(
             pkt,
             V2XLogLevel::ERROR,
             "DENM",
             "TRIGGER_TIME_FAIL",
-            "trigger timestamp unavailable");
+            "ITS time unavailable: " + itsTimeError);
 
+        pkt.MarkFailure();
+        pkt.reason = "denm_its_time_unavailable";
+        context.denmInput.actionId.sequenceNumber = 0;
         return context;
     }
 
-    context.denmInput.detectionTimeItsMs =
-        triggerMs;
+    if (detection.millisecondsIts > reference.millisecondsIts)
+    {
+        V2XWriteLog(
+            pkt,
+            V2XLogLevel::ERROR,
+            "DENM",
+            "TRIGGER_TIME_FAIL",
+            "DENM detection time follows its reference time");
 
+        pkt.MarkFailure();
+        pkt.reason = "denm_detection_after_reference";
+        context.denmInput.actionId.sequenceNumber = 0;
+        return context;
+    }
+
+    pkt.itsTimestampMs = reference.millisecondsIts;
+    context.denmInput.detectionTimeItsMs =
+        static_cast<std::uint64_t>(detection.millisecondsIts);
     context.denmInput.referenceTimeItsMs =
-        triggerMs;
+        static_cast<std::uint64_t>(reference.millisecondsIts);
 
     //----------------------------------------------------------------------
     // Event position.

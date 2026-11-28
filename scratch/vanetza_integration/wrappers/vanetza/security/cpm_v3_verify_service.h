@@ -20,7 +20,8 @@ public:
     CpmV3VerifyService(
         const vanetza::Runtime& runtime,
         vanetza::PositionProvider& position,
-        const std::string& pkiDirectory);
+        const std::string& pkiDirectory,
+        const std::string& revocationDirectory);
 
     ~CpmV3VerifyService() override;
 
