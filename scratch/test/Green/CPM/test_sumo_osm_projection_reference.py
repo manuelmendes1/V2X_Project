@@ -23,7 +23,7 @@ class TestSumoOsmProjectionReference(unittest.TestCase):
     def test_osm_control_node_matches_sumo_utm_projection(self):
         root = repository_root(Path(__file__))
         scenario = (
-            root / "sumo/current/scenario/georeferenced/"
+            root / "scratch/sumo/current/scenario/georeferenced/"
             "vila-nova-de-famalicao"
         )
         osm_path = scenario / "source/famalicao-roads.osm"
