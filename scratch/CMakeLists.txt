@@ -304,6 +304,7 @@ add_library(vanetza_its_station_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_station/address/its_station_address_builder.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_station/network/its_station_network_builder.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_station_identity/its_station_identity_authority.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.cc
 )
 
 target_include_directories(vanetza_its_station_obj PUBLIC

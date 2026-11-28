@@ -55,7 +55,7 @@
 - Create: `scratch/vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.cc`
 - Modify: `scratch/vanetza_integration/context/packet/packet_context.h:156-164`
 - Modify: `scratch/vanetza_integration/context/packet/packet_context.cc:252-287`
-- Modify: `scratch/CMakeLists.txt:132`
+- Modify: `scratch/CMakeLists.txt:303-307`
 - Create: `scratch/test/Red/Context/test_v2x_v3_identity_registry.cc`
 - Create: `scratch/test/Red/Context/test_v2x_v3_identity_registry.py`
 

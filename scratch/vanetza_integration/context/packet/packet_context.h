@@ -163,6 +163,9 @@ struct PacketContext
     // ITS-AID actually verified by the security layer.
     uint32_t verifiedItsAid = 0;
 
+    // HashedId8 of the certificate that produced the successful V3 verdict.
+    std::string verifiedCertificateIdHex;
+
     //=========================================================================
     // Pipeline control
     //=========================================================================
