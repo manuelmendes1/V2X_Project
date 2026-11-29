@@ -1,9 +1,8 @@
 #include "rx_verify.h"
 
-#include "vanetza_integration/security/cam_security.h"
 #include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 
-bool RxVerify::Process(ns3::PacketContext& ctx, const std::vector<uint8_t>& payload, const std::vector<uint8_t>& signature, const ns3::VehicleState& sender, const ns3::VehicleState& receiver) {
+bool RxVerify::Process(ns3::PacketContext& ctx, const std::vector<uint8_t>&, const std::vector<uint8_t>&, const ns3::VehicleState& sender, const ns3::VehicleState&) {
     if (!ctx.verificationPerformed ||
         !ctx.verificationSucceeded ||
         ctx.verifiedItsAid != 36)
@@ -13,14 +12,7 @@ bool RxVerify::Process(ns3::PacketContext& ctx, const std::vector<uint8_t>& payl
         return false;
     }
 
-    const bool verified = CamSecurity::Verify(ctx, payload, signature, sender.security.certificate);
-
-    if (!verified) {
-        ctx.MarkFailure();
-        ctx.reason = "signature_verification_failed";
-        return false;
-    }
-
+    // The V3 security entity has already verified the signature over this payload.
     std::string identityError;
     if (!V2xV3IdentityRegistry::Instance().Validate(
             ctx, sender.identity.stationId, identityError))

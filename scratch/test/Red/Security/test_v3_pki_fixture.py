@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -27,6 +28,16 @@ class TestV3PkiFixture(unittest.TestCase):
         with temporary_pki("spatem-rsu", revoke_aa=True) as run:
             self.assertTrue((run / "ns3-runtime/spatem-root.cert").is_file())
             self.assertTrue((run / "revocation/crl.oer").is_file())
+
+    def test_temporary_pki_honors_crl_validity(self):
+        with temporary_pki("vehicle-dual-aid", crl_validity_seconds=120) as run:
+            manifest = (run / "manifest.txt").read_text(encoding="utf-8")
+            self.assertIn("crl_validity_seconds=120", manifest)
+            this_update = re.search(r"^crl_this_update=(\d+)$", manifest, re.MULTILINE)
+            next_update = re.search(r"^crl_next_update=(\d+)$", manifest, re.MULTILINE)
+            self.assertIsNotNone(this_update)
+            self.assertIsNotNone(next_update)
+            self.assertEqual(int(next_update.group(1)) - int(this_update.group(1)), 120)
 
 
 if __name__ == "__main__":

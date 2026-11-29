@@ -2,8 +2,13 @@ from pathlib import Path
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+from pki_fixture import certificate_map, temporary_pki
 
 
 def repository_root(start: Path) -> Path:
@@ -43,43 +48,19 @@ class TestCpmSyntheticEndToEnd(unittest.TestCase):
             "cpm-rsu-ticket-000.pem",
         )
 
-        configured_pki = os.environ.get("CPM_SYNTHETIC_E2E_PKI")
-        if configured_pki:
-            pki_dir = Path(configured_pki).expanduser()
-            if not pki_dir.is_absolute():
-                pki_dir = root / pki_dir
-            pki_dir = pki_dir.resolve()
-        else:
-            pki_candidates = [
-                candidate
-                for candidate in (root / "test-results").glob(
-                    "cpm_security_pki_*"
-                )
-                if candidate.is_dir()
-                and all(
-                    (candidate / name).is_file()
-                    for name in required_pki_files
-                )
-            ]
-
-            if not pki_candidates:
-                self.skipTest(
-                    "External CPM PKI fixture is not configured; "
-                    "set CPM_SYNTHETIC_E2E_PKI to run this integration test."
-                )
-
-            if len(pki_candidates) != 1:
-                self.fail(
-                    "Existem várias fixtures PKI CPM candidatas. "
-                    "Defina CPM_SYNTHETIC_E2E_PKI explicitamente: "
-                    + ", ".join(str(candidate) for candidate in pki_candidates)
-                )
-
-            pki_dir = pki_candidates[0].resolve()
+        run_dir = self.enterContext(temporary_pki("cpm-rsu"))
+        pki_dir = run_dir / "cpm-runtime"
+        crl_dir = run_dir / "revocation"
+        vehicle_run = self.enterContext(temporary_pki("vehicle-dual-aid"))
+        vehicle_map = certificate_map(vehicle_run)
 
         self.assertTrue(
             pki_dir.is_dir(),
             f"Diretoria PKI CPM não encontrada: {pki_dir}",
+        )
+        self.assertTrue(
+            (crl_dir / "crl.oer").is_file(),
+            f"CRL CPM não encontrado: {crl_dir}",
         )
         missing_pki_files = [
             name for name in required_pki_files
@@ -206,7 +187,13 @@ class TestCpmSyntheticEndToEnd(unittest.TestCase):
             env["LD_LIBRARY_PATH"] = ":".join(runtime_paths)
 
             run = subprocess.run(
-                [str(test_binary), str(pki_dir)],
+                [
+                    str(test_binary),
+                    str(pki_dir),
+                    str(crl_dir),
+                    str(vehicle_run),
+                    str(vehicle_map),
+                ],
                 cwd=runtime_dir,
                 env=env,
                 text=True,

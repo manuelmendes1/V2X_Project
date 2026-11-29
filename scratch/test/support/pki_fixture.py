@@ -8,7 +8,13 @@ import tempfile
 
 
 @contextmanager
-def temporary_pki(profile: str, vehicles: int = 1, *, revoke_aa: bool = False):
+def temporary_pki(
+    profile: str,
+    vehicles: int = 1,
+    *,
+    revoke_aa: bool = False,
+    crl_validity_seconds: int = 86400,
+):
     root = Path(__file__).resolve().parents[3]
     issuer = root / "build/scratch/v2x_test_pki_issuer"
     with tempfile.TemporaryDirectory(prefix=f"v2x-{profile}-") as temporary:
@@ -21,6 +27,8 @@ def temporary_pki(profile: str, vehicles: int = 1, *, revoke_aa: bool = False):
             profile,
             "--vehicles",
             str(vehicles),
+            "--crl-validity-seconds",
+            str(crl_validity_seconds),
             "--execute",
         ]
         if revoke_aa:
