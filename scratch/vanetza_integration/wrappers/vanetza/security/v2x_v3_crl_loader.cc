@@ -44,6 +44,12 @@ using HashedId8 = vanetza::security::HashedId8;
 using RevocationLookup =
     vanetza::security::v3::RevocationMemoryLookup;
 
+struct ValidatedCrl
+{
+    std::vector<HashedId8> entries;
+    vanetza::security::v3::Time32 nextUpdate;
+};
+
 std::string
 OwnerName(const std::string& owner)
 {
@@ -296,7 +302,7 @@ DecodeCrlPayload(
     return data;
 }
 
-std::vector<HashedId8>
+ValidatedCrl
 ValidateCrlAndCollectEntries(
     const CrlData& data,
     const std::string& owner,
@@ -379,13 +385,14 @@ ValidateCrlAndCollectEntries(
     }
 
     // An empty SEQUENCE is a valid authenticated CRL with no revocations.
-    return entries;
+    return ValidatedCrl{
+        std::move(entries), static_cast<vanetza::security::v3::Time32>(crl.nextUpdate)};
 }
 
 } // namespace
 
-std::unique_ptr<vanetza::security::v3::RevocationMemoryLookup>
-V2xV3CrlLoader::Load(
+V2xV3CrlSnapshot
+V2xV3CrlLoader::LoadSnapshot(
     const std::filesystem::path& directory,
     const std::string& owner,
     const vanetza::security::HashedId8& expectedRoot,
@@ -455,19 +462,18 @@ V2xV3CrlLoader::Load(
             outerData->content->choice.signedData);
 
     auto decodedCrl = DecodeCrlPayload(payload, owner);
-    const auto entries =
-        ValidateCrlAndCollectEntries(*decodedCrl, owner, now);
+    const auto validated = ValidateCrlAndCollectEntries(*decodedCrl, owner, now);
 
     // Publish nothing until every envelope, signature, ASN.1 and time check
     // has passed. The caller attaches this independent lookup to its validator.
     auto lookup = std::make_unique<RevocationLookup>();
 
-    for (const auto& entry : entries)
+    for (const auto& entry : validated.entries)
     {
         lookup->revoke(expectedRoot, entry);
     }
 
-    return lookup;
+    return V2xV3CrlSnapshot{std::move(lookup), validated.nextUpdate};
 }
 
 } // namespace ns3

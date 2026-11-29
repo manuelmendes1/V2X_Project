@@ -1,6 +1,7 @@
 #include "denm_v3_verify_service.h"
 #include "v2x_pki_path_validator.h"
-#include "v2x_v3_crl_loader.h"
+#include "v2x_v3_crl_manager.h"
+#include "v2x_v3_crl_verifier.h"
 #include "v2x_v3_certificate_id.h"
 
 #include <vanetza/common/its_aid.hpp>
@@ -24,6 +25,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <optional>
 #include <stdexcept>
 
 namespace ns3
@@ -103,16 +105,20 @@ VerificationReportToString(
 
 struct DenmV3VerifyService::Impl
 {
+    const vanetza::Runtime& runtime;
     std::unique_ptr<vanetza::security::Backend> backend;
 
     vanetza::security::v3::CertificateCache certificateCache;
 
     vanetza::security::v3::TrustStore trustStore;
     vanetza::security::v3::IssuerMemoryLookup issuerLookup;
+    vanetza::security::v3::Certificate configuredRoot;
+    vanetza::security::v3::Certificate configuredAa;
 
     vanetza::security::v3::DefaultLocationChecker locationChecker;
-    // This lookup must outlive the validator that retains its pointer.
-    std::unique_ptr<vanetza::security::v3::RevocationMemoryLookup> revocationLookup;
+    // The CRL verifier and manager must outlive the application validator.
+    std::unique_ptr<V2xV3CrlVerifier> crlVerifier;
+    std::unique_ptr<V2xV3CrlManager> crlManager;
     vanetza::security::v3::DefaultCertificateValidator certificateValidator;
 
     std::unique_ptr<vanetza::security::StraightVerifyService> realVerifier;
@@ -123,7 +129,8 @@ struct DenmV3VerifyService::Impl
         const vanetza::Runtime& runtime,
         vanetza::PositionProvider& position,
         const std::string& vehiclePkiRunDirectory,
-        const std::string& revocationDirectory)
+        const std::string& revocationDirectory) :
+        runtime(runtime)
     {
         if (vehiclePkiRunDirectory.empty() && !revocationDirectory.empty())
         {
@@ -163,6 +170,9 @@ struct DenmV3VerifyService::Impl
             const auto aa =
                 vanetza::security::v3::load_certificate_from_file(
                     aaFile.path());
+
+            configuredRoot = trustedRoot;
+            configuredAa = aa;
 
             const auto chainRoot =
                 vanetza::security::v3::load_certificate_from_file(
@@ -244,8 +254,8 @@ struct DenmV3VerifyService::Impl
         realVerifier->use_certificate_validator(
             &certificateValidator);
 
-        // Authenticate the CRL against the Vehicle Root before publishing
-        // the revocation lookup to the application-message validator.
+        // CRL authentication uses a dedicated validator without revocation,
+        // so loading a CRL cannot recursively invoke the application manager.
         if (!vehiclePkiRunDirectory.empty())
         {
             if (!hasExpectedRoot)
@@ -254,19 +264,61 @@ struct DenmV3VerifyService::Impl
                     "DENM vehicle trust Root digest was not initialized");
             }
 
-            revocationLookup = V2xV3CrlLoader::Load(
+            crlVerifier = std::make_unique<V2xV3CrlVerifier>(
+                runtime,
+                position,
+                *backend,
+                configuredRoot,
+                configuredAa);
+            crlManager = std::make_unique<V2xV3CrlManager>(
                 std::filesystem::path(revocationDirectory),
                 "DENM vehicle",
                 expectedRoot,
-                *realVerifier,
-                runtime.now());
+                crlVerifier->verifier(),
+                runtime);
 
             certificateValidator.use_revocation_lookup(
-                revocationLookup.get());
+                crlManager.get());
 
-            // Activate this profile only after PKI and CRL initialization.
+            // CRL validity is checked lazily before each application message.
             vehiclePkiConfigured = true;
         }
+    }
+
+    std::optional<vanetza::security::VerifyConfirm> EnsureCrlValid(
+        vanetza::ItsAid aid)
+    {
+        std::string error;
+        if (crlManager->EnsureValid(runtime.now(), error))
+        {
+            return std::nullopt;
+        }
+
+        vanetza::security::VerifyConfirm failure{
+            vanetza::security::VerificationReport::Configuration_Problem,
+            aid,
+            {},
+            vanetza::security::CertificateValidity::valid(),
+            {}};
+
+        PacketContext* context = RxBridgeContext::Current();
+        if (context)
+        {
+            context->verificationPerformed = true;
+            context->verificationSucceeded = false;
+            context->verificationReport =
+                static_cast<std::uint32_t>(failure.report);
+            context->verifiedItsAid = static_cast<std::uint32_t>(aid);
+            context->reason = "crl_unavailable";
+        }
+
+        NS_LOG_UNCOND(
+            "[DENM_V3_VERIFY] rejected AID="
+            << aid
+            << " reason=crl_unavailable"
+            << " error="
+            << error);
+        return failure;
     }
 };
 
@@ -304,6 +356,11 @@ DenmV3VerifyService::verify(
     //----------------------------------------------------------------------
     if (aid == 37 && m_impl->vehiclePkiConfigured)
     {
+        if (auto failure = m_impl->EnsureCrlValid(aid))
+        {
+            return *failure;
+        }
+
     struct SignerDiagnosticVisitor
     {
         using result_type = void;
@@ -400,6 +457,11 @@ DenmV3VerifyService::verify(
     // Strict vehicle PKI: perform real ETSI Security V3 verification.
     if (aid == 36 && m_impl->vehiclePkiConfigured)
     {
+        if (auto failure = m_impl->EnsureCrlValid(aid))
+        {
+            return *failure;
+        }
+
         NS_LOG_UNCOND("[CAM_V3_VERIFY_ENTRY] aid=36");
 
         auto confirm =

@@ -108,6 +108,10 @@ class TestV2xV3VerifyDispatchRuntime(unittest.TestCase):
             source_root
             / "wrappers/vanetza/security/v2x_v3_crl_loader.cc",
             source_root
+            / "wrappers/vanetza/security/v2x_v3_crl_manager.cc",
+            source_root
+            / "wrappers/vanetza/security/v2x_v3_crl_verifier.cc",
+            source_root
             / "context/rx_bridge/rx_bridge_context.cc",
         ]
 

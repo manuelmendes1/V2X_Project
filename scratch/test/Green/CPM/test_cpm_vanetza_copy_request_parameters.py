@@ -41,6 +41,7 @@ class TestCpmVanetzaCopyRequestParameters(unittest.TestCase):
                 "-Wl,-rpath,/usr/local/lib",
                 "-lvanetza_geonet",
                 "-lvanetza_btp",
+                "-lvanetza_net",
                 "-lvanetza_common",
                 "-o",
                 str(binary),

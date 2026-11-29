@@ -8,12 +8,12 @@ import unittest
 from pathlib import Path
 
 
-ROOT = Path("/home/mmendes/final/ns-3.47")
+ROOT = Path("/home/mmendes/final/ns-3.47").resolve()
 SPATEM_RUN = (
     ROOT.parent
     / "v2x-pki-lab/pki/domains/rsu-spatem-v3/issuance/runs/"
     "spatem-rsu-20261124T165937Z-71117-e22d5253/ns3-runtime"
-)
+).resolve()
 
 
 def cache_value(cache_path, key):
@@ -101,6 +101,8 @@ class TestGeoNetStrictDecapRuntime(unittest.TestCase):
             security_root / "cpm_v3_verify_service.cc",
             security_root / "v2x_pki_path_validator.cc",
             security_root / "v2x_v3_crl_loader.cc",
+            security_root / "v2x_v3_crl_manager.cc",
+            security_root / "v2x_v3_crl_verifier.cc",
             source_root / "context/rx_bridge/rx_bridge_context.cc",
             source_root / "context/its_time/its_start_time_parser.cc",
         ]
