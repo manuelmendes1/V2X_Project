@@ -99,6 +99,19 @@ set(VANETZA_LIBS
     vanetza_asn1_security_r2
 )
 
+add_executable(v2x_test_pki_issuer
+    ${CMAKE_SOURCE_DIR}/scratch/test/support/v3_pki_issuer/main.cpp)
+target_compile_features(v2x_test_pki_issuer PRIVATE cxx_std_17)
+target_link_libraries(v2x_test_pki_issuer PRIVATE
+    -Wl,--start-group
+    ${VANETZA_LIBS}
+    -Wl,--end-group
+    ${V2X_CRYPTOPP_LIBRARY}
+    ${V2X_GEOGRAPHICLIB_LIBRARY}
+    OpenSSL::Crypto)
+set_target_properties(v2x_test_pki_issuer PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_OUTPUT_DIRECTORY}/scratch)
+
 # =========================================================
 # CAM OBJECT LIBRARY
 # =========================================================
@@ -196,6 +209,8 @@ add_library(vanetza_cam_encoder_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/denm_v3_verify_service.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/v2x_pki_path_validator.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_crl_loader.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_crl_manager.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_crl_verifier.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_certificate_id.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vanetza_runtime/vanetza_runtime.cc
 

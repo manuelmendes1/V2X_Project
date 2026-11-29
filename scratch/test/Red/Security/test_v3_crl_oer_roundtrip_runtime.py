@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 
-ROOT = Path("/home/mmendes/final/ns-3.47")
+ROOT = Path("/home/mmendes/final/ns-3.47").resolve()
 
 DEFAULT_VEHICLE_RUN = (
     ROOT.parent
@@ -22,13 +22,13 @@ VEHICLE_RUN = Path(
         "V2X_TEST_CRL_VEHICLE_RUN_DIR",
         str(DEFAULT_VEHICLE_RUN),
     )
-).expanduser()
+).expanduser().resolve()
 
 SPATEM_RUN = (
     ROOT.parent
     / "v2x-pki-lab/pki/domains/rsu-spatem-v3/issuance/runs/"
     "spatem-rsu-20261124T165937Z-71117-e22d5253/ns3-runtime"
-)
+).resolve()
 
 VEHICLE_ROOT_CERT = VEHICLE_RUN / "certificate-chain/root.cert"
 VEHICLE_ROOT_KEY = VEHICLE_RUN / "authorities/root/root.pem"

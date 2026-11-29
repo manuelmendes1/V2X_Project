@@ -1,9 +1,11 @@
 #include "cpm_v3_verify_service.h"
 #include "v2x_pki_path_validator.h"
-#include "v2x_v3_crl_loader.h"
+#include "v2x_v3_crl_manager.h"
+#include "v2x_v3_crl_verifier.h"
 #include "v2x_v3_certificate_id.h"
 
 #include <filesystem>
+#include <optional>
 #include <stdexcept>
 
 #include <ns3/log.h>
@@ -31,14 +33,16 @@ namespace
 
 struct CpmV3VerifyService::Impl
 {
+    const vanetza::Runtime& runtime;
     std::unique_ptr<vanetza::security::Backend> backend;
     vanetza::security::v3::CertificateCache certificateCache;
 
     vanetza::security::v3::TrustStore trustStore;
     vanetza::security::v3::IssuerMemoryLookup issuerLookup;
     vanetza::security::v3::DefaultLocationChecker locationChecker;
-    // Destroy the validator before the lookup whose address it retains.
-    std::unique_ptr<vanetza::security::v3::RevocationMemoryLookup> revocationLookup;
+    // The CRL verifier and manager must outlive the application validator.
+    std::unique_ptr<V2xV3CrlVerifier> crlVerifier;
+    std::unique_ptr<V2xV3CrlManager> crlManager;
     vanetza::security::v3::DefaultCertificateValidator certificateValidator;
 
     std::unique_ptr<vanetza::security::StraightVerifyService> verifier;
@@ -47,7 +51,8 @@ struct CpmV3VerifyService::Impl
         const vanetza::Runtime& runtime,
         vanetza::PositionProvider& position,
         const std::string& pkiDirectory,
-        const std::string& revocationDirectory)
+        const std::string& revocationDirectory) :
+        runtime(runtime)
     {
         if (pkiDirectory.empty())
         {
@@ -124,16 +129,59 @@ struct CpmV3VerifyService::Impl
         verifier->use_certificate_cache(&certificateCache);
         verifier->use_certificate_validator(&certificateValidator);
 
-        // Authenticate the CRL with this domain's verifier and Root.
-        revocationLookup = V2xV3CrlLoader::Load(
+        // CRL authentication uses a dedicated validator without revocation,
+        // so loading a CRL cannot recursively invoke the application manager.
+        crlVerifier = std::make_unique<V2xV3CrlVerifier>(
+            runtime,
+            position,
+            *backend,
+            root,
+            aa);
+        crlManager = std::make_unique<V2xV3CrlManager>(
             std::filesystem::path(revocationDirectory),
             "CPM",
             *rootHash,
-            *verifier,
-            runtime.now());
+            crlVerifier->verifier(),
+            runtime);
 
         certificateValidator.use_revocation_lookup(
-            revocationLookup.get());
+            crlManager.get());
+    }
+
+    std::optional<vanetza::security::VerifyConfirm> EnsureCrlValid(
+        vanetza::ItsAid aid)
+    {
+        std::string error;
+        if (crlManager->EnsureValid(runtime.now(), error))
+        {
+            return std::nullopt;
+        }
+
+        vanetza::security::VerifyConfirm failure{
+            vanetza::security::VerificationReport::Configuration_Problem,
+            aid,
+            {},
+            vanetza::security::CertificateValidity::valid(),
+            {}};
+
+        PacketContext* context = RxBridgeContext::Current();
+        if (context)
+        {
+            context->verificationPerformed = true;
+            context->verificationSucceeded = false;
+            context->verificationReport =
+                static_cast<std::uint32_t>(failure.report);
+            context->verifiedItsAid = static_cast<std::uint32_t>(aid);
+            context->reason = "crl_unavailable";
+        }
+
+        NS_LOG_UNCOND(
+            "[CPM_V3_VERIFY] rejected aid="
+            << aid
+            << " reason=crl_unavailable"
+            << " error="
+            << error);
+        return failure;
     }
 };
 
@@ -153,13 +201,18 @@ vanetza::security::VerifyConfirm
 CpmV3VerifyService::verify(
     const vanetza::security::VerifyRequest& request)
 {
-    // Always obtain the real verdict from StraightVerifyService.
-    // This service always delegates to the actual cryptographic verifier.
-    auto confirm = m_impl->verifier->verify(request);
-
     const auto aid =
         vanetza::security::get_its_aid(
             request.secured_message);
+
+    if (auto failure = m_impl->EnsureCrlValid(aid))
+    {
+        return *failure;
+    }
+
+    // Always obtain the real verdict from StraightVerifyService.
+    // This service always delegates to the actual cryptographic verifier.
+    auto confirm = m_impl->verifier->verify(request);
 
     PacketContext* context = RxBridgeContext::Current();
 

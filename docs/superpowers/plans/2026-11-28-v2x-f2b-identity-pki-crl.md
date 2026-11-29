@@ -63,7 +63,7 @@
 - Consumes: `vanetza::security::HashedId8`, `ns3::PacketContext`.
 - Produces: `V2xV3IdentityRegistry::{Instance,Register,FindStationId,Validate,Clear}` e `PacketContext.verifiedCertificateIdHex`.
 
-- [ ] **Step 1: Write the failing registry test**
+- [x] **Step 1: Write the failing registry test**
 
 ```cpp
 #include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
@@ -108,7 +108,7 @@ int main()
 
 The Python harness compiles this test with `v2x_v3_identity_registry.cc`, `packet_context.cc`, `packet_payload.cc`, `packet_types.cc` and `-lvanetza_common`.
 
-- [ ] **Step 2: Run the test and verify RED**
+- [x] **Step 2: Run the test and verify RED**
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Context/test_v2x_v3_identity_registry.py
@@ -116,15 +116,15 @@ PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Context/t
 
 Expected: missing registry header/source and missing `verifiedCertificateIdHex`.
 
-- [ ] **Step 3: Implement the registry and PacketContext field**
+- [x] **Step 3: Implement the registry and PacketContext field**
 
 Use `std::unordered_map<HashedId8, std::uint32_t>`. `Register` rejects zero station IDs, empty IDs and collisions. `Validate` requires a 16-digit lowercase hexadecimal ID, resolves it to `HashedId8`, and compares the registered station. Add `verifiedCertificateIdHex` next to the RX verification fields and reset it in `PacketContext::Reset()`.
 
-- [ ] **Step 4: Register the source and run GREEN**
+- [x] **Step 4: Register the source and run GREEN**
 
 Add `v2x_v3_identity_registry.cc` once to `vanetza_cam_encoder_obj`, build, and rerun the registry test. Expected: `V2X_V3_IDENTITY_REGISTRY=PASS`.
 
-- [ ] **Step 5: Commit after explicit confirmation**
+- [x] **Step 5: Commit after explicit confirmation**
 
 ```bash
 git add scratch/vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h \
@@ -168,7 +168,7 @@ git commit -m "feat(v2x): add trusted certificate identity registry"
 - Consumes: `V2xV3IdentityRegistry`, `VerifyConfirm.certificate_id`, signer certificate material.
 - Produces: `PacketContext.verifiedCertificateIdHex`, registry populado e gates de binding.
 
-- [ ] **Step 1: Write failing binding tests**
+- [x] **Step 1: Write failing binding tests**
 
 Extend the existing CAM/SPATEM/CPM identity fixtures with:
 
@@ -184,7 +184,7 @@ V2xV3IdentityRegistry::Instance().Register(
 
 Add negative cases for empty ID, unregistered ID and ID registered to another station. Add a DENM forwarded case where the immediate sender differs from the GeoNetworking origin.
 
-- [ ] **Step 2: Run tests and verify RED**
+- [x] **Step 2: Run tests and verify RED**
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/CAM/test_cam_rx_identity_binding.py
@@ -194,19 +194,19 @@ PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/CPM/test_
 
 Expected: binding cases are accepted because no certificate identity is propagated.
 
-- [ ] **Step 3: Add canonical certificate ID conversion**
+- [x] **Step 3: Add canonical certificate ID conversion**
 
 Implement `V2xV3CertificateId::ToHex(const HashedId8&)` and `FromHex(const std::string&)`. Reject malformed hex in `FromHex`.
 
-- [ ] **Step 4: Propagate the verified ID**
+- [x] **Step 4: Propagate the verified ID**
 
 In each domain verifier, after `verify()` returns, copy `confirm.certificate_id` into `RxBridgeContext::Current()->verifiedCertificateIdHex` using `ToHex`. Do this for success and failure when the ID is present; never infer it from the unverified signer identifier.
 
-- [ ] **Step 5: Register local signer certificates**
+- [x] **Step 5: Register local signer certificates**
 
 Add `std::uint32_t stationId` to the three sign-service constructors. Register the active Vehicle certificate in `ReloadActiveCredential()` and the RSU ticket after certificate/key validation. Pass `m_vehicle.identity.stationId`, `m_endpoint.StationId()` and the CPM endpoint station ID at construction sites. Clear the registry in simulation start/shutdown.
 
-- [ ] **Step 6: Add binding gates**
+- [x] **Step 6: Add binding gates**
 
 - CAM: after cryptographic success in `RxVerify::Process`.
 - SPATEM/CPM: after V3 success and before decode.
@@ -214,7 +214,7 @@ Add `std::uint32_t stationId` to the three sign-service constructors. Register t
 
 Use `MarkDrop`/`Fail` with the three spec reasons and emit a neutral log event.
 
-- [ ] **Step 7: Run focused tests, build and commit after confirmation**
+- [x] **Step 7: Run focused tests, build and commit after confirmation**
 
 ```bash
 ninja -C cmake-cache -j4 ns3.47-v2x_sumo-default
@@ -267,7 +267,7 @@ git commit -m "feat(v2x): bind verified certificates to stations"
 - Consumes: audited issuer source from `/home/mmendes/final/v2x-pki-lab/tools/standard-v3-issuer/main.cpp`.
 - Produces: executable `v2x_test_pki_issuer` and perfis Vehicle/SPATEM/CPM.
 
-- [ ] **Step 1: Vendor the audited issuer and add the build target**
+- [x] **Step 1: Vendor the audited issuer and add the build target**
 
 Copy the audited source into the repository, preserve its OpenSSL/Vanetza checks, and add:
 
@@ -281,7 +281,7 @@ set_target_properties(v2x_test_pki_issuer PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_OUTPUT_DIRECTORY}/scratch)
 ```
 
-- [ ] **Step 2: Write the failing issuer contract test**
+- [x] **Step 2: Write the failing issuer contract test**
 
 The Python test invokes `--dry-run` for every profile and asserts exact markers:
 
@@ -298,11 +298,11 @@ DRY_RUN=PASS
 
 It also asserts rejection of multiple RSU tickets and invalid nested validity.
 
-- [ ] **Step 3: Run the test and verify RED**
+- [x] **Step 3: Run the test and verify RED**
 
 Expected: target/source absent.
 
-- [ ] **Step 4: Extend profile parsing and permissions**
+- [x] **Step 4: Extend profile parsing and permissions**
 
 Add `vehicle-cam-only`, `vehicle-denm-only` and `cpm-rsu`. Implement:
 
@@ -315,11 +315,11 @@ void add_cpm_application_permissions(Certificate&);
 
 Use the existing CAM/DENM SSP values, SPATEM `01 80`, and CPM project SSP `01`. Validation must assert exact Root/AA/AT AID sets and reject cross-profile permissions.
 
-- [ ] **Step 5: Generalise output and run GREEN**
+- [x] **Step 5: Generalise output and run GREEN**
 
 Replace `--lab-root` with `--output`, keep immutable run directories and staging rename, write `credential-map.tsv` and `manifest.txt`, then run the issuer contract test and build the target.
 
-- [ ] **Step 6: Commit after explicit confirmation**
+- [x] **Step 6: Commit after explicit confirmation**
 
 ```bash
 git add scratch/test/support/v3_pki_issuer/main.cpp \
@@ -343,19 +343,19 @@ git commit -m "test(v2x): add standard V3 PKI issuer profiles"
 - Consumes: `v2x_test_pki_issuer`, Root/AA certificates and keys.
 - Produces: `revocation/crl.oer`, `credential-map.tsv`, `manifest.txt` e helper temporário.
 
-- [ ] **Step 1: Write failing CRL/fixture tests**
+- [x] **Step 1: Write failing CRL/fixture tests**
 
 Assert that an issued run contains a Root-signed AID 622 CRL, valid `thisUpdate/nextUpdate`, empty entries by default, and a second run with the AA digest revoked. Assert file modes `0600/0700`, atomic publication and cleanup do contexto Python.
 
-- [ ] **Step 2: Run tests and verify RED**
+- [x] **Step 2: Run tests and verify RED**
 
 Expected: no CRL output and no fixture helper.
 
-- [ ] **Step 3: Add CRL generation to the issuer**
+- [x] **Step 3: Add CRL generation to the issuer**
 
 Adapt the audited CRL construction/signing block from `test_v3_crl_oer_roundtrip_runtime.cc:149-370`. Add `--crl-validity-seconds` and `--revoke-aa`. Validate ASN.1, sign with the Root key and AID 622, verify the envelope, and write `revocation/crl.oer`.
 
-- [ ] **Step 4: Implement the fixture helper**
+- [x] **Step 4: Implement the fixture helper**
 
 ```python
 from contextlib import contextmanager
@@ -395,7 +395,7 @@ def certificate_map(run_directory: Path) -> Path:
 
 The helper locates `build/scratch/v2x_test_pki_issuer`, creates a `TemporaryDirectory`, invokes the issuer, yields the run path and removes the directory on exit.
 
-- [ ] **Step 5: Run issuer/fixture tests and commit after confirmation**
+- [x] **Step 5: Run issuer/fixture tests and commit after confirmation**
 
 ```bash
 ninja -C cmake-cache -j4 v2x_test_pki_issuer
@@ -426,7 +426,7 @@ git commit -m "test(v2x): generate ephemeral PKI and CRL fixtures"
 - Consumes: `V2xV3CrlLoader`, `vanetza::security::v3::RevocationLookup`, `ManualRuntime`.
 - Produces: `V2xV3CrlSnapshot`, `V2xV3CrlManager::{EnsureValid,Refresh,is_revoked}`.
 
-- [ ] **Step 1: Write failing manager tests**
+- [x] **Step 1: Write failing manager tests**
 
 Use issued CRLs and `ManualRuntime`:
 
@@ -436,23 +436,23 @@ Use issued CRLs and `ManualRuntime`:
 4. Tampered replacement: old snapshot is retained; after expiry verification remains fail-closed.
 5. `is_revoked` delegates to the current snapshot.
 
-- [ ] **Step 2: Run tests and verify RED**
+- [x] **Step 2: Run tests and verify RED**
 
 Expected: loader has no snapshot/nextUpdate and manager does not exist.
 
-- [ ] **Step 3: Extend the loader**
+- [x] **Step 3: Extend the loader**
 
 Return `V2xV3CrlSnapshot { lookup, nextUpdate }` from `LoadSnapshot`. Keep `Load` as a thin compatibility wrapper only if existing callers require it during migration; remove it after Task 6.
 
-- [ ] **Step 4: Implement the manager**
+- [x] **Step 4: Implement the manager**
 
 Use `std::shared_ptr<V2xV3CrlSnapshot>`, `std::mutex`, `EnsureValid(now)`, `Refresh()` and `is_revoked()`. `Refresh` loads into a local snapshot and swaps only after success. Without a valid snapshot, `is_revoked` returns `true`.
 
-- [ ] **Step 5: Add scheduling**
+- [x] **Step 5: Add scheduling**
 
 Schedule `max(1 s, (nextUpdate - now) / 2)` through `ns3::Simulator`, cancel the previous `EventId`, and capture a `weak_ptr` to manager state. Allow `enableScheduling=false` in unit tests.
 
-- [ ] **Step 6: Run manager tests and commit after confirmation**
+- [x] **Step 6: Run manager tests and commit after confirmation**
 
 ```bash
 ninja -C cmake-cache -j4 v2x_test_pki_issuer ns3.47-v2x_sumo-default
@@ -487,23 +487,23 @@ git commit -m "feat(v2x): add continuous fail-closed CRL manager"
 - Consumes: `V2xV3CrlManager`, dedicated CRL verifier, domain Root/AA configuration.
 - Produces: verificação CRL contínua em Vehicle/SPATEM/CPM.
 
-- [ ] **Step 1: Write failing domain tests**
+- [x] **Step 1: Write failing domain tests**
 
 Assert that each verifier owns a manager, attaches it to the application validator, uses a separate CRL verifier and calls `EnsureValid(runtime.now())` before application verification. Add expiry/recovery tests per domain.
 
-- [ ] **Step 2: Run tests and verify RED**
+- [x] **Step 2: Run tests and verify RED**
 
 Expected: static one-shot loader wiring remains.
 
-- [ ] **Step 3: Implement dedicated CRL verification**
+- [x] **Step 3: Implement dedicated CRL verification**
 
 For each domain, construct a `V2xV3CrlVerifier` with the same Root/AA/backend but no revocation lookup. Pass it to the manager for initial load and reload.
 
-- [ ] **Step 4: Replace one-shot loading**
+- [x] **Step 4: Replace one-shot loading**
 
 Construct `V2xV3CrlManager`, attach it to `DefaultCertificateValidator`, and call `EnsureValid` at the start of `verify()`. On failure return `Configuration_Problem` and set `PacketContext.reason = "crl_unavailable"`.
 
-- [ ] **Step 5: Run domain tests, build and commit after confirmation**
+- [x] **Step 5: Run domain tests, build and commit after confirmation**
 
 ```bash
 ninja -C cmake-cache -j4 ns3.47-v2x_sumo-default
@@ -538,23 +538,23 @@ git commit -m "feat(v2x): enforce continuous CRL validity per domain"
 - Consumes: `temporary_pki`, issuer profiles, registry/binding and CRL manager.
 - Produces: sete skips removidos e matriz E2E AIDs 36/37/137/639.
 
-- [ ] **Step 1: Write failing automatic-PKI tests**
+- [x] **Step 1: Write failing automatic-PKI tests**
 
 Replace `skipUnless`/external fixture discovery with `temporary_pki("vehicle-dual-aid", vehicles=2)` and `temporary_pki("cpm-rsu")`. Add positive and ticket-A/endpoint-B cases for CAM, DENM, SPATEM and CPM.
 
-- [ ] **Step 2: Run tests and verify RED**
+- [x] **Step 2: Run tests and verify RED**
 
 Expected: external variables are still required or binding negatives are not exercised.
 
-- [ ] **Step 3: Wire fixtures into the harnesses**
+- [x] **Step 3: Wire fixtures into the harnesses**
 
 Use the generated `credential-map.tsv`, run directory and `revocation/crl.oer`. Keep all existing signature, AID, lifecycle and path assertions.
 
-- [ ] **Step 4: Add the four-AID E2E matrix**
+- [x] **Step 4: Add the four-AID E2E matrix**
 
 For each AID: valid binding passes; missing ID, unregistered ID and mismatched station drop before replay/delivery. Include revoked-AA and expired-CRL fail-closed cases.
 
-- [ ] **Step 5: Run E2E and commit after confirmation**
+- [x] **Step 5: Run E2E and commit after confirmation**
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Context/test_vehicle_credential_discovery.py
@@ -585,11 +585,11 @@ git commit -m "test(v2x): run identity and PKI E2E without external fixtures"
 - Consumes: todos os commits anteriores.
 - Produces: gate F2 verificável e evidência fresca.
 
-- [ ] **Step 1: Update architecture and current state**
+- [x] **Step 1: Update architecture and current state**
 
 Document registry, propagation of `certificate_id`, binding points, issuer profiles, CRL manager, refresh, fail-closed e remoção dos skips.
 
-- [ ] **Step 2: Run the full verification matrix**
+- [x] **Step 2: Run the full verification matrix**
 
 ```bash
 ninja -C cmake-cache -j4 v2x_test_pki_issuer ns3.47-v2x_sumo-default
@@ -602,11 +602,11 @@ secrun scan $(git diff --name-only) $(git ls-files --others --exclude-standard)
 
 Expected: build exit 0, analyzer 11/11, All zero failures/errors e zero skips PKI externos.
 
-- [ ] **Step 3: Independent review**
+- [x] **Step 3: Independent review**
 
 Review the complete branch diff for identity spoofing, registry poisoning, CRL recursion/lifetime, fixture secrecy, path safety and test bypasses. Fix all critical/important findings with TDD before integration.
 
-- [ ] **Step 4: Commit documentation after explicit confirmation**
+- [x] **Step 4: Commit documentation after explicit confirmation**
 
 ```bash
 git add docs/ARCHITECTURE.md docs/development/CURRENT_STATE.md \
@@ -615,6 +615,6 @@ git add docs/ARCHITECTURE.md docs/development/CURRENT_STATE.md \
 git commit -m "docs(v2x): record identity PKI and continuous CRL gates"
 ```
 
-- [ ] **Step 5: Present integration options**
+- [x] **Step 5: Present integration options**
 
 Run All once more on the exact final commit, then offer: merge local para `main`, push/PR com autorização separada, ou manter a branch. Não eliminar a branch nem fazer push sem decisão explícita.

@@ -600,8 +600,8 @@ TestDomain(
 
     try
     {
-        const auto loadedLookup =
-            ns3::V2xV3CrlLoader::Load(
+        const auto loadedSnapshot =
+            ns3::V2xV3CrlLoader::LoadSnapshot(
                 domainDirectory,
                 domain,
                 *rootHash,
@@ -609,8 +609,8 @@ TestDomain(
                 runtime.now());
 
         validLoaderResult =
-            loadedLookup &&
-            loadedLookup->is_revoked(*rootHash, *aaHash);
+            loadedSnapshot.lookup &&
+            loadedSnapshot.lookup->is_revoked(*rootHash, *aaHash);
     }
     catch (const std::exception& error)
     {
@@ -845,7 +845,7 @@ TestDomain(
         try
         {
             auto candidate =
-                ns3::V2xV3CrlLoader::Load(
+                ns3::V2xV3CrlLoader::LoadSnapshot(
                     directory,
                     domain,
                     expectedRoot,
@@ -1169,8 +1169,8 @@ TestDomain(
     {
         try
         {
-            const auto emptyLookup =
-                ns3::V2xV3CrlLoader::Load(
+            const auto emptySnapshot =
+                ns3::V2xV3CrlLoader::LoadSnapshot(
                     emptyDirectory,
                     domain,
                     *rootHash,
@@ -1178,8 +1178,8 @@ TestDomain(
                     runtime.now());
 
             emptyCrlAccepted =
-                emptyLookup &&
-                !emptyLookup->is_revoked(*rootHash, *aaHash);
+                emptySnapshot.lookup &&
+                !emptySnapshot.lookup->is_revoked(*rootHash, *aaHash);
         }
         catch (const std::exception& error)
         {

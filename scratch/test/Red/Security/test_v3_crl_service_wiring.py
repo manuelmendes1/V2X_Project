@@ -2,7 +2,7 @@ from pathlib import Path
 import unittest
 
 
-ROOT = Path("/home/mmendes/final/ns-3.47")
+ROOT = Path(__file__).resolve().parents[4]
 SECURITY = (
     ROOT / "scratch/vanetza_integration/wrappers/vanetza/security"
 )
@@ -30,6 +30,7 @@ class TestV3CrlServiceWiring(unittest.TestCase):
             "cpm": read(SECURITY / "cpm_v3_verify_service.cc"),
         }
 
+        cls.crl_verifier = read(SECURITY / "v2x_v3_crl_verifier.cc")
         cls.dispatcher = read(SECURITY / "v2x_v3_verify_service.cc")
         cls.cmake = read(ROOT / "scratch/CMakeLists.txt")
 
@@ -42,30 +43,26 @@ class TestV3CrlServiceWiring(unittest.TestCase):
                     f"{domain.upper()}_CONSTRUCTOR_MISSING_CRL_PATH",
                 )
 
-    def test_every_profile_loads_and_attaches_its_own_lookup(self):
+    def test_every_profile_owns_manager_and_dedicated_crl_verifier(self):
         for domain, source in self.sources.items():
             with self.subTest(domain=domain):
-                self.assertIn(
-                    "V2xV3CrlLoader::Load(",
-                    source,
-                    f"{domain.upper()}_CRL_LOADER_NOT_CALLED",
-                )
-                self.assertIn(
-                    "use_revocation_lookup(",
-                    source,
-                    f"{domain.upper()}_LOOKUP_NOT_ATTACHED_TO_VALIDATOR",
-                )
-                self.assertIn(
-                    "RevocationMemoryLookup",
-                    source,
-                    f"{domain.upper()}_LOOKUP_OWNERSHIP_NOT_EXPLICIT",
-                )
+                self.assertIn("V2xV3CrlVerifier", source)
+                self.assertIn("V2xV3CrlManager", source)
+                self.assertIn("use_revocation_lookup(", source)
+                self.assertIn("crlManager.get()", source)
+                self.assertNotIn("V2xV3CrlLoader::Load(", source)
+
+    def test_dedicated_crl_verifier_does_not_recurse_through_revocation(self):
+        self.assertIn("use_trust_store(", self.crl_verifier)
+        self.assertIn("use_issuer_lookup(", self.crl_verifier)
+        self.assertNotIn("use_revocation_lookup(", self.crl_verifier)
 
     def test_lookup_lifetime_outlasts_validator(self):
         for domain, source in self.sources.items():
             with self.subTest(domain=domain):
                 required_tokens = (
-                    "RevocationMemoryLookup",
+                    "V2xV3CrlVerifier",
+                    "V2xV3CrlManager",
                     "DefaultCertificateValidator",
                     "StraightVerifyService",
                 )
@@ -79,25 +76,33 @@ class TestV3CrlServiceWiring(unittest.TestCase):
                         + ", ".join(missing)
                     )
 
-                lookup_pos = source.index(
-                    "std::unique_ptr<vanetza::security::v3::RevocationMemoryLookup> revocationLookup;"
+                verifier_pos = source.index(
+                    "std::unique_ptr<V2xV3CrlVerifier> crlVerifier;"
+                )
+                manager_pos = source.index(
+                    "std::unique_ptr<V2xV3CrlManager> crlManager;"
                 )
                 validator_pos = source.index(
                     "vanetza::security::v3::DefaultCertificateValidator certificateValidator;"
                 )
-                verifier_pos = source.index(
+                application_verifier_pos = source.index(
                     "std::unique_ptr<vanetza::security::StraightVerifyService>"
                 )
 
-                self.assertLess(
-                    lookup_pos,
-                    validator_pos,
-                    f"{domain.upper()}_LOOKUP_MUST_BE_DECLARED_BEFORE_VALIDATOR",
-                )
-                self.assertLess(
-                    validator_pos,
-                    verifier_pos,
-                    f"{domain.upper()}_VALIDATOR_MUST_OUTLIVE_VERIFIER",
+                self.assertLess(verifier_pos, manager_pos)
+                self.assertLess(manager_pos, validator_pos)
+                self.assertLess(validator_pos, application_verifier_pos)
+
+    def test_every_profile_checks_crl_before_application_verification(self):
+        for domain, source in self.sources.items():
+            with self.subTest(domain=domain):
+                ensure_pos = source.index("crlManager->EnsureValid(")
+                verify_pos = source.index("->verify(request)")
+                self.assertLess(ensure_pos, verify_pos)
+                self.assertIn('"crl_unavailable"', source)
+                self.assertIn(
+                    "VerificationReport::Configuration_Problem",
+                    source,
                 )
 
     def test_vehicle_profile_requires_pki_and_crl_as_a_pair(self):
@@ -155,13 +160,18 @@ class TestV3CrlServiceWiring(unittest.TestCase):
                 self.assertIn(pki_path, call)
                 self.assertIn(crl_path, call)
 
-    def test_loader_source_is_registered_exactly_once(self):
-        token = "wrappers/vanetza/security/v2x_v3_crl_loader.cc"
-        self.assertEqual(
-            self.cmake.count(token),
-            1,
-            "CRL_LOADER_SOURCE_MUST_BE_REGISTERED_EXACTLY_ONCE",
-        )
+    def test_crl_sources_are_registered_exactly_once(self):
+        for token in (
+            "wrappers/vanetza/security/v2x_v3_crl_loader.cc",
+            "wrappers/vanetza/security/v2x_v3_crl_manager.cc",
+            "wrappers/vanetza/security/v2x_v3_crl_verifier.cc",
+        ):
+            with self.subTest(source=token):
+                self.assertEqual(
+                    self.cmake.count(token),
+                    1,
+                    f"CRL_SOURCE_MUST_BE_REGISTERED_EXACTLY_ONCE={token}",
+                )
 
 
 if __name__ == "__main__":

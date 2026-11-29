@@ -41,10 +41,10 @@ class TestV2xV3IdentityBindingWiring(unittest.TestCase):
             self.assertIn(".Register(", source, name)
             self.assertIn("stationId", source, name)
 
-    def test_cam_binding_runs_after_crypto_and_before_decode(self):
+    def test_cam_binding_runs_after_v3_crypto(self):
         source = self.source("rx/rx_verify/rx_verify.cc")
         self.assertLess(
-            source.index("CamSecurity::Verify"),
+            source.index("ctx.verificationSucceeded"),
             source.index("V2xV3IdentityRegistry::Instance().Validate"),
         )
 

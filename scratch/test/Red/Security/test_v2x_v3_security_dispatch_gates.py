@@ -217,8 +217,8 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
 
         self.assertLess(
             self.cam_rx.index("ctx.verificationPerformed"),
-            self.cam_rx.index("CamSecurity::Verify"),
-            "V3 verdict must be checked before application signature verification",
+            self.cam_rx.index("V2xV3IdentityRegistry::Instance().Validate"),
+            "V3 verdict must be checked before certificate binding",
         )
 
     def test_spatem_rx_requires_successful_v3_verification(self):

@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdint>
 #include <ctime>
+#include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <memory>
@@ -24,6 +25,7 @@
 #include "vanetza_integration/context/packet/packet_id_manager.h"
 #include "vanetza_integration/context/simulation_context/simulation_context.h"
 #include "vanetza_integration/context/vehicle_factory/vehicle_factory.h"
+#include "vanetza_integration/context/vehicle_security/vehicle_security_initializer/vehicle_security_initializer.h"
 #include "vanetza_integration/context/vehicle_network/vehicle_network_builder.h"
 #include "vanetza_integration/context/vehicle_registry/vehicle_registry.h"
 #include "vanetza_integration/cpm/codec/cpm_uper_encoder.h"
@@ -39,7 +41,7 @@ namespace
 using namespace ns3;
 
 constexpr std::uint32_t kSenderStationId = 9001;
-constexpr char kReceiverId[] = "cpm-synthetic-e2e-receiver";
+constexpr char kReceiverId[] = "veh0";
 
 std::unique_ptr<CpmEmitterEndpoint> g_senderEndpoint;
 std::unique_ptr<CpmRsuRuntime> g_senderRuntime;
@@ -333,9 +335,9 @@ int main(int argc, char** argv)
 {
     using namespace ns3;
 
-    if (argc != 2)
+    if (argc != 5)
     {
-        std::cerr << "Usage: test_cpm_synthetic_e2e <cpm-pki-directory>\n";
+        std::cerr << "Usage: test_cpm_synthetic_e2e <cpm-pki-directory> <crl-directory> <vehicle-run-directory> <vehicle-map-file>\n";
         return 2;
     }
 
@@ -349,7 +351,23 @@ int main(int argc, char** argv)
     }
     const auto itsStart = *SimulationContext::itsEpoch;
     SimulationContext::cpmPkiDirectory = argv[1];
+    SimulationContext::cpmRevocationDirectory = argv[2];
+    SimulationContext::vehiclePkiRunDirectory = argv[3];
+    SimulationContext::vehicleRevocationDirectory =
+        std::filesystem::path(argv[3]) / "revocation";
     SimulationContext::simulationStep = 0;
+    SimulationContext::sumoProjection =
+        ns3::SumoUtmWgs84ProjectionConfig{
+            29, true, -547287.910, -4586124.550};
+
+    std::string vehiclePkiError;
+    if (!VehicleSecurityInitializer::ConfigureVehiclePki(
+            argv[3], argv[4], vehiclePkiError))
+    {
+        std::cerr << "CPM_SYNTHETIC_E2E_FAIL=vehicle PKI configuration failed: "
+                  << vehiclePkiError << '\n';
+        return 3;
+    }
 
     g_referenceTimeItsMs =
         std::chrono::duration_cast<std::chrono::milliseconds>(

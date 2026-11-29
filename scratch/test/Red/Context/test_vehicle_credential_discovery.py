@@ -8,6 +8,10 @@ import unittest
 from pathlib import Path
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+from pki_fixture import temporary_pki
+
+
 def repository_root(start):
     for candidate in (start.resolve(), *start.resolve().parents):
         if (
@@ -149,141 +153,6 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
             paths.append(cls.env["LD_LIBRARY_PATH"])
         cls.env["LD_LIBRARY_PATH"] = ":".join(paths)
 
-    def require_pki_run_directory(self, environment_variable):
-        configured = self.env.get(environment_variable, "").strip()
-
-        self.assertTrue(
-            configured,
-            f"{environment_variable}_NOT_SET: configure this variable "
-            "with an existing PKI issuance run directory",
-        )
-
-        directory = Path(configured).expanduser()
-
-        self.assertTrue(
-            directory.is_dir(),
-            f"{environment_variable}_DIRECTORY_NOT_FOUND: {directory}",
-        )
-
-        try:
-            resolved = directory.resolve(strict=True)
-        except OSError as error:
-            self.fail(
-                f"{environment_variable}_RESOLUTION_FAILED: {error}"
-            )
-
-        self.assertTrue(
-            resolved.is_dir(),
-            f"{environment_variable}_RESOLVED_PATH_NOT_DIRECTORY: "
-            f"{resolved}",
-        )
-
-        return resolved
-
-
-    def vehicle_empty_crl_directory(self, run_directory, label):
-        run_directory = Path(run_directory).resolve(strict=True)
-
-        if label not in ("legacy", "dual"):
-            self.fail(f"INVALID_VEHICLE_CRL_FIXTURE_LABEL={label}")
-
-        output_directory = (
-            Path(self.tempdir.name) / f"crl-fixtures-{label}"
-        )
-        crl_directory = (
-            output_directory
-            / "vehicle-v3"
-            / "loader-negative-cases"
-            / "empty-crl"
-        )
-        crl_file = crl_directory / "crl.oer"
-        completion_marker = output_directory / ".fixture-complete"
-
-        if completion_marker.is_file() and crl_file.is_file():
-            return crl_directory.resolve(strict=True)
-
-        fixture_runner = (
-            self.root
-            / "scratch/test/Red/Security/"
-              "test_v3_crl_oer_roundtrip_runtime.py"
-        )
-
-        fixture_env = self.env.copy()
-        fixture_env["V2X_TEST_CRL_OUTPUT_DIR"] = str(output_directory)
-        fixture_env["V2X_TEST_CRL_VEHICLE_RUN_DIR"] = str(run_directory)
-
-        fixture_result = subprocess.run(
-            [sys.executable, str(fixture_runner)],
-            cwd=self.root,
-            env=fixture_env,
-            capture_output=True,
-            text=True,
-            timeout=180,
-            check=False,
-        )
-
-        fixture_output = fixture_result.stdout + fixture_result.stderr
-
-        if fixture_result.returncode != 0:
-            self.fail(
-                f"VEHICLE_CRL_FIXTURE_GENERATION_FAILED label={label}\\n"
-                + fixture_output[-12000:]
-            )
-
-        self.assertIn(
-            "CRL_SIGNED_PAYLOAD_TEST=PASS",
-            fixture_output,
-            msg=f"VEHICLE_CRL_FIXTURE_MARKER_MISSING label={label}",
-        )
-        self.assertTrue(
-            crl_file.is_file(),
-            f"VEHICLE_EMPTY_CRL_NOT_FOUND label={label}: {crl_file}",
-        )
-
-        completion_marker.write_text(
-            str(run_directory) + "\\n",
-            encoding="utf-8",
-        )
-
-        print(
-            f"VEHICLE_EMPTY_CRL_FIXTURE label={label} "
-            f"run={run_directory} directory={crl_directory}",
-            flush=True,
-        )
-
-        return crl_directory.resolve(strict=True)
-
-
-    def vehicle_revoking_crl_directory(self, run_directory, label):
-        # Ensure the same fixture generator has produced both the empty
-        # and the revoking CRLs for this exact Vehicle PKI run.
-        self.vehicle_empty_crl_directory(run_directory, label)
-
-        output_directory = (
-            Path(self.tempdir.name) / f"crl-fixtures-{label}"
-        )
-        crl_directory = output_directory / "vehicle-v3"
-        crl_file = crl_directory / "crl.oer"
-
-        self.assertTrue(
-            crl_file.is_file(),
-            f"VEHICLE_REVOKING_CRL_NOT_FOUND: {crl_file}",
-        )
-        self.assertGreater(
-            crl_file.stat().st_size,
-            0,
-            f"VEHICLE_REVOKING_CRL_EMPTY: {crl_file}",
-        )
-
-        print(
-            f"VEHICLE_REVOKING_CRL_FIXTURE label={label} "
-            f"directory={crl_directory}",
-            flush=True,
-        )
-
-        return crl_directory.resolve(strict=True)
-
-
     def test_vehicle_pki_cli_and_controller_wiring(self):
         main_source = (self.root / "scratch/v2x/v2x_sumo.cc").read_text()
         controller_header = (
@@ -396,12 +265,8 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
             self.assertIn(expected_message, output)
 
 
-    @unittest.skipUnless(
-        os.environ.get("V2X_TEST_VEHICLE_PKI_RUN_DIR"),
-        "requires V2X_TEST_VEHICLE_PKI_RUN_DIR with an issued PKI fixture",
-    )
     def test_real_vehicle_pki_credential_activation(self):
-        run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
+        run_dir = self.enterContext(temporary_pki("vehicle-dual-aid"))
 
         certificate = (
             run_dir / "issued-tickets/dual-aid/veh0-ticket-000.cert"
@@ -478,15 +343,9 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 self.assertIn(marker, output)
 
 
-    @unittest.skipUnless(
-        os.environ.get("V2X_TEST_VEHICLE_PKI_RUN_DIR"),
-        "requires V2X_TEST_VEHICLE_PKI_RUN_DIR with an issued PKI fixture",
-    )
     def test_vehicle_factory_rejects_missing_denm_trust_chain(self):
-        source_run = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
-        crl_directory = self.vehicle_empty_crl_directory(
-            source_run, "legacy"
-        )
+        source_run = self.enterContext(temporary_pki("vehicle-dual-aid"))
+        crl_directory = source_run / "revocation"
 
         relative_files = (
             "trust-store/trusted-root.cert",
@@ -567,23 +426,17 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 output,
             )
             self.assertIn(
-                "Vehicle V3 PKI certificate must be a regular "
-                "non-symlink file",
+                "cannot securely open PKI certificate",
                 output,
             )
+            self.assertIn("No such file or directory", output)
 
             print("VEHICLE_PKI_ADAPTER_TRUST_FAILURE=PASS", flush=True)
 
 
-    @unittest.skipUnless(
-        os.environ.get("V2X_TEST_VEHICLE_PKI_RUN_DIR"),
-        "requires V2X_TEST_VEHICLE_PKI_RUN_DIR with an issued PKI fixture",
-    )
     def test_real_vehicle_factory_runtime_integration(self):
-        run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
-        crl_directory = self.vehicle_empty_crl_directory(
-            run_dir, "legacy"
-        )
+        run_dir = self.enterContext(temporary_pki("vehicle-dual-aid"))
+        crl_directory = run_dir / "revocation"
 
         certificate = (
             run_dir / "issued-tickets/dual-aid/veh0-ticket-000.cert"
@@ -661,15 +514,9 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 self.assertIn(marker, output)
 
 
-    @unittest.skipUnless(
-        os.environ.get("V2X_TEST_VEHICLE_PKI_RUN_DIR"),
-        "requires V2X_TEST_VEHICLE_PKI_RUN_DIR with an issued PKI fixture",
-    )
     def test_real_vehicle_denm_v3_signature_and_tx_complete(self):
-        run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
-        crl_directory = self.vehicle_empty_crl_directory(
-            run_dir, "legacy"
-        )
+        run_dir = self.enterContext(temporary_pki("vehicle-dual-aid"))
+        crl_directory = run_dir / "revocation"
 
         certificate = (
             run_dir / "issued-tickets/dual-aid/veh0-ticket-000.cert"
@@ -754,15 +601,11 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 "REAL_DENM_V3_SIGNED_MESSAGE_NOT_OBSERVED",
             )
 
-    @unittest.skipUnless(
-        os.environ.get("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR"),
-        "requires V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR with an issued dual-AID PKI fixture",
-    )
     def test_real_vehicle_denm_v3_end_to_end_receive(self):
-        run_dir = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR")
-        crl_directory = self.vehicle_empty_crl_directory(
-            run_dir, "dual"
+        run_dir = self.enterContext(
+            temporary_pki("vehicle-dual-aid", vehicles=2)
         )
+        crl_directory = run_dir / "revocation"
 
         self.assertTrue(run_dir.is_dir(), "DUAL_VEHICLE_ISSUANCE_RUN_MISSING")
 
@@ -913,17 +756,18 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
 
             print("REAL_DENM_RX_CONTRACT=PASS", flush=True)
 
-            # Reuse the same PKI run and credential mapping. Only the
-            # authenticated Vehicle CRL changes: this one revokes its AA.
-            revoking_crl_directory = self.vehicle_revoking_crl_directory(
-                run_dir, "dual"
+            # Use a separately issued run whose own Root-signed CRL revokes
+            # its AA; the credential map layout remains identical.
+            revoked_run = self.enterContext(
+                temporary_pki("vehicle-dual-aid", vehicles=2, revoke_aa=True)
             )
+            revoking_crl_directory = revoked_run / "revocation"
 
             revoked_result = subprocess.run(
                 [
                     str(self.binary),
                     "--real-denm-rx",
-                    str(run_dir),
+                    str(revoked_run),
                     str(mapping_file),
                     str(revoking_crl_directory),
                 ],
@@ -1029,13 +873,9 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 flush=True,
             )
 
-    @unittest.skipUnless(
-        os.environ.get("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR"),
-        "requires V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR with an issued dual-AID PKI fixture",
-    )
     def test_denm_v3_trust_chain_configuration(self):
-        new_run = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_DUAL_RUN_DIR")
-        old_run = self.require_pki_run_directory("V2X_TEST_VEHICLE_PKI_RUN_DIR")
+        new_run = self.enterContext(temporary_pki("vehicle-dual-aid"))
+        old_run = self.enterContext(temporary_pki("vehicle-dual-aid"))
 
         relative_files = (
             "trust-store/trusted-root.cert",
@@ -1106,9 +946,7 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 mismatched_root / relative_files[2],
             )
 
-            empty_crl_directory = self.vehicle_empty_crl_directory(
-                new_run, "dual"
-            )
+            empty_crl_directory = new_run / "revocation"
 
             cases = (
                 ("valid-chain", str(valid), str(empty_crl_directory), "accept"),
