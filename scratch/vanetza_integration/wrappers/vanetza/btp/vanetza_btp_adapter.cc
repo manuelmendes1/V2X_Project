@@ -285,12 +285,17 @@ public:
         // Permissions.
         //----------------------------------------------------------------------
         data.hasPermissions = false;
+        data.permissionsSize = 0;
+        data.receivedPermissions.clear();
 
         if (ind.permissions)
         {
             data.hasPermissions = true;
             data.permissionsSize =
                 ind.permissions->size();
+            data.receivedPermissions.assign(
+                ind.permissions->begin(),
+                ind.permissions->end());
         }
 
         //----------------------------------------------------------------------

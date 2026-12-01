@@ -859,6 +859,8 @@ VanetzaGeoNetAdapter::SetBtpRxHandler(
 
             data.permissionsSize =
                 rx.permissionsSize;
+            data.receivedPermissions =
+                rx.receivedPermissions;
 
             data.hasLifetime =
                 rx.hasLifetime;

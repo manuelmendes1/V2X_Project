@@ -34,6 +34,21 @@ namespace ns3 {
 
 NS_LOG_COMPONENT_DEFINE("VanetzaRuntime");
 
+namespace
+{
+
+void
+CopyReceivedGeoNetPermissions(
+    PacketContext& target,
+    const VanetzaGeoNetAdapter::BtpRxData& source)
+{
+    target.geonet.hasPermissions = source.hasPermissions;
+    target.geonet.permissionsSize = source.permissionsSize;
+    target.geonet.receivedPermissions = source.receivedPermissions;
+}
+
+} // namespace
+
 
 //=============================================================================
 // Hex dump helper
@@ -362,14 +377,7 @@ VanetzaRuntime::Initialize()
             // Permissions
             //=================================================================
 
-            ctx->geonet.hasPermissions =
-                rx.hasPermissions;
-
-            if (rx.hasPermissions)
-            {
-                ctx->geonet.permissionsSize =
-                    rx.permissionsSize;
-            }
+            CopyReceivedGeoNetPermissions(*ctx, rx);
 
             //=================================================================
             // Lifetime
@@ -435,6 +443,8 @@ VanetzaRuntime::Initialize()
 
         ctx->geonet.upperProtocol = rx.upperProtocol;
         ctx->geonet.transportType = rx.transportType;
+
+        CopyReceivedGeoNetPermissions(*ctx, rx);
 
         ctx->geonet.hasItsAid =
             rx.hasItsAid;
@@ -503,6 +513,8 @@ VanetzaRuntime::Initialize()
 
             ctx->geonet.upperProtocol = rx.upperProtocol;
             ctx->geonet.transportType = rx.transportType;
+
+            CopyReceivedGeoNetPermissions(*ctx, rx);
 
             ctx->geonet.hasItsAid =
                 rx.hasItsAid;
@@ -592,6 +604,8 @@ VanetzaRuntime::Initialize()
 
             ctx->geonet.upperProtocol = rx.upperProtocol;
             ctx->geonet.transportType = rx.transportType;
+
+            CopyReceivedGeoNetPermissions(*ctx, rx);
 
             ctx->geonet.hasItsAid =
                 rx.hasItsAid;
@@ -698,13 +712,7 @@ VanetzaRuntime::Initialize()
                 ctx->geonet.itsAid = rx.itsAid;
             }
 
-            ctx->geonet.hasPermissions =
-                rx.hasPermissions;
-            if (rx.hasPermissions)
-            {
-                ctx->geonet.permissionsSize =
-                    rx.permissionsSize;
-            }
+            CopyReceivedGeoNetPermissions(*ctx, rx);
 
             ctx->geonet.hasLifetime =
                 rx.hasLifetime;

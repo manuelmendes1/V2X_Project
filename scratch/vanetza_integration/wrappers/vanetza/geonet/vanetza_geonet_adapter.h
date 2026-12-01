@@ -42,6 +42,8 @@ namespace ns3 {
 
                 bool hasPermissions = false;
                 std::size_t permissionsSize = 0;
+                // Raw, unverified permissions bytes from GeoNetworking RX.
+                std::vector<uint8_t> receivedPermissions;
 
                 bool hasLifetime = false;
                 double lifetimeMs = 0.0;
