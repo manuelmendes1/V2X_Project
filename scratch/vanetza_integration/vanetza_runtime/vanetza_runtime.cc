@@ -17,6 +17,7 @@
 #include "vanetza_integration/rx/rx_pipeline.h"
 #include "vanetza_integration/rx/rx_context_builder/rx_context_builder.h"
 #include "vanetza_integration/wrappers/vanetza/geonet/vanetza_geonet_adapter.h"
+#include "vanetza_integration/rx/rx_context/geonet_rx_permissions.h"
 
 #include "ns3/inet-socket-address.h"
 #include "ns3/log.h"
@@ -42,9 +43,7 @@ CopyReceivedGeoNetPermissions(
     PacketContext& target,
     const VanetzaGeoNetAdapter::BtpRxData& source)
 {
-    target.geonet.hasPermissions = source.hasPermissions;
-    target.geonet.permissionsSize = source.permissionsSize;
-    target.geonet.receivedPermissions = source.receivedPermissions;
+    detail::CopyRawGeoNetPermissions(source, target.geonet);
 }
 
 } // namespace

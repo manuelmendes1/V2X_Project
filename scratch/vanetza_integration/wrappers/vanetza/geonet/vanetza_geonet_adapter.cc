@@ -1,4 +1,5 @@
 #include "vanetza_geonet_adapter.h"
+#include "vanetza_integration/rx/rx_context/geonet_rx_permissions.h"
 
 #include "vanetza_integration/context/vehicle_state.h"
 #include "vanetza_integration/context/vehicle_registry/vehicle_registry.h"
@@ -854,13 +855,7 @@ VanetzaGeoNetAdapter::SetBtpRxHandler(
             data.itsAid =
                 rx.itsAid;
 
-            data.hasPermissions =
-                rx.hasPermissions;
-
-            data.permissionsSize =
-                rx.permissionsSize;
-            data.receivedPermissions =
-                rx.receivedPermissions;
+            detail::CopyRawGeoNetPermissions(rx, data);
 
             data.hasLifetime =
                 rx.hasLifetime;

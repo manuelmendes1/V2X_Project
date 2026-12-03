@@ -34,6 +34,31 @@ class TestVamSspMetadataWiring(unittest.TestCase):
             INTEGRATION
             / "vanetza_runtime/vanetza_runtime.cc"
         ).read_text(encoding="utf-8")
+        cls.permissions_h = (
+            INTEGRATION
+            / "rx/rx_context/geonet_rx_permissions.h"
+        ).read_text(encoding="utf-8")
+
+    def test_shared_helpers_preserve_presence_size_and_bytes(self):
+        # The C++ integration harness exercises these helpers with absent,
+        # present-empty and present-nonempty values. Keep this source contract
+        # aligned with the common implementation used by production adapters.
+        self.assertIn("target.hasPermissions = false;", self.permissions_h)
+        self.assertIn("target.permissionsSize = 0;", self.permissions_h)
+        self.assertIn("target.receivedPermissions.clear();", self.permissions_h)
+        self.assertIn("if (source)", self.permissions_h)
+        self.assertIn("target.hasPermissions = true;", self.permissions_h)
+        self.assertIn("source->begin()", self.permissions_h)
+        self.assertIn("source->end()", self.permissions_h)
+        self.assertIn(
+            "target.permissionsSize = target.receivedPermissions.size();",
+            self.permissions_h,
+        )
+        self.assertIn("target.hasPermissions = source.hasPermissions;", self.permissions_h)
+        self.assertIn(
+            "target.receivedPermissions = source.receivedPermissions;",
+            self.permissions_h,
+        )
 
     def test_btp_contract_preserves_raw_indication_permissions(self):
         self.assertIn(
@@ -41,24 +66,11 @@ class TestVamSspMetadataWiring(unittest.TestCase):
             self.btp_h,
             "BTP_RX_RAW_PERMISSIONS_FIELD_MISSING",
         )
-
-        match = re.search(
-            r"if\s*\(\s*ind\.permissions\s*\)\s*"
-            r"\{(?P<body>.*?)\}",
-            self.btp_cc,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(match, "BTP_INDICATION_PERMISSIONS_BLOCK_MISSING")
-        body = match.group("body")
         self.assertIn(
-            "data.receivedPermissions.assign(",
-            body,
+            "detail::CaptureRawGeoNetPermissions(ind.permissions, data);",
+            self.btp_cc,
             "BTP_INDICATION_PERMISSION_BYTES_NOT_COPIED",
         )
-        self.assertIn("ind.permissions->begin()", body)
-        self.assertIn("ind.permissions->end()", body)
-        self.assertIn("data.hasPermissions = true;", body)
-        self.assertIn("data.permissionsSize =", body)
 
     def test_geonet_wrapper_preserves_permission_bytes(self):
         self.assertIn(
@@ -66,9 +78,9 @@ class TestVamSspMetadataWiring(unittest.TestCase):
             self.geonet_h,
             "GEONET_RX_RAW_PERMISSIONS_FIELD_MISSING",
         )
-        self.assertRegex(
+        self.assertIn(
+            "detail::CopyRawGeoNetPermissions(rx, data);",
             self.geonet_cc,
-            r"data\.receivedPermissions\s*=\s*rx\.receivedPermissions\s*;",
             "GEONET_WRAPPER_DROPS_PERMISSION_BYTES",
         )
 
@@ -97,7 +109,7 @@ class TestVamSspMetadataWiring(unittest.TestCase):
             "COMMON_PERMISSION_COPY_HELPER_MISSING",
         )
         self.assertIn(
-            "target.geonet.receivedPermissions = source.receivedPermissions;",
+            "detail::CopyRawGeoNetPermissions(source, target.geonet);",
             self.runtime_cc,
             "COMMON_PERMISSION_COPY_HELPER_DROPS_BYTES",
         )

@@ -4,6 +4,7 @@
 #include "vanetza_btp_adapter.h"
 
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/rx/rx_context/geonet_rx_permissions.h"
 
 #include <vanetza/btp/data_request.hpp>
 #include <vanetza/btp/data_interface.hpp>
@@ -284,19 +285,7 @@ public:
         //----------------------------------------------------------------------
         // Permissions.
         //----------------------------------------------------------------------
-        data.hasPermissions = false;
-        data.permissionsSize = 0;
-        data.receivedPermissions.clear();
-
-        if (ind.permissions)
-        {
-            data.hasPermissions = true;
-            data.permissionsSize =
-                ind.permissions->size();
-            data.receivedPermissions.assign(
-                ind.permissions->begin(),
-                ind.permissions->end());
-        }
+        detail::CaptureRawGeoNetPermissions(ind.permissions, data);
 
         //----------------------------------------------------------------------
         // Remaining lifetime.
