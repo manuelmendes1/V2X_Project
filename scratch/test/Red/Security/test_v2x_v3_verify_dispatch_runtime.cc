@@ -212,12 +212,14 @@ main()
         VerificationReport::Configuration_Problem,
         "V3_CPM_NO_PKI");
 
-    // VAM and unknown AIDs remain unsupported.
+    // VAM is a configured profile but has no verifier in this test, so it
+    // must fail closed with a configuration problem instead of being routed
+    // through another AID's verifier.
     success &= CheckV3(
         dispatcher,
         638,
         VerificationReport::Configuration_Problem,
-        "V3_VAM_UNSUPPORTED");
+        "V3_VAM_NO_PKI");
 
     success &= CheckV3(
         dispatcher,
@@ -238,7 +240,7 @@ main()
         639, V2xV3SecurityProfile::CpmRsu, "CPM");
 
     success &= CheckProfile(
-        638, V2xV3SecurityProfile::Unsupported, "VAM");
+        638, V2xV3SecurityProfile::VamVru, "VAM");
 
     success &= CheckProfile(
         999, V2xV3SecurityProfile::Unsupported, "UNKNOWN");

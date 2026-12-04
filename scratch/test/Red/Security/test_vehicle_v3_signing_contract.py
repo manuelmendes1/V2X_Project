@@ -77,6 +77,7 @@ class TestVehicleV3SigningContract(unittest.TestCase):
 
         self.assertIn("kCamItsAid", sign_body)
         self.assertIn("kDenmItsAid", sign_body)
+        self.assertIn("kVamItsAid", sign_body)
         self.assertIn("m_denmSigner->sign", sign_body)
         self.assertNotIn("m_camFallback", sign_body)
 

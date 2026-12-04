@@ -299,7 +299,7 @@ class TestV2xV3VerifyDispatchRuntime(unittest.TestCase):
             "V3_DENM_NO_PKI AID=37",
             "V3_SPATEM_NO_PKI AID=137",
             "V3_CPM_NO_PKI AID=639",
-            "V3_VAM_UNSUPPORTED AID=638",
+            "V3_VAM_NO_PKI AID=638",
             "V3_UNKNOWN_UNSUPPORTED AID=999",
             "PROFILE_CAM AID=36 RESULT=PASS",
             "PROFILE_DENM AID=37 RESULT=PASS",

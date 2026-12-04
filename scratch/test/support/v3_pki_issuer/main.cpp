@@ -101,6 +101,7 @@ constexpr int kDefaultSpatemTicketDays = 60;
 constexpr unsigned kDefaultVehicles = 1;
 constexpr ItsAid kSpatemAid = static_cast<ItsAid>(137);
 constexpr ItsAid kCpmAid = static_cast<ItsAid>(639);
+constexpr ItsAid kVamAid = static_cast<ItsAid>(638);
 constexpr ItsAid kCrlAid = static_cast<ItsAid>(622);
 constexpr unsigned kDefaultCrlValiditySeconds = 24U * 60U * 60U;
 
@@ -141,7 +142,8 @@ void usage(std::ostream& out)
         "  standard-v3-issuer [options]\n\n"
         "Options:\n"
         "  --profile NAME           vehicle-cam-only, vehicle-denm-only,\n"
-        "                           vehicle-dual-aid, spatem-rsu or cpm-rsu\n"
+        "                           vehicle-dual-aid, vehicle-vam,\n"
+        "                           spatem-rsu or cpm-rsu\n"
         "  --output PATH            Immutable issuance run directory\n"
         "  --vehicles N             Number of ATs to issue (default: 1)\n"
         "  --start-index N          First vehicle index (default: 0)\n"
@@ -246,11 +248,12 @@ Options parse_options(int argc, char** argv)
     if (options.profile != "vehicle-cam-only" &&
         options.profile != "vehicle-denm-only" &&
         options.profile != "vehicle-dual-aid" &&
+        options.profile != "vehicle-vam" &&
         options.profile != "spatem-rsu" &&
         options.profile != "cpm-rsu") {
         throw std::invalid_argument(
             "--profile must be vehicle-cam-only, vehicle-denm-only, "
-            "vehicle-dual-aid, spatem-rsu or cpm-rsu");
+            "vehicle-dual-aid, vehicle-vam, spatem-rsu or cpm-rsu");
     }
 
     const bool rsu = options.profile == "spatem-rsu" ||
@@ -296,6 +299,7 @@ std::vector<ItsAid> profile_application_ids(const std::string& profile)
     if (profile == "vehicle-cam-only") return {aid::CA};
     if (profile == "vehicle-denm-only") return {aid::DEN};
     if (profile == "vehicle-dual-aid") return {aid::CA, aid::DEN};
+    if (profile == "vehicle-vam") return {kVamAid};
     if (profile == "spatem-rsu") return {kSpatemAid};
     return {kCpmAid};
 }
@@ -322,6 +326,9 @@ ByteBuffer expected_application_ssp(const std::string& profile, ItsAid aid_value
     if (aid_value == aid::CA) return ByteBuffer{0x01, 0x00, 0x00};
     if (aid_value == aid::DEN) return ByteBuffer{0x01, 0x00, 0x00, 0x00};
     if (aid_value == kSpatemAid) return ByteBuffer{0x01, 0x80};
+    // VAM SSP semantics are not defined yet. Issue the AID permission
+    // without an SSP instead of inventing a profile-specific bitmap.
+    if (aid_value == kVamAid) return ByteBuffer{};
     return ByteBuffer{0x01};
 }
 
@@ -591,6 +598,18 @@ void add_cpm_issue_permissions(Certificate& certificate)
     certificate.add_cert_issue_permission(group);
 }
 
+void add_vam_issue_permissions(Certificate& certificate)
+{
+    auto* group = vanetza::asn1::allocate<v3::asn1::PsidGroupPermissions>();
+    group->subjectPermissions.present =
+        Vanetza_Security_SubjectPermissions_PR_explicit;
+    // AID 638 is issued with a wildcard SSP range. VAM SSP semantics are
+    // still TBD, so no profile-specific bitmap is asserted here.
+    v3::add_psid_group_permission(
+        group, kVamAid, ByteBuffer{0x00}, ByteBuffer{0xff});
+    certificate.add_cert_issue_permission(group);
+}
+
 void add_spatem_issue_permissions(Certificate& certificate)
 {
     auto* group = vanetza::asn1::allocate<v3::asn1::PsidGroupPermissions>();
@@ -610,6 +629,8 @@ void add_issue_permissions(Certificate& certificate, const std::string& profile)
     } else if (profile == "vehicle-dual-aid") {
         add_cam_issue_permissions(certificate);
         add_denm_issue_permissions(certificate);
+    } else if (profile == "vehicle-vam") {
+        add_vam_issue_permissions(certificate);
     } else if (profile == "spatem-rsu") {
         add_spatem_issue_permissions(certificate);
     } else if (profile == "cpm-rsu") {
@@ -644,6 +665,13 @@ void add_cpm_application_permissions(Certificate& certificate)
     certificate.add_app_permission(kCpmAid, ByteBuffer{0x01});
 }
 
+void add_vam_application_permissions(Certificate& certificate)
+{
+    // No SSP is attached: the AID permission is explicit, while VAM SSP
+    // semantics remain TBD.
+    certificate.add_app_permission(kVamAid, ByteBuffer{});
+}
+
 void add_application_permissions(Certificate& certificate, const std::string& profile)
 {
     if (profile == "vehicle-cam-only") {
@@ -652,6 +680,8 @@ void add_application_permissions(Certificate& certificate, const std::string& pr
         add_denm_application_permissions(certificate);
     } else if (profile == "vehicle-dual-aid") {
         add_dual_application_permissions(certificate);
+    } else if (profile == "vehicle-vam") {
+        add_vam_application_permissions(certificate);
     } else if (profile == "spatem-rsu") {
         add_spatem_application_permissions(certificate);
     } else if (profile == "cpm-rsu") {
@@ -1065,7 +1095,7 @@ void validate_chain(const Certificate& root, const Certificate& aa,
     }
     const std::vector<ItsAid> application_ids = profile_application_ids(profile);
     const std::vector<ItsAid> known_ids{
-        aid::CA, aid::DEN, kSpatemAid, kCpmAid};
+        aid::CA, aid::DEN, kVamAid, kSpatemAid, kCpmAid};
 
     for (const ItsAid known_id : known_ids) {
         const bool expected = std::find(
@@ -1127,7 +1157,8 @@ void write_generation(const fs::path& stage, const KeyPair& root_key,
     const std::string ticket_group =
         options.profile == "vehicle-dual-aid" ? "dual-aid" :
         options.profile == "vehicle-cam-only" ? "cam-only" :
-        options.profile == "vehicle-denm-only" ? "denm-only" : "rsu";
+        options.profile == "vehicle-denm-only" ? "denm-only" :
+        options.profile == "vehicle-vam" ? "vam-only" : "rsu";
     const fs::path root_dir = stage / "authorities" / "root";
     const fs::path aa_dir = stage / "authorities" / "aa";
     const fs::path ticket_dir = stage / "issued-tickets" / ticket_group;

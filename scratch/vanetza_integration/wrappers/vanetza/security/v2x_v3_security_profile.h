@@ -9,6 +9,7 @@ enum class V2xV3SecurityProfile : std::uint8_t
 {
     Unsupported = 0,
     VehicleCamDenm,
+    VamVru,
     SpatemRsu,
     CpmRsu
 };
@@ -21,6 +22,8 @@ ClassifyV2xV3SecurityProfile(std::uint32_t aid) noexcept
     case 36:
     case 37:
         return V2xV3SecurityProfile::VehicleCamDenm;
+    case 638:
+        return V2xV3SecurityProfile::VamVru;
     case 137:
         return V2xV3SecurityProfile::SpatemRsu;
     case 639:

@@ -27,6 +27,7 @@ namespace
 
 constexpr vanetza::ItsAid kCamItsAid = 36;
 constexpr vanetza::ItsAid kDenmItsAid = 37;
+constexpr vanetza::ItsAid kVamItsAid = 638;
 
 bool
 SameCertificateEncoding(
@@ -259,7 +260,8 @@ SameCertificateEncoding(
         vanetza::security::SignRequest&& request)
     {
         if (request.its_aid != kCamItsAid &&
-            request.its_aid != kDenmItsAid)
+            request.its_aid != kDenmItsAid &&
+            request.its_aid != kVamItsAid)
         {
             return vanetza::security::SignConfirm::failure(
                 vanetza::security::SignConfirmError::No_Certificate);
@@ -272,7 +274,11 @@ SameCertificateEncoding(
         }
 
         const std::string application =
-            request.its_aid == kCamItsAid ? "CAM" : "DENM";
+            request.its_aid == kCamItsAid
+                ? "CAM"
+                : request.its_aid == kDenmItsAid
+                    ? "DENM"
+                    : "VAM";
 
         auto txContext = TxBridgeContext::Current();
 

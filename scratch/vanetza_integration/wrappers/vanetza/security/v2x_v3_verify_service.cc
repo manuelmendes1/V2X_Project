@@ -163,6 +163,17 @@ V2xV3VerifyService::verify(
         }
         break;
 
+    case V2xV3SecurityProfile::VamVru:
+        // VAM (ITS-AID 638) uses the vehicle trust domain until a
+        // dedicated VRU/VAM PKI profile is provisioned. The certificate
+        // must still carry an explicit AID 638 application permission;
+        // routing to the vehicle verifier does not bypass that check.
+        if (m_vehicleVerifier)
+        {
+            return m_vehicleVerifier->verify(request);
+        }
+        break;
+
     case V2xV3SecurityProfile::SpatemRsu:
         if (m_spatemVerifier)
         {
