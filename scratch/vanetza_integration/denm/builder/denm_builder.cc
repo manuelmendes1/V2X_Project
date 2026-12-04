@@ -176,10 +176,32 @@ DenmBuilder::Build(
     context.denmInput.eventType.subCauseCode =
         0;
 
-    // The trigger/lifecycle layer keeps validityDurationMs as event
-    // metadata, but the current DENM 8.3 codec deliberately does not
-    // encode this optional field yet.
-    context.denmInput.validityDurationMs.reset();
+    // The trigger/lifecycle layer owns the validity duration in
+    // milliseconds. Preserve it in the neutral model; the DENM codec
+    // converts it to the ETSI ValidityDuration unit (whole seconds) and
+    // validates the 0..86400 s ASN.1 range.
+    constexpr uint64_t kMaxValidityDurationMs = 86400ULL * 1000ULL;
+    if (request.validityDurationMs > kMaxValidityDurationMs)
+    {
+        pkt.MarkFailure();
+        pkt.reason = "denm_validity_duration_out_of_range";
+        context.denmInput.actionId.sequenceNumber = 0;
+
+        V2XWriteLog(
+            pkt,
+            V2XLogLevel::ERROR,
+            "DENM",
+            "VALIDITY_DURATION_FAIL",
+            "validityDurationMs exceeds 86400 seconds");
+
+        return context;
+    }
+
+    if (request.validityDurationMs > 0)
+    {
+        context.denmInput.validityDurationMs =
+            static_cast<uint32_t>(request.validityDurationMs);
+    }
 
     //----------------------------------------------------------------------
     // ETSI StationType: passengerCar = 5.

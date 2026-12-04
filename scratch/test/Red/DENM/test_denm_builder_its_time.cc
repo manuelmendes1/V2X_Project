@@ -49,6 +49,16 @@ int main()
         futureGenerated = ns3::DenmBuilder::Build(
             vehicle, futureTrigger, lifecycleResult);
     });
+
+    auto invalidValidityTrigger = trigger;
+    invalidValidityTrigger.eventId = "validity-out-of-range";
+    invalidValidityTrigger.validityDurationMs = 86401ULL * 1000ULL;
+    ns3::DenmGenerationContext invalidValidityGenerated;
+    ns3::Simulator::Schedule(ns3::MilliSeconds(2500), [&]()
+    {
+        invalidValidityGenerated = ns3::DenmBuilder::Build(
+            vehicle, invalidValidityTrigger, lifecycleResult);
+    });
     ns3::Simulator::Run();
 
     const auto epochMs =
@@ -64,12 +74,18 @@ int main()
         generated.packetContext->itsTimestampMs == epochMs + 2000 &&
         generated.denmInput.detectionTimeItsMs == epochMs + 500 &&
         generated.denmInput.referenceTimeItsMs == epochMs + 2000 &&
+        generated.denmInput.validityDurationMs == 5000 &&
         encoded.success && decoded.success &&
         decoded.message.detectionTimeItsMs == epochMs + 500 &&
         decoded.message.referenceTimeItsMs == epochMs + 2000 &&
+        decoded.message.validityDurationMs == 5000 &&
         futureGenerated.packetContext != nullptr &&
         futureGenerated.packetContext->reason == "denm_detection_after_reference" &&
-        futureGenerated.denmInput.actionId.sequenceNumber == 0;
+        futureGenerated.denmInput.actionId.sequenceNumber == 0 &&
+        invalidValidityGenerated.packetContext != nullptr &&
+        invalidValidityGenerated.packetContext->reason ==
+            "denm_validity_duration_out_of_range" &&
+        invalidValidityGenerated.denmInput.actionId.sequenceNumber == 0;
 
     std::cout << (ok ? "DENM_BUILDER_ITS_TIME=PASS\n"
                       : "DENM_BUILDER_ITS_TIME=FAIL\n");

@@ -8,6 +8,7 @@ extern "C"
 #include "asn_application.h"
 #include "vanetza/asn1/its/SituationContainer.h"
 #include "vanetza/asn1/its/Termination.h"
+#include "vanetza/asn1/its/asn_constant.h"
 }
 
 namespace
@@ -119,6 +120,42 @@ DenmAsn1Builder::Build(const DenmInput& input)
     management.stationType =
         static_cast<StationType_t>(
             input.stationType);
+
+    // ============================================================
+    // Optional ValidityDuration
+    //
+    // The neutral model carries milliseconds; ETSI ValidityDuration is
+    // expressed in whole seconds. Round up so a positive sub-second
+    // validity is never encoded as the "timeOfDetection" value.
+    // ============================================================
+
+    if (input.validityDurationMs.has_value())
+    {
+        const uint64_t milliseconds =
+            *input.validityDurationMs;
+
+        const uint64_t seconds =
+            (milliseconds + 999ULL) / 1000ULL;
+
+        if (seconds > max_val_ValidityDuration)
+        {
+            return nullptr;
+        }
+
+        auto* validity =
+            static_cast<ValidityDuration_t*>(
+                calloc(1, sizeof(ValidityDuration_t)));
+
+        if (!validity)
+        {
+            return nullptr;
+        }
+
+        *validity =
+            static_cast<ValidityDuration_t>(seconds);
+
+        management.validityDuration = validity;
+    }
 
     // ============================================================
     // Optional TransmissionInterval
