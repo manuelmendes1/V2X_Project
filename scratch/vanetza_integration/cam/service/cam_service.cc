@@ -3,7 +3,6 @@
 #include "vanetza_integration/cam/encoder/cam_encoder.h"
 #include "vanetza_integration/context/packet/packet_id_manager.h"
 #include "vanetza_integration/core/v2x_log.h"
-#include "vanetza_integration/security/cam_security.h"
 
 #include <ns3/simulator.h>
 
@@ -41,61 +40,22 @@ std::vector<uint8_t> CamService::GenerateRawPayload(ns3::CamGenerationContext& c
     ctx.MarkSuccess();
 
     //=========================================================================
-    // Step 3/8: SIGN
-    //=========================================================================
-    ctx.AdvancePipeline(ns3::PipelineStage::SIGN);
-    std::vector<uint8_t> signature = CamSecurity::Sign(ctx, payload, context.security.privateKey);
-    if (signature.empty()) {
-        ctx.MarkFailure();
-        ctx.reason = "sign_failed";
-        V2XWriteLog(ctx, V2XLogLevel::ERROR, "CAM", "SIGN_FAIL", "Signature generation failed");
-        return {};
-    }
-    ctx.payload.signatureSize = static_cast<uint32_t>(signature.size());
-    ctx.MarkSuccess();
-
-    //=========================================================================
-    // Application payload
+    // Step 3/8: SIGN (delegated to the GeoNetworking V3 security entity)
     //
-    // Fase 9: no proprietary framing.
-    //
-    // Wire format at BTP Application:
-    //   [CAM ASN.1 bytes][signature bytes]
-    //
-    // packetId / vehiclePacketId / sequenceId remain internal PacketContext
-    // metadata and are not serialized onto the wire.
+    // The CAM application payload is exactly the ASN.1 CAM. A second
+    // application-layer signature must never be appended: the V3 security
+    // entity signs the BTP payload and produces the only signature on the
+    // wire. This mirrors the DENM path (SIGN_DEFERRED).
     //=========================================================================
-    std::vector<uint8_t> rawPayload;
-    rawPayload.reserve(payload.size() + signature.size());
+    V2XWriteLog(
+        ctx,
+        V2XLogLevel::DEBUG,
+        "CAM",
+        "SIGN_DEFERRED",
+        "CAM V3 security envelope handled by the GeoNetworking security entity");
 
-    rawPayload.insert(
-        rawPayload.end(),
-        payload.begin(),
-        payload.end());
-
-    rawPayload.insert(
-        rawPayload.end(),
-        signature.begin(),
-        signature.end());
-
-    if (rawPayload.empty()) {
-        ctx.MarkFailure();
-        ctx.reason = "raw_payload_empty";
-        V2XWriteLog(
-            ctx,
-            V2XLogLevel::ERROR,
-            "CAM",
-            "RAW_PAYLOAD_FAIL",
-            "CAM payload plus signature is empty");
-        return {};
-    }
-
-    ctx.payload.type = ns3::PayloadType::CAM;
-    ctx.payload.bytes = rawPayload;
-    ctx.payload.signatureSize = static_cast<uint32_t>(signature.size());
-
-    // O pipeline permanece no step 3/8 (SIGN). Os steps 4-8
-    // (BTP_TX -> GEONET_TX -> ACCESS_TX -> SEND -> TX_COMPLETE)
-    // são executados pelo transporte (CamSender::SendRaw).
-    return rawPayload;
+    // O pipeline permanece no step 2/8 (ENCODE). Os steps 3-8
+    // (SIGN -> BTP_TX -> GEONET_TX -> ACCESS_TX -> SEND -> TX_COMPLETE)
+    // são executados pela segurança V3 e pelo transporte.
+    return payload;
 }

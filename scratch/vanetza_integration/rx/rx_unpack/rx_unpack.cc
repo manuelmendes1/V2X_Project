@@ -85,9 +85,14 @@ RxUnpack::ExtractRaw(
     //----------------------------------------------------------------------
     // Application wire format:
     //
-    //   [CAM ASN.1 bytes][signature bytes]
+    //   [CAM ASN.1 bytes][optional legacy signature bytes]
     //
-    // No proprietary header is present.
+    // V3 CAMs carry exactly the ASN.1 payload at BTP level. The only
+    // signature is the V3 security envelope signature, already verified by
+    // the GeoNetworking security entity before this function runs.
+    //
+    // Trailing bytes are accepted only for legacy fixtures; production V3
+    // CAMs leave them empty. No proprietary header is present.
     //----------------------------------------------------------------------
     frame.payload.assign(
         buffer.begin(),
@@ -114,17 +119,12 @@ RxUnpack::ExtractRaw(
 
     if (frame.signature.empty())
     {
-        ctx.MarkFailure();
-        ctx.reason = "empty_signature";
-
         V2XWriteLog(
             ctx,
-            V2XLogLevel::ERROR,
+            V2XLogLevel::DEBUG,
             "CAM",
-            "EXTRACT_FAIL",
-            "signature is empty");
-
-        return false;
+            "EXTRACT_NO_APP_SIGNATURE",
+            "V3 CAM payload has no application signature");
     }
 
     ctx.payload.type = ns3::PayloadType::CAM;
