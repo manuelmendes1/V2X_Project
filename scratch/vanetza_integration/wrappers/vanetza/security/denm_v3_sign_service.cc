@@ -172,22 +172,27 @@ SameCertificateEncoding(
             return false;
         }
 
-        // The same active ticket must explicitly authorize both CAM and
-        // DENM. Do not activate a ticket that only covers one application.
-        const auto camCredentialVerdict =
-            m_certificateValidator.valid_for_signing(
-                material->certificate,
-                kCamItsAid);
+        // The active ticket must explicitly authorize at least one of the
+        // applications this signer can emit. Authorization is recorded per
+        // AID and enforced again in sign(), so a VAM-only ticket cannot be
+        // used for CAM/DENM and a CAM/DENM ticket cannot be used for VAM.
+        const auto validFor =
+            [this, &material](vanetza::ItsAid aid)
+            {
+                return m_certificateValidator.valid_for_signing(
+                           material->certificate,
+                           aid) ==
+                       vanetza::security::v3::CertificateValidator::
+                           Verdict::Valid;
+            };
 
-        const auto denmCredentialVerdict =
-            m_certificateValidator.valid_for_signing(
-                material->certificate,
-                kDenmItsAid);
+        const bool camAuthorized = validFor(kCamItsAid);
+        const bool denmAuthorized = validFor(kDenmItsAid);
+        const bool vamAuthorized = validFor(kVamItsAid);
 
-        if (camCredentialVerdict !=
-                vanetza::security::v3::CertificateValidator::Verdict::Valid ||
-            denmCredentialVerdict !=
-                vanetza::security::v3::CertificateValidator::Verdict::Valid)
+        if (!camAuthorized &&
+            !denmAuthorized &&
+            !vamAuthorized)
         {
             return false;
         }
@@ -246,6 +251,10 @@ SameCertificateEncoding(
             m_certificateProvider =
                 std::move(newCertificateProvider);
 
+            m_camAuthorized = camAuthorized;
+            m_denmAuthorized = denmAuthorized;
+            m_vamAuthorized = vamAuthorized;
+
             return true;
         }
         catch (...)
@@ -267,7 +276,14 @@ SameCertificateEncoding(
                 vanetza::security::SignConfirmError::No_Certificate);
         }
 
-        if (!m_denmSigner)
+        const bool authorized =
+            request.its_aid == kCamItsAid
+                ? m_camAuthorized
+                : request.its_aid == kDenmItsAid
+                    ? m_denmAuthorized
+                    : m_vamAuthorized;
+
+        if (!authorized || !m_denmSigner)
         {
             return vanetza::security::SignConfirm::failure(
                 vanetza::security::SignConfirmError::No_Certificate);

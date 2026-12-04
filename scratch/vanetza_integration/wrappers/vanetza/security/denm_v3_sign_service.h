@@ -69,6 +69,13 @@ private:
     const ActiveCredentialProvider& m_credentialProvider;
     CredentialMaterialResolver& m_materialResolver;
 
+    // Per-application authorization of the active ticket. The same signer
+    // can emit CAM, DENM and VAM, but a ticket must explicitly authorize
+    // each application it is used for.
+    bool m_camAuthorized = false;
+    bool m_denmAuthorized = false;
+    bool m_vamAuthorized = false;
+
     vanetza::ManualRuntime& m_runtime;
     vanetza::PositionProvider& m_position;
     std::uint32_t m_stationId;

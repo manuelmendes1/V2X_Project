@@ -1,5 +1,9 @@
 #include "vanetza_integration/context/packet/packet_context.h"
 #include "vanetza_integration/context/rx_bridge/rx_bridge_context.h"
+#include "vanetza_integration/context/vehicle_security/active_credential_provider.h"
+#include "vanetza_integration/context/vehicle_security/file_credential_material_resolver.h"
+#include "vanetza_integration/context/vehicle_security/vehicle_credential.h"
+#include "vanetza_integration/wrappers/vanetza/security/denm_v3_sign_service.h"
 #include "vanetza_integration/wrappers/vanetza/security/v2x_v3_verify_service.h"
 
 #include <vanetza/common/clock.hpp>
@@ -7,19 +11,9 @@
 #include <vanetza/common/position_fix.hpp>
 #include <vanetza/common/stored_position_provider.hpp>
 #include <vanetza/net/osi_layer.hpp>
-#include <vanetza/security/backend_openssl.hpp>
-#include <vanetza/security/persistence.hpp>
 #include <vanetza/security/secured_message.hpp>
 #include <vanetza/security/sign_service.hpp>
-#include <vanetza/security/v3/certificate_validator.hpp>
-#include <vanetza/security/v3/issuer_memory_lookup.hpp>
-#include <vanetza/security/v3/location_checker.hpp>
-#include <vanetza/security/v3/persistence.hpp>
 #include <vanetza/security/v3/secured_message.hpp>
-#include <vanetza/security/v3/sign_header_policy.hpp>
-#include <vanetza/security/v3/sign_service.hpp>
-#include <vanetza/security/v3/static_certificate_provider.hpp>
-#include <vanetza/security/v3/trust_store.hpp>
 #include <vanetza/units/angle.hpp>
 #include <vanetza/units/length.hpp>
 
@@ -42,6 +36,26 @@ namespace
 {
 
 constexpr vanetza::ItsAid kVamAid = 638;
+constexpr vanetza::ItsAid kCamAid = 36;
+
+class SingleCredentialProvider final
+    : public ns3::ActiveCredentialProvider
+{
+public:
+    explicit SingleCredentialProvider(
+        ns3::VehicleCredential credential)
+        : m_credential(std::move(credential))
+    {
+    }
+
+    const ns3::VehicleCredential* GetActiveCredential() const override
+    {
+        return &m_credential;
+    }
+
+private:
+    ns3::VehicleCredential m_credential;
+};
 
 void Require(bool condition, const std::string& message)
 {
@@ -83,39 +97,28 @@ int main(int argc, char** argv)
         vanetza::StoredPositionProvider position;
         position.position_fix(fix);
 
-        const auto root = v3::load_certificate_from_file(
-            (run / "certificate-chain/root.cert").string());
-        const auto aa = v3::load_certificate_from_file(
-            (run / "certificate-chain/aa.cert").string());
-        const auto ticket = v3::load_certificate_from_file(
-            (run / "issued-tickets/vam-only/veh0-ticket-000.cert").string());
-        const auto privateKey = sec::load_private_key_from_pem_file(
-            (run / "issued-tickets/vam-only/veh0-ticket-000.pem").string());
+        ns3::VehicleCredential credential(
+            "vam-ticket-000",
+            "veh0",
+            0,
+            (run / "issued-tickets/vam-only/veh0-ticket-000.cert")
+                .string(),
+            (run / "issued-tickets/vam-only/veh0-ticket-000.pem")
+                .string());
 
-        sec::BackendOpenSsl backend;
-        v3::TrustStore trustStore;
-        trustStore.insert(root);
-
-        v3::IssuerMemoryLookup issuerLookup;
-        Require(
-            issuerLookup.insert(aa) && issuerLookup.insert(root),
-            "VAM issuer lookup setup failed");
-
-        v3::DefaultLocationChecker locationChecker;
-        v3::DefaultCertificateValidator validator;
-        validator.use_runtime(&runtime);
-        validator.use_position_provider(&position);
-        validator.use_location_checker(&locationChecker);
-        validator.use_issuer_lookup(&issuerLookup);
-        validator.use_trust_store(&trustStore);
-
-        v3::StaticCertificateProvider provider(ticket, privateKey);
-        v3::DefaultSignHeaderPolicy policy(runtime, position, provider);
-        policy.request_certificate();
-        v3::StraightSignService signer(
-            provider, backend, policy, validator);
+        SingleCredentialProvider credentialProvider(
+            std::move(credential));
+        ns3::FileCredentialMaterialResolver materialResolver;
+        ns3::DenmV3SignService signer(
+            runtime,
+            position,
+            63801,
+            credentialProvider,
+            materialResolver,
+            run.string());
 
         const std::vector<std::uint8_t> payload{0x01, 0x02, 0x03, 0x04};
+
         sec::SignRequest signRequest{};
         signRequest.its_aid = kVamAid;
         signRequest.plain_message[vanetza::OsiLayer::Application] =
@@ -133,6 +136,18 @@ int main(int argc, char** argv)
                 signedV3->is_signed() &&
                 signedV3->its_aid() == kVamAid,
             "VAM V3 signer returned an invalid envelope");
+
+        // A VAM-only ticket must not be usable for CAM.
+        sec::SignRequest camRequest{};
+        camRequest.its_aid = kCamAid;
+        camRequest.plain_message[vanetza::OsiLayer::Application] =
+            vanetza::ByteBuffer(payload.begin(), payload.end());
+        const auto camConfirm = signer.sign(std::move(camRequest));
+        const bool camRejected =
+            !camConfirm.secured_message.has_value();
+        Require(
+            camRejected,
+            "VAM-only credential was accepted for CAM signing");
 
         ns3::V2xV3VerifyService verifier(
             runtime,
@@ -156,6 +171,7 @@ int main(int argc, char** argv)
         }
 
         const bool passed =
+            camRejected &&
             confirm.report == sec::VerificationReport::Success &&
             context.verificationPerformed &&
             context.verificationSucceeded &&
@@ -173,6 +189,9 @@ int main(int argc, char** argv)
             << '\n'
             << "VAM_V3_CONTEXT_AID="
             << context.verifiedItsAid
+            << '\n'
+            << "VAM_ONLY_CAM_REJECTED="
+            << (camRejected ? "PASS" : "FAIL")
             << '\n'
             << "VAM_V3_SIGN_VERIFY="
             << (passed ? "PASS" : "FAIL")

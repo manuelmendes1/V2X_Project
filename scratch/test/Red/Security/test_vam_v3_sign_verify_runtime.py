@@ -90,12 +90,20 @@ class TestVamV3SignVerifyRuntime(unittest.TestCase):
             security_root / "denm_v3_verify_service.cc",
             security_root / "spatem_v3_verify_service.cc",
             security_root / "cpm_v3_verify_service.cc",
+            security_root / "denm_v3_sign_service.cc",
             security_root / "v2x_v3_crl_loader.cc",
             security_root / "v2x_v3_crl_manager.cc",
             security_root / "v2x_v3_crl_verifier.cc",
             security_root / "v2x_pki_path_validator.cc",
             security_root / "v2x_v3_certificate_id.cc",
             source_root / "context/rx_bridge/rx_bridge_context.cc",
+            source_root / "context/tx_bridge/tx_bridge_context.cc",
+            source_root / "context/packet/packet_context.cc",
+            source_root / "context/packet/packet_payload.cc",
+            source_root / "context/packet/packet_types.cc",
+            source_root / "context/vehicle_security/file_credential_material_resolver.cc",
+            source_root / "context/its_station_identity/v2x_v3_identity_registry.cc",
+            source_root / "core/v2x_log.cc",
         ]
 
         test_source = (
@@ -157,6 +165,16 @@ class TestVamV3SignVerifyRuntime(unittest.TestCase):
             )
         ns3_core = core_candidates[0]
 
+        network_candidates = sorted(
+            (ROOT / "build/lib").glob("libns3*-network-default.so")
+        )
+        if len(network_candidates) != 1:
+            raise RuntimeError(
+                "Esperava exatamente uma biblioteca ns-3 network; encontrei "
+                f"{len(network_candidates)}: {network_candidates}"
+            )
+        ns3_network = network_candidates[0]
+
         cls.tempdir = tempfile.TemporaryDirectory(
             prefix="vam-v3-runtime-"
         )
@@ -205,6 +223,7 @@ class TestVamV3SignVerifyRuntime(unittest.TestCase):
             "-lssl",
             "-lcrypto",
             str(ns3_core),
+            str(ns3_network),
             f"-Wl,-rpath,{ns3_core.parent}",
             "-pthread",
             "-o",
@@ -264,6 +283,7 @@ class TestVamV3SignVerifyRuntime(unittest.TestCase):
         self.assertEqual(result.returncode, 0, msg=output)
         self.assertIn("VAM_V3_SIGN_VERIFY=PASS", output)
         self.assertIn("VAM_V3_CONTEXT_AID=638", output)
+        self.assertIn("VAM_ONLY_CAM_REJECTED=PASS", output)
 
 
 if __name__ == "__main__":
