@@ -122,4 +122,3 @@ int main()
     std::cout << "VAM_RX_PERMISSIONS_INTEGRATION=PASS\n";
     return 0;
 }
-

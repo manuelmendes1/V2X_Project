@@ -45,4 +45,3 @@ void CopyRawGeoNetPermissions(
 
 } // namespace detail
 } // namespace ns3
-
