@@ -79,7 +79,7 @@ SpatemService::Send(const std::shared_ptr<PacketContext>& context,
 
     // Preserve the shared PacketContext across the asynchronous
     // BTP -> GeoNetworking -> Access path until TX_COMPLETE.
-    TxBridgeContext::Push(context);
+    TxBridgeScope txBridgeScope(context);
 
     const bool sent =
         gateway.Send(ctx, encoded.bytes);
@@ -93,12 +93,12 @@ SpatemService::Send(const std::shared_ptr<PacketContext>& context,
             ctx.reason = "spatem_transport_send_failed";
         }
 
-        TxBridgeContext::Pop();
         return false;
     }
 
     // On success, the Access layer owns the eventual Pop() after
-    // SEND / TX_COMPLETE. Do not pop here.
+    // SEND / TX_COMPLETE. Transfer the binding explicitly.
+    txBridgeScope.Release();
     return true;
 }
 

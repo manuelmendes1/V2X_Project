@@ -64,13 +64,26 @@ public:
             std::move(completion));
     }
 
+    // Transfers ownership of the published binding to the asynchronous
+    // downstream path. The destructor then leaves the bridge untouched.
+    void Release() noexcept
+    {
+        m_active = false;
+    }
+
     ~TxBridgeScope()
     {
-        TxBridgeContext::Pop();
+        if (m_active)
+        {
+            TxBridgeContext::Pop();
+        }
     }
 
     TxBridgeScope(const TxBridgeScope&) = delete;
     TxBridgeScope& operator=(const TxBridgeScope&) = delete;
+
+private:
+    bool m_active = true;
 };
 
 } // namespace ns3

@@ -76,8 +76,7 @@ DenmSender::SendRaw(
     // Keep PacketContext alive until TX_COMPLETE.
     //----------------------------------------------------------------------
 
-    TxBridgeContext::Push(
-        context);
+    TxBridgeScope txBridgeScope(context);
 
     //----------------------------------------------------------------------
     // Step 4/8 : BTP_TX
@@ -158,10 +157,9 @@ DenmSender::SendRaw(
             "BTP_TX_FAIL",
             "DENM BTP/GBC transmission request failed");
 
-        // Lifecycle cleanup is owned by DenmLifecycleManager.
-        // The scheduler performs Abort() after SendRaw() fails.
-        TxBridgeContext::Pop();
-
+        // The scope clears the bridge on this failure path. Lifecycle
+        // cleanup remains owned by DenmLifecycleManager, whose scheduler
+        // performs Abort() after SendRaw() fails.
         return false;
     }
 
@@ -184,6 +182,7 @@ DenmSender::SendRaw(
     // ACCESS_TX / SEND / TX_COMPLETE continue asynchronously downstream.
     //----------------------------------------------------------------------
 
+    txBridgeScope.Release();
     return true;
 }
 

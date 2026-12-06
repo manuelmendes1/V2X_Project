@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 
 namespace
 {
@@ -114,6 +115,56 @@ int main()
     passed &= Check(
         !empty.context && !empty.completion,
         "EMPTY_TAKE_RETURNS_EMPTY_BINDING");
+
+    // A scope publishes the binding and clears it on destruction.
+    {
+        TxBridgeScope scope(context, completion);
+
+        passed &= Check(
+            TxBridgeContext::Current() == context &&
+                TxBridgeContext::CurrentBinding().completion == completion,
+            "SCOPE_PUBLISHES_CONTEXT_AND_COMPLETION");
+    }
+
+    passed &= Check(
+        TxBridgeContext::Current() == nullptr &&
+            TxBridgeContext::CurrentBinding().completion == nullptr,
+        "SCOPE_CLEARS_BINDING_ON_DESTRUCTION");
+
+    // Releasing transfers ownership to the asynchronous downstream path.
+    {
+        TxBridgeScope scope(context, completion);
+        scope.Release();
+    }
+
+    passed &= Check(
+        TxBridgeContext::Current() == context &&
+            TxBridgeContext::CurrentBinding().completion == completion,
+        "RELEASE_TRANSFERS_BINDING");
+
+    TxBridgeContext::Take();
+
+    // The destructor must also clean up when the scope is left by exception.
+    bool exceptionObserved = false;
+
+    try
+    {
+        TxBridgeScope scope(context);
+        throw std::runtime_error("scope-test");
+    }
+    catch (const std::runtime_error&)
+    {
+        exceptionObserved = true;
+    }
+
+    passed &= Check(
+        exceptionObserved,
+        "SCOPE_EXCEPTION_PROPAGATED");
+
+    passed &= Check(
+        TxBridgeContext::Current() == nullptr &&
+            TxBridgeContext::CurrentBinding().completion == nullptr,
+        "SCOPE_CLEARS_BINDING_ON_EXCEPTION");
 
     if (!passed)
     {
