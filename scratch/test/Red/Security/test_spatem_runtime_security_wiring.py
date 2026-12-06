@@ -58,9 +58,14 @@ class TestSpatemRuntimeSecurityWiring(unittest.TestCase):
         self.assertIn("spatemPkiDirectory", self.context_h)
         self.assertIn("spatemPkiDirectory", self.context_cc)
         self.assertIn(
-            "SimulationContext::spatemPkiDirectory = spatemPkiDir",
+            "SimulationContext::spatemPkiDirectory =",
             self.entry,
         )
+        self.assertIn(
+            "SimulationContext::ResolvePkiRunDirectory(",
+            self.entry,
+        )
+        self.assertIn('"spatem-root.cert"', self.entry)
 
 
 if __name__ == "__main__":
