@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <unordered_map>
 #include <unordered_set>
@@ -50,11 +52,25 @@ struct DenmReplayEntry
 
     uint64_t lastReceptionTimestamp = 0;
 
+    // Monotonic simulation deadline for this entry. Non-terminal DENMs
+    // expire quickly because a duplicate older than the freshness window
+    // is rejected before replay. Terminal actions stay longer so a
+    // cancellation cannot be followed by a fresh NEW with the same
+    // ActionID.
+    uint64_t expiresAtUs = 0;
+
     std::unordered_set<uint64_t> fingerprints;
+    std::deque<uint64_t> fingerprintOrder;
 };
 
 struct DenmReplayContext
 {
+    static constexpr std::size_t kMaximumActions = 1024;
+    static constexpr std::size_t kMaximumFingerprintsPerAction = 64;
+    static constexpr uint64_t kEntryTtlUs = 10ULL * 1000ULL * 1000ULL;
+    static constexpr uint64_t kTerminalEntryTtlUs =
+        60ULL * 60ULL * 1000ULL * 1000ULL;
+
     std::unordered_map<
         DenmActionId,
         DenmReplayEntry,

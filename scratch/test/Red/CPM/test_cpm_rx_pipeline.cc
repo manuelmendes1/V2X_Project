@@ -452,6 +452,97 @@ int main()
         "APPLICATION_QUEUE_EMPTY_AFTER_POP",
         receptionQueue.Empty());
 
+    // Replay state is time-bounded. A duplicate inside the TTL is
+    // suppressed; the same payload after the TTL is accepted again
+    // because the freshness gate makes such an old CPM unusable anyway.
+    CpmReplayContext ttlReplay{};
+    CpmReceptionQueue ttlQueue{};
+    CpmMessage ttlFirst{};
+    CpmMessage ttlDuplicate{};
+    CpmMessage ttlAfterExpiry{};
+
+    constexpr std::int64_t ttlBaseMs = 2000000;
+
+    PacketContext ttlFirstContext = MakeVerifiedContext();
+    const bool ttlFirstResult = CpmRxPipeline::Process(
+        ttlFirstContext,
+        encoded.bytes,
+        ttlFirst,
+        ttlBaseMs,
+        ttlReplay,
+        ttlQueue);
+
+    PacketContext ttlDuplicateContext = MakeVerifiedContext();
+    const bool ttlDuplicateResult = CpmRxPipeline::Process(
+        ttlDuplicateContext,
+        encoded.bytes,
+        ttlDuplicate,
+        ttlBaseMs + CpmReplayContext::kEntryTtlMs - 1,
+        ttlReplay,
+        ttlQueue);
+
+    PacketContext ttlAfterExpiryContext = MakeVerifiedContext();
+    const bool ttlAfterExpiryResult = CpmRxPipeline::Process(
+        ttlAfterExpiryContext,
+        encoded.bytes,
+        ttlAfterExpiry,
+        ttlBaseMs + CpmReplayContext::kEntryTtlMs,
+        ttlReplay,
+        ttlQueue);
+
+    Check("CPM_REPLAY_FIRST_ACCEPTED", ttlFirstResult);
+    Check(
+        "CPM_REPLAY_INSIDE_TTL_REJECTED",
+        !ttlDuplicateResult &&
+            ttlDuplicateContext.pipelineStage ==
+                PipelineStage::REPLAY &&
+            ttlDuplicateContext.reason ==
+                "cpm_exact_payload_replay_detected");
+    Check(
+        "CPM_REPLAY_AFTER_TTL_ACCEPTED",
+        ttlAfterExpiryResult &&
+            ttlQueue.Size() == 2);
+
+    // The fingerprint cache is capacity-bounded. Inserting one more
+    // distinct payload evicts the oldest key and keeps the size fixed.
+    CpmReplayContext boundedReplay{};
+    bool boundedInserts = true;
+    for (std::size_t i = 0;
+         i < CpmReplayContext::kMaximumFingerprints;
+         ++i)
+    {
+        const std::vector<std::uint8_t> payload{
+            static_cast<std::uint8_t>(i & 0xFFu),
+            static_cast<std::uint8_t>((i >> 8) & 0xFFu)};
+        boundedInserts =
+            boundedReplay.AcceptIfNew(
+                9001,
+                payload,
+                static_cast<std::int64_t>(1000 + i)) &&
+            boundedInserts;
+    }
+
+    const std::vector<std::uint8_t> overflowPayload{0xFFu, 0xFFu};
+    Check(
+        "CPM_REPLAY_CAPACITY_INSERTS",
+        boundedInserts);
+    Check(
+        "CPM_REPLAY_CAPACITY_BOUNDED",
+        boundedReplay.AcceptIfNew(
+            9001,
+            overflowPayload,
+            static_cast<std::int64_t>(
+                1000 + CpmReplayContext::kMaximumFingerprints)) &&
+            boundedReplay.fingerprints.size() ==
+                CpmReplayContext::kMaximumFingerprints);
+    Check(
+        "CPM_REPLAY_OLDEST_EVICTED",
+        boundedReplay.AcceptIfNew(
+            9001,
+            std::vector<std::uint8_t>{0x00u, 0x00u},
+            static_cast<std::int64_t>(
+                1001 + CpmReplayContext::kMaximumFingerprints)));
+
     PacketContext malformedContext = MakeVerifiedContext();
     CpmReplayContext malformedReplay{};
     CpmReceptionQueue malformedQueue{};

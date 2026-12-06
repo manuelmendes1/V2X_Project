@@ -497,7 +497,8 @@ CpmRxPipeline::Process(
 
     if (!replay.AcceptIfNew(
             decoded.message->station.stationId,
-            payload))
+            payload,
+            receivedAtUnixMs))
     {
         return Fail(
             context,

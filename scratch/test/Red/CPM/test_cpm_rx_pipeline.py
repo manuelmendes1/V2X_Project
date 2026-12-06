@@ -67,7 +67,7 @@ class TestCpmRxPipeline(unittest.TestCase):
                 "-lvanetza_asn1_its_r2",
                 "-lvanetza_asn1",
                 "-lvanetza_asn1_support",
-            "-lvanetza_common",
+                "-lvanetza_common",
                 "-o",
                 str(binary),
             ]
@@ -77,7 +77,7 @@ class TestCpmRxPipeline(unittest.TestCase):
                 cwd=root,
                 text=True,
                 capture_output=True,
-                timeout=90,
+                timeout=240,
             )
 
             if build.returncode != 0:
@@ -111,6 +111,10 @@ class TestCpmRxPipeline(unittest.TestCase):
             self.assertIn("PASS DUPLICATE_OBJECT_ID_FIXTURE_CREATED", output)
             self.assertIn("PASS DUPLICATE_OBJECT_ID_REJECTED_BEFORE_DELIVERY", output)
             self.assertIn("PASS DUPLICATE_OBJECT_ID_NOT_ENQUEUED", output)
+            self.assertIn("PASS CPM_REPLAY_INSIDE_TTL_REJECTED", output)
+            self.assertIn("PASS CPM_REPLAY_AFTER_TTL_ACCEPTED", output)
+            self.assertIn("PASS CPM_REPLAY_CAPACITY_BOUNDED", output)
+            self.assertIn("PASS CPM_REPLAY_OLDEST_EVICTED", output)
 
 
 if __name__ == "__main__":
