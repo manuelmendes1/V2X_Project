@@ -42,6 +42,28 @@ CamUperDecoder::Decode(
         return result;
     }
 
+    //----------------------------------------------------------------------
+    // UPER boundary invariants.
+    //
+    // The decoder must report a non-zero prefix and can never consume more
+    // bits than the supplied buffer contains. These checks make the
+    // protocol-native CAM boundary explicit and fail closed if the
+    // underlying ASN.1 decoder ever misreports it.
+    //----------------------------------------------------------------------
+    if (rval.consumed == 0)
+    {
+        result.error = "decoder consumed no bits";
+        ASN_STRUCT_FREE(asn_DEF_CAM, rawCam);
+        return result;
+    }
+
+    if (rval.consumed > payload.size() * 8)
+    {
+        result.error = "decoder consumed beyond payload";
+        ASN_STRUCT_FREE(asn_DEF_CAM, rawCam);
+        return result;
+    }
+
     result.success = true;
     result.consumedBits = rval.consumed;
     result.cam.reset(rawCam);
