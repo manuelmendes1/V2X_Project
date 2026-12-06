@@ -7,6 +7,8 @@
 #include <ns3/simulator.h>
 #include <ns3/wifi-phy.h>
 
+#include <vanetza/dcc/mapping.hpp>
+
 #include <algorithm>
 #include <chrono>
 #include <limits>
@@ -15,6 +17,42 @@
 namespace ns3
 {
 
+namespace
+{
+
+void ResolveDroppedBindings(
+    std::vector<TxBridgeBinding>&& bindings,
+    int64_t completedAtSimUs,
+    const std::string& contextReason,
+    const std::string& completionReason)
+{
+    for (auto& binding : bindings)
+    {
+        if (!binding.context && !binding.completion)
+        {
+            continue;
+        }
+
+        ResolveTxBindingDrop(
+            binding,
+            completedAtSimUs,
+            contextReason,
+            completionReason);
+
+        if (binding.context)
+        {
+            V2XWriteLog(
+                *binding.context,
+                V2XLogLevel::WARN,
+                "DCC",
+                "DCC_DROP",
+                "reason=" + contextReason);
+        }
+    }
+}
+
+} // namespace
+
 Ns3DccAdapter::Ns3DccAdapter(
     Ns3AccessAdapter& access,
     vanetza::ManualRuntime& runtime,
@@ -22,7 +60,8 @@ Ns3DccAdapter::Ns3DccAdapter(
     std::string endpointId,
     uint32_t nodeId,
     uint32_t stationId,
-    std::string identityLabel)
+    std::string identityLabel,
+    std::size_t queueLength)
     : m_access(access),
       m_runtime(runtime),
       m_itsStartTime(itsStartTime),
@@ -50,8 +89,16 @@ Ns3DccAdapter::Ns3DccAdapter(
             OnPacketDrop(category, packet);
         });
 
-    // Unlimited queue. Packet lifetime remains the authoritative
-    // expiration mechanism supplied by the DCC request.
+    // Bound each access-category queue. Vanetza reports queue-overflow
+    // drops through the same hook as lifetime expiry; OnPacketDrop maps
+    // them back to the correct binding.
+    m_flowControl.queue_length(queueLength);
+
+    // Four access categories plus slack. This is only a backstop against
+    // leaked bindings; the DCC queue length is the primary cardinality
+    // bound.
+    m_maxPendingBindings =
+        queueLength == 0 ? 1024 : queueLength * 4 + 64;
 
     m_channelLoadProbe =
         std::make_unique<Ns3ChannelLoadProbe>(
@@ -181,22 +228,53 @@ Ns3DccAdapter::OnPacketDrop(
     vanetza::access::AccessCategory category,
     const vanetza::ChunkPacket* packet)
 {
-    TxBridgeBinding binding =
-        m_packetBindings.Take(packet);
+    const auto dropSimUs =
+        Simulator::Now().GetMicroSeconds();
+    const auto nowUs =
+        static_cast<std::uint64_t>(dropSimUs);
+
+    TxBridgeBinding binding;
+    std::string contextReason;
+    std::string completionReason;
+    const char* logReason = "lifetime_expired";
+
+    // Vanetza FlowControl has two drop paths with different reporting:
+    //
+    //   * lifetime expiry invokes the hook with the expired packet;
+    //   * queue overflow invokes the hook with the newly requested packet
+    //     while the oldest queued packet is the one evicted.
+    //
+    // A still-valid binding for the reported packet therefore identifies
+    // the overflow path; complete the oldest binding of this category.
+    const TxBridgeBinding packetBinding =
+        m_packetBindings.Find(packet);
+
+    if ((packetBinding.context || packetBinding.completion) &&
+        !m_packetBindings.ExpiredAt(packet, nowUs))
+    {
+        binding = m_packetBindings.TakeOldest(
+            static_cast<std::uint32_t>(category));
+        contextReason = "dcc_queue_overflow";
+        completionReason = "DCC queue capacity exceeded";
+        logReason = "queue_overflow";
+    }
+    else
+    {
+        binding = m_packetBindings.Take(packet);
+        contextReason = "dcc_lifetime_expired";
+        completionReason = "DCC packet lifetime expired";
+    }
 
     if (!binding.context && !binding.completion)
     {
         return;
     }
 
-    const auto dropSimUs =
-        Simulator::Now().GetMicroSeconds();
-
     ResolveTxBindingDrop(
         binding,
         dropSimUs,
-        "dcc_lifetime_expired",
-        "DCC packet lifetime expired");
+        contextReason,
+        completionReason);
 
     if (binding.context)
     {
@@ -219,7 +297,8 @@ Ns3DccAdapter::OnPacketDrop(
                 std::to_string(dropSimUs) +
             " dcc_age_us=" +
                 std::to_string(dccAgeUs) +
-            " reason=lifetime_expired");
+            " reason=" +
+                logReason);
     }
 }
 
@@ -426,15 +505,53 @@ Ns3DccAdapter::request(
     }
 
     const auto* packetKey = packet.get();
+    const auto requestSimUs =
+        Simulator::Now().GetMicroSeconds();
+
+    // Resolve bindings whose DCC lifetime has elapsed and enforce the
+    // adapter-level cardinality backstop before adding a new entry.
+    ResolveDroppedBindings(
+        m_packetBindings.PruneExpired(
+            static_cast<std::uint64_t>(requestSimUs)),
+        requestSimUs,
+        "dcc_binding_expired",
+        "DCC binding expired before transmission");
+
+    ResolveDroppedBindings(
+        m_packetBindings.EvictOldest(m_maxPendingBindings),
+        requestSimUs,
+        "dcc_binding_capacity",
+        "DCC binding capacity exceeded");
 
     if (binding.context || binding.completion)
     {
+        const auto lifetimeUs =
+            std::chrono::duration_cast<
+                std::chrono::microseconds>(
+                dccRequest.lifetime)
+                .count();
+
+        const auto expiresAtSimUs =
+            static_cast<std::uint64_t>(
+                std::max<std::int64_t>(
+                    0,
+                    requestSimUs + lifetimeUs));
+
+        const auto accessCategory =
+            static_cast<std::uint32_t>(
+                vanetza::dcc::map_profile_onto_ac(
+                    dccRequest.dcc_profile));
+
         // Keep the local copy in case the registry rejects a duplicate key.
-        if (!m_packetBindings.Store(packetKey, binding))
+        if (!m_packetBindings.Store(
+                packetKey,
+                binding,
+                expiresAtSimUs,
+                accessCategory))
         {
             failBinding(
                 binding,
-                Simulator::Now().GetMicroSeconds(),
+                requestSimUs,
                 "dcc_packet_binding_duplicate");
             return;
         }
