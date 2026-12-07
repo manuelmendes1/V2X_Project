@@ -12,11 +12,21 @@ namespace ns3 {
 
         //======================================================================
         // Update neighbour table
+        //
+        // Every delivered CAM refreshes the receiver's view of the sender.
+        // The table stores the CAM position as reported on the wire; the
+        // observer label identifies the station that owns the table.
         //======================================================================
 
-        //NeighborManager::UpdateNeighbor(receiver.neighbors, msg.stationId, msg.latitude, msg.longitude, msg.speed, msg.heading, ctx.simulationStep, sender.identity.vehId);
-
-
+        NeighborManager::UpdateNeighbor(
+            receiver.neighbors,
+            msg.stationId,
+            msg.latitude,
+            msg.longitude,
+            msg.speed,
+            msg.heading,
+            ctx.simulationStep,
+            receiver.identity.vehId);
     }
 
 } // namespace ns3

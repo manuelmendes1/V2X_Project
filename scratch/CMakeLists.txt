@@ -126,7 +126,6 @@ add_library(vanetza_cam_encoder_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/cam/decoder/cam_decoder.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/cam/encoder/cam_encoder.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/cam/generation_context/cam_generation_context.cc
-    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/cam/security_context/cam_security_context.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/cam/scheduler/cam_scheduler.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/cam/service/cam_service.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/cam/sender/cam_sender.cc
@@ -178,7 +177,6 @@ add_library(vanetza_cam_encoder_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/rx/rx_verify/rx_verify.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/rx/rx_decode/rx_decode.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/rx/rx_reception/rx_reception.cc
-    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/security/cam_security.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/security/vehicle_crypto/vehicle_crypto.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/sumo_adapter/sumo_adapter.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/sumo_adapter/sumo_traffic_light_parser.cc
@@ -252,7 +250,6 @@ add_library(vanetza_denm_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/denm/scheduler/denm_scheduler.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/denm/scenario/denm_scenario_event_source.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/denm/scenario/sumo_denm_event_parser.cc
-    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/denm/scenario/denm_scenario_event_source.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/denm/scheduler/denm_repetition_policy.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/denm/rx/denm_rx_pipeline.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/denm/replay/denm_replay_protection.cc

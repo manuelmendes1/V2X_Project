@@ -21,6 +21,8 @@
 #include <vanetza/geonet/basic_header.hpp>
 #include <vanetza/geonet/beacon_header.hpp>
 #include <vanetza/geonet/common_header.hpp>
+#include <vanetza/geonet/gbc_header.hpp>
+#include <vanetza/geonet/shb_header.hpp>
 #include <vanetza/geonet/dcc_field.hpp>
 #include <vanetza/geonet/header_type.hpp>
 #include <vanetza/geonet/header_variant.hpp>
@@ -32,6 +34,11 @@
 #include <vanetza/net/chunk_packet.hpp>
 #include <vanetza/net/osi_layer.hpp>
 #include <vanetza/security/v3/secured_message.hpp>
+#include <vanetza/asn1/asn1c_wrapper.hpp>
+#include <vanetza/asn1/security/Ieee1609Dot2Data.h>
+#include <vanetza/asn1/support/oer_decoder.h>
+
+#include <boost/variant/get.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -129,79 +136,6 @@ namespace {
 
             case 2:
                 return "SECURED_PACKET";
-
-            default:
-                return "UNKNOWN";
-        }
-    }
-
-
-    const char*
-    CommonNextHeaderToString(uint8_t nh)
-    {
-        switch (nh)
-        {
-            case 0:
-                return "ANY";
-
-            case 1:
-                return "BTP_A";
-
-            case 2:
-                return "BTP_B";
-
-            case 3:
-                return "IPv6";
-
-            default:
-                return "UNKNOWN";
-        }
-    }
-
-
-    const char*
-    GeoNetworkingHeaderTypeToString(uint8_t type)
-    {
-        switch (type)
-        {
-            case 0x00:
-                return "ANY";
-
-            case 0x10:
-                return "BEACON";
-
-            case 0x20:
-                return "GEO_UNICAST";
-
-            case 0x30:
-                return "GEO_ANYCAST_CIRCLE";
-
-            case 0x31:
-                return "GEO_ANYCAST_RECT";
-
-            case 0x32:
-                return "GEO_ANYCAST_ELIP";
-
-            case 0x40:
-                return "GEO_BROADCAST_CIRCLE";
-
-            case 0x41:
-                return "GEO_BROADCAST_RECT";
-
-            case 0x42:
-                return "GEO_BROADCAST_ELIP";
-
-            case 0x50:
-                return "TSB_SINGLE_HOP";
-
-            case 0x51:
-                return "TSB_MULTI_HOP";
-
-            case 0x60:
-                return "LS_REQUEST";
-
-            case 0x61:
-                return "LS_REPLY";
 
             default:
                 return "UNKNOWN";
@@ -343,123 +277,349 @@ namespace {
 
 
     /**
-     * Validate a GeoNetworking Beacon payload.
-     *
-     * The supplied bytes start at the Common Header, i.e. the Basic Header
-     * and secured envelope have already been removed.
+     * Validate the complete GeoNetworking payload before ACCESS_TX is allowed
+     * to schedule a UDP send. The input starts at the Common Header. In the
+     * secured case it also contains the BTP/application payload; in the
+     * unsecured case those bytes remain in their ChunkPacket OSI layers.
      */
     bool
-    ValidateBeaconPayloadTx(
-        const vanetza::ByteBuffer& geoNetworkingPayload)
+    ValidateGeoNetworkingPayloadTx(
+        const vanetza::ByteBuffer& geoNetworkingPayload,
+        const std::vector<uint8_t>& networkBytes,
+        const vanetza::geonet::MIB& mib,
+        bool securedPacket,
+        std::size_t transportSize,
+        std::size_t applicationSize,
+        std::size_t frameSize,
+        std::string& failureReason)
     {
-        constexpr std::size_t commonHeaderSize = 8;
-        constexpr std::size_t beaconHeaderSize = 24;
-        constexpr std::size_t expectedMinimumSize =
-            commonHeaderSize + beaconHeaderSize;
+        using namespace vanetza::geonet;
 
-        if (geoNetworkingPayload.size() <
-            expectedMinimumSize)
+        constexpr std::size_t basicHeaderSize = BasicHeader::length_bytes;
+        constexpr std::size_t commonHeaderSize = CommonHeader::length_bytes;
+        constexpr std::size_t btpBHeaderSize = 4;
+        constexpr std::size_t geoAngleScale = 10000000;
+
+        const auto fail = [&failureReason](
+            const std::string& reason,
+            const std::string& detail)
         {
+            failureReason = reason;
             NS_LOG_UNCOND(
-                "[GEONET_BEACON_TX] RESULT=FAIL "
-                "reason=PAYLOAD_TOO_SHORT "
-                "size="
-                << geoNetworkingPayload.size()
-                << " expected_min="
-                << expectedMinimumSize);
-
+                "[GEONET_TX] RESULT=FAIL reason="
+                << reason << " detail=" << detail);
             return false;
+        };
+
+        if (networkBytes.size() < basicHeaderSize)
+        {
+            return fail(
+                "geonet_common_header_validation_failed",
+                "network_layer_shorter_than_basic_header");
         }
 
-        vanetza::geonet::Parser parser(
+        std::size_t expectedFrameSize = networkBytes.size();
+        if (!securedPacket)
+        {
+            if (transportSize >
+                    std::numeric_limits<std::size_t>::max() - expectedFrameSize ||
+                applicationSize >
+                    std::numeric_limits<std::size_t>::max() -
+                        expectedFrameSize - transportSize)
+            {
+                return fail(
+                    "geonet_common_header_validation_failed",
+                    "outer_layer_size_overflow");
+            }
+
+            expectedFrameSize += transportSize + applicationSize;
+        }
+        else if (transportSize != 0 || applicationSize != 0)
+        {
+            return fail(
+                "geonet_common_header_validation_failed",
+                "secured_payload_has_unencapsulated_outer_layers");
+        }
+
+        if (frameSize != expectedFrameSize)
+        {
+            return fail(
+                "geonet_common_header_validation_failed",
+                "serialized_frame_size_mismatch");
+        }
+
+        Parser parser(
             geoNetworkingPayload.begin(),
             geoNetworkingPayload.end());
+        CommonHeader common;
 
-        vanetza::geonet::CommonHeader common;
-
-        if (parser.parse_common(common) == 0)
+        if (parser.parse_common(common) != commonHeaderSize)
         {
-            NS_LOG_UNCOND(
-                "[GEONET_BEACON_TX] RESULT=FAIL "
-                "reason=COMMON_HEADER_PARSE_FAILED");
-
-            return false;
+            // Preserve the established secured-payload failure contract:
+            // a structurally valid V3 envelope can still carry bytes that do
+            // not contain a decodable GeoNetworking Common Header.
+            return fail(
+                securedPacket
+                    ? "secured_geo_payload_common_parse_failed"
+                    : "geonet_common_header_validation_failed",
+                "common_header_parse_failed");
         }
 
-        const uint8_t headerType =
-            static_cast<uint8_t>(
-                common.header_type);
+        const bool isBeacon =
+            common.header_type == HeaderType::Beacon;
+        const bool isShb =
+            common.header_type == HeaderType::TSB_Single_Hop;
+        const bool isGbcCircle =
+            common.header_type == HeaderType::GeoBroadcast_Circle;
 
-        if (common.header_type !=
-            vanetza::geonet::HeaderType::Beacon)
+        if (!isBeacon && !isShb && !isGbcCircle)
         {
-            NS_LOG_UNCOND(
-                "[GEONET_BEACON_TX] RESULT=FAIL "
-                "reason=NOT_BEACON "
-                "header_type=0x"
-                << std::hex
-                << std::setw(2)
-                << std::setfill('0')
-                << static_cast<unsigned>(headerType)
-                << std::dec
-                << " name="
-                << GeoNetworkingHeaderTypeToString(
-                       headerType));
-
-            return false;
+            return fail(
+                "unsupported_geonet_header_type",
+                "header_type=" + std::to_string(
+                    static_cast<unsigned>(common.header_type)));
         }
 
-        if (common.payload != 0)
-        {
-            NS_LOG_UNCOND(
-                "[GEONET_BEACON_TX] RESULT=FAIL "
-                "reason=BEACON_PAYLOAD_NOT_ZERO "
-                "payload="
-                << common.payload);
+        const NextHeaderCommon expectedNextHeader =
+            isBeacon ? NextHeaderCommon::Any : NextHeaderCommon::BTP_B;
+        const uint8_t expectedFlags = mib.itsGnIsMobile ? 0x80 : 0x00;
+        const uint8_t basicHopLimit = networkBytes[3];
 
-            return false;
+        if (common.next_header != expectedNextHeader ||
+            common.reserved1.raw() != 0 ||
+            common.reserved2 != 0 ||
+            common.flags != expectedFlags)
+        {
+            return fail(
+                "geonet_common_header_validation_failed",
+                "next_header_reserved_or_flags_invalid");
         }
 
-        vanetza::geonet::HeaderVariant extended;
-
-        const auto parsed =
-            parser.parse_extended(
-                extended,
-                vanetza::geonet::HeaderType::Beacon);
-
-        if (!parsed ||
-            parser.parsed_bytes() <
-                expectedMinimumSize)
+        // TrafficClass is an opaque 8-bit value at this boundary. Do not
+        // restrict it to zero: Vanetza carries SCF, channel-offload and TC-ID.
+        if (isBeacon || isShb)
         {
-            NS_LOG_UNCOND(
-                "[GEONET_BEACON_TX] RESULT=FAIL "
-                "reason=BEACON_HEADER_PARSE_FAILED "
-                "parsed_bytes="
-                << parser.parsed_bytes()
-                << " expected_min="
-                << expectedMinimumSize);
+            // Router::create_beacon_pdu() and create_shb_pdu() both set
+            // Basic Hop Limit and Common Maximum Hop Limit to one.
+            if (basicHopLimit != 1 || common.maximum_hop_limit != 1)
+            {
+                return fail(
+                    "geonet_common_header_validation_failed",
+                    "beacon_or_shb_hop_limit_must_be_one");
+            }
+        }
+        else
+        {
+            // GBC may use the MIB default or a request override. Its
+            // remaining Basic Hop Limit cannot exceed the original maximum.
+            if (common.maximum_hop_limit == 0 ||
+                basicHopLimit == 0 ||
+                basicHopLimit > common.maximum_hop_limit)
+            {
+                return fail(
+                    "geonet_common_header_validation_failed",
+                    "basic_hop_limit_exceeds_gbc_maximum");
+            }
+        }
 
-            return false;
+        HeaderVariant extended;
+        const std::size_t extendedBytes =
+            parser.parse_extended(extended, common.header_type);
+        if (extendedBytes == 0)
+        {
+            const std::string reason = isBeacon
+                ? "geonet_beacon_header_validation_failed"
+                : (isShb
+                    ? "geonet_shb_header_validation_failed"
+                    : "geonet_gbc_header_validation_failed");
+            return fail(reason, "extended_header_parse_failed");
+        }
+
+        const std::size_t parsedHeaderBytes = parser.parsed_bytes();
+        if (parsedHeaderBytes != commonHeaderSize + extendedBytes)
+        {
+            const std::string reason = isBeacon
+                ? "geonet_beacon_header_validation_failed"
+                : (isShb
+                    ? "geonet_shb_header_validation_failed"
+                    : "geonet_gbc_header_validation_failed");
+            return fail(reason, "unexpected_extended_header_length");
+        }
+
+        // Check the source Long Position Vector using Vanetza's own semantic
+        // validator rather than duplicating coordinate/heading constraints.
+        bool sourcePositionValid = false;
+        if (isBeacon)
+        {
+            const auto* beacon = boost::get<BeaconHeader>(&extended);
+            sourcePositionValid = beacon &&
+                extendedBytes == BeaconHeader::length_bytes &&
+                is_valid(beacon->source_position);
+        }
+        else if (isShb)
+        {
+            const auto* shb = boost::get<ShbHeader>(&extended);
+            sourcePositionValid = shb &&
+                extendedBytes == ShbHeader::length_bytes &&
+                is_valid(shb->source_position);
+        }
+        else
+        {
+            const auto* gbc = boost::get<GeoBroadcastHeader>(&extended);
+            sourcePositionValid = gbc &&
+                extendedBytes == detail::GbcGacHeader::length_bytes &&
+                is_valid(gbc->source_position);
+
+            if (sourcePositionValid)
+            {
+                if (gbc->reserved1 != 0 || gbc->reserved2 != 0)
+                {
+                    return fail(
+                        "geonet_gbc_header_validation_failed",
+                        "gbc_reserved_field_nonzero");
+                }
+
+                // GBC geometry starts after sequence number, reserved1 and
+                // source LPV. Coordinates use the GeoNetworking 1e-7 degree
+                // integer representation. Circle distance_a is the radius.
+                const auto readSigned32 =
+                    [&geoNetworkingPayload](std::size_t offset) -> int32_t
+                    {
+                        const uint32_t raw =
+                            (static_cast<uint32_t>(geoNetworkingPayload[offset]) << 24) |
+                            (static_cast<uint32_t>(geoNetworkingPayload[offset + 1]) << 16) |
+                            (static_cast<uint32_t>(geoNetworkingPayload[offset + 2]) << 8) |
+                            static_cast<uint32_t>(geoNetworkingPayload[offset + 3]);
+                        return static_cast<int32_t>(raw);
+                    };
+
+                constexpr std::size_t gbcExtendedOffset = commonHeaderSize;
+                constexpr std::size_t areaLatitudeOffset = gbcExtendedOffset + 28;
+                constexpr std::size_t areaLongitudeOffset = gbcExtendedOffset + 32;
+                constexpr std::size_t circleRadiusOffset = gbcExtendedOffset + 36;
+                constexpr std::size_t circleDistanceBOffset = gbcExtendedOffset + 38;
+                constexpr std::size_t circleAngleOffset = gbcExtendedOffset + 40;
+
+                const double areaLatitude =
+                    static_cast<double>(readSigned32(areaLatitudeOffset)) /
+                    static_cast<double>(geoAngleScale);
+                const double areaLongitude =
+                    static_cast<double>(readSigned32(areaLongitudeOffset)) /
+                    static_cast<double>(geoAngleScale);
+
+                const auto readUnsigned16 =
+                    [&geoNetworkingPayload](std::size_t offset) -> uint16_t
+                    {
+                        return static_cast<uint16_t>(
+                            (static_cast<uint16_t>(geoNetworkingPayload[offset]) << 8) |
+                            static_cast<uint16_t>(geoNetworkingPayload[offset + 1]));
+                    };
+
+                const uint16_t radiusRaw = readUnsigned16(circleRadiusOffset);
+                const uint16_t distanceBRaw = readUnsigned16(circleDistanceBOffset);
+                const uint16_t angleRaw = readUnsigned16(circleAngleOffset);
+
+                if (areaLatitude < -90.0 || areaLatitude > 90.0 ||
+                    areaLongitude < -180.0 || areaLongitude > 180.0 ||
+                    radiusRaw == 0 ||
+                    distanceBRaw != 0 ||
+                    angleRaw != 0)
+                {
+                    return fail(
+                        "geonet_gbc_header_validation_failed",
+                        "gbc_circle_area_or_radius_or_distance_b_or_angle_invalid");
+                }
+            }
+        }
+
+        if (!sourcePositionValid)
+        {
+            const std::string reason = isBeacon
+                ? "geonet_beacon_header_validation_failed"
+                : (isShb
+                    ? "geonet_shb_header_validation_failed"
+                    : "geonet_gbc_header_validation_failed");
+            return fail(reason, "source_position_invalid_or_header_variant_mismatch");
+        }
+
+        if (isBeacon)
+        {
+            if (common.payload != 0 ||
+                geoNetworkingPayload.size() != parsedHeaderBytes ||
+                transportSize != 0 ||
+                applicationSize != 0)
+            {
+                return fail(
+                    "geonet_beacon_header_validation_failed",
+                    "beacon_must_not_contain_payload_or_trailing_bytes");
+            }
+        }
+        else
+        {
+            if (common.payload < btpBHeaderSize)
+            {
+                return fail(
+                    "geonet_common_header_validation_failed",
+                    "declared_payload_shorter_than_btp_b_header");
+            }
+
+            if (securedPacket)
+            {
+                const std::size_t expectedGeoPayloadSize =
+                    parsedHeaderBytes + static_cast<std::size_t>(common.payload);
+
+                if (geoNetworkingPayload.size() < expectedGeoPayloadSize)
+                {
+                    return fail(
+                        "geonet_common_header_validation_failed",
+                        "declared_payload_exceeds_embedded_bytes");
+                }
+                if (geoNetworkingPayload.size() > expectedGeoPayloadSize)
+                {
+                    const std::string reason = isShb
+                        ? "geonet_shb_header_validation_failed"
+                        : "geonet_gbc_header_validation_failed";
+                    return fail(reason, "trailing_bytes_after_declared_payload");
+                }
+            }
+            else
+            {
+                if (transportSize != btpBHeaderSize ||
+                    static_cast<std::size_t>(common.payload) !=
+                        transportSize + applicationSize)
+                {
+                    return fail(
+                        "geonet_common_header_validation_failed",
+                        "declared_payload_does_not_match_btp_and_application_layers");
+                }
+
+                if (geoNetworkingPayload.size() != parsedHeaderBytes)
+                {
+                    const std::string reason = isShb
+                        ? "geonet_shb_header_validation_failed"
+                        : "geonet_gbc_header_validation_failed";
+                    return fail(reason, "trailing_bytes_in_network_layer");
+                }
+            }
         }
 
         NS_LOG_UNCOND(
-            "[GEONET_BEACON_TX] "
-            "common_header=PASS "
-            "header_type="
-            << GeoNetworkingHeaderTypeToString(
-                   headerType)
-            << " common_payload="
-            << common.payload
-            << " beacon_size="
-            << beaconHeaderSize
-            << " parsed_bytes="
-            << parser.parsed_bytes()
-            << " payload_size="
-            << geoNetworkingPayload.size()
+            "[GEONET_TX] secured=" << (securedPacket ? "YES" : "NO")
+            << " header_type=0x" << std::hex
+            << static_cast<unsigned>(common.header_type) << std::dec
+            << " traffic_class=" << static_cast<unsigned>(common.traffic_class.raw())
+            << " maximum_hop_limit=" << static_cast<unsigned>(common.maximum_hop_limit)
+            << " basic_hop_limit=" << static_cast<unsigned>(basicHopLimit)
+            << " common_payload=" << common.payload
+            << " parsed_header_bytes=" << parsedHeaderBytes
+            << " geo_payload_bytes=" << geoNetworkingPayload.size()
             << " RESULT=PASS");
 
+        failureReason.clear();
         return true;
     }
+
+
 
 } // anonymous namespace
 
@@ -562,6 +722,51 @@ Ns3AccessAdapter::ValidateSecuredMessageV3Tx(
         return false;
     }
 
+    // Deserialize directly through the ASN.1 OER decoder before using
+    // Vanetza's SecuredMessage::deserialize(). The latter consumes all bytes
+    // from InputArchive and reports that total length on successful decode;
+    // it therefore cannot distinguish one OER object from concatenated ones.
+    void* decodedData = nullptr;
+    asn_codec_ctx_t codecContext{};
+    const asn_dec_rval_t oerResult = oer_decode(
+        &codecContext,
+        &asn_DEF_Vanetza_Security_Ieee1609Dot2Data,
+        &decodedData,
+        securedBytes.data(),
+        securedBytes.size());
+
+    const bool exactlyOneCompleteMessage =
+        decodedData != nullptr &&
+        oerResult.code == RC_OK &&
+        oerResult.consumed > 0 &&
+        oerResult.consumed == securedBytes.size();
+
+    // oer_decode() may leave a partially allocated ASN.1 structure on
+    // failure. Always release it through the matching generated descriptor.
+    vanetza::asn1::free(
+        asn_DEF_Vanetza_Security_Ieee1609Dot2Data,
+        decodedData);
+
+    NS_LOG_UNCOND(
+        "[SECURED_TX_OER] "
+        "decode_code="
+        << static_cast<unsigned>(oerResult.code)
+        << " oer_consumed="
+        << oerResult.consumed
+        << " secured_size="
+        << securedBytes.size()
+        << " exactly_one="
+        << (exactlyOneCompleteMessage ? "YES" : "NO"));
+
+    if (!exactlyOneCompleteMessage)
+    {
+        NS_LOG_UNCOND(
+            "[SECURED_TX] RESULT=FAIL "
+            "reason=OER_MESSAGE_NOT_EXACTLY_ONE");
+
+        return false;
+    }
+
     const std::string serialized(
         reinterpret_cast<const char*>(
             securedBytes.data()),
@@ -624,7 +829,12 @@ Ns3AccessAdapter::ValidateSecuredMessageV3Tx(
     const std::size_t remaining =
         archive.remaining_bytes();
 
+    // A zero return from Vanetza's OER decoder is not a successful parse,
+    // even if the archive cursor reports no remaining bytes. This occurs for
+    // truncated envelopes and must fail at the structural-validation stage.
     const bool completeMessageConsumed =
+        consumed > 0 &&
+        consumed == securedSize &&
         remaining == 0;
 
     const bool aidOk =
@@ -669,473 +879,6 @@ Ns3AccessAdapter::ValidateSecuredMessageV3Tx(
 
     return aidOk &&
            completeMessageConsumed;
-}
-
-
-bool
-Ns3AccessAdapter::ValidateCommonHeaderTx(
-    const std::vector<uint8_t>& networkBytes,
-    std::size_t transportSize,
-    std::size_t applicationSize,
-    std::size_t frameSize) const
-{
-    constexpr std::size_t basicHeaderSize = 4;
-    constexpr std::size_t commonHeaderSize = 8;
-
-    const bool securedPacket =
-        m_mib.itsGnSecurity;
-
-    vanetza::ByteBuffer securedPayload;
-    vanetza::ItsAid securedAid = 0;
-
-    if (securedPacket)
-    {
-        if (!ExtractSecuredV3GeoNetworkingPayload(
-                networkBytes,
-                securedPayload,
-                securedAid))
-        {
-            NS_LOG_UNCOND(
-                "[GEONET_COMMON_TX] RESULT=FAIL "
-                "reason=SECURED_PAYLOAD_EXTRACTION_FAILED");
-
-            return false;
-        }
-    }
-
-    const std::vector<uint8_t> securedPayloadVector(
-        securedPayload.begin(),
-        securedPayload.end());
-
-    const std::vector<uint8_t>& bytes =
-        securedPacket
-            ? securedPayloadVector
-            : networkBytes;
-
-    const std::size_t commonHeaderOffset =
-        securedPacket
-            ? 0
-            : basicHeaderSize;
-
-    const std::size_t requiredSize =
-        commonHeaderOffset +
-        commonHeaderSize;
-
-    if (bytes.size() < requiredSize)
-    {
-        NS_LOG_UNCOND(
-            "[GEONET_COMMON_TX] RESULT=FAIL "
-            "reason=NETWORK_LAYER_TOO_SHORT "
-            "secured="
-            << (securedPacket ? "YES" : "NO")
-            << " aid="
-            << static_cast<unsigned>(
-                   securedAid)
-            << " size="
-            << bytes.size()
-            << " required="
-            << requiredSize);
-
-        return false;
-    }
-
-    const std::size_t offset =
-        commonHeaderOffset;
-
-    const uint8_t octet0 =
-        bytes[offset + 0];
-
-    const uint8_t nextHeader =
-        (octet0 >> 4) & 0x0F;
-
-    const uint8_t reserved1 =
-        octet0 & 0x0F;
-
-    const uint8_t headerType =
-        bytes[offset + 1];
-
-    const uint8_t trafficClass =
-        bytes[offset + 2];
-
-    const uint8_t flags =
-        bytes[offset + 3];
-
-    const uint16_t payloadLength =
-        static_cast<uint16_t>(
-            (static_cast<uint16_t>(
-                 bytes[offset + 4]) << 8) |
-            static_cast<uint16_t>(
-                 bytes[offset + 5]));
-
-    const uint8_t maximumHopLimit =
-        bytes[offset + 6];
-
-    const uint8_t reserved2 =
-        bytes[offset + 7];
-
-    const bool isBeacon =
-        headerType == 0x10;
-
-    const bool isTsbSingleHop =
-        headerType == 0x50;
-
-    const bool isGeoBroadcastCircle =
-        headerType == 0x40;
-
-    const uint8_t expectedNextHeader =
-        isBeacon
-            ? 0
-            : ((isTsbSingleHop || isGeoBroadcastCircle) ? 2 : 0);
-
-    const uint8_t expectedHeaderType =
-        isBeacon
-            ? 0x10
-            : (isTsbSingleHop
-                   ? 0x50
-                   : (isGeoBroadcastCircle ? 0x40 : 0x00));
-
-    const uint8_t expectedTrafficClass =
-        0x00;
-
-    const uint8_t expectedFlags =
-        m_mib.itsGnIsMobile
-            ? 0x80
-            : 0x00;
-
-    const uint8_t expectedMaximumHopLimit =
-        isGeoBroadcastCircle
-            ? 10
-            : 1;
-
-    bool payloadLengthOk = false;
-    std::size_t expectedPayloadLength = 0;
-
-    if (securedPacket)
-    {
-        if (isBeacon)
-        {
-            expectedPayloadLength = 0;
-
-            payloadLengthOk =
-                payloadLength == 0;
-        }
-        else if (isTsbSingleHop)
-        {
-            constexpr std::size_t btpBHeaderSize = 4;
-
-            expectedPayloadLength =
-                btpBHeaderSize;
-
-            payloadLengthOk =
-                payloadLength >= btpBHeaderSize;
-        }
-        else
-        {
-            expectedPayloadLength = 0;
-            payloadLengthOk = true;
-        }
-    }
-    else
-    {
-        expectedPayloadLength =
-            transportSize +
-            applicationSize;
-
-        payloadLengthOk =
-            payloadLength ==
-            expectedPayloadLength;
-    }
-
-    std::size_t expectedFrameSize = 0;
-    bool frameSizeOk = false;
-
-    if (securedPacket)
-    {
-        expectedFrameSize =
-            networkBytes.size();
-
-        frameSizeOk =
-            frameSize ==
-            expectedFrameSize;
-    }
-    else
-    {
-        expectedFrameSize =
-            networkBytes.size() +
-            expectedPayloadLength;
-
-        frameSizeOk =
-            frameSize ==
-            expectedFrameSize;
-    }
-
-    const bool nextHeaderOk =
-        nextHeader ==
-        expectedNextHeader;
-
-    const bool reserved1Ok =
-        reserved1 == 0;
-
-    const bool headerTypeOk =
-        headerType ==
-        expectedHeaderType;
-
-    const bool trafficClassOk =
-        trafficClass ==
-        expectedTrafficClass;
-
-    const bool flagsOk =
-        flags ==
-        expectedFlags;
-
-    const bool maximumHopLimitOk =
-        maximumHopLimit ==
-        expectedMaximumHopLimit;
-
-    const bool reserved2Ok =
-        reserved2 == 0;
-
-    const bool packetTypeOk =
-        isBeacon ||
-        isTsbSingleHop ||
-        isGeoBroadcastCircle;
-
-    const bool beaconPayloadOk =
-        !isBeacon ||
-        payloadLength == 0;
-
-    bool securedStructureOk =
-        true;
-
-    if (securedPacket &&
-        isTsbSingleHop)
-    {
-        constexpr std::size_t shbHeaderSize = 28;
-        constexpr std::size_t btpBHeaderSize = 4;
-
-        const std::size_t payloadOffset =
-            offset +
-            commonHeaderSize;
-
-        const std::size_t minimumAfterCommon =
-            shbHeaderSize +
-            btpBHeaderSize;
-
-        securedStructureOk =
-            bytes.size() >=
-            payloadOffset +
-            minimumAfterCommon;
-    }
-
-    const bool result =
-        nextHeaderOk &&
-        reserved1Ok &&
-        headerTypeOk &&
-        trafficClassOk &&
-        flagsOk &&
-        payloadLengthOk &&
-        maximumHopLimitOk &&
-        reserved2Ok &&
-        packetTypeOk &&
-        beaconPayloadOk &&
-        frameSizeOk &&
-        securedStructureOk;
-
-    std::ostringstream oss;
-
-    oss << "[GEONET_COMMON_TX]"
-        << " secured="
-        << (securedPacket ? "YES" : "NO")
-
-        << " aid="
-        << static_cast<unsigned>(
-               securedAid)
-
-        << " common_offset="
-        << offset
-
-        << " next_header="
-        << static_cast<unsigned>(
-               nextHeader)
-
-        << "("
-        << CommonNextHeaderToString(
-               nextHeader)
-        << ")"
-
-        << " expected="
-        << static_cast<unsigned>(
-               expectedNextHeader)
-
-        << " ok="
-        << (nextHeaderOk
-                ? "YES"
-                : "NO")
-
-        << " reserved1="
-        << static_cast<unsigned>(
-               reserved1)
-
-        << " ok="
-        << (reserved1Ok
-                ? "YES"
-                : "NO")
-
-        << " header_type=0x"
-        << std::hex
-        << std::setw(2)
-        << std::setfill('0')
-        << static_cast<unsigned>(
-               headerType)
-
-        << std::dec
-
-        << " name="
-        << GeoNetworkingHeaderTypeToString(
-               headerType)
-
-        << " expected=0x"
-        << std::hex
-        << std::setw(2)
-        << std::setfill('0')
-        << static_cast<unsigned>(
-               expectedHeaderType)
-
-        << std::dec
-
-        << " ok="
-        << (headerTypeOk
-                ? "YES"
-                : "NO")
-
-        << " traffic_class="
-        << static_cast<unsigned>(
-               trafficClass)
-
-        << " expected="
-        << static_cast<unsigned>(
-               expectedTrafficClass)
-
-        << " ok="
-        << (trafficClassOk
-                ? "YES"
-                : "NO")
-
-        << " flags="
-        << static_cast<unsigned>(
-               flags)
-
-        << " expected="
-        << static_cast<unsigned>(
-               expectedFlags)
-
-        << " ok="
-        << (flagsOk
-                ? "YES"
-                : "NO")
-
-        << " payload_length="
-        << payloadLength
-
-        << " minimum_expected="
-        << expectedPayloadLength
-
-        << " transport_outer="
-        << transportSize
-
-        << " application_outer="
-        << applicationSize
-
-        << " payload_ok="
-        << (payloadLengthOk
-                ? "YES"
-                : "NO")
-
-        << " maximum_hop_limit="
-        << static_cast<unsigned>(
-               maximumHopLimit)
-
-        << " expected="
-        << static_cast<unsigned>(
-               expectedMaximumHopLimit)
-
-        << " ok="
-        << (maximumHopLimitOk
-                ? "YES"
-                : "NO")
-
-        << " reserved2="
-        << static_cast<unsigned>(
-               reserved2)
-
-        << " ok="
-        << (reserved2Ok
-                ? "YES"
-                : "NO")
-
-        << " packet_type="
-        << (isBeacon
-        ? "BEACON"
-        : (isTsbSingleHop
-            ? "TSB_SINGLE_HOP"
-            : (isGeoBroadcastCircle
-                ? "GEO_BROADCAST_CIRCLE"
-                : "UNKNOWN")))
-
-        << " packet_type_ok="
-        << (packetTypeOk
-                ? "YES"
-                : "NO")
-
-        << " secured_structure_ok="
-        << (securedStructureOk
-                ? "YES"
-                : "NO")
-
-        << " network_size="
-        << networkBytes.size()
-
-        << " geo_payload_size="
-        << bytes.size()
-
-        << " expected_frame_size="
-        << expectedFrameSize
-
-        << " actual_frame_size="
-        << frameSize
-
-        << " frame_size_ok="
-        << (frameSizeOk
-                ? "YES"
-                : "NO")
-
-        << " raw=";
-
-    for (std::size_t i = offset;
-         i < offset + commonHeaderSize;
-         ++i)
-    {
-        if (i != offset)
-        {
-            oss << " ";
-        }
-
-        oss << std::hex
-            << std::setw(2)
-            << std::setfill('0')
-            << static_cast<unsigned>(
-                   bytes[i]);
-    }
-
-    oss << std::dec
-        << " RESULT="
-        << (result
-                ? "PASS"
-                : "FAIL");
-
-    NS_LOG_UNCOND(oss.str());
-
-    return result;
 }
 
 
@@ -1351,414 +1094,6 @@ Ns3AccessAdapter::ValidateBasicHeaderTx(
         << (result ? "PASS" : "FAIL"));
 
     return result;
-}
-
-
-bool
-Ns3AccessAdapter::ValidateShbExtendedHeaderTx(
-    const std::vector<uint8_t>& networkBytes) const
-{
-    constexpr std::size_t basicHeaderSize = 4;
-    constexpr std::size_t commonHeaderSize = 8;
-    constexpr std::size_t shbHeaderSize = 28;
-    constexpr std::size_t longPositionVectorSize = 24;
-
-    const bool securedPacket =
-        m_mib.itsGnSecurity;
-
-    vanetza::ByteBuffer securedPayload;
-    vanetza::ItsAid securedAid = 0;
-
-    if (securedPacket)
-    {
-        if (!ExtractSecuredV3GeoNetworkingPayload(
-                networkBytes,
-                securedPayload,
-                securedAid))
-        {
-            NS_LOG_UNCOND(
-                "[GEONET_SHB_TX] RESULT=FAIL "
-                "reason=SECURED_PAYLOAD_EXTRACTION_FAILED");
-
-            return false;
-        }
-    }
-
-    const std::vector<uint8_t> securedPayloadVector(
-        securedPayload.begin(),
-        securedPayload.end());
-
-    const std::vector<uint8_t>& bytes =
-        securedPacket
-            ? securedPayloadVector
-            : networkBytes;
-
-    const std::size_t commonHeaderOffset =
-        securedPacket
-            ? 0
-            : basicHeaderSize;
-
-    const std::size_t shbOffset =
-        commonHeaderOffset +
-        commonHeaderSize;
-
-    const std::size_t dccOffset =
-        shbOffset +
-        longPositionVectorSize;
-
-    const std::size_t minimumNetworkSize =
-        shbOffset +
-        shbHeaderSize;
-
-    if (bytes.size() <
-        minimumNetworkSize)
-    {
-        NS_LOG_UNCOND(
-            "[GEONET_SHB_TX] RESULT=FAIL "
-            "reason=NETWORK_LAYER_TOO_SHORT "
-            "secured="
-            << (securedPacket ? "YES" : "NO")
-            << " aid="
-            << static_cast<unsigned>(
-                   securedAid)
-            << " network_layer_size="
-            << bytes.size()
-            << " expected_min="
-            << minimumNetworkSize);
-
-        return false;
-    }
-
-    const uint8_t headerType =
-        bytes[commonHeaderOffset + 1];
-
-    const bool shbTypeOk =
-        headerType == 0x50;
-
-    if (!shbTypeOk)
-    {
-        NS_LOG_UNCOND(
-            "[GEONET_SHB_TX] RESULT=FAIL "
-            "reason=NOT_TSB_SINGLE_HOP "
-            "header_type=0x"
-            << std::hex
-            << std::setw(2)
-            << std::setfill('0')
-            << static_cast<unsigned>(
-                   headerType)
-            << std::dec
-            << " name="
-            << GeoNetworkingHeaderTypeToString(
-                   headerType));
-
-        return false;
-    }
-
-    const std::size_t pvOffset =
-        shbOffset;
-
-    const uint16_t addressControl =
-        static_cast<uint16_t>(
-            (static_cast<uint16_t>(
-                 bytes[pvOffset + 0]) << 8) |
-            static_cast<uint16_t>(
-                 bytes[pvOffset + 1]));
-
-    const bool manuallyConfigured =
-        (addressControl & 0x8000) != 0;
-
-    const uint8_t stationType =
-        static_cast<uint8_t>(
-            (addressControl & 0x7C00) >> 10);
-
-    const uint16_t countryCode =
-        addressControl & 0x03FF;
-
-    std::ostringstream mid;
-
-    mid << std::hex
-        << std::setw(2)
-        << std::setfill('0')
-        << static_cast<unsigned>(
-               bytes[pvOffset + 2])
-        << ":"
-        << std::setw(2)
-        << static_cast<unsigned>(
-               bytes[pvOffset + 3])
-        << ":"
-        << std::setw(2)
-        << static_cast<unsigned>(
-               bytes[pvOffset + 4])
-        << ":"
-        << std::setw(2)
-        << static_cast<unsigned>(
-               bytes[pvOffset + 5])
-        << ":"
-        << std::setw(2)
-        << static_cast<unsigned>(
-               bytes[pvOffset + 6])
-        << ":"
-        << std::setw(2)
-        << static_cast<unsigned>(
-               bytes[pvOffset + 7])
-        << std::dec;
-
-    const uint32_t timestamp =
-        (static_cast<uint32_t>(
-             bytes[pvOffset + 8]) << 24) |
-        (static_cast<uint32_t>(
-             bytes[pvOffset + 9]) << 16) |
-        (static_cast<uint32_t>(
-             bytes[pvOffset + 10]) << 8) |
-        static_cast<uint32_t>(
-            bytes[pvOffset + 11]);
-
-    const auto& localPositionVector =
-        m_router.get_local_position_vector();
-
-    const uint32_t routerTimestamp =
-        localPositionVector.timestamp.raw();
-
-    const bool timestampNonZero =
-        timestamp != 0;
-
-    const bool timestampOk =
-        timestampNonZero &&
-        timestamp == routerTimestamp;
-
-    const int64_t timestampDeltaMs =
-        static_cast<int64_t>(
-            timestamp) -
-        static_cast<int64_t>(
-            routerTimestamp);
-
-    const int32_t latitudeRaw =
-        static_cast<int32_t>(
-            (static_cast<uint32_t>(
-                 bytes[pvOffset + 12]) << 24) |
-            (static_cast<uint32_t>(
-                 bytes[pvOffset + 13]) << 16) |
-            (static_cast<uint32_t>(
-                 bytes[pvOffset + 14]) << 8) |
-            static_cast<uint32_t>(
-                bytes[pvOffset + 15]));
-
-    const int32_t longitudeRaw =
-        static_cast<int32_t>(
-            (static_cast<uint32_t>(
-                 bytes[pvOffset + 16]) << 24) |
-            (static_cast<uint32_t>(
-                 bytes[pvOffset + 17]) << 16) |
-            (static_cast<uint32_t>(
-                 bytes[pvOffset + 18]) << 8) |
-            static_cast<uint32_t>(
-                bytes[pvOffset + 19]));
-
-    const double latitudeDegrees =
-        static_cast<double>(
-            latitudeRaw) /
-        10000000.0;
-
-    const double longitudeDegrees =
-        static_cast<double>(
-            longitudeRaw) /
-        10000000.0;
-
-    const uint16_t paiAndSpeed =
-        static_cast<uint16_t>(
-            (static_cast<uint16_t>(
-                 bytes[pvOffset + 20]) << 8) |
-            static_cast<uint16_t>(
-                 bytes[pvOffset + 21]));
-
-    const bool pai =
-        (paiAndSpeed & 0x8000) != 0;
-
-    const uint16_t speedRaw =
-        paiAndSpeed & 0x7FFF;
-
-    const double speedMps =
-        static_cast<double>(
-            speedRaw) /
-        100.0;
-
-    const uint16_t headingRaw =
-        static_cast<uint16_t>(
-            (static_cast<uint16_t>(
-                 bytes[pvOffset + 22]) << 8) |
-            static_cast<uint16_t>(
-                bytes[pvOffset + 23]));
-
-    const double headingDegrees =
-        static_cast<double>(
-            headingRaw) *
-        0.1;
-
-    const uint32_t dccRaw =
-        (static_cast<uint32_t>(
-             bytes[dccOffset + 0]) << 24) |
-        (static_cast<uint32_t>(
-             bytes[dccOffset + 1]) << 16) |
-        (static_cast<uint32_t>(
-             bytes[dccOffset + 2]) << 8) |
-        static_cast<uint32_t>(
-            bytes[dccOffset + 3]);
-
-    const bool sizeOk =
-        bytes.size() >=
-        minimumNetworkSize;
-
-    const bool latitudeOk =
-        latitudeDegrees >= -90.0 &&
-        latitudeDegrees <= 90.0;
-
-    const bool longitudeOk =
-        longitudeDegrees >= -180.0 &&
-        longitudeDegrees <= 180.0;
-
-    const bool headingOk =
-        headingRaw <= 3600;
-
-    const bool addressOk =
-        manuallyConfigured;
-
-    const bool structureOk =
-        sizeOk &&
-        shbTypeOk &&
-        latitudeOk &&
-        longitudeOk &&
-        headingOk &&
-        addressOk &&
-        timestampOk;
-
-    std::ostringstream raw;
-
-    raw << std::hex
-        << std::setfill('0');
-
-    for (std::size_t i = 0;
-         i < shbHeaderSize;
-         ++i)
-    {
-        if (i != 0)
-        {
-            raw << " ";
-        }
-
-        raw << std::setw(2)
-            << static_cast<unsigned>(
-                   bytes[
-                       shbOffset + i]);
-    }
-
-    std::ostringstream log;
-
-    log << "[GEONET_SHB_TX] "
-        << "secured="
-        << (securedPacket ? "YES" : "NO")
-
-        << " aid="
-        << static_cast<unsigned>(
-               securedAid)
-
-        << " common_offset="
-        << commonHeaderOffset
-
-        << " shb_offset="
-        << shbOffset
-
-        << " size="
-        << shbHeaderSize
-
-        << " expected="
-        << shbHeaderSize
-
-        << " source_mid="
-        << mid.str()
-
-        << " manually_configured="
-        << (manuallyConfigured ? "YES" : "NO")
-
-        << " timestamp_raw="
-        << timestamp
-
-        << " router_timestamp="
-        << routerTimestamp
-
-        << " timestamp_delta_ms="
-        << timestampDeltaMs
-
-        << " timestamp_ok="
-        << (timestampOk ? "YES" : "NO")
-
-        << " station_type="
-        << static_cast<unsigned>(
-               stationType)
-
-        << " country_code="
-        << countryCode
-
-        << " timestamp="
-        << timestamp
-
-        << " latitude_raw="
-        << latitudeRaw
-
-        << " latitude_deg="
-        << latitudeDegrees
-
-        << " longitude_raw="
-        << longitudeRaw
-
-        << " longitude_deg="
-        << longitudeDegrees
-
-        << " pai="
-        << (pai ? "1" : "0")
-
-        << " speed_raw="
-        << speedRaw
-
-        << " speed_mps="
-        << speedMps
-
-        << " heading_raw="
-        << headingRaw
-
-        << " heading_deg="
-        << headingDegrees
-
-        << " dcc_raw=0x"
-        << std::hex
-        << std::setw(8)
-        << std::setfill('0')
-        << dccRaw
-        << std::dec
-
-        << " address_ok="
-        << (addressOk ? "YES" : "NO")
-
-        << " latitude_ok="
-        << (latitudeOk ? "YES" : "NO")
-
-        << " longitude_ok="
-        << (longitudeOk ? "YES" : "NO")
-
-        << " heading_ok="
-        << (headingOk ? "YES" : "NO")
-
-        << " structure_ok="
-        << (structureOk ? "YES" : "NO")
-
-        << " raw="
-        << raw.str()
-
-        << " RESULT="
-        << (structureOk ? "PASS" : "FAIL");
-
-    NS_LOG_UNCOND(log.str());
-
-    return structureOk;
 }
 
 
@@ -1991,197 +1326,165 @@ Ns3AccessAdapter::request(
             "[GEONET_BASIC_TX] NETWORK_HEX_END");
     }
 
-    ValidateBasicHeaderTx(
-        networkBytes);
+    if (!ValidateBasicHeaderTx(
+            networkBytes))
+    {
+        if (ctx)
+        {
+            ctx->AdvancePipeline(
+                PipelineStage::ACCESS_TX);
+
+            ctx->MarkFailure();
+            ctx->reason = "basic_header_validation_failed";
+
+            V2XWriteLog(
+                *ctx,
+                V2XLogLevel::ERROR,
+                "ACCESS",
+                "ACCESS_TX_FAIL",
+                "Basic header validation failed");
+        }
+
+        completeFailure("basic_header_validation_failed");
+        return;
+    }
 
 #if defined(V2X_ENABLE_SECURITY_TEST_HOOKS)
     vanetza::ItsAid securedTxAid = 0;
     bool securedTxAidValid = false;
 #endif
 
+    vanetza::ByteBuffer geoNetworkingPayload;
+    std::size_t transportSize = 0;
+    std::size_t applicationSize = 0;
+    vanetza::ItsAid securedAid = 0;
+
     if (m_mib.itsGnSecurity)
     {
-        //------------------------------------------------------------------
-        // Secured Packet
-        //
-        // The security envelope is validated first.
-        // Afterwards the actual GeoNetworking payload contained inside
-        // the SecuredMessage determines whether the packet is a Beacon
-        // or TSB Single Hop.
-        //------------------------------------------------------------------
+        if (!ValidateSecuredMessageV3Tx(networkBytes))
+        {
+            if (ctx)
+            {
+                ctx->AdvancePipeline(
+                    PipelineStage::ACCESS_TX);
+                ctx->MarkFailure();
+                ctx->reason = "secured_message_validation_failed";
+                V2XWriteLog(
+                    *ctx,
+                    V2XLogLevel::ERROR,
+                    "ACCESS",
+                    "ACCESS_TX_FAIL",
+                    "Secured message validation failed");
+            }
 
-        ValidateSecuredMessageV3Tx(
-            networkBytes);
-
-        vanetza::ByteBuffer securedPayload;
-
-        vanetza::ItsAid securedAid = 0;
+            completeFailure("secured_message_validation_failed");
+            return;
+        }
 
         if (!ExtractSecuredV3GeoNetworkingPayload(
                 networkBytes,
-                securedPayload,
+                geoNetworkingPayload,
                 securedAid))
         {
             NS_LOG_UNCOND(
                 "[GEONET_TX] RESULT=FAIL "
                 "reason=SECURED_GEO_PAYLOAD_EXTRACTION_FAILED");
 
+            if (ctx)
+            {
+                ctx->AdvancePipeline(PipelineStage::ACCESS_TX);
+                ctx->MarkFailure();
+                ctx->reason = "secured_geo_payload_extraction_failed";
+                V2XWriteLog(
+                    *ctx,
+                    V2XLogLevel::ERROR,
+                    "ACCESS",
+                    "ACCESS_TX_FAIL",
+                    "Secured GeoNetworking payload extraction failed");
+            }
+
+            completeFailure("secured_geo_payload_extraction_failed");
+            return;
         }
-        else
-        {
+
 #if defined(V2X_ENABLE_SECURITY_TEST_HOOKS)
-            securedTxAid = securedAid;
-            securedTxAidValid = true;
+        securedTxAid = securedAid;
+        securedTxAidValid = true;
 #endif
-
-            vanetza::geonet::Parser payloadParser(
-                securedPayload.begin(),
-                securedPayload.end());
-
-            vanetza::geonet::CommonHeader common;
-
-            if (payloadParser.parse_common(common) == 0)
-            {
-                NS_LOG_UNCOND(
-                    "[GEONET_TX] RESULT=FAIL "
-                    "reason=SECURED_GEO_PAYLOAD_COMMON_PARSE_FAILED "
-                    "its_aid="
-                    << static_cast<unsigned>(
-                           securedAid));
-            }
-            else
-            {
-                const uint8_t headerType =
-                    static_cast<uint8_t>(
-                        common.header_type);
-
-                NS_LOG_UNCOND(
-                    "[GEONET_TX] "
-                    "its_aid="
-                    << static_cast<unsigned>(
-                           securedAid)
-                    << " header_type=0x"
-                    << std::hex
-                    << std::setw(2)
-                    << std::setfill('0')
-                    << static_cast<unsigned>(
-                           headerType)
-                    << std::dec
-                    << " header_name="
-                    << GeoNetworkingHeaderTypeToString(
-                           headerType));
-
-                if (common.header_type ==
-                    vanetza::geonet::HeaderType::Beacon)
-                {
-                    //------------------------------------------------------------------
-                    // GN_MGMT / Beacon
-                    //------------------------------------------------------------------
-
-                    ValidateCommonHeaderTx(
-                        networkBytes,
-                        0,
-                        0,
-                        frame.size());
-
-                    ValidateBeaconPayloadTx(
-                        securedPayload);
-                }
-                else if (common.header_type ==
-                         vanetza::geonet::HeaderType::TSB_Single_Hop)
-                {
-                    //------------------------------------------------------------------
-                    // CA / TSB Single Hop / SHB / BTP-B / CAM
-                    //------------------------------------------------------------------
-
-                    ValidateCommonHeaderTx(
-                        networkBytes,
-                        0,
-                        0,
-                        frame.size());
-
-                    ValidateShbExtendedHeaderTx(
-                        networkBytes);
-                }
-                else if (common.header_type ==
-                         vanetza::geonet::HeaderType::GeoBroadcast_Circle)
-                {
-                    //------------------------------------------------------------------
-                    // DENM / GeoBroadcast Circle / GBC
-                    //
-                    // GBC does not use the SHB/TSB extended header validator.
-                    // Validate the common GeoNetworking header only here.
-                    //------------------------------------------------------------------
-
-                    ValidateCommonHeaderTx(
-                        networkBytes,
-                        0,
-                        0,
-                        frame.size());
-                }
-                else
-                {
-                    NS_LOG_UNCOND(
-                        "[GEONET_TX] "
-                        "RESULT=FAIL "
-                        "reason=UNSUPPORTED_SECURED_GEONET_HEADER_TYPE "
-                        "its_aid="
-                        << static_cast<unsigned>(
-                               securedAid)
-                        << " header_type=0x"
-                        << std::hex
-                        << std::setw(2)
-                        << std::setfill('0')
-                        << static_cast<unsigned>(
-                               headerType)
-                        << std::dec
-                        << " header_name="
-                        << GeoNetworkingHeaderTypeToString(
-                               headerType));
-                }
-            }
-        }
     }
     else
     {
-        //------------------------------------------------------------------
-        // Normal GeoNetworking Packet
-        //------------------------------------------------------------------
+        // The Basic Header was validated above; expose only the bytes from
+        // the Common Header onwards to the shared GeoNetworking validator.
+        if (networkBuffer.size() < vanetza::geonet::BasicHeader::length_bytes)
+        {
+            if (ctx)
+            {
+                ctx->AdvancePipeline(PipelineStage::ACCESS_TX);
+                ctx->MarkFailure();
+                ctx->reason = "geonet_common_header_validation_failed";
+                V2XWriteLog(
+                    *ctx,
+                    V2XLogLevel::ERROR,
+                    "ACCESS",
+                    "ACCESS_TX_FAIL",
+                    "GeoNetworking Network layer lacks a Common Header");
+            }
+            completeFailure("geonet_common_header_validation_failed");
+            return;
+        }
+
+        geoNetworkingPayload.assign(
+            networkBuffer.begin() + vanetza::geonet::BasicHeader::length_bytes,
+            networkBuffer.end());
 
         vanetza::ByteBuffer transportBuffer;
-
-        packet->layer(
-            vanetza::OsiLayer::Transport)
-            .convert(transportBuffer);
-
-        const std::size_t transportSize =
-            transportBuffer.size();
+        packet->layer(vanetza::OsiLayer::Transport).convert(transportBuffer);
+        transportSize = transportBuffer.size();
 
         vanetza::ByteBuffer applicationBuffer;
+        packet->layer(vanetza::OsiLayer::Application).convert(applicationBuffer);
+        applicationSize = applicationBuffer.size();
+    }
 
-        packet->layer(
-            vanetza::OsiLayer::Application)
-            .convert(applicationBuffer);
-
-        const std::size_t applicationSize =
-            applicationBuffer.size();
-
-        ValidateCommonHeaderTx(
+    std::string geoNetworkingFailureReason;
+    if (!ValidateGeoNetworkingPayloadTx(
+            geoNetworkingPayload,
             networkBytes,
+            m_mib,
+            m_mib.itsGnSecurity,
             transportSize,
             applicationSize,
-            frame.size());
-
-        const uint8_t headerType =
-            (networkBytes.size() >= 6)
-                ? networkBytes[5]
-                : 0x00;
-
-        if (headerType == 0x50)
+            frame.size(),
+            geoNetworkingFailureReason))
+    {
+        if (geoNetworkingFailureReason.empty())
         {
-            ValidateShbExtendedHeaderTx(
-                networkBytes);
+            geoNetworkingFailureReason =
+                "geonet_common_header_validation_failed";
         }
+
+        NS_LOG_UNCOND(
+            "[GEONET_TX] ACCESS_TX_REJECTED reason="
+            << geoNetworkingFailureReason
+            << " aid=" << static_cast<unsigned>(securedAid));
+
+        if (ctx)
+        {
+            ctx->AdvancePipeline(PipelineStage::ACCESS_TX);
+            ctx->MarkFailure();
+            ctx->reason = geoNetworkingFailureReason;
+            V2XWriteLog(
+                *ctx,
+                V2XLogLevel::ERROR,
+                "ACCESS",
+                "ACCESS_TX_FAIL",
+                "GeoNetworking header or payload validation failed: " +
+                    geoNetworkingFailureReason);
+        }
+
+        completeFailure(geoNetworkingFailureReason);
+        return;
     }
 
     if (frame.empty())

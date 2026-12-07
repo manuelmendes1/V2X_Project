@@ -55,11 +55,8 @@ namespace ns3 {
 
             bool ValidateBasicHeaderTx(const std::vector<uint8_t>& networkBytes) const;
 
-            bool ValidateCommonHeaderTx(const std::vector<uint8_t>& networkBytes, std::size_t transportSize, std::size_t applicationSize, std::size_t frameSize) const;
-
             bool ValidateSecuredMessageV3Tx(const std::vector<uint8_t>& networkBytes) const;
 
-            bool ValidateShbExtendedHeaderTx(const std::vector<uint8_t>& networkBytes) const;
 
         private:
 

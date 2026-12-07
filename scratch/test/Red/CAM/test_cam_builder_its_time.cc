@@ -1,4 +1,5 @@
 #include "vanetza_integration/cam/builder/cam_builder.h"
+#include "vanetza_integration/cam/service/cam_service.h"
 #include "vanetza_integration/context/simulation_context/simulation_context.h"
 #include "vanetza_integration/wrappers/vanetza/cam/vanetza_cam_codec.h"
 
@@ -44,12 +45,25 @@ int main()
         decoded = VanetzaCamCodec::Decode(encoded.bytes, 0);
     }
 
+    const auto rawPayload =
+        CamService::GenerateRawPayload(generated, "CAM_SINGLE_SIGNATURE_TEST");
+
+    const bool singleSignature =
+        encoded.success &&
+        rawPayload == encoded.bytes &&
+        generated.packetContext != nullptr &&
+        generated.packetContext->payload.bytes == encoded.bytes &&
+        generated.packetContext->payload.signatureSize == 0;
+
     const bool ok = generated.packetContext != nullptr &&
         generated.packetContext->itsTimestampMs == expectedMs &&
         generated.camInput.generationDeltaTime == expectedMs % 65536 &&
         encoded.success && decoded.success &&
-        decoded.message.generationDeltaTime == expectedMs % 65536;
+        decoded.message.generationDeltaTime == expectedMs % 65536 &&
+        singleSignature;
 
+    std::cout << (singleSignature ? "CAM_SINGLE_SIGNATURE=PASS\n"
+                                  : "CAM_SINGLE_SIGNATURE=FAIL\n");
     std::cout << (ok ? "CAM_BUILDER_ITS_TIME=PASS\n"
                       : "CAM_BUILDER_ITS_TIME=FAIL\n");
     return ok ? 0 : 1;

@@ -350,11 +350,14 @@ DenmV3VerifyService::verify(
         << aid);
 
     //----------------------------------------------------------------------
-    // DENM / AID 37
+    // Vehicle applications: DENM / AID 37 and VAM / AID 638
     //
-    // Real ETSI Security V3 verification.
+    // Real ETSI Security V3 verification using the vehicle trust domain.
+    // VAM reuses the vehicle PKI until a dedicated VRU/VAM PKI profile is
+    // provisioned; the certificate must still carry an explicit AID 638
+    // application permission.
     //----------------------------------------------------------------------
-    if (aid == 37 && m_impl->vehiclePkiConfigured)
+    if ((aid == 37 || aid == 638) && m_impl->vehiclePkiConfigured)
     {
         if (auto failure = m_impl->EnsureCrlValid(aid))
         {
@@ -435,7 +438,9 @@ DenmV3VerifyService::verify(
         NS_LOG_UNCOND(
             "[DENM_V3_VERIFY] "
             "protocol_version=3 "
-            "aid=37 "
+            "aid="
+            << aid
+            << " "
             "report="
             << VerificationReportToString(confirm.report)
             << " "
@@ -536,7 +541,7 @@ DenmV3VerifyService::verify(
     }
 
     const char* rejectionReason =
-        (aid == 36 || aid == 37)
+        (aid == 36 || aid == 37 || aid == 638)
             ? "vehicle_pki_not_configured"
             : "unsupported_aid";
 

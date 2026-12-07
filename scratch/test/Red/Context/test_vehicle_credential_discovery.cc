@@ -667,7 +667,7 @@ int main(int argc, char** argv)
             generation.denmInput.detectionTimeItsMs == expectedDetectionMs &&
             generation.denmInput.referenceTimeItsMs == expectedReferenceMs &&
             generation.denmInput.eventType.causeCode == 2 &&
-            !generation.denmInput.validityDurationMs.has_value() &&
+            generation.denmInput.validityDurationMs == 5000 &&
             !generation.denmInput.transmissionIntervalMs.has_value();
 
         std::cout
@@ -995,7 +995,7 @@ int main(int argc, char** argv)
             generation.denmInput.detectionTimeItsMs == expectedDetectionMs &&
             generation.denmInput.referenceTimeItsMs == expectedReferenceMs &&
             generation.denmInput.eventType.causeCode == 2 &&
-            !generation.denmInput.validityDurationMs.has_value() &&
+            generation.denmInput.validityDurationMs == 5000 &&
             !generation.denmInput.transmissionIntervalMs.has_value();
 
         std::cout << "REAL_DENM_GENERATION="

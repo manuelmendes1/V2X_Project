@@ -479,7 +479,11 @@ int main(int argc, char* argv[]) {
 
     SimulationContext::vehiclePkiRunDirectory = vehiclePkiRunDir;
     SimulationContext::cpmPkiDirectory = cpmPkiDir;
-    SimulationContext::spatemPkiDirectory = spatemPkiDir;
+    SimulationContext::spatemPkiDirectory =
+        SimulationContext::ResolvePkiRunDirectory(
+            spatemPkiDir,
+            "ns3-runtime",
+            "spatem-root.cert");
     SimulationContext::vehicleRevocationDirectory = vehicleRevocationDir;
     SimulationContext::spatemRevocationDirectory = spatemRevocationDir;
     SimulationContext::cpmRevocationDirectory = cpmRevocationDir;

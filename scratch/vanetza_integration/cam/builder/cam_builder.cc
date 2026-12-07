@@ -138,11 +138,11 @@ namespace ns3 {
         ctx.camInput.generationDeltaTime = itsTimestamp.generationDeltaTime;
 
         //=========================================================================
-        // Security Context
+        // Security
+        //
+        // CAM is signed exactly once by the GeoNetworking V3 security
+        // entity. The application context carries no signing material.
         //=========================================================================
-
-        ctx.security.privateKey = vehicle.security.privateKey;
-        ctx.security.certificate = vehicle.security.certificate;
 
         return ctx;
     }

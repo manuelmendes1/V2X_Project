@@ -2,6 +2,8 @@
 
 #include "vanetza_integration/context/its_time/its_start_time_parser.h"
 
+#include <filesystem>
+
 namespace SimulationContext
 {
 
@@ -45,6 +47,45 @@ namespace SimulationContext
     {
         itsStartTime.clear();
         itsEpoch.reset();
+    }
+
+    std::string ResolvePkiRunDirectory(
+        const std::string& directory,
+        const std::string& runtimeSubdirectory,
+        const std::string& requiredArtifact)
+    {
+        if (directory.empty() ||
+            runtimeSubdirectory.empty() ||
+            requiredArtifact.empty())
+        {
+            return directory;
+        }
+
+        namespace fs = std::filesystem;
+
+        std::error_code ec;
+        const fs::path configured(directory);
+
+        if (fs::is_regular_file(configured / requiredArtifact, ec))
+        {
+            return directory;
+        }
+
+        const fs::path runtimeDirectory =
+            configured / runtimeSubdirectory;
+
+        ec.clear();
+
+        if (fs::is_regular_file(
+                runtimeDirectory / requiredArtifact,
+                ec))
+        {
+            return runtimeDirectory.string();
+        }
+
+        // Do not guess: the caller's validator reports the missing artifact
+        // against the configured path.
+        return directory;
     }
 
 }

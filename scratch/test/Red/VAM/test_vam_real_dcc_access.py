@@ -15,6 +15,39 @@ def repository_root(start: Path) -> Path:
     raise RuntimeError("Raiz do repositorio ns-3 nao encontrada")
 
 
+def extract_geonet_network_packets(output: str) -> list[bytes]:
+    blocks = re.findall(
+        r"^\[GEONET_BASIC_TX\] NETWORK_HEX_BEGIN[ \t]*\r?\n"
+        r"(.*?)"
+        r"^\[GEONET_BASIC_TX\] NETWORK_HEX_END[ \t]*$",
+        output,
+        re.MULTILINE | re.DOTALL,
+    )
+
+    packets = []
+
+    for block in blocks:
+        packet = bytearray()
+
+        for line in block.splitlines():
+            match = re.match(
+                r"^\s*[0-9A-Fa-f]{4,8}:\s*(.*)$",
+                line,
+            )
+            if not match:
+                continue
+
+            for token in match.group(1).split():
+                if not re.fullmatch(r"[0-9A-Fa-f]{2}", token):
+                    break
+                packet.append(int(token, 16))
+
+        if packet:
+            packets.append(bytes(packet))
+
+    return packets
+
+
 class TestVamRealDccAccess(unittest.TestCase):
     def test_real_dcc_access_success_and_terminal_failure(self):
         root = repository_root(Path(__file__))
@@ -128,40 +161,44 @@ class TestVamRealDccAccess(unittest.TestCase):
             )
             self.assertIn("VAM_REAL_DCC_ACCESS=PASS", output)
 
-            shb_lines = re.findall(
-                r"^\[GEONET_SHB_TX\].*$",
-                output,
-                re.MULTILINE,
-            )
+            # Read the actual serialized GeoNetworking network-layer bytes.
+            # SHB is identified by Common Header header_type == 0x50.
+            network_packets = extract_geonet_network_packets(output)
+
+            shb_packets = [
+                packet
+                for packet in network_packets
+                if len(packet) >= 24 and packet[5] == 0x50
+            ]
 
             self.assertGreaterEqual(
-                len(shb_lines),
+                len(shb_packets),
                 2,
                 "Esperava pelo menos dois SHB serializados "
-                "(cenário imediato e cenário temporal):\n" + output,
+                "(cenário imediato e cenário temporal): "
+                f"network_packets={len(network_packets)}, "
+                f"shb_packets={len(shb_packets)}, "
+                f"sizes={[len(packet) for packet in network_packets]}",
             )
 
-            timestamp_match = re.search(
-                r"\btimestamp_raw=(\d+)\b",
-                shb_lines[-1],
+            # GeoNet Basic Header (4) + Common Header (8) +
+            # GN Address (8) = Long Position Vector timestamp offset 20.
+            timestamp_offset = 20
+            actual_timestamp = int.from_bytes(
+                shb_packets[-1][timestamp_offset:timestamp_offset + 4],
+                byteorder="big",
             )
-
-            self.assertIsNotNone(
-                timestamp_match,
-                "O último SHB não expõe timestamp_raw:\n" + shb_lines[-1],
-            )
-
-            actual_timestamp = int(timestamp_match.group(1))
 
             self.assertEqual(
                 actual_timestamp,
                 5025,
                 "Timestamp SHB incorreto: "
                 f"expected=5025 actual={actual_timestamp}\n"
-                f"SHB observado: {shb_lines[-1]}",
+                f"SHB bytes: {shb_packets[-1].hex(' ')}",
             )
 
             print("VAM_RSU_SHB_TIMESTAMP=PASS")
+
 
 
 

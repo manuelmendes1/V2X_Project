@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstddef>
 #include <string>
+#include <vector>
 
 #include <ns3/mac48-address.h>
 
@@ -53,6 +54,9 @@ namespace ns3 {
 
         bool hasPermissions = false;
         std::size_t permissionsSize = 0;
+        // Raw permissions from GeoNetworking DataIndication. These bytes are
+        // untrusted metadata, not a verification result or authorization.
+        std::vector<uint8_t> receivedPermissions;
     };
 
 }

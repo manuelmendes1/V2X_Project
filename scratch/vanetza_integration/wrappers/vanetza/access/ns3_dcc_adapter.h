@@ -16,6 +16,7 @@
 
 #include <ns3/event-id.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -26,6 +27,10 @@ namespace ns3
 class Ns3DccAdapter final : public vanetza::dcc::RequestInterface
 {
 public:
+    // Bounded per-access-category DCC queue. 0 keeps Vanetza's unlimited
+    // behaviour, which production callers should not use.
+    static constexpr std::size_t kDefaultQueueLength = 64;
+
     Ns3DccAdapter(
         Ns3AccessAdapter& access,
         vanetza::ManualRuntime& runtime,
@@ -33,7 +38,9 @@ public:
         std::string endpointId,
         uint32_t nodeId,
         uint32_t stationId,
-        std::string identityLabel = "veh");
+        std::string identityLabel = "veh",
+        std::size_t queueLength =
+            kDefaultQueueLength);
 
     ~Ns3DccAdapter() override;
 
@@ -93,6 +100,10 @@ private:
     // Preserves PacketContext and terminal completion together while DCC
     // holds a packet in its transmit queue.
     TxPacketBindingRegistry m_packetBindings;
+
+    // Backstop for leaked bindings. Live bindings are already bounded by
+    // the per-access-category DCC queue length.
+    std::size_t m_maxPendingBindings = 0;
 
     EventId m_runtimeEvent;
 

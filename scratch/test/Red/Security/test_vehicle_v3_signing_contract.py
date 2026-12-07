@@ -77,10 +77,14 @@ class TestVehicleV3SigningContract(unittest.TestCase):
 
         self.assertIn("kCamItsAid", sign_body)
         self.assertIn("kDenmItsAid", sign_body)
+        self.assertIn("kVamItsAid", sign_body)
+        self.assertIn("m_camAuthorized", sign_body)
+        self.assertIn("m_denmAuthorized", sign_body)
+        self.assertIn("m_vamAuthorized", sign_body)
         self.assertIn("m_denmSigner->sign", sign_body)
         self.assertNotIn("m_camFallback", sign_body)
 
-    def test_active_ticket_is_authorized_for_cam_and_denm(self):
+    def test_active_ticket_is_authorized_per_application(self):
         reload_body = function_body(
             self.signer,
             "DenmV3SignService::ReloadActiveCredential(",
@@ -91,6 +95,10 @@ class TestVehicleV3SigningContract(unittest.TestCase):
         self.assertIn("valid_for_signing", reload_body)
         self.assertIn("kCamItsAid", reload_body)
         self.assertIn("kDenmItsAid", reload_body)
+        self.assertIn("kVamItsAid", reload_body)
+        self.assertIn("m_camAuthorized", reload_body)
+        self.assertIn("m_denmAuthorized", reload_body)
+        self.assertIn("m_vamAuthorized", reload_body)
 
     def test_signer_uses_the_vehicle_run_trust_domain(self):
         self.assertIn("vehiclePkiRunDirectory", self.signer_header)

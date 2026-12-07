@@ -13,8 +13,7 @@ namespace
 {
     bool HasUnsupportedBaselineFields(const DenmInput& input)
     {
-        return input.validityDurationMs.has_value() ||
-               input.location.eventSpeedMps.has_value() ||
+        return input.location.eventSpeedMps.has_value() ||
                input.location.eventHeadingDeg.has_value();
     }
 }
@@ -24,10 +23,10 @@ VanetzaDenmCodec::Encode(const DenmInput& input)
 {
     VanetzaDenmEncodeResult result;
 
-    // Deliberately not encoded in 8.3:
-    // - ValidityDuration unit has not yet been normalized to the
-    //   neutral DenmInput representation.
+    // Deliberately not encoded in 8.3 yet:
     // - LocationContainer requires its own mandatory Traces structure.
+    // ValidityDuration is supported and converted from milliseconds to the
+    // ETSI whole-second unit by the ASN.1 builder.
     if (HasUnsupportedBaselineFields(input))
     {
         result.failedType = "unsupported_8_3_optional_fields";
@@ -164,6 +163,15 @@ VanetzaDenmCodec::Decode(
             static_cast<uint32_t>(
                 *decoded.denm->denm.management
                     .transmissionInterval);
+    }
+
+    if (decoded.denm->denm.management.validityDuration)
+    {
+        message.validityDurationMs =
+            static_cast<uint32_t>(
+                *decoded.denm->denm.management
+                    .validityDuration) *
+            1000U;
     }
 
     result.success = true;

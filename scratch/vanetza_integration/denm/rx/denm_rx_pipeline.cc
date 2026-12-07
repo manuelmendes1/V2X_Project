@@ -364,7 +364,11 @@ DenmRxPipeline::Process(
     if (gnSource->identity.stationId ==
         receiver->identity.stationId)
     {
-        ctx.MarkFailure();
+        // A self-originated DENM is an expected loopback, not a protocol
+        // failure: the receiver is the sender and must not re-deliver its
+        // own event. Report DROP so the log counter separates expected
+        // self-origin events from real failures.
+        ctx.MarkDrop();
         ctx.reason =
             "denm_self_originated";
 

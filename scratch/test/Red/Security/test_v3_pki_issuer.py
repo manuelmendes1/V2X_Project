@@ -82,6 +82,29 @@ class TestV3PkiIssuer(unittest.TestCase):
             "vehicle-dual-aid", "vehicle-v3", "36,37", "36,37", "36,37"
         )
 
+    def test_vehicle_vam_profile(self):
+        self.assert_profile(
+            "vehicle-vam", "vehicle-v3", "638", "638", "638"
+        )
+
+    def test_vehicle_vam_execute_issues_aid_638_with_normative_ssp(self):
+        with tempfile.TemporaryDirectory(prefix="v2x-issuer-vam-") as tmp:
+            output = Path(tmp) / "run"
+            result = self.run_issuer(
+                "--output", str(output),
+                "--profile", "vehicle-vam",
+                "--execute",
+            )
+            text = result.stdout + result.stderr
+            self.assertEqual(result.returncode, 0, text)
+            self.assertIn("VAM_ROOT_AID_638_SSP_RANGE=01/FF", text)
+            self.assertIn("VAM_AA_AID_638_SSP_RANGE=01/FF", text)
+            self.assertIn("VAM_AT_AID_638_BITMAP_SSP=01", text)
+            self.assertIn("ISSUANCE=PASS", text)
+            self.assertTrue(
+                (output / "issued-tickets/vam-only/veh0-ticket-000.cert").is_file()
+            )
+
     def test_spatem_rsu_profile(self):
         self.assert_profile(
             "spatem-rsu", "rsu-spatem-v3", "137", "137", "137"

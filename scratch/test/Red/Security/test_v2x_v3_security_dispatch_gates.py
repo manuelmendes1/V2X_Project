@@ -79,6 +79,7 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
                 "ClassifyV2xV3SecurityProfile(aid)",
                 "switch",
                 "V2xV3SecurityProfile::VehicleCamDenm",
+                "V2xV3SecurityProfile::VamVru",
                 "V2xV3SecurityProfile::SpatemRsu",
                 "V2xV3SecurityProfile::CpmRsu",
                 "V2xV3SecurityProfile::Unsupported",

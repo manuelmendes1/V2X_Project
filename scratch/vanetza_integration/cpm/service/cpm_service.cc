@@ -245,8 +245,8 @@ CpmService::Send(
             " payload_fnv1a64=" + PayloadFingerprint(encoded.bytes));
 
     // The access layer owns the successful asynchronous TX lifecycle.
-    // On failure, this service removes the context it pushed.
-    TxBridgeContext::Push(context);
+    // The scope removes the context it published on any failure path.
+    TxBridgeScope txBridgeScope(context);
     ctx.AdvancePipeline(PipelineStage::BTP_TX);
 
     V2XWriteLog(
@@ -276,10 +276,10 @@ CpmService::Send(
             "CPM_BTP_TX_FAIL",
             ctx.reason + " " + InputSummary(input));
 
-        TxBridgeContext::Pop();
         return false;
     }
 
+    txBridgeScope.Release();
     return true;
 }
 

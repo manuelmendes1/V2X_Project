@@ -94,11 +94,21 @@ class TestVehicleV3VerifyDispatch(unittest.TestCase):
     def test_denm_aid37_keeps_real_v3_verification(self):
         body = extract_block(
             self.verify_method,
-            "if (aid == 37 && m_impl->vehiclePkiConfigured)",
+            "if ((aid == 37 || aid == 638) && m_impl->vehiclePkiConfigured)",
         )
         self.assertIn("m_impl->realVerifier->verify(request)", body)
         self.assertIn("ctx->verifiedItsAid", body)
         self.assertIn("DENM_V3_VERIFY", body)
+
+    def test_vam_aid638_uses_the_vehicle_v3_verifier(self):
+        marker = (
+            "if ((aid == 37 || aid == 638) && "
+            "m_impl->vehiclePkiConfigured)"
+        )
+        self.assertIn(marker, self.verify_method)
+        body = extract_block(self.verify_method, marker)
+        self.assertIn("m_impl->realVerifier->verify(request)", body)
+        self.assertIn("ctx->verifiedItsAid", body)
 
 
 if __name__ == "__main__":

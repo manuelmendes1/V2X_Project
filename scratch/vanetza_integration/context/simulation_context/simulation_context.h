@@ -29,4 +29,19 @@ namespace SimulationContext
 
     // Optional authoritative projection metadata loaded from SUMO <location>.
     extern std::optional<ns3::SumoUtmWgs84ProjectionConfig> sumoProjection;
+
+    // Resolves a PKI run directory that may either be the runtime directory
+    // itself or the generated run root containing it.
+    //
+    //   directory/requiredArtifact exists        -> directory
+    //   directory/runtimeSubdir/requiredArtifact -> directory/runtimeSubdir
+    //   otherwise                                -> directory (unchanged)
+    //
+    // The fallback is deliberate: callers keep their existing explicit
+    // missing-artifact diagnostics instead of guessing a path. Empty input
+    // stays empty.
+    std::string ResolvePkiRunDirectory(
+        const std::string& directory,
+        const std::string& runtimeSubdirectory,
+        const std::string& requiredArtifact);
 }

@@ -124,6 +124,7 @@ class TestCamBuilderItsTime(unittest.TestCase):
             print(output, end="")
             self.assertEqual(run.returncode, 0, output)
             self.assertIn("CAM_BUILDER_ITS_TIME=PASS", output)
+            self.assertIn("CAM_SINGLE_SIGNATURE=PASS", output)
 
 
 if __name__ == "__main__":

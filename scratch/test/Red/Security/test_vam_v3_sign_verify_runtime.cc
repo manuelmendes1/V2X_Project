@@ -1,0 +1,210 @@
+#include "vanetza_integration/context/packet/packet_context.h"
+#include "vanetza_integration/context/rx_bridge/rx_bridge_context.h"
+#include "vanetza_integration/context/vehicle_security/active_credential_provider.h"
+#include "vanetza_integration/context/vehicle_security/file_credential_material_resolver.h"
+#include "vanetza_integration/context/vehicle_security/vehicle_credential.h"
+#include "vanetza_integration/wrappers/vanetza/security/denm_v3_sign_service.h"
+#include "vanetza_integration/wrappers/vanetza/security/v2x_v3_verify_service.h"
+
+#include <vanetza/common/clock.hpp>
+#include <vanetza/common/manual_runtime.hpp>
+#include <vanetza/common/position_fix.hpp>
+#include <vanetza/common/stored_position_provider.hpp>
+#include <vanetza/net/osi_layer.hpp>
+#include <vanetza/security/secured_message.hpp>
+#include <vanetza/security/sign_service.hpp>
+#include <vanetza/security/v3/secured_message.hpp>
+#include <vanetza/units/angle.hpp>
+#include <vanetza/units/length.hpp>
+
+#include <boost/date_time/posix_time/posix_time.hpp>
+#include <boost/variant/get.hpp>
+
+#include <cstdint>
+#include <filesystem>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace fs = std::filesystem;
+namespace sec = vanetza::security;
+namespace v3 = vanetza::security::v3;
+
+namespace
+{
+
+constexpr vanetza::ItsAid kVamAid = 638;
+constexpr vanetza::ItsAid kCamAid = 36;
+
+class SingleCredentialProvider final
+    : public ns3::ActiveCredentialProvider
+{
+public:
+    explicit SingleCredentialProvider(
+        ns3::VehicleCredential credential)
+        : m_credential(std::move(credential))
+    {
+    }
+
+    const ns3::VehicleCredential* GetActiveCredential() const override
+    {
+        return &m_credential;
+    }
+
+private:
+    ns3::VehicleCredential m_credential;
+};
+
+void Require(bool condition, const std::string& message)
+{
+    if (!condition)
+    {
+        throw std::runtime_error(message);
+    }
+}
+
+vanetza::Clock::time_point CurrentItsTime()
+{
+    return vanetza::Clock::at(
+        boost::posix_time::microsec_clock::universal_time());
+}
+
+} // namespace
+
+int main(int argc, char** argv)
+{
+    try
+    {
+        Require(
+            argc == 2,
+            "usage: test_vam_v3_sign_verify_runtime <vehicle-vam-run>");
+
+        const fs::path run{argv[1]};
+        const auto now = CurrentItsTime();
+
+        vanetza::ManualRuntime runtime{now};
+        vanetza::PositionFix fix{};
+        fix.timestamp = now;
+        fix.latitude = vanetza::units::GeoAngle::from_value(0.0);
+        fix.longitude = vanetza::units::GeoAngle::from_value(0.0);
+        fix.confidence.semi_major = vanetza::units::Length::from_value(1.0);
+        fix.confidence.semi_minor = vanetza::units::Length::from_value(1.0);
+        fix.confidence.orientation =
+            vanetza::units::TrueNorth::from_value(0.0);
+
+        vanetza::StoredPositionProvider position;
+        position.position_fix(fix);
+
+        ns3::VehicleCredential credential(
+            "vam-ticket-000",
+            "veh0",
+            0,
+            (run / "issued-tickets/vam-only/veh0-ticket-000.cert")
+                .string(),
+            (run / "issued-tickets/vam-only/veh0-ticket-000.pem")
+                .string());
+
+        SingleCredentialProvider credentialProvider(
+            std::move(credential));
+        ns3::FileCredentialMaterialResolver materialResolver;
+        ns3::DenmV3SignService signer(
+            runtime,
+            position,
+            63801,
+            credentialProvider,
+            materialResolver,
+            run.string());
+
+        const std::vector<std::uint8_t> payload{0x01, 0x02, 0x03, 0x04};
+
+        sec::SignRequest signRequest{};
+        signRequest.its_aid = kVamAid;
+        signRequest.plain_message[vanetza::OsiLayer::Application] =
+            vanetza::ByteBuffer(payload.begin(), payload.end());
+
+        const auto signConfirm = signer.sign(std::move(signRequest));
+        Require(
+            signConfirm.secured_message.has_value(),
+            "VAM V3 signing failed");
+
+        const auto* signedV3 = boost::get<v3::SecuredMessage>(
+            &*signConfirm.secured_message);
+        Require(
+            signedV3 != nullptr &&
+                signedV3->is_signed() &&
+                signedV3->its_aid() == kVamAid,
+            "VAM V3 signer returned an invalid envelope");
+
+        // A VAM-only ticket must not be usable for CAM.
+        sec::SignRequest camRequest{};
+        camRequest.its_aid = kCamAid;
+        camRequest.plain_message[vanetza::OsiLayer::Application] =
+            vanetza::ByteBuffer(payload.begin(), payload.end());
+        const auto camConfirm = signer.sign(std::move(camRequest));
+        const bool camRejected =
+            !camConfirm.secured_message.has_value();
+        Require(
+            camRejected,
+            "VAM-only credential was accepted for CAM signing");
+
+        ns3::V2xV3VerifyService verifier(
+            runtime,
+            position,
+            run.string(),
+            "",
+            "",
+            (run / "revocation").string(),
+            "",
+            "");
+
+        const sec::SecuredMessage envelope{*signedV3};
+        const sec::SecuredMessageView view{envelope};
+        const sec::VerifyRequest verifyRequest{view};
+
+        ns3::PacketContext context{};
+        sec::VerifyConfirm confirm{};
+        {
+            ns3::RxBridgeContext::Scope scope(&context);
+            confirm = verifier.verify(verifyRequest);
+        }
+
+        const bool passed =
+            camRejected &&
+            confirm.report == sec::VerificationReport::Success &&
+            context.verificationPerformed &&
+            context.verificationSucceeded &&
+            context.verifiedItsAid == kVamAid;
+
+        std::cout
+            << "VAM_V3_VERIFY_REPORT="
+            << static_cast<std::uint32_t>(confirm.report)
+            << '\n'
+            << "VAM_V3_CONTEXT_PERFORMED="
+            << (context.verificationPerformed ? 1 : 0)
+            << '\n'
+            << "VAM_V3_CONTEXT_SUCCESS="
+            << (context.verificationSucceeded ? 1 : 0)
+            << '\n'
+            << "VAM_V3_CONTEXT_AID="
+            << context.verifiedItsAid
+            << '\n'
+            << "VAM_ONLY_CAM_REJECTED="
+            << (camRejected ? "PASS" : "FAIL")
+            << '\n'
+            << "VAM_V3_SIGN_VERIFY="
+            << (passed ? "PASS" : "FAIL")
+            << '\n';
+
+        return passed ? 0 : 1;
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr
+            << "VAM_V3_SIGN_VERIFY=FAIL ERROR="
+            << error.what()
+            << '\n';
+        return 1;
+    }
+}

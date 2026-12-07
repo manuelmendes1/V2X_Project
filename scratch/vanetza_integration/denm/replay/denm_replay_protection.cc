@@ -37,6 +37,84 @@ IsTerminal(DenmManagementAction action)
 namespace ns3
 {
 
+namespace
+{
+
+uint64_t
+EntryTtlUs(DenmManagementAction action)
+{
+    return IsTerminal(action)
+        ? DenmReplayContext::kTerminalEntryTtlUs
+        : DenmReplayContext::kEntryTtlUs;
+}
+
+void
+AddFingerprint(
+    DenmReplayEntry& entry,
+    uint64_t fingerprint)
+{
+    if (!entry.fingerprints.insert(fingerprint).second)
+    {
+        return;
+    }
+
+    entry.fingerprintOrder.push_back(fingerprint);
+
+    while (entry.fingerprintOrder.size() >
+           DenmReplayContext::kMaximumFingerprintsPerAction)
+    {
+        entry.fingerprints.erase(
+            entry.fingerprintOrder.front());
+        entry.fingerprintOrder.pop_front();
+    }
+}
+
+void
+PruneExpired(
+    DenmReplayContext& replay,
+    uint64_t nowUs)
+{
+    for (auto it = replay.database.begin();
+         it != replay.database.end();)
+    {
+        if (it->second.expiresAtUs <= nowUs)
+        {
+            it = replay.database.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}
+
+void
+EvictSoonest(
+    DenmReplayContext& replay)
+{
+    if (replay.database.empty())
+    {
+        return;
+    }
+
+    auto victim = replay.database.begin();
+
+    for (auto it = victim;
+         it != replay.database.end();
+         ++it)
+    {
+        if (it->second.expiresAtUs <
+            victim->second.expiresAtUs)
+        {
+            victim = it;
+        }
+    }
+
+    replay.database.erase(victim);
+}
+
+} // namespace
+
 bool
 DenmReplayProtection::Process(
     PacketContext& ctx,
@@ -58,6 +136,11 @@ DenmReplayProtection::Process(
 
         return false;
     }
+
+    // Drop expired replay state before consulting it. Entries are bounded
+    // by count and by a monotonic simulation deadline, so a long run cannot
+    // grow the database without limit.
+    PruneExpired(replay, ctx.timestamp);
 
     DenmMessage effectiveMessage = message;
 
@@ -212,11 +295,25 @@ DenmReplayProtection::Apply(
     const DenmMessage& message,
     DenmReplayContext& replay)
 {
+    const bool newAction =
+        replay.database.find(message.actionId) ==
+        replay.database.end();
+
+    if (newAction &&
+        replay.database.size() >=
+            DenmReplayContext::kMaximumActions)
+    {
+        EvictSoonest(replay);
+    }
+
     DenmReplayEntry& entry =
         replay.database[message.actionId];
 
     const uint64_t fingerprint =
         Fingerprint(ctx);
+
+    const uint64_t expiresAtUs =
+        ctx.timestamp + EntryTtlUs(message.action);
 
     switch (message.action)
     {
@@ -232,8 +329,10 @@ DenmReplayProtection::Apply(
             entry.lastReceptionTimestamp =
                 ctx.timestamp;
 
-            entry.fingerprints.insert(
-                fingerprint);
+            entry.expiresAtUs =
+                expiresAtUs;
+
+            AddFingerprint(entry, fingerprint);
 
             return true;
 
@@ -254,8 +353,10 @@ DenmReplayProtection::Apply(
             entry.lastReceptionTimestamp =
                 ctx.timestamp;
 
-            entry.fingerprints.insert(
-                fingerprint);
+            entry.expiresAtUs =
+                expiresAtUs;
+
+            AddFingerprint(entry, fingerprint);
 
             return true;
 
@@ -277,8 +378,10 @@ DenmReplayProtection::Apply(
             entry.lastReceptionTimestamp =
                 ctx.timestamp;
 
-            entry.fingerprints.insert(
-                fingerprint);
+            entry.expiresAtUs =
+                expiresAtUs;
+
+            AddFingerprint(entry, fingerprint);
 
             return true;
     }
