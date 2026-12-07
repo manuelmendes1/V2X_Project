@@ -76,6 +76,25 @@ public:
         return &it->second;
     }
 
+    // Native GeoNetworking receives the sender link MAC directly from the
+    // 802.11p frame. The registry is small (one entry per station), so the
+    // linear lookup avoids maintaining a second index with its own
+    // registration/unregistration invariants.
+    const StationEndpointIdentity*
+    GetByMac(const Mac48Address& address) const
+    {
+        for (const auto& entry : m_byIpv4)
+        {
+            if (entry.second.linkMacInitialized &&
+                entry.second.linkMac == address)
+            {
+                return &entry.second;
+            }
+        }
+
+        return nullptr;
+    }
+
     bool
     RegisterVehicle(
         const std::string& vehicleId,

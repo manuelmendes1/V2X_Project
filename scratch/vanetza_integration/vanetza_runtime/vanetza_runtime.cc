@@ -21,6 +21,8 @@
 
 #include "ns3/inet-socket-address.h"
 #include "ns3/log.h"
+#include "ns3/mac48-address.h"
+#include "ns3/packet-socket-address.h"
 #include "ns3/packet.h"
 #include "ns3/simulator.h"
 
@@ -919,28 +921,61 @@ VanetzaRuntime::ReceivePacket(
     }
 
     //-------------------------------------------------------------------------
-    // Resolve UDP source
+    // Resolve the sender from the bearer source address.
+    //
+    // Native GeoNetworking carries the PDU directly in an 802.11p frame, so
+    // PacketSocket supplies the sender MAC. The IPv4 lookup remains for the
+    // legacy UDP bearer used by older focused tests.
     //-------------------------------------------------------------------------
 
-    NS_ABORT_MSG_IF(
-        !InetSocketAddress::IsMatchingType(from),
-        "[VRT_RX] Unsupported source address type");
+    const StationEndpointIdentity* sender = nullptr;
+    Ipv4Address sourceIp = Ipv4Address::GetAny();
+    Mac48Address sourceMac("00:00:00:00:00:00");
+    bool hasSourceIp = false;
+    bool hasSourceMac = false;
 
-    const InetSocketAddress source =
-        InetSocketAddress::ConvertFrom(from);
+    if (InetSocketAddress::IsMatchingType(from))
+    {
+        const InetSocketAddress source =
+            InetSocketAddress::ConvertFrom(from);
 
-    const Ipv4Address sourceIp =
-        source.GetIpv4();
+        sourceIp = source.GetIpv4();
+        hasSourceIp = true;
+        sender =
+            StationEndpointRegistry::Instance().GetByIpv4(sourceIp);
+    }
+    else if (PacketSocketAddress::IsMatchingType(from))
+    {
+        const PacketSocketAddress source =
+            PacketSocketAddress::ConvertFrom(from);
 
-    const StationEndpointIdentity* sender =
-        StationEndpointRegistry::Instance().GetByIpv4(sourceIp);
+        const Address physical = source.GetPhysicalAddress();
+
+        NS_ABORT_MSG_IF(
+            !Mac48Address::IsMatchingType(physical),
+            "[VRT_RX] PacketSocket source is not a Mac48Address");
+
+        sourceMac = Mac48Address::ConvertFrom(physical);
+        hasSourceMac = true;
+        sender =
+            StationEndpointRegistry::Instance().GetByMac(sourceMac);
+    }
+    else
+    {
+        NS_ABORT_MSG(
+            "[VRT_RX] Unsupported source address type: " << from);
+    }
 
     if (sender == nullptr)
     {
         NS_LOG_UNCOND(
             "[VRT_RX] SENDER_NOT_FOUND "
             "source_ip="
-            << sourceIp);
+            << (hasSourceIp ? sourceIp : Ipv4Address::GetAny())
+            << " source_mac="
+            << (hasSourceMac
+                    ? sourceMac
+                    : Mac48Address("00:00:00:00:00:00")));
 
         return;
     }
@@ -965,7 +1000,11 @@ VanetzaRuntime::ReceivePacket(
         << " receiver_node="
         << m_vehicle.identity.nodeId
         << " source_ip="
-        << sourceIp
+        << (hasSourceIp ? sourceIp : Ipv4Address::GetAny())
+        << " source_mac="
+        << (hasSourceMac
+                ? sourceMac
+                : Mac48Address("00:00:00:00:00:00"))
         << " sender_role="
         << StationEndpointKindName(sender->kind)
         << " sender_id="

@@ -273,3 +273,7 @@ scratch/sumo/**/*.pfx
 !/.github/workflows/
 !/.github/workflows/problem-resolution.yml
 !/.github/workflows/v2x-ci.yml
+
+# GeoNetworking transport decision records
+!/scratch/docs/GEONET/
+!/scratch/docs/GEONET/*.md
