@@ -318,18 +318,21 @@ std::unique_ptr<ns3::V2xV3VerifyService> MakeVerifier(
     if (profile == "vehicle-dual-aid")
     {
         return std::make_unique<ns3::V2xV3VerifyService>(
-            runtime, position, paths.pki.string(), "", "",
-            paths.crl.string(), "", "");
+            runtime, position,
+            paths.pki.string(), "", "", "",
+            paths.crl.string(), "", "", "");
     }
     if (profile == "spatem-rsu")
     {
         return std::make_unique<ns3::V2xV3VerifyService>(
-            runtime, position, "", paths.pki.string(), "",
-            "", paths.crl.string(), "");
+            runtime, position,
+            "", paths.pki.string(), "", "",
+            "", paths.crl.string(), "", "");
     }
     return std::make_unique<ns3::V2xV3VerifyService>(
-        runtime, position, "", "", paths.pki.string(),
-        "", "", paths.crl.string());
+        runtime, position,
+        "", "", paths.pki.string(), "",
+        "", "", paths.crl.string(), "");
 }
 
 Verification VerifyEnvelope(

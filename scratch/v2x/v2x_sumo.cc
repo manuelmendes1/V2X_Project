@@ -51,6 +51,9 @@ int main(int argc, char* argv[]) {
     std::string vehicleCredentialMapFile;
     std::string cpmPkiDir;
     std::string spatemPkiDir;
+    std::string vamPkiDir;
+    std::string vamCredentialMapFile;
+    std::string vamRevocationDir;
     std::string vehicleRevocationDir;
     std::string spatemRevocationDir;
     std::string cpmRevocationDir;
@@ -179,6 +182,21 @@ int main(int argc, char* argv[]) {
         "spatemPkiDir",
         "Diretório com certificados e chave ETSI ITS Security V3 da RSU SPATEM",
         spatemPkiDir);
+
+    cmd.AddValue(
+        "vamPkiDir",
+        "Diretório com certificados e chaves ETSI ITS Security V3 dos VRUs VAM",
+        vamPkiDir);
+
+    cmd.AddValue(
+        "vamCredentialMapFile",
+        "Ficheiro TSV que associa PERSON IDs SUMO a credenciais VAM",
+        vamCredentialMapFile);
+
+    cmd.AddValue(
+        "vamRevocationDir",
+        "Diretório de CRLs ETSI ITS V3 do domínio VAM",
+        vamRevocationDir);
 
     cmd.AddValue(
         "vehicleRevocationDir",
@@ -409,6 +427,43 @@ int main(int argc, char* argv[]) {
         vamScenarioSubjects = MakeVamEvaluationScenarioSubjects();
     }
 
+    if (enableVamGeneration && vamPkiDir.empty())
+    {
+        std::cerr << "[VAM_SECURITY] VAM_PKIDIR_REQUIRED: "
+                     "--vamPkiDir is mandatory when "
+                     "--enableVamGeneration=true\n";
+        return 2;
+    }
+
+    if (enableVamGeneration && vamCredentialMapFile.empty())
+    {
+        std::cerr << "[VAM_SECURITY] VAM_CREDENTIAL_MAP_REQUIRED: "
+                     "--vamCredentialMapFile is mandatory when "
+                     "--enableVamGeneration=true\n";
+        return 2;
+    }
+
+    if (!vamPkiDir.empty() && vamRevocationDir.empty())
+    {
+        std::cerr << "[VAM_CRL] VAM_CRL_REQUIRED: "
+                     "--vamRevocationDir is mandatory with --vamPkiDir\n";
+        return 2;
+    }
+
+    if (vamPkiDir.empty() && !vamRevocationDir.empty())
+    {
+        std::cerr << "[VAM_CRL] VAM_CRL_WITHOUT_PKI: "
+                     "--vamRevocationDir requires --vamPkiDir\n";
+        return 2;
+    }
+
+    if (vamPkiDir.empty() && !vamCredentialMapFile.empty())
+    {
+        std::cerr << "[VAM_SECURITY] VAM_MAP_WITHOUT_PKI: "
+                     "--vamCredentialMapFile requires --vamPkiDir\n";
+        return 2;
+    }
+
     if (enableCpm && cpmPkiDir.empty())
     {
         std::cerr << "[CPM_SECURITY] CPM_PKIDIR_REQUIRED: "
@@ -484,9 +539,16 @@ int main(int argc, char* argv[]) {
             spatemPkiDir,
             "ns3-runtime",
             "spatem-root.cert");
+    SimulationContext::vamPkiDirectory =
+        SimulationContext::ResolvePkiRunDirectory(
+            vamPkiDir,
+            "ns3-runtime",
+            "trust-store/trusted-root.cert");
+    SimulationContext::vamCredentialMapFile = vamCredentialMapFile;
     SimulationContext::vehicleRevocationDirectory = vehicleRevocationDir;
     SimulationContext::spatemRevocationDirectory = spatemRevocationDir;
     SimulationContext::cpmRevocationDirectory = cpmRevocationDir;
+    SimulationContext::vamRevocationDirectory = vamRevocationDir;
     SimulationContext::sumoProjection = sumoProjection;
 
 

@@ -23,9 +23,12 @@ namespace SimulationContext
     extern std::string vehiclePkiRunDirectory;
     extern std::string cpmPkiDirectory;
     extern std::string spatemPkiDirectory;
+    extern std::string vamPkiDirectory;
+    extern std::string vamCredentialMapFile;
     extern std::string vehicleRevocationDirectory;
     extern std::string spatemRevocationDirectory;
     extern std::string cpmRevocationDirectory;
+    extern std::string vamRevocationDirectory;
 
     // Optional authoritative projection metadata loaded from SUMO <location>.
     extern std::optional<ns3::SumoUtmWgs84ProjectionConfig> sumoProjection;

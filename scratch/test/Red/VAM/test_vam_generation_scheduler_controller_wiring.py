@@ -175,7 +175,7 @@ class TestVamGenerationSchedulerControllerWiring(unittest.TestCase):
         self.assertGreaterEqual(cpm_position, 0)
         self.assertGreater(vam_position, cpm_position)
 
-    def test_vam_runtime_uses_sumo_time_and_does_not_transmit(self):
+    def test_vam_runtime_uses_sumo_time_and_submits_to_transport(self):
         method = braced_block_after(
             self.controller,
             "SimulationController::RunVamGeneration(",
@@ -185,31 +185,38 @@ class TestVamGenerationSchedulerControllerWiring(unittest.TestCase):
         self.assertIn("referenceTimeUs", method)
         self.assertIn("m_sumoPersonRegistry", method)
         self.assertIn("m_sumoVruSubjectRegistry", method)
-        self.assertNotIn("Simulator::Now()", method)
+        self.assertNotIn("ConfirmVamGeneration(", method)
         self.assertNotIn("SendVam(", method)
         self.assertNotIn("TransmitVam(", method)
-        self.assertNotIn("ConfirmVamGeneration(", method)
         self.assertIn("candidate.transactionHandle", method)
+        self.assertIn("MarkGenerationSubmitted(", method)
+        self.assertIn("runtime->Send(", method)
+        self.assertIn("CompleteGeneration(", method)
 
         evaluated_position = method.find(
             '"[VAM_GENERATION] CANDIDATE_EVALUATED"'
         )
-        abort_position = method.find("AbortVamGeneration(")
-        aborted_position = method.find(
-            '"[VAM_GENERATION] CANDIDATE_ABORTED"'
+        submit_position = method.find("MarkGenerationSubmitted(")
+        send_position = method.find("runtime->Send(")
+        submitted_position = method.find(
+            '"[VAM_GENERATION] CANDIDATE_SUBMITTED"'
         )
 
         self.assertGreaterEqual(
             evaluated_position, 0,
-            "EVALUATION_ONLY_CANDIDATE_LOG_MISSING",
+            "CANDIDATE_EVALUATION_LOG_MISSING",
         )
         self.assertGreater(
-            abort_position, evaluated_position,
-            "CANDIDATE_MUST_BE_ABORTED_AFTER_BEING_REPORTED",
+            submit_position, evaluated_position,
+            "CANDIDATE_MUST_BE_MARKED_SUBMITTED_AFTER_EVALUATION",
         )
         self.assertGreater(
-            aborted_position, abort_position,
-            "CANDIDATE_ABORT_RESULT_LOG_MISSING",
+            send_position, submit_position,
+            "CANDIDATE_MUST_REACH_RUNTIME_AFTER_SUBMISSION",
+        )
+        self.assertGreater(
+            submitted_position, send_position,
+            "CANDIDATE_SUBMISSION_RESULT_LOG_MISSING",
         )
 
     def test_scheduler_identity_exhaustion_preserves_active_instance(self):
@@ -230,6 +237,9 @@ class TestVamGenerationSchedulerControllerWiring(unittest.TestCase):
         )
         for option in (
             "enableVamGeneration",
+            "vamPkiDir",
+            "vamCredentialMapFile",
+            "vamRevocationDir",
             "vamTCheckVamGenMs",
             "vamVehicleSafeLateralMeters",
             "vamVehicleSafeLongitudinalMeters",
@@ -360,11 +370,11 @@ class TestVamGenerationSchedulerControllerWiring(unittest.TestCase):
         )
 
 
-    def test_production_candidate_is_encoded_before_transaction_abort(self):
+    def test_production_candidate_is_submitted_through_vam_runtime(self):
         self.assertIn(
-            '#include "vanetza_integration/vam/codec/vam_uper_encoder.h"',
+            '#include "vanetza_integration/vam/emitter/vam_vru_runtime.h"',
             self.controller,
-            "PRODUCTION_VAM_ENCODER_INCLUDE_MISSING",
+            "VAM_RUNTIME_INCLUDE_MISSING",
         )
 
         method = braced_block_after(
@@ -373,32 +383,37 @@ class TestVamGenerationSchedulerControllerWiring(unittest.TestCase):
         )
         self.assertTrue(method, "VAM_RUNTIME_METHOD_MISSING")
 
-        encode_position = method.find("VamUperEncoder::Encode(")
-        abort_position = method.find("AbortVamGeneration(")
+        mark_position = method.find("MarkGenerationSubmitted(")
+        send_position = method.find("runtime->Send(")
+        complete_position = method.find("CompleteGeneration(")
 
         self.assertGreaterEqual(
-            encode_position, 0,
-            "PRODUCTION_CANDIDATE_MUST_REACH_UPER_ENCODER",
+            mark_position, 0,
+            "CANDIDATE_MUST_BE_MARKED_SUBMITTED_BEFORE_SEND",
         )
         self.assertGreater(
-            abort_position, encode_position,
-            "EVALUATION_TRANSACTION_MUST_BE_ABORTED_AFTER_ENCODING",
+            send_position, mark_position,
+            "CANDIDATE_MUST_REACH_VAM_RUNTIME_AFTER_SUBMISSION",
+        )
+        self.assertGreaterEqual(
+            complete_position, 0,
+            "TRANSPORT_COMPLETION_MUST_RESOLVE_THE_TRANSACTION",
+        )
+        self.assertNotIn(
+            "VamUperEncoder::Encode(",
+            method,
+            "ENCODING_MUST_REMAIN_IN_VAM_SERVICE",
         )
         self.assertNotIn(
             "ConfirmVamGeneration(",
             method,
-            "EVALUATION_ONLY_MUST_NOT_CONFIRM_GENERATION",
+            "TRANSPORT_COMPLETION_MUST_USE_COMPLETE_GENERATION",
         )
         self.assertIn("candidate.input", method)
         self.assertIn(
             "candidate.decision.includeLowFrequencyContainer",
             method,
             "LF_DECISION_MUST_BE_FORWARDED_FROM_PRODUCTION_CANDIDATE",
-        )
-        self.assertIn(
-            "VamUperEncodeOptions",
-            method,
-            "PRODUCTION_ENCODER_OPTIONS_MISSING",
         )
 
 

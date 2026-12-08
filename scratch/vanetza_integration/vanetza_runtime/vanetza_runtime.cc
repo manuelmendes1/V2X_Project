@@ -6,7 +6,11 @@
 #include "vanetza_integration/cpm/rx/cpm_rx_pipeline.h"
 #include "vanetza_integration/cpm/transport/cpm_transport_policy.h"
 #include "vanetza_integration/vam/transport/vam_transport_policy.h"
-#include "vanetza_integration/vam/transport/vam_rx_boundary.h"
+#include "vanetza_integration/vam/rx/vam_rx_pipeline.h"
+#include "vanetza_integration/vam/types/vam_message.h"
+#include "vanetza_integration/vam/time/vam_logical_clock.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
+#include "vanetza_integration/context/simulation_context/simulation_context.h"
 #include "vanetza_integration/context/packet/packet_id_manager.h"
 #include "vanetza_integration/core/packet_id_tag/packet_id_tag.h"
 #include "vanetza_integration/context/rx_bridge/rx_bridge_context.h"
@@ -28,7 +32,9 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <iomanip>
+#include <limits>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -739,27 +745,104 @@ VanetzaRuntime::Initialize()
                     " aid=" +
                     std::to_string(rx.hasItsAid ? rx.itsAid : 0));
 
-            // Complete only the shared GeoNetworking/BTP RX boundary.
-            // VAM verification, decoding, replay and delivery remain in
-            // their dedicated later implementation stages.
+            // Run the complete VAM application pipeline. The router has
+            // already produced the cryptographic verification result in
+            // this PacketContext; the pipeline fails closed without it.
+            vanetza_integration::vam::VamMessage message{};
+
+            // VAM freshness uses the logical SUMO clock.
+            // Keep ns-3 audit timestamps unchanged.
+            std::uint64_t vamLogicalSumoTimeUs = 0;
+            std::string vamLogicalClockError;
+            ItsTimestamp vamReceiverTimestamp{};
+            std::string vamItsTimeError;
+
+            bool vamItsTimeResolved =
+                SimulationContext::itsEpoch.has_value();
+
+            if (!vamItsTimeResolved)
+            {
+                vamItsTimeError = "ITS epoch is not configured";
+            }
+
+            if (vamItsTimeResolved &&
+                !VamLogicalClock::Instance().ResolveSumoTimeUs(
+                    Simulator::Now().GetMicroSeconds(),
+                    vamLogicalSumoTimeUs,
+                    vamLogicalClockError))
+            {
+                vamItsTimeResolved = false;
+                vamItsTimeError =
+                    "logical SUMO clock unavailable: "
+                    + vamLogicalClockError;
+            }
+
+            if (vamItsTimeResolved &&
+                vamLogicalSumoTimeUs > static_cast<std::uint64_t>(
+                    std::numeric_limits<std::int64_t>::max()))
+            {
+                vamItsTimeResolved = false;
+                vamItsTimeError = "logical SUMO time exceeds int64 range";
+            }
+
+            if (vamItsTimeResolved &&
+                !ItsTimeConverter::Resolve(
+                    *SimulationContext::itsEpoch,
+                    static_cast<std::int64_t>(vamLogicalSumoTimeUs),
+                    vamReceiverTimestamp,
+                    vamItsTimeError))
+            {
+                vamItsTimeResolved = false;
+            }
+
+            if (vamItsTimeResolved)
+            {
+                ctx->itsTimestampMs =
+                    vamReceiverTimestamp.millisecondsIts;
+            }
+            else
+            {
+                // Fail closed: the VAM pipeline rejects unavailable ITS time.
+                ctx->itsTimestampMs = -1;
+                NS_LOG_UNCOND(
+                    "[VAM_RX] logical ITS time unavailable; "
+                    "freshness evaluation will fail closed: "
+                    << vamItsTimeError);
+            }
+
+            const auto receivedAtUnixMs =
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    std::chrono::system_clock::now().time_since_epoch())
+                    .count();
+
             const bool accepted =
-                VamRxBoundary::Process(*ctx, rx.payload);
+                VamRxPipeline::Process(
+                    *ctx,
+                    rx.payload,
+                    message,
+                    receivedAtUnixMs,
+                    m_vehicle.vamReplay,
+                    m_vehicle.vamReception);
 
             V2XWriteLog(
                 *ctx,
                 accepted ? V2XLogLevel::INFO : V2XLogLevel::WARN,
                 "VAM",
-                "VAM_RX_BOUNDARY_RESULT",
+                "VAM_RX_PIPELINE_RESULT",
                 accepted
-                    ? "BTP boundary accepted"
-                    : "BTP boundary rejected: " + ctx->reason);
+                    ? "delivered"
+                    : "rejected: " + ctx->reason);
 
             NS_LOG_UNCOND(
-                "[VAM_RX] BTP boundary "
+                "[VAM_RX] pipeline "
                 << (accepted ? "accepted" : "rejected")
                 << " receiver=" << m_vehicle.identity.vehId
                 << " port=" << rx.destinationPort
                 << " payload=" << rx.payload.size()
+                << " station="
+                << (accepted
+                        ? message.originatingStation.stationId.value
+                        : 0)
                 << " reason=" << ctx->reason);
         });
 
@@ -1237,6 +1320,13 @@ bool
 VanetzaRuntime::TryReceiveCpm(CpmMessage& message)
 {
     return m_vehicle.cpmReception.TryPop(message);
+}
+
+bool
+VanetzaRuntime::TryReceiveVam(
+    vanetza_integration::vam::VamMessage& message)
+{
+    return m_vehicle.vamReception.TryPop(message);
 }
 
 } // namespace ns3

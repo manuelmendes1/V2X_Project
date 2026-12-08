@@ -379,10 +379,15 @@ add_library(vanetza_vam_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/poti/vam_poti_temporal_transform.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/codec/vam_header_validator.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/codec/vam_uper_encoder.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/codec/vam_uper_decoder.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/rx/vam_rx_pipeline.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/service/vam_service.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/transport/vam_rx_boundary.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/scheduler/vam_generation_scheduler.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/scenario/vam_scenario_subjects.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/emitter/vam_vru_emitter_endpoint.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/emitter/vam_vru_runtime.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/vam/time/vam_logical_clock.cc
 )
 
 target_include_directories(vanetza_vam_obj PUBLIC

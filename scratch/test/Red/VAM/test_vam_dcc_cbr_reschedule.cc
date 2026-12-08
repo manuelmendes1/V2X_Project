@@ -26,6 +26,7 @@
 #include "ns3/wifi-module.h"
 
 #include "vanetza_integration/context/its_station/network/its_station_network_builder.h"
+#include "vanetza_integration/transport/geo_net_link.h"
 #include "vanetza_integration/context/packet/packet_context.h"
 #include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
 #include "vanetza_integration/context/tx_bridge/tx_completion.h"
@@ -396,6 +397,7 @@ int main()
                 [generatorSocket,
                  &generatorSent,
                  &generatorFailed,
+                 generatorNode = generator.node,
                  payloadBytes]()
                 {
                     Ptr<Packet> packet =
@@ -405,9 +407,8 @@ int main()
                         generatorSocket->SendTo(
                             packet,
                             0,
-                            InetSocketAddress(
-                                Ipv4Address("10.0.0.255"),
-                                5000));
+                            MakeGeoNetBroadcastAddress(
+                                generatorNode));
 
                     if (sent >= 0)
                     {

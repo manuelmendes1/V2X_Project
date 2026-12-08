@@ -247,8 +247,11 @@ main(int argc, char** argv)
             pkiDirectory,
             "",
             "",
+            "",
             crlDirectory,
-            "");
+            "",
+            ""
+        );
 
         bool success = true;
 

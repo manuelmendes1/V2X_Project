@@ -16,9 +16,12 @@ namespace SimulationContext
     std::string vehiclePkiRunDirectory;
     std::string cpmPkiDirectory;
     std::string spatemPkiDirectory;
+    std::string vamPkiDirectory;
+    std::string vamCredentialMapFile;
     std::string vehicleRevocationDirectory;
     std::string spatemRevocationDirectory;
     std::string cpmRevocationDirectory;
+    std::string vamRevocationDirectory;
     std::optional<ns3::SumoUtmWgs84ProjectionConfig> sumoProjection;
 
     bool ConfigureItsTime(const std::string& utc, std::string& error)

@@ -5,6 +5,7 @@
 #include "vanetza_integration/context/vehicle_security/vehicle_credential.h"
 #include "vanetza_integration/wrappers/vanetza/security/denm_v3_sign_service.h"
 #include "vanetza_integration/wrappers/vanetza/security/v2x_v3_verify_service.h"
+#include "vanetza_integration/wrappers/vanetza/security/denm_v3_verify_service.h"
 
 #include <vanetza/common/clock.hpp>
 #include <vanetza/common/manual_runtime.hpp>
@@ -78,10 +79,12 @@ int main(int argc, char** argv)
     try
     {
         Require(
-            argc == 2,
-            "usage: test_vam_v3_sign_verify_runtime <vehicle-vam-run>");
+            argc == 3,
+            "usage: test_vam_v3_sign_verify_runtime "
+            "<signing-vam-run> <wrong-vam-trust-run>");
 
         const fs::path run{argv[1]};
+        const fs::path wrongTrustRun{argv[2]};
         const auto now = CurrentItsTime();
 
         vanetza::ManualRuntime runtime{now};
@@ -152,16 +155,73 @@ int main(int argc, char** argv)
         ns3::V2xV3VerifyService verifier(
             runtime,
             position,
+            "",
+            "",
+            "",
             run.string(),
             "",
             "",
-            (run / "revocation").string(),
             "",
-            "");
+            (run / "revocation").string()
+        );
 
         const sec::SecuredMessage envelope{*signedV3};
         const sec::SecuredMessageView view{envelope};
         const sec::VerifyRequest verifyRequest{view};
+
+        // Vehicle profile must reject VAM AID 638 even when configured
+        // with a valid PKI and CRL directory.
+        ns3::DenmV3VerifyService vehicleProfileVerifier(
+            runtime,
+            position,
+            run.string(),
+            (run / "revocation").string(),
+            ns3::DenmV3VerifyProfile::Vehicle);
+
+        ns3::PacketContext vehicleContext{};
+        sec::VerifyConfirm vehicleProfileConfirm{};
+        {
+            ns3::RxBridgeContext::Scope scope(&vehicleContext);
+            vehicleProfileConfirm =
+                vehicleProfileVerifier.verify(verifyRequest);
+        }
+
+        const bool vehicleRejectsVamAid =
+            vehicleProfileConfirm.report ==
+                sec::VerificationReport::Configuration_Problem &&
+            vehicleContext.verificationPerformed &&
+            !vehicleContext.verificationSucceeded &&
+            vehicleContext.verifiedItsAid == kVamAid;
+
+        // Verify the exact same AID=638 signed envelope using a second,
+        // independently issued VAM trust domain. This must reach the VAM
+        // verifier, not fail at the profile/AID dispatch gate.
+        ns3::V2xV3VerifyService wrongTrustVerifier(
+            runtime,
+            position,
+            "",
+            "",
+            "",
+            wrongTrustRun.string(),
+            "",
+            "",
+            "",
+            (wrongTrustRun / "revocation").string());
+
+        ns3::PacketContext wrongTrustContext{};
+        sec::VerifyConfirm wrongTrustConfirm{};
+        {
+            ns3::RxBridgeContext::Scope scope(&wrongTrustContext);
+            wrongTrustConfirm =
+                wrongTrustVerifier.verify(verifyRequest);
+        }
+
+        const bool wrongTrustRejected =
+            wrongTrustConfirm.report !=
+                sec::VerificationReport::Success &&
+            wrongTrustContext.verificationPerformed &&
+            !wrongTrustContext.verificationSucceeded &&
+            wrongTrustContext.verifiedItsAid == kVamAid;
 
         ns3::PacketContext context{};
         sec::VerifyConfirm confirm{};
@@ -170,12 +230,17 @@ int main(int argc, char** argv)
             confirm = verifier.verify(verifyRequest);
         }
 
-        const bool passed =
-            camRejected &&
+        const bool correctTrustAccepted =
             confirm.report == sec::VerificationReport::Success &&
             context.verificationPerformed &&
             context.verificationSucceeded &&
             context.verifiedItsAid == kVamAid;
+
+        const bool passed =
+            camRejected &&
+            vehicleRejectsVamAid &&
+            correctTrustAccepted &&
+            wrongTrustRejected;
 
         std::cout
             << "VAM_V3_VERIFY_REPORT="
@@ -192,6 +257,18 @@ int main(int argc, char** argv)
             << '\n'
             << "VAM_ONLY_CAM_REJECTED="
             << (camRejected ? "PASS" : "FAIL")
+            << '\n'
+            << "VEHICLE_PROFILE_REJECTS_VAM_AID="
+            << (vehicleRejectsVamAid ? "PASS" : "FAIL")
+            << '\n'
+            << "VAM_CORRECT_TRUST_ANCHOR_ACCEPTED="
+            << (correctTrustAccepted ? "PASS" : "FAIL")
+            << '\n'
+            << "VAM_WRONG_TRUST_ANCHOR_REPORT="
+            << static_cast<std::uint32_t>(wrongTrustConfirm.report)
+            << '\n'
+            << "VAM_WRONG_TRUST_ANCHOR_REJECTED="
+            << (wrongTrustRejected ? "PASS" : "FAIL")
             << '\n'
             << "VAM_V3_SIGN_VERIFY="
             << (passed ? "PASS" : "FAIL")

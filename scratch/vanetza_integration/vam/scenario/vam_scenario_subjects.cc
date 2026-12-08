@@ -14,6 +14,12 @@ MakeVamEvaluationScenarioSubjects()
             0x70000001U,
             true,
             VamVruScenarioSubjectConfig::VbsState::ActiveStandalone
+        },
+        VamVruScenarioSubjectConfig{
+            "vam-eval-peer-001",
+            0x70000002U,
+            true,
+            VamVruScenarioSubjectConfig::VbsState::ActiveStandalone
         }
     };
 }

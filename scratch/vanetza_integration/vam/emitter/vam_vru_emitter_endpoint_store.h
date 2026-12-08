@@ -129,6 +129,19 @@ public:
         return it == m_retired.end() ? nullptr : it->second.get();
     }
 
+    // Visit each active endpoint in deterministic person-id order.
+    template <typename Visitor>
+    void ForEachActive(Visitor&& visitor)
+    {
+        for (const auto& entry : m_active)
+        {
+            if (entry.second)
+            {
+                visitor(*entry.second);
+            }
+        }
+    }
+
     std::size_t ActiveCount() const noexcept
     {
         return m_active.size();

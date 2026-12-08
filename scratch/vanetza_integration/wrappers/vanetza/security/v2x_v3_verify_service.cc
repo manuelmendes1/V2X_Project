@@ -84,12 +84,15 @@ V2xV3VerifyService::V2xV3VerifyService(
     const std::string& vehiclePkiRunDirectory,
     const std::string& spatemPkiDirectory,
     const std::string& cpmPkiDirectory,
+    const std::string& vamPkiDirectory,
     const std::string& vehicleRevocationDirectory,
     const std::string& spatemRevocationDirectory,
-    const std::string& cpmRevocationDirectory)
+    const std::string& cpmRevocationDirectory,
+    const std::string& vamRevocationDirectory)
     : m_vehicleRevocationDirectory(vehicleRevocationDirectory),
       m_spatemRevocationDirectory(spatemRevocationDirectory),
-      m_cpmRevocationDirectory(cpmRevocationDirectory)
+      m_cpmRevocationDirectory(cpmRevocationDirectory),
+      m_vamRevocationDirectory(vamRevocationDirectory)
 {
     // Empty means this profile is unavailable. A non-empty invalid path
     // throws and aborts initialization; no downgrade is permitted.
@@ -100,7 +103,19 @@ V2xV3VerifyService::V2xV3VerifyService(
                 runtime,
                 position,
                 vehiclePkiRunDirectory,
-                vehicleRevocationDirectory);
+                vehicleRevocationDirectory,
+                DenmV3VerifyProfile::Vehicle);
+    }
+
+    if (!vamPkiDirectory.empty())
+    {
+        m_vamVerifier =
+            std::make_unique<DenmV3VerifyService>(
+                runtime,
+                position,
+                vamPkiDirectory,
+                vamRevocationDirectory,
+                DenmV3VerifyProfile::Vam);
     }
 
     if (!spatemPkiDirectory.empty())
@@ -164,13 +179,9 @@ V2xV3VerifyService::verify(
         break;
 
     case V2xV3SecurityProfile::VamVru:
-        // VAM (ITS-AID 638) uses the vehicle trust domain until a
-        // dedicated VRU/VAM PKI profile is provisioned. The certificate
-        // must still carry an explicit AID 638 application permission;
-        // routing to the vehicle verifier does not bypass that check.
-        if (m_vehicleVerifier)
+        if (m_vamVerifier)
         {
-            return m_vehicleVerifier->verify(request);
+            return m_vamVerifier->verify(request);
         }
         break;
 

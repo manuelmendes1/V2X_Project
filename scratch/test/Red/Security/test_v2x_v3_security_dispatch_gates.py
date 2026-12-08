@@ -51,6 +51,10 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
             INTEGRATION / "cpm/emitter/cpm_rsu_runtime.cc"
         ).read_text()
 
+        cls.vam_runtime = (
+            INTEGRATION / "vam/emitter/vam_vru_runtime.cc"
+        ).read_text()
+
         cls.spatem_runtime = (
             INTEGRATION / "spatem/emitter/spatem_rsu_runtime.cc"
         ).read_text()
@@ -91,6 +95,7 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
             self.dispatch_h,
             (
                 "m_vehicleVerifier",
+                "m_vamVerifier",
                 "m_spatemVerifier",
                 "m_cpmVerifier",
             ),
@@ -100,6 +105,7 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
             self.dispatch_cc,
             (
                 "m_vehicleVerifier->verify(request)",
+                "m_vamVerifier->verify(request)",
                 "m_spatemVerifier->verify(request)",
                 "m_cpmVerifier->verify(request)",
             ),
@@ -132,13 +138,15 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
 
         self.assertNotIn("fallbackVerifier", self.dispatch_h)
 
-    def test_dispatcher_accepts_three_independent_pki_directories(self):
+    def test_dispatcher_accepts_four_independent_pki_directories(self):
         self.require_tokens(
             self.dispatch_h,
             (
                 "vehiclePkiRunDirectory",
                 "spatemPkiDirectory",
                 "cpmPkiDirectory",
+                "vamPkiDirectory",
+                "vamRevocationDirectory",
             ),
         )
 
@@ -166,6 +174,8 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
                 "m_impl->vehicle.security.vehiclePkiRunDirectory",
                 "SimulationContext::spatemPkiDirectory",
                 "SimulationContext::cpmPkiDirectory",
+                "SimulationContext::vamPkiDirectory",
+                "SimulationContext::vamRevocationDirectory",
             ),
         )
 
@@ -177,6 +187,8 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
                 "SimulationContext::vehiclePkiRunDirectory",
                 "SimulationContext::spatemPkiDirectory",
                 "SimulationContext::cpmPkiDirectory",
+                "SimulationContext::vamPkiDirectory",
+                "SimulationContext::vamRevocationDirectory",
             ),
         )
 
@@ -188,7 +200,45 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
                 "SimulationContext::vehiclePkiRunDirectory",
                 "SimulationContext::spatemPkiDirectory",
                 "SimulationContext::cpmPkiDirectory",
+                "SimulationContext::vamPkiDirectory",
+                "SimulationContext::vamRevocationDirectory",
             ),
+        )
+
+    def test_vam_dispatch_never_uses_vehicle_verifier(self):
+        start = self.dispatch_cc.index(
+            "case V2xV3SecurityProfile::VamVru:"
+        )
+        end = self.dispatch_cc.index(
+            "case V2xV3SecurityProfile::SpatemRsu:",
+            start,
+        )
+        vam_case = self.dispatch_cc[start:end]
+
+        self.assertIn("m_vamVerifier->verify(request)", vam_case)
+        self.assertNotIn("m_vehicleVerifier->verify(request)", vam_case)
+
+    def test_vam_runtime_passes_vam_pki_and_crl(self):
+        start = self.vam_runtime.index(
+            "std::make_unique<V2xV3VerifyService>("
+        )
+        end = self.vam_runtime.index(");", start)
+        call = self.vam_runtime[start:end]
+
+        self.require_tokens(
+            call,
+            (
+                "pkiRunDirectory",
+                "SimulationContext::vamRevocationDirectory",
+            ),
+        )
+        self.assertNotIn(
+            "SimulationContext::vehiclePkiRunDirectory",
+            call,
+        )
+        self.assertNotIn(
+            "vehicle.security.vehiclePkiRunDirectory",
+            call,
         )
 
     def test_vehicle_verifier_enables_geographic_validation(self):

@@ -6,6 +6,7 @@
 #include "vanetza_integration/context/its_station/network/its_station_network_builder.h"
 #include "vanetza_integration/context/its_station_identity/its_station_identity_authority.h"
 #include "vanetza_integration/context/station_registry/station_endpoint_registry.h"
+#include "vanetza_integration/vam/emitter/vam_vru_runtime.h"
 
 #include "ns3/constant-velocity-mobility-model.h"
 #include "ns3/log.h"
@@ -67,6 +68,8 @@ VamVruEmitterEndpoint::VamVruEmitterEndpoint(
 
 VamVruEmitterEndpoint::~VamVruEmitterEndpoint()
 {
+    m_runtime.reset();
+
     if (m_stationRegistryRegistered)
     {
         StationEndpointRegistry::Instance().UnregisterItsStation(
@@ -250,6 +253,25 @@ VamVruEmitterEndpoint::InitializeNetwork(
     m_stationRegistryRegistered = true;
 
     return true;
+}
+
+void
+VamVruEmitterEndpoint::SetRuntime(
+    std::unique_ptr<VamVruRuntime> runtime)
+{
+    m_runtime = std::move(runtime);
+}
+
+VamVruRuntime*
+VamVruEmitterEndpoint::Runtime() noexcept
+{
+    return m_runtime.get();
+}
+
+const VamVruRuntime*
+VamVruEmitterEndpoint::Runtime() const noexcept
+{
+    return m_runtime.get();
 }
 
 bool
