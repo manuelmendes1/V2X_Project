@@ -716,7 +716,7 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
             self.assertRegex(
                 output,
                 r"\[DENM_V3_VERIFY\]\s+"
-                r"protocol_version=3\s+aid=37\s+"
+                r"protocol_version=3\s+profile=Vehicle\s+aid=37\s+"
                 r"report=SUCCESS\s+cryptographic=PASS\s+context=BOUND",
                 "DENM_RX_V3_CRYPTOGRAPHIC_SUCCESS_NOT_OBSERVED",
             )
@@ -814,7 +814,7 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
 
             verify_pattern = (
                 r"\[DENM_V3_VERIFY\]\s+"
-                r"protocol_version=3\s+aid=37\s+"
+                r"protocol_version=3\s+profile=Vehicle\s+aid=37\s+"
                 r"report=INVALID_CERTIFICATE\s+"
                 r"cryptographic=FAIL\s+context=BOUND"
             )

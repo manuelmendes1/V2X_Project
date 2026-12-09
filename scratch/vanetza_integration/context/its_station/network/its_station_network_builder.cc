@@ -1,13 +1,13 @@
 #include "vanetza_integration/context/its_station/network/its_station_network_builder.h"
 
+#include "vanetza_integration/transport/geo_net_link.h"
+
 #include "ns3/constant-velocity-mobility-model.h"
-#include "ns3/inet-socket-address.h"
 #include "ns3/internet-module.h"
 #include "ns3/log.h"
 #include "ns3/mobility-model.h"
 #include "ns3/network-module.h"
 #include "ns3/traffic-control-module.h"
-#include "ns3/udp-socket-factory.h"
 
 namespace ns3
 {
@@ -119,22 +119,8 @@ ItsStationNetworkBuilder::CreateSocket(
     NS_ABORT_MSG_IF(node == nullptr,
                     "[ITS_STATION_NET] cannot create socket: node is null");
 
-    Ptr<Socket> socket =
-        Socket::CreateSocket(node, UdpSocketFactory::GetTypeId());
-    NS_ABORT_MSG_IF(socket == nullptr,
-                    "[ITS_STATION_NET] UDP socket creation failed");
-
-    socket->SetAllowBroadcast(true);
-    const int result = socket->Bind(
-        InetSocketAddress(Ipv4Address::GetAny(), 5000));
-    NS_ABORT_MSG_IF(result != 0,
-                    "[ITS_STATION_NET] failed to bind UDP port 5000");
-
-    if (!rxCallback.IsNull())
-    {
-        socket->SetRecvCallback(rxCallback);
-    }
-    return socket;
+    // Native GeoNetworking link-layer bearer for non-vehicle ITS stations.
+    return CreateGeoNetLinkSocket(node, rxCallback);
 }
 
 Mac48Address

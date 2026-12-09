@@ -211,9 +211,11 @@ namespace ns3 {
                     m_impl->vehicle.security.vehiclePkiRunDirectory,
                     SimulationContext::spatemPkiDirectory,
                     SimulationContext::cpmPkiDirectory,
+                    SimulationContext::vamPkiDirectory,
                     SimulationContext::vehicleRevocationDirectory,
                     SimulationContext::spatemRevocationDirectory,
-                    SimulationContext::cpmRevocationDirectory);
+                    SimulationContext::cpmRevocationDirectory,
+                    SimulationContext::vamRevocationDirectory);
         }
         catch (const std::exception& error)
         {

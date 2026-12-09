@@ -37,10 +37,13 @@
 #include "vanetza_integration/context/simulation_sync/simulation_sync.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/sumo_adapter/sumo_adapter.h"
-#include "vanetza_integration/vam/codec/vam_uper_encoder.h"
+#include "vanetza_integration/vam/emitter/vam_vru_runtime.h"
+#include "vanetza_integration/vam/transport/vam_transport_policy.h"
+#include "vanetza_integration/vam/time/vam_logical_clock.h"
 
 #include "ns3/simulator.h"
 
+#include <algorithm>
 #include <chrono>
 
 #include <cstdint>
@@ -77,6 +80,114 @@ VruProfileName(
     }
 
     return "Invalid";
+}
+
+// Builds the VAM transport/security pipeline for one active VRU endpoint.
+// The SUMO person ID is mapped to exactly one VAM credential through the
+// explicit TSV map; missing, ambiguous or unusable material fails closed.
+bool InitializeVamVruRuntime(
+    VamVruEmitterEndpoint& endpoint,
+    std::string& error)
+{
+    error.clear();
+
+    if (SimulationContext::vamPkiDirectory.empty())
+    {
+        error = "VAM PKI directory is not configured";
+        return false;
+    }
+
+    if (SimulationContext::vamCredentialMapFile.empty())
+    {
+        error = "VAM credential mapping file is not configured";
+        return false;
+    }
+
+    if (SimulationContext::vamRevocationDirectory.empty())
+    {
+        error = "VAM revocation directory is not configured";
+        return false;
+    }
+
+    const std::string pkiRunDirectory =
+        SimulationContext::ResolvePkiRunDirectory(
+            SimulationContext::vamPkiDirectory,
+            "ns3-runtime",
+            "trust-store/trusted-root.cert");
+
+    std::vector<VehicleCredentialMapping> mappings;
+
+    if (!VehicleSecurityInitializer::LoadVehicleCredentialMappings(
+            SimulationContext::vamCredentialMapFile,
+            mappings,
+            error))
+    {
+        return false;
+    }
+
+    const auto mapping =
+        std::find_if(
+            mappings.begin(),
+            mappings.end(),
+            [&endpoint](const VehicleCredentialMapping& candidate)
+            {
+                return candidate.sumoVehicleId ==
+                    endpoint.PersonId();
+            });
+
+    if (mapping == mappings.end())
+    {
+        error =
+            "no VAM credential mapping for person " +
+            endpoint.PersonId();
+        return false;
+    }
+
+    std::string credentialDirectory;
+
+    if (!VehicleSecurityInitializer::ResolveVehicleCredentialDirectory(
+            pkiRunDirectory,
+            *mapping,
+            credentialDirectory,
+            error))
+    {
+        return false;
+    }
+
+    const std::vector<VehicleCredential> credentials =
+        VehicleSecurityInitializer::DiscoverVehicleCredentials(
+            credentialDirectory,
+            endpoint.PersonId(),
+            mapping->credentialFilePrefix);
+
+    if (credentials.size() != 1)
+    {
+        error =
+            "expected exactly one VAM credential for person " +
+            endpoint.PersonId() +
+            ", found " +
+            std::to_string(credentials.size());
+        return false;
+    }
+
+    auto runtime =
+        std::make_unique<VamVruRuntime>(
+            endpoint,
+            credentials.front().credentialId,
+            credentials.front().certFile,
+            credentials.front().keyFile,
+            pkiRunDirectory);
+
+    if (!runtime->Initialize())
+    {
+        error =
+            "VAM runtime initialization failed for person " +
+            endpoint.PersonId();
+        return false;
+    }
+
+    endpoint.SetRuntime(std::move(runtime));
+    return true;
 }
 
 } // namespace
@@ -137,6 +248,7 @@ SimulationController::Start(Time stepLength)
 {
     V2xV3IdentityRegistry::Instance().Clear();
     m_stepLength = stepLength;
+    VamLogicalClock::Instance().Reset();
     m_sumoPersonRegistry.Clear();
     m_sumoVruSubjectRegistry.Clear();
     SumoVehicleLifecycleRegistry::Instance().Clear();
@@ -478,6 +590,77 @@ SimulationController::DrainCpmReceptionQueues()
 }
 
 void
+SimulationController::DrainVamReceptionQueues()
+{
+    // Drain VAM messages received by conventional vehicle ITS-S runtimes.
+    // Keep this path separate from the VRU endpoint queues drained below.
+    const auto& vehicles =
+        VehicleRegistry::Instance().GetAllVehicles();
+
+    for (const auto& [vehicleId, vehiclePtr] : vehicles)
+    {
+        if (!vehiclePtr)
+        {
+            continue;
+        }
+
+        VehicleState& receiver = *vehiclePtr;
+
+        if (!receiver.runtime ||
+            !receiver.runtime->IsInitialized())
+        {
+            continue;
+        }
+
+        vanetza_integration::vam::VamMessage message{};
+
+        while (receiver.runtime->TryReceiveVam(message))
+        {
+            NS_LOG_UNCOND(
+                "[VAM_APP_RX] DELIVER_OK"
+                << " receiver=" << vehicleId
+                << " receiver_station_id="
+                << receiver.identity.stationId
+                << " sender_station_id="
+                << message.originatingStation.stationId.value
+                << " vru_profile="
+                << static_cast<unsigned>(message.vruProfile)
+                << " received_at_unix_ms="
+                << message.receivedAtUnixMs);
+        }
+    }
+
+    m_vamVruEndpointStore.ForEachActive(
+        [](VamVruEmitterEndpoint& endpoint)
+        {
+            VamVruRuntime* runtime = endpoint.Runtime();
+
+            if (runtime == nullptr || !runtime->IsInitialized())
+            {
+                return;
+            }
+
+            vanetza_integration::vam::VamMessage message{};
+
+            while (runtime->TryReceiveVam(message))
+            {
+                NS_LOG_UNCOND(
+                    "[VAM_APP_RX] DELIVER_OK"
+                    << " receiver=" << endpoint.LogicalId()
+                    << " receiver_station_id=" << endpoint.StationId()
+                    << " sender_station_id="
+                    << message.originatingStation.stationId.value
+                    << " vru_profile="
+                    << static_cast<unsigned>(message.vruProfile)
+                    << " generation_time_its_us="
+                    << message.generationTimeIts.count()
+                    << " received_at_unix_ms="
+                    << message.receivedAtUnixMs);
+            }
+        });
+}
+
+void
 SimulationController::PollLoop()
 {
     SumoAdapter::Poll();
@@ -488,6 +671,7 @@ SimulationController::PollLoop()
 
     // Consume validated CPM messages on the existing simulation cadence.
     DrainCpmReceptionQueues();
+    DrainVamReceptionQueues();
 
     Simulator::Schedule(
         m_stepLength,
@@ -1777,28 +1961,54 @@ SimulationController::HandlePersonUpdateFromSumo(
                             << " presence_epoch_us="
                             << currentPresenceEpoch.value);
                     }
-                    else if (!m_vamVruEndpointStore.InsertActive(
-                                 std::move(endpoint)))
-                    {
-                        NS_LOG_UNCOND(
-                            "[VAM_VRU_ENDPOINT] ACTIVE_OWNERSHIP_INSERT_REJECTED"
-                            << " person_id=" << datagram.personId
-                            << " presence_epoch_us="
-                            << currentPresenceEpoch.value);
-                    }
                     else
                     {
-                        const auto* insertedEndpoint =
-                            m_vamVruEndpointStore.FindActive(datagram.personId);
-                        NS_LOG_UNCOND(
-                            "[VAM_VRU_ENDPOINT] ENDPOINT_READY"
-                            << " person_id=" << datagram.personId
-                            << " logical_id=" << insertedEndpoint->LogicalId()
-                            << " station_id=" << insertedEndpoint->StationId()
-                            << " presence_epoch_us="
-                            << insertedEndpoint->PresenceEpoch().value
-                            << " node_id=" << insertedEndpoint->GetNode()->GetId()
-                            << " ipv4=" << insertedEndpoint->GetIpv4Address());
+                        std::string runtimeError;
+                        const bool runtimeReady =
+                            InitializeVamVruRuntime(
+                                *endpoint,
+                                runtimeError);
+
+                        if (!runtimeReady)
+                        {
+                            // The endpoint remains a valid network/identity
+                            // owner so scenario lifecycle stays observable.
+                            // Transmission fails closed until a VAM runtime is
+                            // available for a later presence epoch.
+                            NS_LOG_UNCOND(
+                                "[VAM_VRU_ENDPOINT] RUNTIME_INITIALIZATION_FAILED"
+                                << " person_id=" << datagram.personId
+                                << " station_id=" << endpointConfig.stationId
+                                << " presence_epoch_us="
+                                << currentPresenceEpoch.value
+                                << " error=" << runtimeError);
+                        }
+
+                        if (!m_vamVruEndpointStore.InsertActive(
+                                 std::move(endpoint)))
+                        {
+                            NS_LOG_UNCOND(
+                                "[VAM_VRU_ENDPOINT] ACTIVE_OWNERSHIP_INSERT_REJECTED"
+                                << " person_id=" << datagram.personId
+                                << " presence_epoch_us="
+                                << currentPresenceEpoch.value);
+                        }
+                        else
+                        {
+                            const auto* insertedEndpoint =
+                                m_vamVruEndpointStore.FindActive(datagram.personId);
+                            NS_LOG_UNCOND(
+                                "[VAM_VRU_ENDPOINT] ENDPOINT_READY"
+                                << " person_id=" << datagram.personId
+                                << " logical_id=" << insertedEndpoint->LogicalId()
+                                << " station_id=" << insertedEndpoint->StationId()
+                                << " presence_epoch_us="
+                                << insertedEndpoint->PresenceEpoch().value
+                                << " node_id=" << insertedEndpoint->GetNode()->GetId()
+                                << " ipv4=" << insertedEndpoint->GetIpv4Address()
+                                << " vam_runtime="
+                                << (runtimeReady ? "READY" : "UNAVAILABLE"));
+                        }
                     }
                 }
             }
@@ -2050,98 +2260,250 @@ SimulationController::RunVamGeneration(std::uint64_t referenceTimeUs)
             << " vbs_active_standalone="
             << (candidate.input.vruRole.vbs ==
                         vanetza_integration::vru::role::VbsState::ActiveStandalone
-                    ? "true" : "false")
-            << " mode=EVALUATION_ONLY");
+                    ? "true" : "false"));
 
-        // Evaluation is not transmission. Abort rather than confirm:
-        // no successful-generation baseline may be committed here.
         if (!candidate.transactionHandle.has_value())
         {
             NS_LOG_UNCOND(
                 "[VAM_GENERATION] CANDIDATE_HANDLE_MISSING"
                 << " person_id=" << candidate.egoPersonId
-                << " transaction_id=" << transactionId
-                << " mode=EVALUATION_ONLY");
+                << " transaction_id=" << transactionId);
             continue;
         }
 
-        // Encode the exact production candidate using the LF decision
-        // made by its generation transaction. UPER bytes are evaluation
-        // evidence only: they are not signed, transported or transmitted.
-        VamUperEncodeOptions encodeOptions{};
-        encodeOptions.includeLowFrequencyContainer =
-            candidate.decision.includeLowFrequencyContainer;
+        const auto& handle = *candidate.transactionHandle;
 
-        const VamUperEncodeResult encoded =
-            VamUperEncoder::Encode(candidate.input, encodeOptions);
+        VamVruEmitterEndpoint* endpoint =
+            m_vamVruEndpointStore.FindActive(candidate.egoPersonId);
 
-        if (encoded.success &&
-            !encoded.bytes.empty() &&
-            encoded.encodedBits > 0)
+        VamVruRuntime* runtime =
+            endpoint == nullptr ? nullptr : endpoint->Runtime();
+
+        if (runtime == nullptr || !runtime->IsInitialized())
         {
             NS_LOG_UNCOND(
-                "[VAM_GENERATION] CANDIDATE_ENCODED"
+                "[VAM_GENERATION] CANDIDATE_TRANSPORT_UNAVAILABLE"
                 << " person_id=" << candidate.egoPersonId
                 << " station_id=" << candidate.stationId.value
                 << " transaction_id=" << transactionId
-                << " include_low_frequency_container="
-                << (encodeOptions.includeLowFrequencyContainer
-                        ? "true" : "false")
-                << " encoded_bits=" << encoded.encodedBits
-                << " encoded_bytes=" << encoded.bytes.size()
-                << " mode=EVALUATION_ONLY");
-        }
-        else
-        {
-            NS_LOG_UNCOND(
-                "[VAM_GENERATION] CANDIDATE_ENCODE_FAILED"
-                << " person_id=" << candidate.egoPersonId
-                << " station_id=" << candidate.stationId.value
-                << " transaction_id=" << transactionId
-                << " include_low_frequency_container="
-                << (encodeOptions.includeLowFrequencyContainer
-                        ? "true" : "false")
-                << " reason="
-                << (encoded.error.empty()
-                        ? "encoder returned an empty or invalid result"
-                        : encoded.error)
-                << " mode=EVALUATION_ONLY");
+                << " reason=NO_INITIALIZED_VAM_RUNTIME");
+
+            std::string abortError;
+
+            if (!AbortVamGeneration(handle, abortError))
+            {
+                NS_LOG_UNCOND(
+                    "[VAM_GENERATION] CANDIDATE_ABORT_FAILED"
+                    << " person_id=" << candidate.egoPersonId
+                    << " station_id=" << candidate.stationId.value
+                    << " transaction_id=" << transactionId
+                    << " error=" << abortError);
+            }
+            else
+            {
+                NS_LOG_UNCOND(
+                    "[VAM_GENERATION] CANDIDATE_ABORTED"
+                    << " person_id=" << candidate.egoPersonId
+                    << " station_id=" << candidate.stationId.value
+                    << " transaction_id=" << transactionId
+                    << " reason=NO_INITIALIZED_VAM_RUNTIME");
+            }
+
+            continue;
         }
 
-        // Encoding success is not transmission confirmation. Always abort
-        // this evaluation-only transaction so no generation baseline commits.
-        std::string abortError;
-        if (!AbortVamGeneration(
-                *candidate.transactionHandle,
-                abortError))
+        std::string submitError;
+
+        if (!m_vamGenerationScheduler->MarkGenerationSubmitted(
+                handle,
+                submitError))
         {
             NS_LOG_UNCOND(
-                "[VAM_GENERATION] CANDIDATE_ABORT_FAILED"
+                "[VAM_GENERATION] CANDIDATE_SUBMIT_REJECTED"
                 << " person_id=" << candidate.egoPersonId
                 << " station_id=" << candidate.stationId.value
                 << " transaction_id=" << transactionId
-                << " error=" << abortError
-                << " mode=EVALUATION_ONLY");
+                << " error=" << submitError);
+
+            std::string abortError;
+
+            if (!AbortVamGeneration(handle, abortError))
+            {
+                NS_LOG_UNCOND(
+                    "[VAM_GENERATION] CANDIDATE_ABORT_FAILED"
+                    << " person_id=" << candidate.egoPersonId
+                    << " station_id=" << candidate.stationId.value
+                    << " transaction_id=" << transactionId
+                    << " error=" << abortError);
+            }
+            else
+            {
+                NS_LOG_UNCOND(
+                    "[VAM_GENERATION] CANDIDATE_ABORTED"
+                    << " person_id=" << candidate.egoPersonId
+                    << " station_id=" << candidate.stationId.value
+                    << " transaction_id=" << transactionId
+                    << " reason=SUBMIT_REJECTED");
+            }
+
+            continue;
+        }
+
+        auto context = std::make_shared<PacketContext>();
+        context->simulationStep =
+            static_cast<std::int64_t>(SimulationContext::simulationStep);
+        context->simulationTime = Simulator::Now().GetSeconds();
+        context->timestamp =
+            static_cast<std::uint64_t>(Simulator::Now().GetMicroSeconds());
+
+        context->senderVehId = candidate.egoPersonId;
+        context->senderNodeId = endpoint->GetNode()->GetId();
+        context->senderStationId = candidate.stationId.value;
+        context->packetId =
+            PacketIdManager::Instance().NextPacketId();
+        context->sequenceId =
+            PacketIdManager::Instance().NextSequenceId(
+                candidate.egoPersonId,
+                PayloadType::VAM);
+
+        auto* scheduler = m_vamGenerationScheduler.get();
+
+        const std::int64_t submittedAtNs3Us =
+            Simulator::Now().GetMicroSeconds();
+
+        auto completion =
+            std::make_shared<TxCompletion>(
+                [scheduler, handle, referenceTimeUs, submittedAtNs3Us](
+                    const TxCompletionResult& result)
+                {
+                    bool success =
+                        result.status == TxCompletionStatus::Success;
+                    std::int64_t confirmedAtMs = 0;
+                    std::string mappingError;
+
+                    if (success &&
+                        !VamLogicalClock::ResolveTxConfirmationTimeMs(
+                            referenceTimeUs,
+                            submittedAtNs3Us,
+                            result.completedAtSimUs,
+                            confirmedAtMs,
+                            mappingError))
+                    {
+                        success = false;
+                    }
+
+                    const std::string terminalReason =
+                        mappingError.empty()
+                            ? result.reason
+                            : "vam_tx_time_mapping_failed: " + mappingError;
+
+                    std::string completionError;
+
+                    if (scheduler->CompleteGeneration(
+                            handle,
+                            success,
+                            confirmedAtMs,
+                            completionError))
+                    {
+                        NS_LOG_UNCOND(
+                            "[VAM_GENERATION] CANDIDATE_COMPLETED"
+                            << " person_id=" << handle.PersonId()
+                            << " transaction_id="
+                            << handle.TransactionId()
+                            << " result="
+                            << (success ? "SUCCESS" : "FAILED")
+                            << " confirmed_at_sumo_ms=" << confirmedAtMs
+                            << " completed_at_ns3_us="
+                            << result.completedAtSimUs
+                            << " reason=" << terminalReason
+                            << " baseline="
+                            << (success ? "COMMITTED" : "UNCHANGED"));
+                    }
+                    else
+                    {
+                        NS_LOG_UNCOND(
+                            "[VAM_GENERATION] CANDIDATE_COMPLETE_FAILED"
+                            << " person_id=" << handle.PersonId()
+                            << " transaction_id="
+                            << handle.TransactionId()
+                            << " result="
+                            << (success ? "SUCCESS" : "FAILED")
+                            << " reason=" << terminalReason
+                            << " error=" << completionError);
+                    }
+                });
+
+        // The selected traffic class is an explicit local configuration
+        // choice; this value is not asserted to be a normative default.
+        constexpr uint8_t vamTrafficClass = 0;
+
+        const bool submitted =
+            runtime->Send(
+                context,
+                candidate.input,
+                candidate.decision.includeLowFrequencyContainer,
+                vamTrafficClass,
+                completion);
+
+        if (!submitted)
+        {
+            // VamService reports encode and transport rejections through the
+            // completion handle. Early runtime failures do not, so resolve the
+            // submitted transaction here. Completion is exactly-once.
+            completion->Complete({
+                TxCompletionStatus::Failure,
+                Simulator::Now().GetMicroSeconds(),
+                context->reason.empty()
+                    ? "vam_runtime_send_failed"
+                    : context->reason});
+
+            NS_LOG_UNCOND(
+                "[VAM_GENERATION] CANDIDATE_TRANSPORT_FAILED"
+                << " person_id=" << candidate.egoPersonId
+                << " station_id=" << candidate.stationId.value
+                << " transaction_id=" << transactionId
+                << " packet_id=" << context->packetId
+                << " reason=" << context->reason);
             continue;
         }
 
         NS_LOG_UNCOND(
-            "[VAM_GENERATION] CANDIDATE_ABORTED"
+            "[VAM_GENERATION] CANDIDATE_SUBMITTED"
             << " person_id=" << candidate.egoPersonId
             << " station_id=" << candidate.stationId.value
             << " transaction_id=" << transactionId
-            << " baseline=UNCHANGED"
-            << " mode=EVALUATION_ONLY");
+            << " packet_id=" << context->packetId
+            << " sequence_id=" << context->sequenceId
+            << " btp_port=" << kVamBtpPort
+            << " its_aid=" << kVamItsAid
+            << " include_low_frequency_container="
+            << (candidate.decision.includeLowFrequencyContainer
+                    ? "true" : "false")
+            << " btp_tx=" << (submitted ? "ACCEPTED" : "FAILED"));
     }
 
-    // This stage deliberately stops at candidate evaluation.
-    // Encoding, signing, BTP/GeoNetworking and transmission are not invoked.
+    // Every accepted candidate now has a submitted VAM transaction whose
+    // asynchronous completion commits or aborts the generation baseline.
 }
 
 void
 SimulationController::HandleSumoStepComplete(std::uint64_t referenceTimeUs)
 {
     RunCpmPerception(referenceTimeUs);
+
+    std::string clockError;
+    if (!VamLogicalClock::Instance().ObserveSumoStep(
+            referenceTimeUs,
+            Simulator::Now().GetMicroSeconds(),
+            clockError))
+    {
+        NS_LOG_UNCOND(
+            "[VAM_CLOCK] STEP_REJECTED reference_sumo_us="
+            << referenceTimeUs
+            << " reason=" << clockError);
+        return;
+    }
+
     RunVamGeneration(referenceTimeUs);
 }
 

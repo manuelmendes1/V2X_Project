@@ -19,7 +19,7 @@ class TestAccessTxCompletionContract(unittest.TestCase):
     def test_binding_is_consumed_and_completion_retained(self):
         self.assertIn("TxBridgeBinding binding = TxBridgeContext::Take()", self.function)
         self.assertIn("std::shared_ptr<TxCompletion> completion = binding.completion", self.function)
-        self.assertIn("[ctx, completion, socket, ns3Packet", self.function)
+        self.assertIn("[ctx, completion, socket, linkBroadcast, ns3Packet", self.function)
 
     def test_sync_failure_paths_complete_before_return(self):
         for reason in ("null_packet", "socket_unavailable", "empty_frame"):

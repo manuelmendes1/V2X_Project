@@ -28,6 +28,8 @@ class TestSpatemRuntimeSecurityWiring(unittest.TestCase):
             "SpatemV3SignService",
             "V2xV3VerifyService",
             "SimulationContext::spatemPkiDirectory",
+            "SimulationContext::vamPkiDirectory",
+            "SimulationContext::vamRevocationDirectory",
         ):
             with self.subTest(required=token):
                 self.assertIn(token, self.runtime)

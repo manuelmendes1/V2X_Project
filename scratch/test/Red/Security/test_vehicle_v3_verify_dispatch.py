@@ -47,68 +47,72 @@ class TestVehicleV3VerifyDispatch(unittest.TestCase):
         end = cls.source.index("\n} // namespace ns3", start)
         cls.verify_method = cls.source[start:end]
 
-    def test_cam_aid36_has_explicit_strict_pki_route(self):
-        body = extract_block(
-            self.verify_method,
-            "if (aid == 36 && m_impl->vehiclePkiConfigured)",
+    def test_cam_aid36_is_vehicle_profile_only(self):
+        marker = "if (aid == 36 &&"
+        marker_pos = self.verify_method.index(marker)
+        condition_end = self.verify_method.index("{", marker_pos)
+        condition = self.verify_method[marker_pos:condition_end]
+
+        self.assertIn(
+            "m_impl->profile == DenmV3VerifyProfile::Vehicle",
+            condition,
         )
+        self.assertIn("m_impl->pkiConfigured", condition)
+
+        body = extract_block(self.verify_method, marker)
         self.assertIn("m_impl->realVerifier->verify(request)", body)
         self.assertIn("RxBridgeContext::Current()", body)
         self.assertIn("ctx->verificationPerformed = true", body)
         self.assertIn("ctx->verifiedItsAid", body)
         self.assertIn("CAM_V3_VERIFY", body)
 
-    def test_cam_without_vehicle_pki_has_no_dummy_fallback(self):
-        self.assertNotIn("DummyVerifyService", self.source)
-        self.assertNotIn("fallbackVerifier", self.source)
-        self.assertNotIn("LEGACY_FALLBACK", self.verify_method)
-
-        body = extract_block(
-            self.verify_method,
-            "if (aid == 36 && m_impl->vehiclePkiConfigured)",
-        )
-        self.assertIn("m_impl->realVerifier->verify(request)", body)
-
-        failure = self.verify_method[
-            self.verify_method.index(
-                "// No CAM/DENM profile may be verified without its configured PKI."
-            ):
-        ]
+    def test_denm_aid37_is_vehicle_profile_only(self):
         self.assertIn(
-            "VerificationReport::Configuration_Problem",
-            failure,
-        )
-        self.assertIn("ctx->verificationSucceeded = false", failure)
-
-    def test_unavailable_vehicle_profiles_record_configuration_failure(self):
-        failure = self.verify_method[
-            self.verify_method.index(
-                "// No CAM/DENM profile may be verified without its configured PKI."
-            ):
-        ]
-        self.assertIn("ctx->verificationPerformed = true", failure)
-        self.assertIn("ctx->verificationSucceeded = false", failure)
-        self.assertIn("ctx->verificationReport", failure)
-        self.assertIn("ctx->verifiedItsAid", failure)
-
-    def test_denm_aid37_keeps_real_v3_verification(self):
-        body = extract_block(
+            "const bool isVehicleDenm =\n"
+            "        m_impl->profile == DenmV3VerifyProfile::Vehicle && aid == 37;",
             self.verify_method,
-            "if ((aid == 37 || aid == 638) && m_impl->vehiclePkiConfigured)",
         )
-        self.assertIn("m_impl->realVerifier->verify(request)", body)
-        self.assertIn("ctx->verifiedItsAid", body)
-        self.assertIn("DENM_V3_VERIFY", body)
-
-    def test_vam_aid638_uses_the_vehicle_v3_verifier(self):
-        marker = (
-            "if ((aid == 37 || aid == 638) && "
-            "m_impl->vehiclePkiConfigured)"
-        )
-        self.assertIn(marker, self.verify_method)
+        marker = "if ((isVehicleDenm || isVam) && m_impl->pkiConfigured)"
         body = extract_block(self.verify_method, marker)
         self.assertIn("m_impl->realVerifier->verify(request)", body)
         self.assertIn("ctx->verifiedItsAid", body)
+        self.assertIn("DENM_V3", self.source)
+
+    def test_vam_aid638_is_vam_profile_only(self):
+        self.assertIn(
+            "const bool isVam =\n"
+            "        m_impl->profile == DenmV3VerifyProfile::Vam && aid == 638;",
+            self.verify_method,
+        )
+        marker = "if ((isVehicleDenm || isVam) && m_impl->pkiConfigured)"
+        body = extract_block(self.verify_method, marker)
+        self.assertIn("m_impl->EnsureCrlValid(aid)", body)
+        self.assertIn("m_impl->realVerifier->verify(request)", body)
+        self.assertIn("VAM_V3", self.source)
+
+    def test_vehicle_profile_rejects_vam_and_unknown_aids(self):
+        self.assertIn(
+            'const char* rejectionReason = "aid_not_permitted_for_profile";',
+            self.verify_method,
+        )
+        self.assertIn(
+            "m_impl->profile == DenmV3VerifyProfile::Vehicle",
+            self.verify_method,
+        )
+        self.assertIn(
+            "VerificationReport::Configuration_Problem",
+            self.verify_method,
+        )
+        self.assertIn("ctx->verificationSucceeded = false", self.verify_method)
+        self.assertIn("ctx->verifiedItsAid", self.verify_method)
+
+    def test_unconfigured_vehicle_profile_fails_closed(self):
+        self.assertIn(
+            'rejectionReason = "vehicle_pki_not_configured";',
+            self.verify_method,
+        )
+        self.assertNotIn("DummyVerifyService", self.source)
+        self.assertNotIn("fallbackVerifier", self.source)
 
 
 if __name__ == "__main__":

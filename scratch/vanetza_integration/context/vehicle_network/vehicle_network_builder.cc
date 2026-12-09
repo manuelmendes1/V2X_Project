@@ -4,16 +4,15 @@
 #include "vanetza_integration/cpm/emitter/cpm_emitter_endpoint.h"
 #include "vanetza_integration/vam/emitter/vam_vru_emitter_endpoint.h"
 #include "vanetza_integration/context/station_registry/station_endpoint_registry.h"
+#include "vanetza_integration/transport/geo_net_link.h"
 
 #include "vanetza_integration/context/vehicle_state.h"
 #include "vanetza_integration/context/vehicle_registry/vehicle_registry.h"
 
-#include "ns3/inet-socket-address.h"
 #include "ns3/internet-module.h"
 #include "ns3/network-module.h"
 #include "ns3/socket.h"
 #include "ns3/traffic-control-module.h"
-#include "ns3/udp-socket-factory.h"
 #include "ns3/wifi-module.h"
 
 namespace ns3
@@ -337,31 +336,9 @@ VehicleNetworkBuilder::CreateSocket(
         node == nullptr,
         "[NET] Cannot create socket: node is null");
 
-    Ptr<Socket> socket =
-        Socket::CreateSocket(
-            node,
-            UdpSocketFactory::GetTypeId());
-
-    NS_ABORT_MSG_IF(
-        socket == nullptr,
-        "[NET] Failed to create UDP socket");
-
-    socket->SetAllowBroadcast(true);
-
-    const int result =
-        socket->Bind(
-            InetSocketAddress(
-                Ipv4Address::GetAny(),
-                5000));
-
-    NS_ABORT_MSG_IF(
-        result != 0,
-        "[NET] Failed to bind UDP socket on port 5000");
-
-    socket->SetRecvCallback(
-        m_rxCallback);
-
-    return socket;
+    // Carry the GeoNetworking PDU directly as an 802.11p link-layer payload.
+    // PacketSocket preserves the PacketIdTag attached by the access adapter.
+    return CreateGeoNetLinkSocket(node, m_rxCallback);
 }
 
 } // namespace ns3

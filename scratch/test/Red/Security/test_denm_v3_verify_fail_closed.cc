@@ -85,12 +85,18 @@ main()
     vanetza::StoredPositionProvider position;
 
     // Direct construction intentionally has no vehicle PKI directory.
-    ns3::DenmV3VerifyService verifier(runtime, position, "", "");
+    ns3::DenmV3VerifyService verifier(
+        runtime,
+        position,
+        "",
+        "",
+        ns3::DenmV3VerifyProfile::Vehicle);
 
     const bool cam = CheckUnavailableProfile(verifier, 36);
     const bool denm = CheckUnavailableProfile(verifier, 37);
+    const bool vam = CheckUnavailableProfile(verifier, 638);
 
-    if (!cam || !denm)
+    if (!cam || !denm || !vam)
     {
         std::cerr << "DENM_V3_VERIFY_NO_PKI=FAIL\n";
         return 1;

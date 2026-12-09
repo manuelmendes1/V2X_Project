@@ -4,8 +4,8 @@
 #include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/core/packet_id_tag/packet_id_tag.h"
+#include "vanetza_integration/transport/geo_net_link.h"
 
-#include "ns3/inet-socket-address.h"
 #include "ns3/ipv4-address.h"
 #include "ns3/log.h"
 #include "ns3/packet.h"
@@ -1742,8 +1742,11 @@ Ns3AccessAdapter::request(
     // Deferred send
     //----------------------------------------------------------------------
 
+    const PacketSocketAddress linkBroadcast =
+        MakeGeoNetBroadcastAddress(m_node);
+
     Simulator::ScheduleNow(
-        [ctx, completion, socket, ns3Packet,
+        [ctx, completion, socket, linkBroadcast, ns3Packet,
          duplicateDenm, duplicateSpatem, duplicateCpm]()
         {
 
@@ -1756,9 +1759,7 @@ Ns3AccessAdapter::request(
                 const int sent = socket->SendTo(
                     ns3Packet,
                     0,
-                    InetSocketAddress(
-                        Ipv4Address("10.0.0.255"),
-                        5000));
+                    linkBroadcast);
 
                 if (completion)
                 {
@@ -1791,16 +1792,13 @@ Ns3AccessAdapter::request(
 
                 Simulator::Schedule(
                     MicroSeconds(100),
-                    [socket, duplicatePacket]()
+                    [socket, linkBroadcast, duplicatePacket]()
                     {
                         const int duplicateSent =
                             socket->SendTo(
                                 duplicatePacket,
                                 0,
-                                InetSocketAddress(
-                                    Ipv4Address(
-                                        "10.0.0.255"),
-                                    5000));
+                                linkBroadcast);
 
                         NS_LOG_UNCOND(
                             "[DENM_V3_DUPLICATE] "
@@ -1829,15 +1827,14 @@ Ns3AccessAdapter::request(
 
                 Simulator::Schedule(
                     MicroSeconds(100),
-                    [socket, duplicatePacket, duplicatePacketId]()
+                    [socket, linkBroadcast, duplicatePacket,
+                     duplicatePacketId]()
                     {
                         const int duplicateSent =
                             socket->SendTo(
                                 duplicatePacket,
                                 0,
-                                InetSocketAddress(
-                                    Ipv4Address("10.0.0.255"),
-                                    5000));
+                                linkBroadcast);
 
                         NS_LOG_UNCOND(
                             "[SPATEM_PHYSICAL_DUPLICATE] "
@@ -1868,15 +1865,14 @@ Ns3AccessAdapter::request(
 
                 Simulator::Schedule(
                     MicroSeconds(2000),
-                    [socket, duplicatePacket, duplicatePacketId]()
+                    [socket, linkBroadcast, duplicatePacket,
+                     duplicatePacketId]()
                     {
                         const int duplicateSent =
                             socket->SendTo(
                                 duplicatePacket,
                                 0,
-                                InetSocketAddress(
-                                    Ipv4Address("10.0.0.255"),
-                                    5000));
+                                linkBroadcast);
 
                         NS_LOG_UNCOND(
                             "[CPM_V3_DUPLICATE] "
@@ -1911,10 +1907,7 @@ Ns3AccessAdapter::request(
                 socket->SendTo(
                     ns3Packet,
                     0,
-                    InetSocketAddress(
-                        Ipv4Address(
-                            "10.0.0.255"),
-                        5000));
+                    linkBroadcast);
 
             if (sent < 0)
             {

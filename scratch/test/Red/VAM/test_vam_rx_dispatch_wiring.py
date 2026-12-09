@@ -75,9 +75,10 @@ class TestVamRxDispatchWiring(unittest.TestCase):
 
         normalized_body = re.sub(r"\s+", "", body)
         self.assertIn(
-            "VamRxBoundary::Process(*ctx,rx.payload)",
+            "VamRxPipeline::Process(*ctx,rx.payload,message,receivedAtUnixMs,"
+            "m_vehicle.vamReplay,m_vehicle.vamReception)",
             normalized_body,
-            "VAM_PAYLOAD_NOT_FORWARDED_TO_VAM_RX_BOUNDARY",
+            "VAM_PAYLOAD_NOT_FORWARDED_TO_VAM_RX_PIPELINE",
         )
         self.assertNotIn(
             "RxPipeline::ProcessDirect",

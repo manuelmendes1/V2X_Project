@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import hashlib
 import json
 import os
 import shlex
@@ -265,17 +266,55 @@ class TestVamV3SignVerifyRuntime(unittest.TestCase):
         if hasattr(cls, "tempdir"):
             cls.tempdir.cleanup()
 
-    def test_vam_v3_sign_verify_with_real_pki(self):
-        with temporary_pki("vehicle-vam") as run:
-            result = subprocess.run(
-                [str(self.binary), str(run)],
-                cwd=ROOT,
-                env=self.env,
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=90,
-            )
+    def test_vam_v3_sign_verify_with_independent_trust_anchors(self):
+        with temporary_pki("vehicle-vam") as signing_run:
+            with temporary_pki("vehicle-vam") as wrong_trust_run:
+                signing_root = (
+                    signing_run / "trust-store/trusted-root.cert"
+                ).read_bytes()
+                wrong_trust_root = (
+                    wrong_trust_run / "trust-store/trusted-root.cert"
+                ).read_bytes()
+
+                signing_root_sha = hashlib.sha256(
+                    signing_root
+                ).hexdigest()
+                wrong_trust_root_sha = hashlib.sha256(
+                    wrong_trust_root
+                ).hexdigest()
+
+                self.assertNotEqual(
+                    signing_root_sha,
+                    wrong_trust_root_sha,
+                    "VAM test PKIs unexpectedly share the same trust anchor",
+                )
+
+                print(
+                    "VAM_SIGNING_ROOT_SHA256=" + signing_root_sha,
+                    flush=True,
+                )
+                print(
+                    "VAM_WRONG_TRUST_ROOT_SHA256=" + wrong_trust_root_sha,
+                    flush=True,
+                )
+                print(
+                    "VAM_INDEPENDENT_TRUST_ANCHORS=PASS",
+                    flush=True,
+                )
+
+                result = subprocess.run(
+                    [
+                        str(self.binary),
+                        str(signing_run),
+                        str(wrong_trust_run),
+                    ],
+                    cwd=ROOT,
+                    env=self.env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=90,
+                )
 
         output = result.stdout + result.stderr
         print(output, end="", flush=True)
@@ -284,6 +323,9 @@ class TestVamV3SignVerifyRuntime(unittest.TestCase):
         self.assertIn("VAM_V3_SIGN_VERIFY=PASS", output)
         self.assertIn("VAM_V3_CONTEXT_AID=638", output)
         self.assertIn("VAM_ONLY_CAM_REJECTED=PASS", output)
+        self.assertIn("VEHICLE_PROFILE_REJECTS_VAM_AID=PASS", output)
+        self.assertIn("VAM_CORRECT_TRUST_ANCHOR_ACCEPTED=PASS", output)
+        self.assertIn("VAM_WRONG_TRUST_ANCHOR_REJECTED=PASS", output)
 
 
 if __name__ == "__main__":

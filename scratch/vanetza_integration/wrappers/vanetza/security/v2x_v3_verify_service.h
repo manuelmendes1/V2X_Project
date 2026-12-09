@@ -23,9 +23,11 @@ public:
         const std::string& vehiclePkiRunDirectory,
         const std::string& spatemPkiDirectory,
         const std::string& cpmPkiDirectory,
+        const std::string& vamPkiDirectory,
         const std::string& vehicleRevocationDirectory,
         const std::string& spatemRevocationDirectory,
-        const std::string& cpmRevocationDirectory);
+        const std::string& cpmRevocationDirectory,
+        const std::string& vamRevocationDirectory);
 
     ~V2xV3VerifyService() override;
 
@@ -40,8 +42,10 @@ private:
     std::string m_vehicleRevocationDirectory;
     std::string m_spatemRevocationDirectory;
     std::string m_cpmRevocationDirectory;
+    std::string m_vamRevocationDirectory;
 
     std::unique_ptr<vanetza::security::VerifyService> m_vehicleVerifier;
+    std::unique_ptr<vanetza::security::VerifyService> m_vamVerifier;
     std::unique_ptr<vanetza::security::VerifyService> m_spatemVerifier;
     std::unique_ptr<vanetza::security::VerifyService> m_cpmVerifier;
 };

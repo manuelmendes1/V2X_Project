@@ -10,6 +10,14 @@
 // CpmMessage is defined in the global namespace by cpm_message.h.
 struct CpmMessage;
 
+namespace vanetza_integration
+{
+namespace vam
+{
+struct VamMessage;
+}
+}
+
 namespace ns3
 {
 
@@ -62,6 +70,11 @@ public:
     // Retrieve one validated CPM message from the application-facing queue.
     // Returns false when no CPM message is waiting.
     bool TryReceiveCpm(CpmMessage& message);
+
+    // Retrieve one validated VAM message from the application-facing queue.
+    // Returns false when no VAM message is waiting.
+    bool TryReceiveVam(
+        vanetza_integration::vam::VamMessage& message);
 
 
     VehicleState& Vehicle();

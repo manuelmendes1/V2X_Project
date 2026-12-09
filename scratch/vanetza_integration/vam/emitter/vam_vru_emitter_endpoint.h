@@ -19,6 +19,8 @@
 namespace ns3
 {
 
+class VamVruRuntime;
+
 // Runtime configuration for one SUMO person represented as an ITS-S VRU.
 // The station identity is explicit and is independent of SUMO IDs, Node IDs,
 // IPv4 addresses and link-layer MAC addresses.
@@ -67,6 +69,13 @@ public:
         Ipv4AddressHelper& ipv4,
         const Callback<void, Ptr<Socket>>& rxCallback);
 
+    // Attaches the VAM transport/security pipeline that owns this endpoint's
+    // receive callback. The runtime is released together with the endpoint.
+    void SetRuntime(std::unique_ptr<VamVruRuntime> runtime);
+
+    VamVruRuntime* Runtime() noexcept;
+    const VamVruRuntime* Runtime() const noexcept;
+
     // Applies a complete mobility sample. Invalid input or an uninitialized
     // endpoint is rejected without changing the last valid mobility state.
     bool UpdateMobility(
@@ -81,6 +90,7 @@ private:
 
     VamVruEmitterConfig m_config;
     ItsStationState m_stationState;
+    std::unique_ptr<VamVruRuntime> m_runtime;
     bool m_stationRegistryRegistered{false};
 };
 

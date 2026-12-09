@@ -244,6 +244,10 @@ class TestVamScenarioSubjectRuntimeUdp(unittest.TestCase):
                 line for line in output_lines
                 if "[VAM_GENERATION] CANDIDATE_ENCODED" in line
             ]
+            transport_unavailable_lines = [
+                line for line in output_lines
+                if "[VAM_GENERATION] CANDIDATE_TRANSPORT_UNAVAILABLE" in line
+            ]
             aborted_lines = [
                 line for line in output_lines
                 if "[VAM_GENERATION] CANDIDATE_ABORTED" in line
@@ -263,8 +267,20 @@ class TestVamScenarioSubjectRuntimeUdp(unittest.TestCase):
                 "and one recovered new-presence candidate",
             )
             self.assertEqual(
-                len(encoded_lines), 4,
-                "Every evaluated candidate must reach the production UPER encoder",
+                len(encoded_lines), 0,
+                "The controller must not encode candidates when no VAM runtime "
+                "is available",
+            )
+            self.assertEqual(
+                len(transport_unavailable_lines), 4,
+                "Every evaluated candidate must fail closed without a VAM runtime",
+            )
+            self.assertTrue(
+                all(
+                    "reason=NO_INITIALIZED_VAM_RUNTIME" in line
+                    for line in transport_unavailable_lines
+                ),
+                "Transport unavailability must report the missing runtime",
             )
             # SUMO reference time belongs to STEP_EVALUATED records. The
             # CANDIDATE_EVALUATED record carries generation_time_its_us instead.
@@ -318,24 +334,13 @@ class TestVamScenarioSubjectRuntimeUdp(unittest.TestCase):
             )
             self.assertEqual(
                 encode_failed_lines, [],
-                "All production candidates must pass UPER encoding",
+                "The controller must not encode candidates without a VAM runtime",
             )
 
             def transaction_id(line):
                 match = re.search(r"transaction_id=([0-9]+)", line)
                 self.assertIsNotNone(match, line)
                 return match.group(1)
-
-            # Every evaluation is encoded after evaluation, preserving the exact
-            # transaction identity. The third evaluation deliberately remains
-            # un-aborted until REMOVE and retired-ledger recovery.
-            cursor = 0
-            for evaluated, encoded in zip(evaluated_lines, encoded_lines):
-                self.assertEqual(transaction_id(encoded), transaction_id(evaluated))
-                evaluated_pos = output_lines.index(evaluated, cursor)
-                encoded_pos = output_lines.index(encoded, evaluated_pos + 1)
-                self.assertLess(evaluated_pos, encoded_pos)
-                cursor = encoded_pos + 1
 
             expected_successful_abort_evaluations = [
                 evaluated_lines[0],

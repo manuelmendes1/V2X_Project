@@ -107,9 +107,11 @@ CpmRsuRuntime::Initialize()
                 SimulationContext::vehiclePkiRunDirectory,
                 SimulationContext::spatemPkiDirectory,
                 SimulationContext::cpmPkiDirectory,
+                SimulationContext::vamPkiDirectory,
                 SimulationContext::vehicleRevocationDirectory,
                 SimulationContext::spatemRevocationDirectory,
-                SimulationContext::cpmRevocationDirectory);
+                SimulationContext::cpmRevocationDirectory,
+                SimulationContext::vamRevocationDirectory);
 
         m_securityEntity =
             std::make_unique<vanetza::security::DelegatingSecurityEntity>(

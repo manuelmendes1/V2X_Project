@@ -196,24 +196,32 @@ class TestV3CrlDomainRuntime(unittest.TestCase):
         if hasattr(cls, "tempdir"):
             cls.tempdir.cleanup()
 
-    def test_three_domains_fail_closed_and_recover(self):
+    def test_four_domains_fail_closed_and_recover(self):
         with temporary_pki("vehicle-dual-aid") as vehicle:
             with temporary_pki("spatem-rsu") as spatem:
                 with temporary_pki("cpm-rsu") as cpm:
-                    work = Path(self.tempdir.name) / "domain-work"
-                    result = subprocess.run(
-                        [str(self.binary), str(vehicle), str(spatem), str(cpm), str(work)],
-                        cwd=ROOT,
-                        env=self.env,
-                        text=True,
-                        capture_output=True,
-                        check=False,
-                        timeout=90,
-                    )
+                    with temporary_pki("vehicle-vam") as vam:
+                        work = Path(self.tempdir.name) / "domain-work"
+                        result = subprocess.run(
+                            [
+                                str(self.binary),
+                                str(vehicle),
+                                str(spatem),
+                                str(cpm),
+                                str(vam),
+                                str(work),
+                            ],
+                            cwd=ROOT,
+                            env=self.env,
+                            text=True,
+                            capture_output=True,
+                            check=False,
+                            timeout=90,
+                        )
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
         markers = ["CRL_DOMAIN_RUNTIME=PASS"]
-        for domain in ("vehicle", "spatem", "cpm"):
+        for domain in ("vehicle", "spatem", "cpm", "vam"):
             for case in (
                 "MISSING_CLOSED",
                 "RECOVERED",

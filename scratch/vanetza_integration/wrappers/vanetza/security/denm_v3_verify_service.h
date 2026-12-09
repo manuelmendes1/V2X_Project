@@ -28,6 +28,12 @@ class CertificateProvider;
 namespace ns3
 {
 
+enum class DenmV3VerifyProfile
+{
+    Vehicle,
+    Vam
+};
+
 class DenmV3VerifyService final :
     public vanetza::security::VerifyService
 {
@@ -35,8 +41,9 @@ public:
     DenmV3VerifyService(
         const vanetza::Runtime& runtime,
         vanetza::PositionProvider& position,
-        const std::string& vehiclePkiRunDirectory,
-        const std::string& revocationDirectory);
+        const std::string& pkiRunDirectory,
+        const std::string& revocationDirectory,
+        DenmV3VerifyProfile profile);
 
     ~DenmV3VerifyService();
 

@@ -229,7 +229,20 @@ bool TestDomain(const Domain& domain, const fs::path& work_directory)
     if (domain.label == "vehicle")
     {
         verifier = std::make_unique<ns3::DenmV3VerifyService>(
-            runtime, position, domain.pki.string(), crl_directory.string());
+            runtime,
+            position,
+            domain.pki.string(),
+            crl_directory.string(),
+            ns3::DenmV3VerifyProfile::Vehicle);
+    }
+    else if (domain.label == "vam")
+    {
+        verifier = std::make_unique<ns3::DenmV3VerifyService>(
+            runtime,
+            position,
+            domain.pki.string(),
+            crl_directory.string(),
+            ns3::DenmV3VerifyProfile::Vam);
     }
     else if (domain.label == "spatem")
     {
@@ -279,15 +292,16 @@ int main(int argc, char** argv)
 {
     try
     {
-        Require(argc == 5,
-                "usage: test_v3_crl_domain_runtime VEHICLE_RUN SPATEM_RUN CPM_RUN WORK_DIR");
+        Require(argc == 6,
+                "usage: test_v3_crl_domain_runtime VEHICLE_RUN SPATEM_RUN CPM_RUN VAM_RUN WORK_DIR");
         const fs::path vehicle = argv[1];
         const fs::path spatem = argv[2];
         const fs::path cpm = argv[3];
-        const fs::path work = argv[4];
+        const fs::path vam = argv[4];
+        const fs::path work = argv[5];
         fs::create_directories(work);
 
-        const std::array<Domain, 3> domains{{
+        const std::array<Domain, 4> domains{{
             {"vehicle", 37, vehicle, vehicle,
              vehicle / "certificate-chain/root.cert",
              vehicle / "certificate-chain/aa.cert",
@@ -300,6 +314,10 @@ int main(int argc, char** argv)
              cpm / "cpm-runtime/cpm-root.cert",
              cpm / "cpm-runtime/cpm-aa.cert",
              cpm / "authorities/root/root.pem"},
+            {"vam", 638, vam, vam,
+             vam / "certificate-chain/root.cert",
+             vam / "certificate-chain/aa.cert",
+             vam / "authorities/root/root.pem"},
         }};
 
         bool success = true;

@@ -20,12 +20,14 @@ class TestV3CrlServiceWiring(unittest.TestCase):
     def setUpClass(cls):
         cls.headers = {
             "vehicle": read(SECURITY / "denm_v3_verify_service.h"),
+            "vam": read(SECURITY / "denm_v3_verify_service.h"),
             "spatem": read(SECURITY / "spatem_v3_verify_service.h"),
             "cpm": read(SECURITY / "cpm_v3_verify_service.h"),
         }
 
         cls.sources = {
             "vehicle": read(SECURITY / "denm_v3_verify_service.cc"),
+            "vam": read(SECURITY / "denm_v3_verify_service.cc"),
             "spatem": read(SECURITY / "spatem_v3_verify_service.cc"),
             "cpm": read(SECURITY / "cpm_v3_verify_service.cc"),
         }
@@ -108,18 +110,19 @@ class TestV3CrlServiceWiring(unittest.TestCase):
     def test_vehicle_profile_requires_pki_and_crl_as_a_pair(self):
         source = self.sources["vehicle"]
 
-        self.assertIn(
-            "vehiclePkiRunDirectory.empty()",
-            source,
-        )
-        self.assertIn(
-            "revocationDirectory.empty()",
-            source,
-        )
-        self.assertIn(
-            "vehiclePkiConfigured",
-            source,
-        )
+        self.assertIn("pkiRunDirectory.empty()", source)
+        self.assertIn("revocationDirectory.empty()", source)
+        self.assertIn("DenmV3VerifyProfile::Vehicle", source)
+        self.assertIn("pkiConfigured", source)
+
+    def test_vam_profile_requires_its_own_pki_and_crl_pair(self):
+        source = self.sources["vam"]
+
+        self.assertIn("pkiRunDirectory.empty()", source)
+        self.assertIn("revocationDirectory.empty()", source)
+        self.assertIn("DenmV3VerifyProfile::Vam", source)
+        self.assertIn("pkiConfigured", source)
+        self.assertIn('"VAM VRU"', source)
 
     def test_spatem_and_cpm_require_crl_with_pki(self):
         for domain, source in (
@@ -131,12 +134,31 @@ class TestV3CrlServiceWiring(unittest.TestCase):
                 self.assertIn("revocationDirectory.empty()", source)
 
     def test_dispatcher_forwards_each_domain_path_to_its_verifier(self):
+        denm_calls = self.dispatcher.split(
+            "std::make_unique<DenmV3VerifyService>("
+        )[1:]
+        self.assertEqual(len(denm_calls), 2)
+
+        vehicle_call = denm_calls[0].split(");", 1)[0]
+        vam_call = denm_calls[1].split(");", 1)[0]
+
+        for token in (
+            "vehiclePkiRunDirectory",
+            "vehicleRevocationDirectory",
+            "DenmV3VerifyProfile::Vehicle",
+        ):
+            with self.subTest(vehicle_required=token):
+                self.assertIn(token, vehicle_call)
+
+        for token in (
+            "vamPkiDirectory",
+            "vamRevocationDirectory",
+            "DenmV3VerifyProfile::Vam",
+        ):
+            with self.subTest(vam_required=token):
+                self.assertIn(token, vam_call)
+
         expected = (
-            (
-                "DenmV3VerifyService",
-                "vehiclePkiRunDirectory",
-                "vehicleRevocationDirectory",
-            ),
             (
                 "SpatemV3VerifyService",
                 "spatemPkiDirectory",
@@ -156,7 +178,6 @@ class TestV3CrlServiceWiring(unittest.TestCase):
                 )
                 end = self.dispatcher.index(");", start)
                 call = self.dispatcher[start:end]
-
                 self.assertIn(pki_path, call)
                 self.assertIn(crl_path, call)
 

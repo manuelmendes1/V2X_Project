@@ -144,7 +144,8 @@ int main(int argc, char** argv)
                 runtime,
                 position,
                 runDirectory,
-                revocationDirectory);
+                revocationDirectory,
+                ns3::DenmV3VerifyProfile::Vehicle);
             constructed = true;
         }
         catch (const std::exception& error)

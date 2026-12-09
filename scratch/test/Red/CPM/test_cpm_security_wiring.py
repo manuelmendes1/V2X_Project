@@ -137,7 +137,9 @@ class TestCpmSecurityWiring(unittest.TestCase):
             "ClassifyV2xV3SecurityProfile(aid)",
             "V2xV3SecurityProfile::VehicleCamDenm",
             "V2xV3SecurityProfile::CpmRsu",
+            "V2xV3SecurityProfile::VamVru",
             "m_vehicleVerifier->verify(request)",
+            "m_vamVerifier->verify(request)",
             "m_cpmVerifier->verify(request)",
             "VerificationReport::Configuration_Problem",
         ):
