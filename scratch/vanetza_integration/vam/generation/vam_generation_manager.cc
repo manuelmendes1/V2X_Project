@@ -207,13 +207,28 @@ double CircularDifferenceDegrees(double lhs, double rhs)
     return std::min(difference, 360.0 - difference);
 }
 
-bool IsValidStandaloneTx(
+bool IsSupportedVamTx(
     const VamInput& input,
     const vru::role::VruRolePermissions& permissions)
 {
-    return permissions.transmit &&
-           input.vruRole.role == vru::role::VruRoleStatus::On &&
-           input.vruRole.vbs == vru::role::VbsState::ActiveStandalone;
+    if (!permissions.transmit ||
+        input.vruRole.role != vru::role::VruRoleStatus::On)
+    {
+        return false;
+    }
+
+    switch (input.vruRole.vbs)
+    {
+        case vru::role::VbsState::ActiveStandalone:
+        case vru::role::VbsState::ActiveClusterLeader:
+            return true;
+
+        case vru::role::VbsState::Idle:
+        case vru::role::VbsState::Passive:
+            return false;
+    }
+
+    return false;
 }
 
 std::optional<VamGenerationReason> DetermineTrigger(
@@ -225,7 +240,8 @@ std::optional<VamGenerationReason> DetermineTrigger(
     const VamReferencePosition& previousPosition,
     const VamHighFrequencyState& previousKinematics,
     const std::optional<double>& previousTrajectoryProbability,
-    const std::optional<VamClusterOperation>& previousClusterOperation)
+    const std::optional<VamClusterOperation>& previousClusterOperation,
+    const std::optional<VamClusterInformation>& previousClusterInformation)
 {
     if (ElapsedStrictlyMoreThan(
             nowMs, lastGenerationAtMs, config.tGenVamMaxMs))
@@ -256,6 +272,13 @@ std::optional<VamGenerationReason> DetermineTrigger(
         input.clusterOperation != previousClusterOperation)
     {
         return VamGenerationReason::ClusterOperationChanged;
+    }
+
+    // A leader must publish composition, bounding box or profile changes.
+    if (input.clusterInformation.has_value() &&
+        input.clusterInformation != previousClusterInformation)
+    {
+        return VamGenerationReason::ClusterInformationChanged;
     }
 
     const auto positionChange = PositionDistanceMeters(
@@ -405,6 +428,12 @@ bool VamGenerationManager::Evaluate(
     {
         return Reject(error, "Invalid VAM input position or kinematics");
     }
+    if (input.clusterInformation.has_value() &&
+        !ValidateVamClusterInformation(
+            *input.clusterInformation, error))
+    {
+        return false;
+    }
     if (input.clusterOperation.has_value() &&
         !VamClusterOperationValidation::Validate(
             *input.clusterOperation, error))
@@ -419,7 +448,7 @@ bool VamGenerationManager::Evaluate(
     VamGenerationResult next{};
     next.effectiveTGenVamMs = EffectiveInterval(m_config, context);
 
-    const bool txEligible = IsValidStandaloneTx(input, permissions);
+    const bool txEligible = IsSupportedVamTx(input, permissions);
     if (!txEligible)
     {
         next.outcome = VamGenerationOutcome::BlockedByPolicy;
@@ -469,7 +498,8 @@ bool VamGenerationManager::Evaluate(
             m_lastConfirmedSnapshot->referencePosition,
             m_lastConfirmedSnapshot->highFrequencyState,
             m_lastConfirmedSnapshot->trajectoryInterceptionProbabilityPercent,
-            m_lastConfirmedSnapshot->clusterOperation);
+            m_lastConfirmedSnapshot->clusterOperation,
+            m_lastConfirmedSnapshot->clusterInformation);
         triggered = trigger.has_value();
         if (trigger.has_value())
         {
@@ -526,6 +556,7 @@ bool VamGenerationManager::Evaluate(
     pending.snapshot.trajectoryInterceptionProbabilityPercent =
         context.trajectoryInterceptionProbabilityPercent;
     pending.snapshot.clusterOperation = input.clusterOperation;
+    pending.snapshot.clusterInformation = input.clusterInformation;
     m_pendingGeneration = std::move(pending);
     ++m_nextTransactionId;
 

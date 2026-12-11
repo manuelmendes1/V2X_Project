@@ -32,16 +32,6 @@ VruRolePermissions VruRolePolicy::Evaluate(
         };
     }
 
-    if (snapshot.vbs == VbsState::ActiveClusterLeader)
-    {
-        return {
-            false,
-            true,
-            VruTxDecisionReason::ClusterLeaderDeferred,
-            VruRxDecisionReason::RoleOn
-        };
-    }
-
     if (snapshot.vbs == VbsState::Passive)
     {
         return {
@@ -52,6 +42,14 @@ VruRolePermissions VruRolePolicy::Evaluate(
         };
     }
 
+    // A cluster leader transmits aggregate cluster VAMs. Non-leader
+    // members remain Passive and are blocked above.
+    const bool clusterLeader =
+        snapshot.vbs == VbsState::ActiveClusterLeader;
+    const auto allowedReason = clusterLeader
+        ? VruTxDecisionReason::ClusterLeader
+        : VruTxDecisionReason::ProfileAllowed;
+
     switch (profile)
     {
         case VruProfile::Pedestrian:
@@ -59,7 +57,7 @@ VruRolePermissions VruRolePolicy::Evaluate(
             return {
                 true,
                 true,
-                VruTxDecisionReason::ProfileAllowed,
+                allowedReason,
                 VruRxDecisionReason::RoleOn
             };
 
@@ -69,7 +67,7 @@ VruRolePermissions VruRolePolicy::Evaluate(
                 return {
                     true,
                     true,
-                    VruTxDecisionReason::ProfileAllowed,
+                    allowedReason,
                     VruRxDecisionReason::RoleOn
                 };
             }

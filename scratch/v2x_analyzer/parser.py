@@ -62,6 +62,12 @@ _REASON_FREE_RE = re.compile(
     re.IGNORECASE,
 )
 
+_VAM_GENERATION_RE = re.compile(
+    r"^\[VAM_GENERATION\]\s+"
+    r"(?P<event>[A-Z][A-Z0-9_]*)\b"
+    r"(?P<msg>.*)$"
+)
+
 _DENM_REAL_SIGNER_RE = re.compile(
     r"^\[SECURITY\]\s+DENM\s+V3\s+"
     r"signer=REAL\s+"
@@ -322,6 +328,36 @@ def parse_line(
 
     if not raw:
         return None
+
+    # As linhas [VAM_GENERATION] são evidência auxiliar emitida pelo
+    # SimulationController sem os tags do logger PacketContext. São
+    # convertidas num LogEntry mínimo para que o analyzer possa contar
+    # avaliações, bloqueios e transições de geração.
+    generation = _VAM_GENERATION_RE.match(raw)
+
+    if generation is not None:
+        return LogEntry(
+            step=0,
+            t=None,
+            level="INFO",
+            module="VAM_GENERATION",
+            event=generation.group("event"),
+            veh="",
+            node=0,
+            station=0,
+            seq=0,
+            pkt=None,
+            veh_pkt=None,
+            pipe_step=None,
+            pipe_stage=None,
+            result=None,
+            duration=None,
+            payload_type=None,
+            payload_size=None,
+            msg=generation.group("msg").strip(),
+            line_no=line_no,
+            source_file=source_file,
+        )
 
     tags, last_end = _parse_tags(raw)
 

@@ -21,6 +21,7 @@ from .metrics import (
     timing,
     trigger_reasons,
     tx_pipeline,
+    vam,
     vehicles,
 )
 
@@ -34,6 +35,7 @@ class FullReport:
     triggers: trigger_reasons.TriggerReasonMetrics
     rx: rx_pipeline.RxPipelineMetrics
     cpm: cpm.CpmMetrics
+    vam: vam.VamMetrics
     err: errors.ErrorMetrics
     conn: connectivity.ConnectivityMetrics
     veh: vehicles.VehicleMetrics
@@ -59,6 +61,7 @@ def build_report(
     triggers = trigger_reasons.compute(entries)
     rx = rx_pipeline.compute(entries)
     cpm_metrics = cpm.compute(entries)
+    vam_metrics = vam.compute(entries)
     err = errors.compute(entries)
     conn = connectivity.compute(
         entries,
@@ -68,7 +71,7 @@ def build_report(
     veh = vehicles.compute(entries, identity)
     time_ = timing.compute(entries)
     dup = duplicates.compute(entries, identity)
-    exit_ = exit_criteria.compute(conn, tx, rx, dup)
+    exit_ = exit_criteria.compute(conn, tx, rx, dup, vam_metrics)
 
     return FullReport(
         parse_stats=stats,
@@ -78,6 +81,7 @@ def build_report(
         triggers=triggers,
         rx=rx,
         cpm=cpm_metrics,
+        vam=vam_metrics,
         err=err,
         conn=conn,
         veh=veh,
@@ -287,6 +291,176 @@ def render_text(r: FullReport) -> str:
 
     for label, value in failure_rows:
         w(f"    {label:<28}{value:>8}")
+
+    w("")
+    w("-" * 72)
+    w("VAM")
+    w("-" * 72)
+    w("  Mensagens, pacotes, VRUs, clusters e membros são")
+    w("  contagens distintas; a cardinalidade não multiplica pacotes.")
+    w("  A idade da referência na receção é a medida ITS")
+    w("  disponível do atraso ponta-a-ponta.")
+
+    vam_identity_rows = [
+        ("Mensagens VAM (encode OK)", r.vam.vam_messages),
+        ("Pacotes físicos RX", r.vam.physical_packets),
+        ("Entidades VRU", r.vam.vru_entities),
+        ("Clusters", r.vam.clusters),
+        ("Membros do cluster (máx.)", r.vam.cluster_members),
+    ]
+
+    for label, value in vam_identity_rows:
+        w(f"  {label:<32}{value:>8}")
+
+    w("  TX:")
+    vam_tx_rows = [
+        ("Generate OK", r.vam.generate_ok),
+        ("Generate Fail", r.vam.generate_fail),
+        ("Encode OK", r.vam.encode_ok),
+        ("Encode Fail", r.vam.encode_fail),
+        ("BTP TX OK", r.vam.btp_tx_ok),
+        ("BTP TX Fail", r.vam.btp_tx_fail),
+        ("TX Complete", r.vam.tx_complete),
+        ("V3 signatures", r.vam.vam_v3_signatures),
+        ("V3 certificate attach", r.vam.vam_v3_certificate_attachments),
+        ("V3 digest only", r.vam.vam_v3_digest_only),
+    ]
+
+    for label, value in vam_tx_rows:
+        w(f"    {label:<30}{value:>8}")
+
+    w("  RX:")
+    vam_rx_rows = [
+        ("GeoNet RX OK", r.vam.geonet_rx_ok),
+        ("BTP RX OK", r.vam.btp_rx_ok),
+        ("BTP RX Fail", r.vam.btp_rx_fail),
+        ("Profile Check OK", r.vam.profile_check_ok),
+        ("Profile Check Fail", r.vam.profile_check_fail),
+        ("Security Verify Fail", r.vam.crypto_verify_fail),
+        ("Identity Binding Fail", r.vam.identity_binding_fail),
+        ("Decode OK", r.vam.decode_ok),
+        ("Decode Fail", r.vam.decode_fail),
+        ("Semantic Validation Fail", r.vam.semantic_validation_fail),
+        ("Freshness Drop", r.vam.freshness_drop),
+        ("Sender Identity Fail", r.vam.sender_identity_fail),
+        ("Self Reception Drop", r.vam.self_reception_drop),
+        ("Replay OK", r.vam.replay_ok),
+        ("Replay Drop", r.vam.replay_drop),
+        ("Replay Cache Full", r.vam.replay_cache_full),
+        ("Application Queue Full", r.vam.application_queue_full),
+        ("Reception OK", r.vam.reception_ok),
+        ("Deliver OK", r.vam.deliver_ok),
+        ("VRU pipeline delivered", r.vam.vru_pipeline_delivered),
+        ("VRU pipeline rejected", r.vam.vru_pipeline_rejected),
+    ]
+
+    for label, value in vam_rx_rows:
+        w(f"    {label:<30}{value:>8}")
+
+    w("  Classificação:")
+    vam_class_rows = [
+        ("Individual TX", r.vam.individual_tx_messages),
+        ("Cluster TX", r.vam.cluster_tx_messages),
+        ("Cluster operation TX", r.vam.cluster_operation_tx_messages),
+        ("Individual RX", r.vam.individual_rx_messages),
+        ("Cluster RX", r.vam.cluster_rx_messages),
+    ]
+
+    for label, value in vam_class_rows:
+        w(f"    {label:<30}{value:>8}")
+
+    w("  Operações e transições de cluster:")
+    vam_cluster_rows = [
+        ("Join operations", r.vam.cluster_join_operations),
+        ("Leave operations", r.vam.cluster_leave_operations),
+        ("Breakup operations", r.vam.cluster_breakup_operations),
+        ("ID change operations", r.vam.cluster_id_change_operations),
+        ("Transitions applied", r.vam.cluster_transition_applied),
+        ("Transitions no change", r.vam.cluster_transition_no_change),
+        ("Transitions rejected", r.vam.cluster_transition_rejected),
+        ("Transition operations", r.vam.cluster_transition_operations),
+    ]
+
+    for label, value in vam_cluster_rows:
+        w(f"    {label:<30}{value:>8}")
+
+    transition_events = ", ".join(
+        f"{name}:{count}"
+        for name, count in sorted(
+            r.vam.cluster_transition_events.items()
+        )
+    )
+    w(f"    Transition events: {transition_events or 'none'}")
+
+    w("  Geração (evidência VAM_GENERATION):")
+    vam_generation_rows = [
+        ("STEP_EVALUATED", r.vam.generation_steps),
+        ("STEP_REJECTED", r.vam.generation_steps_rejected),
+        ("Evaluated subjects", r.vam.evaluated_subjects),
+        ("Candidates", r.vam.generation_candidates),
+        ("Blocked by policy", r.vam.blocked_by_policy),
+        ("Not due", r.vam.not_due),
+        ("No trigger", r.vam.no_trigger),
+        ("Suppressed by redundancy", r.vam.suppressed_by_redundancy),
+        ("Missing identity", r.vam.missing_identity),
+        ("Missing subject", r.vam.missing_subject),
+        ("Pending transactions", r.vam.pending_transactions),
+    ]
+
+    for label, value in vam_generation_rows:
+        w(f"    {label:<30}{value:>8}")
+
+    reasons = ", ".join(
+        f"{name}:{count}"
+        for name, count in sorted(r.vam.generation_reasons.items())
+    )
+    w(f"    Candidate reasons: {reasons or 'none'}")
+
+    counters = ", ".join(
+        f"{name}:{count}"
+        for name, count in sorted(r.vam.generation_counters.items())
+    )
+    w(f"    Generation counters: {counters or 'none'}")
+
+    if r.vam.encoded_size_samples:
+        w(
+            "  Encoded size (bytes): "
+            f"n={r.vam.encoded_size_samples} "
+            f"min={r.vam.encoded_size_min} "
+            f"mean={r.vam.encoded_size_mean:.2f} "
+            f"max={r.vam.encoded_size_max}"
+        )
+        sizes = ", ".join(
+            f"{size}B:{count}"
+            for size, count in sorted(
+                r.vam.encoded_size_distribution.items()
+            )
+        )
+        w(f"  Encoded size distribution: {sizes}")
+    else:
+        w("  Encoded size (bytes): sem amostras")
+
+    if r.vam.generation_interval_samples:
+        w(
+            "  Generation interval (ms): "
+            f"n={r.vam.generation_interval_samples} "
+            f"min={r.vam.generation_interval_min_ms} "
+            f"mean={r.vam.generation_interval_mean_ms:.2f} "
+            f"max={r.vam.generation_interval_max_ms}"
+        )
+    else:
+        w("  Generation interval (ms): sem amostras")
+
+    if r.vam.reference_time_age_samples:
+        w(
+            "  Reference age / E2E delay (ms): "
+            f"n={r.vam.reference_time_age_samples} "
+            f"min={r.vam.reference_time_age_min_ms} "
+            f"mean={r.vam.reference_time_age_mean_ms:.2f} "
+            f"max={r.vam.reference_time_age_max_ms}"
+        )
+    else:
+        w("  Reference age / E2E delay (ms): sem amostras")
 
     w("")
     w("-" * 72)

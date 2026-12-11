@@ -78,8 +78,8 @@ public:
         const std::string& personId,
         const vanetza_integration::vam::VruClusterLifecycleEvent& event);
 
-    // Opt-in generation evaluation only. This does not encode, sign,
-    // or transmit VAM packets.
+    // Opt-in VAM generation and transmission. Candidates that reach the
+    // transport path are encoded, signed, and submitted as VAM packets.
     static bool ConfigureVamGeneration(
         bool enabled,
         const vanetza_integration::vam::VamGenerationConfig& generation,
@@ -204,7 +204,9 @@ private:
     static Time m_stepLength;
     static SumoPersonRegistry m_sumoPersonRegistry;
     static SumoVruSubjectRegistry m_sumoVruSubjectRegistry;
-    static std::unique_ptr<vanetza_integration::vam::VamGenerationScheduler> m_vamGenerationScheduler;
+    // Shared ownership lets asynchronous TX completions retain a weak
+    // lifetime reference instead of dereferencing a replaced scheduler.
+    static std::shared_ptr<vanetza_integration::vam::VamGenerationScheduler> m_vamGenerationScheduler;
     static std::map<std::string, VamVruScenarioSubjectConfig>
         m_vamVruScenarioSubjects;
     // Active network resources are separate from scenario declarations and

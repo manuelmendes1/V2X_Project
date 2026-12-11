@@ -40,6 +40,14 @@ class TestVamUperEncoder(unittest.TestCase):
             validator_source = (
                 root / "scratch/vanetza_integration/vam/codec/vam_header_validator.cc"
             )
+            cluster_validation_source = (
+                root
+                / "scratch/vanetza_integration/vam/cluster/"
+                  "vam_cluster_operation_validation.cc"
+            )
+            decoder_source = (
+                root / "scratch/vanetza_integration/vam/codec/vam_uper_decoder.cc"
+            )
 
             command = [
                 compiler,
@@ -54,7 +62,9 @@ class TestVamUperEncoder(unittest.TestCase):
                 f"-I{support_include}",
                 str(test_source),
                 str(encoder_source),
+                str(decoder_source),
                 str(validator_source),
+                str(cluster_validation_source),
                 f"-L{vanetza_root / 'lib'}",
                 f"-Wl,-rpath,{vanetza_root / 'lib'}",
                 "-lvanetza_asn1_its_r2",

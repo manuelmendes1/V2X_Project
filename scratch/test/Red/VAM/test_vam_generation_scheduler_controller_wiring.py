@@ -69,7 +69,7 @@ class TestVamGenerationSchedulerControllerWiring(unittest.TestCase):
             self.header,
         )
         self.assertIn(
-            "std::unique_ptr<"
+            "std::shared_ptr<"
             "vanetza_integration::vam::VamGenerationScheduler>",
             self.header,
         )

@@ -22,7 +22,8 @@ struct VamUperDecodeResult
 class VamUperDecoder
 {
 public:
-    // Decodes the supported VAM R2 Profile 1 (pedestrian) subset.
+    // Decodes the supported VAM R2 Profile 1 (pedestrian) subset, including
+    // the cluster information and operation containers.
     //
     // receivedAtUnixMs is local reception metadata and is never read from
     // the encoded VAM. itsNowMs is the receiver's current ITS timestamp in

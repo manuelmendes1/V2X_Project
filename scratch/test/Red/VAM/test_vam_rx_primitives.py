@@ -48,6 +48,10 @@ class TestVamRxPrimitives(unittest.TestCase):
                 "scratch/vanetza_integration/vam/codec/"
                 "vam_header_validator.cc"
             ),
+            root / (
+                "scratch/vanetza_integration/vam/cluster/"
+                "vam_cluster_operation_validation.cc"
+            ),
         ]
 
         with tempfile.TemporaryDirectory(

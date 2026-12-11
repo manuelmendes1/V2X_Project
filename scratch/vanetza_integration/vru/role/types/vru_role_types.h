@@ -44,7 +44,7 @@ enum class VruTxDecisionReason
     ProfileAllowed,
     UnsupportedProfile,
     EquipmentNotConfirmed,
-    ClusterLeaderDeferred,
+    ClusterLeader,
     Passive
 };
 

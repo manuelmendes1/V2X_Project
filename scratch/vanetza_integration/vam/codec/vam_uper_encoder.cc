@@ -1,11 +1,17 @@
 #include "vanetza_integration/vam/codec/vam_uper_encoder.h"
 
+#include "vanetza_integration/vam/cluster/vam_cluster_operation_validation.h"
 #include "vanetza_integration/vam/codec/vam_header_validator.h"
 
 #include <vanetza/asn1/vam.hpp>
 #include <vanetza/asn1/its/r2/AccelerationConfidence.h>
 #include <vanetza/asn1/its/r2/AltitudeConfidence.h>
 #include <vanetza/asn1/its/r2/AltitudeValue.h>
+#include <vanetza/asn1/its/r2/CircularShape.h>
+#include <vanetza/asn1/its/r2/ClusterBreakupInfo.h>
+#include <vanetza/asn1/its/r2/ClusterJoinInfo.h>
+#include <vanetza/asn1/its/r2/ClusterLeaveInfo.h>
+#include <vanetza/asn1/its/r2/DeltaTimeQuarterSecond.h>
 #include <vanetza/asn1/its/r2/GenerationDeltaTime.h>
 #include <vanetza/asn1/its/r2/HeadingValue.h>
 #include <vanetza/asn1/its/r2/Latitude.h>
@@ -13,9 +19,13 @@
 #include <vanetza/asn1/its/r2/MessageId.h>
 #include <vanetza/asn1/its/r2/LongitudinalAccelerationValue.h>
 #include <vanetza/asn1/its/r2/SemiAxisLength.h>
+#include <vanetza/asn1/its/r2/Shape.h>
 #include <vanetza/asn1/its/r2/SpeedConfidence.h>
 #include <vanetza/asn1/its/r2/SpeedValue.h>
 #include <vanetza/asn1/its/r2/TrafficParticipantType.h>
+#include <vanetza/asn1/its/r2/VruClusterInformationContainer.h>
+#include <vanetza/asn1/its/r2/VruClusterOperationContainer.h>
+#include <vanetza/asn1/its/r2/VruClusterProfiles.h>
 #include <vanetza/asn1/its/r2/VruProfileAndSubprofile.h>
 #include <vanetza/asn1/its/r2/VruSubProfilePedestrian.h>
 #include <vanetza/asn1/its/r2/Wgs84AngleConfidence.h>
@@ -365,6 +375,279 @@ bool MapPedestrianSubProfile(
     return true;
 }
 
+bool QuantizeClusterLength(
+    double meters,
+    long& output,
+    const char* name,
+    std::string& error)
+{
+    if (!std::isfinite(meters) || meters < 0.0 || meters > 409.4)
+    {
+        error = std::string(name) + " is outside StandardLength12b";
+        return false;
+    }
+
+    const long quantized =
+        static_cast<long>(std::lround(meters * 10.0));
+
+    // 4095 is the reserved unavailable code of StandardLength12b.
+    if (quantized < 0 || quantized > 4094)
+    {
+        error = std::string(name) + " maps to a reserved code";
+        return false;
+    }
+
+    output = quantized;
+    error.clear();
+    return true;
+}
+
+void EncodeClusterOperationTime(
+    const VamClusterOperationTime& time,
+    long& output)
+{
+    if (!time.duration.has_value())
+    {
+        output = Vanetza_ITS2_DeltaTimeQuarterSecond_unavailable;
+        return;
+    }
+
+    output = time.duration->count() / 250;
+}
+
+bool SetClusterInformation(
+    const VamClusterInformation& information,
+    Vanetza_ITS2_VamParameters_t& parameters,
+    std::string& error)
+{
+    auto* container =
+        static_cast<Vanetza_ITS2_VruClusterInformationContainer_t*>(
+            std::calloc(
+                1,
+                sizeof(Vanetza_ITS2_VruClusterInformationContainer_t)));
+
+    if (!container)
+    {
+        error = "Cannot allocate VAM cluster information container";
+        return false;
+    }
+
+    parameters.vruClusterInformationContainer = container;
+    auto& target = container->vruClusterInformation;
+
+    target.clusterCardinalitySize =
+        static_cast<long>(information.clusterCardinalitySize);
+
+    if (information.clusterId.has_value())
+    {
+        auto* clusterId = static_cast<Vanetza_ITS2_Identifier1B_t*>(
+            std::calloc(1, sizeof(Vanetza_ITS2_Identifier1B_t)));
+
+        if (!clusterId)
+        {
+            error = "Cannot allocate VAM cluster identifier";
+            return false;
+        }
+
+        *clusterId = static_cast<long>(information.clusterId->value);
+        target.clusterId = clusterId;
+    }
+
+    if (information.boundingBox.has_value())
+    {
+        long radius = 0;
+        if (!QuantizeClusterLength(
+                information.boundingBox->radiusMeters,
+                radius,
+                "cluster bounding box radius",
+                error))
+        {
+            return false;
+        }
+
+        auto* shape = static_cast<Vanetza_ITS2_Shape_t*>(
+            std::calloc(1, sizeof(Vanetza_ITS2_Shape_t)));
+
+        if (!shape)
+        {
+            error = "Cannot allocate VAM cluster bounding box shape";
+            return false;
+        }
+
+        target.clusterBoundingBoxShape = shape;
+        shape->present = Vanetza_ITS2_Shape_PR_circular;
+        shape->choice.circular.radius = radius;
+
+        if (information.boundingBox->heightMeters.has_value())
+        {
+            long height = 0;
+            if (!QuantizeClusterLength(
+                    *information.boundingBox->heightMeters,
+                    height,
+                    "cluster bounding box height",
+                    error))
+            {
+                return false;
+            }
+
+            auto* value =
+                static_cast<Vanetza_ITS2_StandardLength12b_t*>(
+                    std::calloc(
+                        1,
+                        sizeof(Vanetza_ITS2_StandardLength12b_t)));
+
+            if (!value)
+            {
+                error = "Cannot allocate VAM cluster bounding box height";
+                return false;
+            }
+
+            *value = height;
+            shape->choice.circular.height = value;
+        }
+    }
+
+    if (information.profiles.has_value())
+    {
+        auto* profiles = static_cast<Vanetza_ITS2_VruClusterProfiles_t*>(
+            std::calloc(1, sizeof(Vanetza_ITS2_VruClusterProfiles_t)));
+
+        if (!profiles)
+        {
+            error = "Cannot allocate VAM cluster profiles";
+            return false;
+        }
+
+        profiles->buf =
+            static_cast<std::uint8_t*>(std::calloc(1, 1));
+        if (!profiles->buf)
+        {
+            std::free(profiles);
+            error = "Cannot allocate VAM cluster profile bits";
+            return false;
+        }
+
+        // VruClusterProfiles is a fixed four-bit BIT STRING.
+        profiles->size = 1;
+        profiles->bits_unused = 4;
+
+        for (const auto profile : *information.profiles)
+        {
+            profiles->buf[0] |= static_cast<std::uint8_t>(
+                0x80U >> static_cast<unsigned>(profile));
+        }
+
+        target.clusterProfiles = profiles;
+    }
+
+    error.clear();
+    return true;
+}
+
+bool SetClusterOperation(
+    const VamClusterOperation& operation,
+    Vanetza_ITS2_VamParameters_t& parameters,
+    std::string& error)
+{
+    auto* container =
+        static_cast<Vanetza_ITS2_VruClusterOperationContainer_t*>(
+            std::calloc(
+                1,
+                sizeof(Vanetza_ITS2_VruClusterOperationContainer_t)));
+
+    if (!container)
+    {
+        error = "Cannot allocate VAM cluster operation container";
+        return false;
+    }
+
+    parameters.vruClusterOperationContainer = container;
+
+    if (operation.clusterJoinInfo.has_value())
+    {
+        auto* join = static_cast<Vanetza_ITS2_ClusterJoinInfo_t*>(
+            std::calloc(1, sizeof(Vanetza_ITS2_ClusterJoinInfo_t)));
+
+        if (!join)
+        {
+            error = "Cannot allocate VAM cluster join information";
+            return false;
+        }
+
+        join->clusterId =
+            static_cast<long>(
+                operation.clusterJoinInfo->clusterId.value);
+        EncodeClusterOperationTime(
+            operation.clusterJoinInfo->joinTime,
+            join->joinTime);
+        container->clusterJoinInfo = join;
+    }
+
+    if (operation.clusterLeaveInfo.has_value())
+    {
+        auto* leave = static_cast<Vanetza_ITS2_ClusterLeaveInfo_t*>(
+            std::calloc(1, sizeof(Vanetza_ITS2_ClusterLeaveInfo_t)));
+
+        if (!leave)
+        {
+            error = "Cannot allocate VAM cluster leave information";
+            return false;
+        }
+
+        leave->clusterId =
+            static_cast<long>(
+                operation.clusterLeaveInfo->clusterId.value);
+        leave->clusterLeaveReason = static_cast<long>(
+            operation.clusterLeaveInfo->clusterLeaveReason);
+        container->clusterLeaveInfo = leave;
+    }
+
+    if (operation.clusterBreakupInfo.has_value())
+    {
+        auto* breakup =
+            static_cast<Vanetza_ITS2_ClusterBreakupInfo_t*>(
+                std::calloc(
+                    1,
+                    sizeof(Vanetza_ITS2_ClusterBreakupInfo_t)));
+
+        if (!breakup)
+        {
+            error = "Cannot allocate VAM cluster breakup information";
+            return false;
+        }
+
+        breakup->clusterBreakupReason = static_cast<long>(
+            operation.clusterBreakupInfo->clusterBreakupReason);
+        EncodeClusterOperationTime(
+            operation.clusterBreakupInfo->breakupTime,
+            breakup->breakupTime);
+        container->clusterBreakupInfo = breakup;
+    }
+
+    if (operation.clusterIdChangeTimeInfo.has_value())
+    {
+        auto* changeTime =
+            static_cast<Vanetza_ITS2_DeltaTimeQuarterSecond_t*>(
+                std::calloc(
+                    1,
+                    sizeof(Vanetza_ITS2_DeltaTimeQuarterSecond_t)));
+
+        if (!changeTime)
+        {
+            error = "Cannot allocate VAM cluster ID change time";
+            return false;
+        }
+
+        EncodeClusterOperationTime(
+            *operation.clusterIdChangeTimeInfo,
+            *changeTime);
+        container->clusterIdChangeTimeInfo = changeTime;
+    }
+
+    error.clear();
+    return true;
+}
+
 bool ValidateInput(
     const VamInput& input,
     std::int64_t& referencePositionTimeMs,
@@ -389,11 +672,23 @@ bool ValidateInput(
         return false;
     }
 
-    if (input.clusterInformation.has_value() ||
-        input.clusterOperation.has_value() ||
-        input.motionPrediction.has_value())
+    if (input.clusterInformation.has_value() &&
+        !ValidateVamClusterInformation(
+            *input.clusterInformation, error))
     {
-        error = "VAM clustering and motion-prediction containers are not supported by Profile 1 U1";
+        return false;
+    }
+
+    if (input.clusterOperation.has_value() &&
+        !VamClusterOperationValidation::Validate(
+            *input.clusterOperation, error))
+    {
+        return false;
+    }
+
+    if (input.motionPrediction.has_value())
+    {
+        error = "VAM motion-prediction container is not supported by Profile 1 U1";
         return false;
     }
 
@@ -520,6 +815,20 @@ VamUperEncodeResult VamUperEncoder::Encode(
             Vanetza_ITS2_VruProfileAndSubprofile_PR_pedestrian;
         lowFrequency->profileAndSubprofile.choice.pedestrian = subProfile;
         parameters.vruLowFrequencyContainer = lowFrequency;
+    }
+
+    if (input.clusterInformation.has_value() &&
+        !SetClusterInformation(
+            *input.clusterInformation, parameters, error))
+    {
+        return Reject(error);
+    }
+
+    if (input.clusterOperation.has_value() &&
+        !SetClusterOperation(
+            *input.clusterOperation, parameters, error))
+    {
+        return Reject(error);
     }
 
     const auto headerValidation = VamHeaderValidator::Validate(root->header);

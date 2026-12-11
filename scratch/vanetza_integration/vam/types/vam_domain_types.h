@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "vanetza_integration/vam/types/vam_identity_types.h"
 #include "vanetza_integration/vru/role/types/vru_role_types.h"
@@ -53,13 +54,6 @@ struct VamLowFrequencyAttributes
     std::optional<std::string> subProfileLabel;
 };
 
-// Extensões opcionais. A presença pode ser representada
-// sem antecipar campos ASN.1 ou regras de clustering ainda
-// não aprovados nas etapas normativas e de cluster.
-struct VamClusterInformation
-{
-};
-
 // Identificador de cluster CDD Identifier1B: 0..255.
 // O valor zero é válido e não deve ser usado como sentinela de ausência.
 struct VamClusterId
@@ -70,6 +64,50 @@ struct VamClusterId
                            const VamClusterId& rhs)
     {
         return lhs.value == rhs.value;
+    }
+};
+
+// Perfis presentes no BIT STRING VruClusterProfiles do CDD R2.
+enum class VamClusterProfile : std::uint8_t
+{
+    Pedestrian = 0,
+    Bicyclist = 1,
+    Motorcyclist = 2,
+    Animal = 3
+};
+
+// Bounding box circular. O raio é expresso em metros e convertido
+// para StandardLength12b (unidades de 0,1 m) no codec.
+struct VamClusterBoundingBox
+{
+    double radiusMeters{};
+    std::optional<double> heightMeters;
+
+    friend bool operator==(const VamClusterBoundingBox& lhs,
+                           const VamClusterBoundingBox& rhs)
+    {
+        return lhs.radiusMeters == rhs.radiusMeters &&
+               lhs.heightMeters == rhs.heightMeters;
+    }
+};
+
+// Informação de cluster transmitida pelo leader.
+// clusterCardinalitySize inclui o leader e usa CardinalNumber1B.
+struct VamClusterInformation
+{
+    std::optional<VamClusterId> clusterId;
+    std::optional<VamClusterBoundingBox> boundingBox;
+    std::uint8_t clusterCardinalitySize{1};
+    std::optional<std::vector<VamClusterProfile>> profiles;
+
+    friend bool operator==(const VamClusterInformation& lhs,
+                           const VamClusterInformation& rhs)
+    {
+        return lhs.clusterId == rhs.clusterId &&
+               lhs.boundingBox == rhs.boundingBox &&
+               lhs.clusterCardinalitySize ==
+                   rhs.clusterCardinalitySize &&
+               lhs.profiles == rhs.profiles;
     }
 };
 

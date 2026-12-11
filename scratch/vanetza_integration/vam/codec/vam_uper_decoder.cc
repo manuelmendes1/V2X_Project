@@ -4,14 +4,21 @@
 #include <vanetza/asn1/its/r2/AccelerationConfidence.h>
 #include <vanetza/asn1/its/r2/AltitudeConfidence.h>
 #include <vanetza/asn1/its/r2/AltitudeValue.h>
+#include <vanetza/asn1/its/r2/ClusterBreakupInfo.h>
+#include <vanetza/asn1/its/r2/ClusterJoinInfo.h>
+#include <vanetza/asn1/its/r2/ClusterLeaveInfo.h>
+#include <vanetza/asn1/its/r2/DeltaTimeQuarterSecond.h>
 #include <vanetza/asn1/its/r2/GenerationDeltaTime.h>
 #include <vanetza/asn1/its/r2/HeadingValue.h>
 #include <vanetza/asn1/its/r2/Latitude.h>
 #include <vanetza/asn1/its/r2/Longitude.h>
 #include <vanetza/asn1/its/r2/LongitudinalAccelerationValue.h>
 #include <vanetza/asn1/its/r2/MessageId.h>
+#include <vanetza/asn1/its/r2/Shape.h>
 #include <vanetza/asn1/its/r2/SpeedValue.h>
 #include <vanetza/asn1/its/r2/TrafficParticipantType.h>
+#include <vanetza/asn1/its/r2/VruClusterInformationContainer.h>
+#include <vanetza/asn1/its/r2/VruClusterOperationContainer.h>
 #include <vanetza/asn1/its/r2/VruProfileAndSubprofile.h>
 #include <vanetza/asn1/its/r2/VruSubProfilePedestrian.h>
 #include <vanetza/asn1/its/r2/Wgs84AngleValue.h>
@@ -255,6 +262,362 @@ DecodeLowFrequencyContainer(
     return true;
 }
 
+bool
+DecodeClusterLength(
+    long value,
+    const char* name,
+    double& meters,
+    std::string& error)
+{
+    // 4095 is the reserved unavailable code of StandardLength12b.
+    if (value < 0 || value > 4094)
+    {
+        error = std::string(name) + " uses a reserved or invalid code";
+        return false;
+    }
+
+    meters = static_cast<double>(value) / 10.0;
+    error.clear();
+    return true;
+}
+
+bool
+DecodeClusterOperationTime(
+    long value,
+    VamClusterOperationTime& target,
+    std::string& error)
+{
+    if (value == Vanetza_ITS2_DeltaTimeQuarterSecond_unavailable)
+    {
+        target.duration.reset();
+        return true;
+    }
+
+    if (value <= 0 || value >= 255)
+    {
+        error = "VAM cluster operation time is outside the available range";
+        return false;
+    }
+
+    target.duration =
+        std::chrono::milliseconds{
+            static_cast<std::int64_t>(value) * 250};
+    return true;
+}
+
+bool
+DecodeClusterLeaveReason(
+    long value,
+    VamClusterLeaveReason& reason,
+    std::string& error)
+{
+    switch (value)
+    {
+    case Vanetza_ITS2_ClusterLeaveReason_notProvided:
+        reason = VamClusterLeaveReason::NotProvided;
+        return true;
+    case Vanetza_ITS2_ClusterLeaveReason_clusterLeaderLost:
+        reason = VamClusterLeaveReason::ClusterLeaderLost;
+        return true;
+    case Vanetza_ITS2_ClusterLeaveReason_clusterDisbandedByLeader:
+        reason = VamClusterLeaveReason::ClusterDisbandedByLeader;
+        return true;
+    case Vanetza_ITS2_ClusterLeaveReason_outOfClusterBoundingBox:
+        reason = VamClusterLeaveReason::OutOfClusterBoundingBox;
+        return true;
+    case Vanetza_ITS2_ClusterLeaveReason_outOfClusterSpeedRange:
+        reason = VamClusterLeaveReason::OutOfClusterSpeedRange;
+        return true;
+    case Vanetza_ITS2_ClusterLeaveReason_joiningAnotherCluster:
+        reason = VamClusterLeaveReason::JoiningAnotherCluster;
+        return true;
+    case Vanetza_ITS2_ClusterLeaveReason_cancelledJoin:
+        reason = VamClusterLeaveReason::CancelledJoin;
+        return true;
+    case Vanetza_ITS2_ClusterLeaveReason_failedJoin:
+        reason = VamClusterLeaveReason::FailedJoin;
+        return true;
+    case Vanetza_ITS2_ClusterLeaveReason_safetyCondition:
+        reason = VamClusterLeaveReason::SafetyCondition;
+        return true;
+    default:
+        error = "VAM cluster leave reason uses an undefined code";
+        return false;
+    }
+}
+
+bool
+DecodeClusterBreakupReason(
+    long value,
+    VamClusterBreakupReason& reason,
+    std::string& error)
+{
+    switch (value)
+    {
+    case Vanetza_ITS2_ClusterBreakupReason_notProvided:
+        reason = VamClusterBreakupReason::NotProvided;
+        return true;
+    case Vanetza_ITS2_ClusterBreakupReason_clusteringPurposeCompleted:
+        reason = VamClusterBreakupReason::ClusteringPurposeCompleted;
+        return true;
+    case Vanetza_ITS2_ClusterBreakupReason_leaderMovedOutOfClusterBoundingBox:
+        reason = VamClusterBreakupReason::LeaderMovedOutOfClusterBoundingBox;
+        return true;
+    case Vanetza_ITS2_ClusterBreakupReason_joiningAnotherCluster:
+        reason = VamClusterBreakupReason::JoiningAnotherCluster;
+        return true;
+    case Vanetza_ITS2_ClusterBreakupReason_enteringLowRiskAreaBasedOnMaps:
+        reason = VamClusterBreakupReason::EnteringLowRiskAreaBasedOnMaps;
+        return true;
+    case Vanetza_ITS2_ClusterBreakupReason_receptionOfCpmContainingCluster:
+        reason = VamClusterBreakupReason::ReceptionOfCpmContainingCluster;
+        return true;
+    default:
+        error = "VAM cluster breakup reason uses an undefined code";
+        return false;
+    }
+}
+
+bool
+DecodeClusterInformation(
+    const Vanetza_ITS2_VamParameters_t& parameters,
+    VamSemanticData& target,
+    std::string& error)
+{
+    const auto* container = parameters.vruClusterInformationContainer;
+
+    if (container == nullptr)
+    {
+        target.clusterInformation.reset();
+        return true;
+    }
+
+    const auto& source = container->vruClusterInformation;
+    VamClusterInformation information{};
+
+    if (source.clusterId != nullptr)
+    {
+        if (*source.clusterId < 0 || *source.clusterId > 255)
+        {
+            error = "VAM cluster identifier is outside Identifier1B";
+            return false;
+        }
+
+        information.clusterId =
+            VamClusterId{
+                static_cast<std::uint8_t>(*source.clusterId)};
+    }
+
+    if (source.clusterBoundingBoxShape != nullptr)
+    {
+        const auto& shape = *source.clusterBoundingBoxShape;
+
+        if (shape.present != Vanetza_ITS2_Shape_PR_circular)
+        {
+            // The neutral model only represents a circular cluster
+            // bounding box; other shapes must not be silently dropped.
+            error =
+                "VAM cluster bounding box shape is outside the supported circular model";
+            return false;
+        }
+
+        VamClusterBoundingBox box{};
+
+        if (!DecodeClusterLength(
+                shape.choice.circular.radius,
+                "VAM cluster bounding box radius",
+                box.radiusMeters,
+                error))
+        {
+            return false;
+        }
+
+        if (shape.choice.circular.height != nullptr)
+        {
+            double height = 0.0;
+
+            if (!DecodeClusterLength(
+                    *shape.choice.circular.height,
+                    "VAM cluster bounding box height",
+                    height,
+                    error))
+            {
+                return false;
+            }
+
+            box.heightMeters = height;
+        }
+
+        information.boundingBox = box;
+    }
+
+    if (source.clusterCardinalitySize < 1 ||
+        source.clusterCardinalitySize > 255)
+    {
+        error = "VAM cluster cardinality is outside CardinalNumber1B";
+        return false;
+    }
+
+    information.clusterCardinalitySize =
+        static_cast<std::uint8_t>(source.clusterCardinalitySize);
+
+    if (source.clusterProfiles != nullptr)
+    {
+        const auto& profiles = *source.clusterProfiles;
+
+        if (profiles.size != 1 || profiles.bits_unused != 4)
+        {
+            error = "VAM cluster profiles are not the fixed four-bit set";
+            return false;
+        }
+
+        if ((profiles.buf[0] & 0x0FU) != 0U)
+        {
+            error = "VAM cluster profiles set bits outside the defined profiles";
+            return false;
+        }
+
+        std::vector<VamClusterProfile> decodedProfiles;
+
+        for (unsigned bit = 0; bit < 4; ++bit)
+        {
+            if ((profiles.buf[0] & (0x80U >> bit)) != 0U)
+            {
+                decodedProfiles.push_back(
+                    static_cast<VamClusterProfile>(bit));
+            }
+        }
+
+        if (decodedProfiles.empty())
+        {
+            error = "VAM cluster profile set is empty";
+            return false;
+        }
+
+        information.profiles = std::move(decodedProfiles);
+    }
+
+    target.clusterInformation = std::move(information);
+    error.clear();
+    return true;
+}
+
+bool
+DecodeClusterOperation(
+    const Vanetza_ITS2_VamParameters_t& parameters,
+    VamSemanticData& target,
+    std::string& error)
+{
+    const auto* container = parameters.vruClusterOperationContainer;
+
+    if (container == nullptr)
+    {
+        target.clusterOperation.reset();
+        return true;
+    }
+
+    VamClusterOperation operation{};
+
+    if (container->clusterJoinInfo != nullptr)
+    {
+        const auto& join = *container->clusterJoinInfo;
+
+        if (join.clusterId < 0 || join.clusterId > 255)
+        {
+            error = "VAM cluster join identifier is outside Identifier1B";
+            return false;
+        }
+
+        VamClusterJoinInfo decoded{};
+        decoded.clusterId =
+            VamClusterId{static_cast<std::uint8_t>(join.clusterId)};
+
+        if (!DecodeClusterOperationTime(
+                join.joinTime, decoded.joinTime, error))
+        {
+            return false;
+        }
+
+        operation.clusterJoinInfo = decoded;
+    }
+
+    if (container->clusterLeaveInfo != nullptr)
+    {
+        const auto& leave = *container->clusterLeaveInfo;
+
+        if (leave.clusterId < 0 || leave.clusterId > 255)
+        {
+            error = "VAM cluster leave identifier is outside Identifier1B";
+            return false;
+        }
+
+        VamClusterLeaveInfo decoded{};
+        decoded.clusterId =
+            VamClusterId{static_cast<std::uint8_t>(leave.clusterId)};
+
+        if (!DecodeClusterLeaveReason(
+                leave.clusterLeaveReason,
+                decoded.clusterLeaveReason,
+                error))
+        {
+            return false;
+        }
+
+        operation.clusterLeaveInfo = decoded;
+    }
+
+    if (container->clusterBreakupInfo != nullptr)
+    {
+        const auto& breakup = *container->clusterBreakupInfo;
+
+        VamClusterBreakupInfo decoded{};
+
+        if (!DecodeClusterBreakupReason(
+                breakup.clusterBreakupReason,
+                decoded.clusterBreakupReason,
+                error))
+        {
+            return false;
+        }
+
+        if (!DecodeClusterOperationTime(
+                breakup.breakupTime, decoded.breakupTime, error))
+        {
+            return false;
+        }
+
+        operation.clusterBreakupInfo = decoded;
+    }
+
+    if (container->clusterIdChangeTimeInfo != nullptr)
+    {
+        VamClusterOperationTime decoded{};
+
+        if (!DecodeClusterOperationTime(
+                *container->clusterIdChangeTimeInfo,
+                decoded,
+                error))
+        {
+            return false;
+        }
+
+        operation.clusterIdChangeTimeInfo = decoded;
+    }
+
+    if (!operation.clusterJoinInfo.has_value() &&
+        !operation.clusterLeaveInfo.has_value() &&
+        !operation.clusterBreakupInfo.has_value() &&
+        !operation.clusterIdChangeTimeInfo.has_value())
+    {
+        error = "VAM cluster operation container is empty";
+        return false;
+    }
+
+    target.clusterOperation = std::move(operation);
+    error.clear();
+    return true;
+}
+
 std::int64_t
 RecoverAbsoluteGenerationTimeMs(
     long generationDeltaTime,
@@ -458,6 +821,12 @@ VamUperDecoder::Decode(
             parameters,
             message,
             error))
+    {
+        return Reject(error);
+    }
+
+    if (!DecodeClusterInformation(parameters, message, error) ||
+        !DecodeClusterOperation(parameters, message, error))
     {
         return Reject(error);
     }

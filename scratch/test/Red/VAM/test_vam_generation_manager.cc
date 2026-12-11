@@ -486,16 +486,19 @@ bool TestRoleAndVbsPolicyGate()
     input.vruRole.vbs = VbsState::ActiveClusterLeader;
     error.clear();
     ok = Evaluate(manager, 200, input, {}, result, error) && ok;
-    const bool leaderIsNotTreatedAsIndividual =
-        result.outcome == VamGenerationOutcome::BlockedByPolicy &&
-        !result.shouldGenerate;
+    const bool leaderGeneratesClusterVam =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.shouldGenerate;
+
+    const bool leaderConfirmed =
+        Confirm(manager, result, 200, error) && ok;
 
     Check(
         ok && permissionBlocks && passiveBlocks &&
-            leaderIsNotTreatedAsIndividual,
-        "ROLE_AND_NON_STANDALONE_VBS_STATES_BLOCK_INDIVIDUAL_GENERATION");
+            leaderGeneratesClusterVam && leaderConfirmed,
+        "ROLE_GATE_BLOCKS_PASSIVE_AND_ALLOWS_CLUSTER_LEADER");
     return ok && permissionBlocks && passiveBlocks &&
-           leaderIsNotTreatedAsIndividual;
+           leaderGeneratesClusterVam && leaderConfirmed;
 }
 
 bool TestRedundancyPeerRequiresAllSimilarityConditions()
@@ -736,6 +739,59 @@ bool TestClusterOperationChangesAreComparedSemantically()
     return ok && firstOperationTriggers && firstOperationConfirmed &&
            identicalOperationDoesNotTrigger && changedOperationTriggers &&
            changedOperationConfirmed && removalDoesNotTrigger;
+}
+
+bool TestClusterInformationChangesAreComparedSemantically()
+{
+    VamGenerationManager manager;
+    auto input = PedestrianInput();
+    input.vruRole.vbs = VbsState::ActiveClusterLeader;
+
+    VamClusterInformation information{};
+    information.clusterId = VamClusterId{7};
+    information.clusterCardinalitySize = 2;
+    information.boundingBox = VamClusterBoundingBox{4.0, std::nullopt};
+    information.profiles = std::vector<VamClusterProfile>{
+        VamClusterProfile::Pedestrian};
+    input.clusterInformation = information;
+
+    VamGenerationResult result{};
+    std::string error;
+
+    bool ok = Evaluate(manager, 0, input, {}, result, error);
+    const bool initialLeaderCandidate =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.shouldGenerate &&
+        result.reason == VamGenerationReason::InitialActivation;
+
+    const bool initialConfirmed =
+        Confirm(manager, result, 0, error) && ok;
+
+    error.clear();
+    ok = Evaluate(manager, 100, input, {}, result, error) && ok;
+    const bool identicalInformationDoesNotTrigger =
+        result.outcome == VamGenerationOutcome::NoTrigger &&
+        !result.shouldGenerate;
+
+    input.clusterInformation->clusterCardinalitySize = 3;
+    error.clear();
+    ok = Evaluate(manager, 200, input, {}, result, error) && ok;
+    const bool changedInformationTriggers =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.shouldGenerate &&
+        result.reason == VamGenerationReason::ClusterInformationChanged;
+
+    const bool changedInformationConfirmed =
+        Confirm(manager, result, 200, error) && ok;
+
+    Check(
+        ok && initialLeaderCandidate && initialConfirmed &&
+            identicalInformationDoesNotTrigger &&
+            changedInformationTriggers && changedInformationConfirmed,
+        "CLUSTER_INFORMATION_CHANGE_TRIGGERS_AND_IDENTICAL_CONTENT_DOES_NOT");
+    return ok && initialLeaderCandidate && initialConfirmed &&
+           identicalInformationDoesNotTrigger &&
+           changedInformationTriggers && changedInformationConfirmed;
 }
 
 VamSafeProximityObservation MakeSafeProximityObservation(
@@ -1331,6 +1387,7 @@ int main()
     TestRedundancyPeerTimeHorizon();
     TestRedundancySkipCountConfigRange();
     TestClusterOperationChangesAreComparedSemantically();
+    TestClusterInformationChangesAreComparedSemantically();
     TestSafeProximityRequiresAllThreeStrictThresholds();
     TestSafeProximityRequiresNewParticipantAfterLastConfirmedVam();
     TestSafeProximityHonoursMinimumIntervalAndTransactionLifecycle();
