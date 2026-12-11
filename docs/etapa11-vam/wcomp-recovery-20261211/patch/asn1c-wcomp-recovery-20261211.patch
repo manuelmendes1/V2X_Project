@@ -1,29 +1,5 @@
-From 960284031cff44c7dfdc284e0f44859e707e1fd7 Mon Sep 17 00:00:00 2001
-From: Manuel Mendes <manueljoao97.77.55@gmail.com>
-Date: Fri, 11 Dec 2026 14:44:41 +0000
-Subject: [PATCH] wip(asn1c): checkpoint WCOMP recovery experiment
-
----
- libasn1compiler/asn1c_C.c                     |  796 ++++++++----
- libasn1compiler/asn1c_constraint.c            |  438 +++++++
- ...constraint.c.pre-wcomps-choice-20261211-01 | 1124 +++++++++++++++++
- ...onstraint.c.pre-wcomps-emitter-20261207-01 |  764 +++++++++++
- ...int.c.pre-wcomps-namespace-fix-20261207-01 |  885 +++++++++++++
- ...int.c.pre-wcomps-public-lookup-20261207-01 |  885 +++++++++++++
- ..._constraint.c.pre-wcomps-range-20261211-01 | 1047 +++++++++++++++
- libasn1compiler/asn1c_naming.c                |    9 +-
- libasn1compiler/asn1c_naming.h                |    1 +
- libasn1compiler/asn1c_out.h                   |    2 +-
- libasn1fix/asn1fix_constraint.c               |  146 ++-
- 11 files changed, 5834 insertions(+), 263 deletions(-)
- create mode 100644 libasn1compiler/asn1c_constraint.c.pre-wcomps-choice-20261211-01
- create mode 100644 libasn1compiler/asn1c_constraint.c.pre-wcomps-emitter-20261207-01
- create mode 100644 libasn1compiler/asn1c_constraint.c.pre-wcomps-namespace-fix-20261207-01
- create mode 100644 libasn1compiler/asn1c_constraint.c.pre-wcomps-public-lookup-20261207-01
- create mode 100644 libasn1compiler/asn1c_constraint.c.pre-wcomps-range-20261211-01
-
 diff --git a/libasn1compiler/asn1c_C.c b/libasn1compiler/asn1c_C.c
-index 543833d..c7b061c 100644
+index 543833d..69c5bed 100644
 --- a/libasn1compiler/asn1c_C.c
 +++ b/libasn1compiler/asn1c_C.c
 @@ -68,7 +68,7 @@ static int identifier_collides_with_ancestor(asn1p_expr_t *expr);
@@ -125,7 +101,7 @@ index 543833d..c7b061c 100644
          }
  	}
  
-@@ -520,6 +572,63 @@ asn1c_lang_C_type_SEQUENCE_def(arg_t *arg, asn1c_ioc_table_and_objset_t *opt_ioc
+@@ -520,6 +572,70 @@ asn1c_lang_C_type_SEQUENCE_def(arg_t *arg, asn1c_ioc_table_and_objset_t *opt_ioc
  	if(!arg->embed)
  		GEN_DECLARE("SEQUENCE", expr);	/* asn_DEF_xxx */
  
@@ -137,6 +113,7 @@ index 543833d..c7b061c 100644
 +	 */
 +	if(!(arg->flags & A1C_NO_CONSTRAINTS) && expr->combined_constraints) {
 +		int callback_saved_target = arg->target->target;
++		int wcomps_ret;
 +		char *callback_name;
 +
 +		REDIR(OT_CODE);
@@ -155,7 +132,13 @@ index 543833d..c7b061c 100644
 +		DEBUG("constructed SEQUENCE constraint checking code for %s",
 +		      callback_name);
 +
-+		if(asn1c_emit_constraint_checking_code(arg) == 1) {
++		wcomps_ret = asn1c_emit_constraint_checking_code(arg);
++		if(wcomps_ret < 0) {
++			INDENT(-1);
++			REDIR(callback_saved_target);
++			return -1;
++		}
++		if(wcomps_ret == 1) {
 +			/* Refresh callback name after constraint emission. */
 +			callback_name = MKID(expr);
 +
@@ -189,7 +172,7 @@ index 543833d..c7b061c 100644
  	REDIR(OT_STAT_DEFS);
  
  	/*
-@@ -530,7 +639,7 @@ asn1c_lang_C_type_SEQUENCE_def(arg_t *arg, asn1c_ioc_table_and_objset_t *opt_ioc
+@@ -530,7 +646,7 @@ asn1c_lang_C_type_SEQUENCE_def(arg_t *arg, asn1c_ioc_table_and_objset_t *opt_ioc
  
  		if(!(expr->_type_referenced)) OUT("static ");
  		OUT("asn_TYPE_member_t asn_MBR_%s_%d[] = {\n",
@@ -198,7 +181,7 @@ index 543833d..c7b061c 100644
  
  		elements = 0;
  		roms_count = 0;
-@@ -652,6 +761,7 @@ asn1c_lang_C_type_SET(arg_t *arg) {
+@@ -652,6 +768,7 @@ asn1c_lang_C_type_SET(arg_t *arg) {
  	int comp_mode = 0;	/* {root,ext=1,root,root,...} */
  	int saved_target = arg->target->target;
  	int ext_num = 1;
@@ -206,7 +189,7 @@ index 543833d..c7b061c 100644
  
  	DEPENDENCIES;
  
-@@ -701,7 +811,11 @@ asn1c_lang_C_type_SET(arg_t *arg) {
+@@ -701,7 +818,11 @@ asn1c_lang_C_type_SET(arg_t *arg) {
  			sprintf(ext_name, "ext%d", ext_num++);
  			v->Identifier = strdup(ext_name);
  		}
@@ -219,7 +202,7 @@ index 543833d..c7b061c 100644
  	}
  
  	INDENTED(
-@@ -779,7 +893,7 @@ asn1c_lang_C_type_SET_def(arg_t *arg) {
+@@ -779,7 +900,7 @@ asn1c_lang_C_type_SET_def(arg_t *arg) {
  
  		if(!(expr->_type_referenced)) OUT("static ");
  		OUT("asn_TYPE_member_t asn_MBR_%s_%d[] = {\n",
@@ -228,7 +211,7 @@ index 543833d..c7b061c 100644
  
  		elements = 0;
  		INDENTED(TQ_FOR(v, &(expr->members), next) {
-@@ -912,51 +1026,56 @@ compute_member_ioc(arg_t *arg, asn1p_expr_t *m,
+@@ -912,51 +1033,56 @@ compute_member_ioc(arg_t *arg, asn1p_expr_t *m,
   */
  static int
  generate_typedef_for_constructed_member(arg_t *arg, asn1p_expr_t *expr, int target_embed) {
@@ -330,7 +313,7 @@ index 543833d..c7b061c 100644
  }
  
  /*
-@@ -972,235 +1091,366 @@ generate_typedef_for_constructed_member(arg_t *arg, asn1p_expr_t *expr, int targ
+@@ -972,235 +1098,366 @@ generate_typedef_for_constructed_member(arg_t *arg, asn1p_expr_t *expr, int targ
   * At embed level >= 3, the normal code generation doesn't create complete
   * typedefs, which breaks A_SEQUENCE_OF() macro usage.
   */
@@ -895,7 +878,7 @@ index 543833d..c7b061c 100644
  } /* _SEx_OF_def() */
  
  int
-@@ -1446,7 +1696,7 @@ asn1c_lang_C_type_CHOICE_def(arg_t *arg) {
+@@ -1446,7 +1703,7 @@ asn1c_lang_C_type_CHOICE_def(arg_t *arg) {
  
  		if(!(expr->_type_referenced)) OUT("static ");
  		OUT("asn_TYPE_member_t asn_MBR_%s_%d[] = {\n",
@@ -904,7 +887,7 @@ index 543833d..c7b061c 100644
  
  		elements = 0;
  		INDENTED(TQ_FOR(v, &(expr->members), next) {
-@@ -1626,6 +1876,9 @@ asn1c_lang_C_type_SIMPLE_TYPE(arg_t *arg) {
+@@ -1626,7 +1883,11 @@ asn1c_lang_C_type_SIMPLE_TYPE(arg_t *arg) {
  	enum tvm_compat tv_mode;
  	enum etd_spec etd_spec;
  	const char *p;
@@ -912,9 +895,11 @@ index 543833d..c7b061c 100644
 +	const char *structural_header = NULL;
 +	asn1p_expr_t *constraint_terminal = NULL;
  	int saved_target = arg->target->target;
++	int wcomps_ret;
  
  	if(arg->embed) {
-@@ -1776,6 +2029,16 @@ asn1c_lang_C_type_SIMPLE_TYPE(arg_t *arg) {
+ 		enum tnfmt tnfmt = TNF_CTYPE;
+@@ -1776,6 +2037,16 @@ asn1c_lang_C_type_SIMPLE_TYPE(arg_t *arg) {
  	 * Constraint checking.
  	 */
  	if(!(arg->flags & A1C_NO_CONSTRAINTS) && expr->combined_constraints) {
@@ -931,16 +916,24 @@ index 543833d..c7b061c 100644
  		p = MKID(expr);
  		if(HIDE_INNER_DEFS) OUT("static ");
  		OUT("int\n");
-@@ -1787,6 +2050,8 @@ asn1c_lang_C_type_SIMPLE_TYPE(arg_t *arg) {
+@@ -1786,7 +2057,15 @@ asn1c_lang_C_type_SIMPLE_TYPE(arg_t *arg) {
+ 		OUT("\t\tasn_app_constraint_failed_f *ctfailcb, void *app_key) {");
  		OUT("\n");
  		DEBUG("expr constraint checking code for %s", p);
- 		if(asn1c_emit_constraint_checking_code(arg) == 1) {
+-		if(asn1c_emit_constraint_checking_code(arg) == 1) {
++		wcomps_ret = asn1c_emit_constraint_checking_code(arg);
++		if(wcomps_ret < 0) {
++			INDENT(-1);
++			REDIR(saved_target);
++			return -1;
++		}
++		if(wcomps_ret == 1) {
 +			/* Refresh callback name after constraint emission. */
 +			p = MKID(expr);
  			OUT("/* prevent infinite recursion */\n");
  			OUT("if(td->encoding_constraints.general_constraints != ");
  			if(HIDE_INNER_DEFS)
-@@ -1799,7 +2064,12 @@ asn1c_lang_C_type_SIMPLE_TYPE(arg_t *arg) {
+@@ -1799,7 +2078,12 @@ asn1c_lang_C_type_SIMPLE_TYPE(arg_t *arg) {
  			INDENT(-1);
  			OUT("} else {\n");
  			INDENT(+1);
@@ -954,7 +947,30 @@ index 543833d..c7b061c 100644
  			INDENT(-1);
  			OUT("}\n");
  		}
-@@ -4179,12 +4449,18 @@ emit_type_DEF(arg_t *arg, asn1p_expr_t *expr, enum tvm_compat tv_mode, int tags_
+@@ -3766,6 +4050,7 @@ emit_member_type_selector(arg_t *arg, asn1p_expr_t *expr, asn1c_ioc_table_and_ob
+ static int
+ emit_member_table(arg_t *arg, asn1p_expr_t *expr, asn1c_ioc_table_and_objset_t *opt_ioc) {
+ 	int save_target;
++	int wcomps_ret;
+ 	arg_t tmp_arg;
+ 	struct asn1p_type_tag_s outmost_tag_s;
+ 	struct asn1p_type_tag_s *outmost_tag;
+@@ -3985,7 +4270,13 @@ emit_member_table(arg_t *arg, asn1p_expr_t *expr, asn1c_ioc_table_and_objset_t *
+ 	tmp_arg = *arg;
+ 	tmp_arg.expr = expr;
+ 	DEBUG("member constraint checking code for %s", p);
+-	if(asn1c_emit_constraint_checking_code(&tmp_arg) == 1) {
++	wcomps_ret = asn1c_emit_constraint_checking_code(&tmp_arg);
++	if(wcomps_ret < 0) {
++		INDENT(-1);
++		REDIR(save_target);
++		return -1;
++	}
++	if(wcomps_ret == 1) {
+ 		OUT("return td->encoding_constraints.general_constraints"
+ 			"(td, sptr, ctfailcb, app_key);\n");
+ 	}
+@@ -4179,12 +4470,18 @@ emit_type_DEF(arg_t *arg, asn1p_expr_t *expr, enum tvm_compat tv_mode, int tags_
  		}
          OUT(",\n");
          OUT_NOINDENT("#endif  /* !defined(ASN_DISABLE_JER_SUPPORT) */\n");
@@ -979,7 +995,7 @@ index 543833d..c7b061c 100644
      } while(0)
  
  #define FUNCREF2(foo)  \
-@@ -4223,7 +4499,7 @@ emit_type_DEF(arg_t *arg, asn1p_expr_t *expr, enum tvm_compat tv_mode, int tags_
+@@ -4223,7 +4520,7 @@ emit_type_DEF(arg_t *arg, asn1p_expr_t *expr, enum tvm_compat tv_mode, int tags_
              expr_elements_count(arg, terminal))) {
  
  	        if (expr->expr_type == A1TC_REFERENCE) {
@@ -988,7 +1004,7 @@ index 543833d..c7b061c 100644
  
  		        if(terminal->expr_type == ASN_CONSTR_SEQUENCE_OF
  		           || terminal->expr_type == ASN_CONSTR_SET_OF) {
-@@ -4235,7 +4511,7 @@ emit_type_DEF(arg_t *arg, asn1p_expr_t *expr, enum tvm_compat tv_mode, int tags_
+@@ -4235,7 +4532,7 @@ emit_type_DEF(arg_t *arg, asn1p_expr_t *expr, enum tvm_compat tv_mode, int tags_
  			            expr_elements_count(arg, terminal));
  		        }
  	        } else {
@@ -998,7 +1014,7 @@ index 543833d..c7b061c 100644
  
  		        if(expr->expr_type == ASN_CONSTR_SEQUENCE_OF
 diff --git a/libasn1compiler/asn1c_constraint.c b/libasn1compiler/asn1c_constraint.c
-index 44ab318..01d5666 100644
+index 44ab318..85ec8fe 100644
 --- a/libasn1compiler/asn1c_constraint.c
 +++ b/libasn1compiler/asn1c_constraint.c
 @@ -6,6 +6,8 @@
@@ -1010,7 +1026,7 @@ index 44ab318..01d5666 100644
  
  static int asn1c_emit_constraint_tables(arg_t *arg, int got_size);
  static int emit_alphabet_check_loop(arg_t *arg, asn1cnst_range_t *range);
-@@ -18,6 +20,435 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
+@@ -18,6 +20,441 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
                                            asn1c_integer_t natural_stop);
  static int native_long_sign(arg_t *arg, asn1cnst_range_t *r);	/* -1, 0, 1 */
  
@@ -1124,6 +1140,8 @@ index 44ab318..01d5666 100644
 +        const char *component_name;
 +        const char *name;
 +        int member_optional;
++        int member_is_default;
++        int member_is_optional;
 +
 +        field_name = NULL;
 +        value_range = NULL;
@@ -1154,13 +1172,17 @@ index 44ab318..01d5666 100644
 +        if(!member)
 +            goto unsupported;
 +
++        member_is_default =
++            (member->marker.flags & EM_DEFAULT) == EM_DEFAULT;
++        member_is_optional = !member_is_default
++            && ((member->marker.flags & EM_OPTIONAL) == EM_OPTIONAL);
++
 +        /*
 +         * Presence constraints:
 +         *
-+         * PRESENT on a mandatory SEQUENCE component is already true.
-+         * ABSENT on a mandatory component makes the subtype empty.
-+         * Optional pointer-backed SEQUENCE members and CHOICE alternatives
-+         * can be checked at runtime.
++         * Explicit SEQUENCE presence constraints are supported only
++         * for OPTIONAL members. DEFAULT and mandatory members are not
++         * OPTIONAL. CHOICE alternatives use the generated present enum.
 +         */
 +        switch(component->presence) {
 +        case ACPRES_DEFAULT:
@@ -1168,7 +1190,7 @@ index 44ab318..01d5666 100644
 +
 +        case ACPRES_OPTIONAL:
 +            if(container_type->expr_type != ASN_CONSTR_SEQUENCE
-+            || !(member->marker.flags & EM_OPTIONAL))
++            || !member_is_optional)
 +                goto unsupported;
 +            break;
 +
@@ -1195,7 +1217,7 @@ index 44ab318..01d5666 100644
 +                }
 +
 +            } else if(container_type->expr_type == ASN_CONSTR_SEQUENCE) {
-+                if(!(member->marker.flags & EM_OPTIONAL)
++                if(!member_is_optional
 +                   || !(member->marker.flags & EM_INDIRECT))
 +                    goto unsupported;
 +
@@ -1446,7 +1468,7 @@ index 44ab318..01d5666 100644
  static int
  ulong_optimization(arg_t *arg, asn1p_expr_type_e etype, asn1cnst_range_t *r_size,
  						asn1cnst_range_t *r_value)
-@@ -40,6 +471,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -40,6 +477,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	int ulong_optimize = 0;
  	int value_unsigned = 0;
  	int ret = 0;
@@ -1454,7 +1476,7 @@ index 44ab318..01d5666 100644
  
  	ct = expr->combined_constraints;
  	if(ct == NULL)
-@@ -145,6 +577,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -145,6 +583,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	OUT("}\n");
  	OUT("\n");
  
@@ -6438,6 +6460,3 @@ index c2f6e05..fd9de8c 100644
  	/* Keep extensible SizeConstraint */
  	if(ct->type == ACT_CT_SIZE && forgive_last) return;
  
--- 
-2.53.0
-

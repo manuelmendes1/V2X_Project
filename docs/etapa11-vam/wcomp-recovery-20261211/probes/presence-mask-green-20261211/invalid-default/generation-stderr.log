@@ -1,0 +1,4 @@
+WARNING: Cannot find standard modules in /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c/../skeletons/standard-modules
+FATAL: Unsupported WITH COMPONENTS constraint for InvalidDefaultPresent at line 12
+FATAL: Cannot compile "InvalidDefaultPresent" (1:2) at line 9
+FATAL: Cannot compile "InvalidDefaultPresent" (1:2) at line 9

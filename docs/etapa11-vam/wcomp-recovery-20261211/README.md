@@ -31,23 +31,30 @@ excluídos; são artefactos derivados e podem ser regenerados.
 ## Estado técnico registado
 
 1. F1 preserva FullSpecification e PartialSpecification no fixture mínimo.
-2. O teste RED de presence mask demonstrou que a geração aceitou o caso
-   inválido `DEFAULT PRESENT`; a correção ainda está pendente.
-3. A classificação de `DEFAULT` e `OPTIONAL` precisa de ser distinguida
-   sem alterar indiscriminadamente a representação C dos membros.
+2. O teste RED de presence mask foi convertido em GREEN: a classificação
+   explícita de `DEFAULT` antes de `OPTIONAL` e a propagação de `-1`
+   nos callsites fazem o caso `DEFAULT PRESENT` falhar a geração com
+   exit 70 e sem ficheiros C/H emitidos.
+3. A fixture válida com `OPTIONAL PRESENT`, `ABSENT` e `OPTIONAL` continua
+   a gerar e o harness runtime valida os seis casos de presença
+   (`probes/presence-mask-green-20261211/`).
 4. A semântica booleana WCOMP, incluindo UNION/OR e INTERSECTION/AND,
-   permanece sujeita a correções e regressões.
-5. A propagação dos erros de geração precisa de validação nos callsites.
+   permanece sujeita a correções e regressões; `MapPosition` ainda não
+   foi aceite.
+5. A propagação de erro está validada nos três callsites auditados; outros
+   caminhos de geração ainda exigem revisão antes da aceitação global.
 6. A aceitação global WCOMP e os critérios UPER VAM round-trip /
    negative decode ainda não estão fechados.
 
 Este arquivo é um checkpoint de preservação, não uma declaração de
 conformidade ASN.1 nem de aceitação técnica da fase 11.6.
 
-## Próximos critérios
+## Plano e próximos critérios
 
-- Corrigir e testar a classificação `DEFAULT` / `OPTIONAL`.
-- Validar AND/OR, aliases, nesting e constraints de valores.
-- Garantir falha explícita para construções não suportadas.
-- Executar regressões runtime, incluindo ASAN.
+O plano de recuperação completo está em `PLANO_WCOMP_v20261211-02.md`.
+
+- AND/OR, aliases, nesting e constraints de valores (WCOMP-3/WCOMP-4).
+- Regressão dos 26 owners ETSI e da união `MapPosition`.
+- Revisão dos restantes callsites de propagação de erro.
+- Regressões runtime, incluindo ASAN.
 - Fechar geração, compilação C, UPER round-trip e negative decode.

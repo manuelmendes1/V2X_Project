@@ -2,10 +2,18 @@ ASN.1 WCOMP recovery checkpoint
 Date: 2026-12-11
 Source repository: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
 Source branch: wcomp-recovery-20261211
-Source commit: 960284031cff44c7dfdc284e0f44859e707e1fd7
-Commit subject: wip(asn1c): checkpoint WCOMP recovery experiment
+Source commit: 20d3199dc6ce912543233cd2b1787b9eba768648
+Commit subject: wip(asn1c): propagate WCOMP generation failures to the caller
+Source ancestry: 3ed510a (baseline), 9602840 (checkpoint), 0629a59 (presence mask), 20d3199 (error propagation)
 Source remote: https://github.com/mouse07410/asn1c.git
 Source remote push: NOT PERFORMED
 Patch: patch/asn1c-wcomp-recovery-20261211.patch
-Patch SHA-256: 42e4d9a8f9191edd6465517e4e7f82b0d8b3dec86ec341bf7b011acef1708be8
+Patch SHA-256: 207daa95d72df7ef78978b9a4d3eead83b6977bb4e68bfd46d8878431453152e
 Original experiment root: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210
+
+State 2026-12-11:
+- WCOMP-1 presence classification: GREEN at generation and runtime.
+- Valid OPTIONAL PRESENT/ABSENT/OPTIONAL fixtures: generation exit 0.
+- Invalid DEFAULT PRESENT: generation exit 70, no C/H files emitted.
+- Runtime presence harness: 6/6 checks PASS (see probes/presence-mask-green-20261211).
+- Boolean emitter (AND/OR/EXC/AEX), MapPosition union and full 26-owner regression remain open.

@@ -1,4 +1,4 @@
-ca470ad44bece6bcfc437e845c9b4ef64b8a1db339f287312b7dd75dc2568f95  ./ASN1C-CHECKPOINT.txt
+e3721a59539915953a2c0eaca80466caaf5788da0cda9a47d7249ba85278b266  ./ASN1C-CHECKPOINT.txt
 517debc681f602904a984983d379c975f0b0ae4e765d7f2606ebc6f8c31ebb58  ./backups/asn1c_constraint.c.a1b-presence-mask
 9d24ada871ebcfe8f833c3b31a0bfb0f1fcd711a57f8bc265ea6484e97dc0656  ./baseline/baseline-error-propagation-20261211/asn1c_C.c
 d45b0a5fe6da5fd87ddb39814c8da516f8079ca249203865020f37d10285f3e7  ./baseline/baseline-error-propagation-20261211/asn1c_constraint.c
@@ -6,7 +6,19 @@ ee20aca75b6f6b8d7f7599eaf4256a7f05de69706e486bdfe94cba25644ab497  ./baseline/bas
 20e7e8f3205166f1b6d3533258b262293b5be682009bbc0e8813396658a42378  ./build/build-f1-rebuild-20261211.log
 4759290c600cd2cf273849654eb49bf278564db307e480455dc8b485d5a6803b  ./normative/ETSI-ITS-CDD.asn
 a49ee1e97eb34eb1509219aad91e1f224db8b327b5ddbd4763aec8a193c7deff  ./normative/VAM-PDU-Descriptions.asn
-42e4d9a8f9191edd6465517e4e7f82b0d8b3dec86ec341bf7b011acef1708be8  ./patch/asn1c-wcomp-recovery-20261211.patch
+207daa95d72df7ef78978b9a4d3eead83b6977bb4e68bfd46d8878431453152e  ./patch/asn1c-wcomp-recovery-20261211.patch
+fa53f2c5ce7267255233a0b724f820b95a8aef42bcfc2f4a2cd3d2f5bda0d530  ./PLANO_WCOMP_v20261211-02.md
+02403b13e72d4b36b533ccda9de4fc4042637011d48b765bffde4e7d3bae12d1  ./probes/presence-mask-green-20261211/build/asn1c-rebuild.log
+f14be77755a1923a4ec36a6d0634da445f69c54e550c4f1e540577adebc03655  ./probes/presence-mask-green-20261211/generation-exit.txt
+5edfd6de9cd110db706385a85e84203a73bfa0ec1a4abbf7a11ac511f3cfc021  ./probes/presence-mask-green-20261211/invalid-default/generation-stderr.log
+11c24ffa7dea590d625ff06b641573dcc6c01f0a2127607592bf4dd30a6d3258  ./probes/presence-mask-green-20261211/invalid-default/input.asn1
+4fc45d33fc007bb088b427c5477727f17cffe8b3e4e0cee96c16c41ab981a506  ./probes/presence-mask-green-20261211/runtime/exit.txt
+cef39642436187a14f1a47482c6a4b1d00ef88055ea98afe339c2c7fbdd534fc  ./probes/presence-mask-green-20261211/runtime/harness.c
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./probes/presence-mask-green-20261211/runtime/runtime-build.log
+cf5ef650bc3226a8dcea79c8e0ac677eaf735b341306fec0ee84cd6d0258e255  ./probes/presence-mask-green-20261211/runtime/runtime.log
+2b9ec60ab34278b759412969de3b5385dbf94291aebc6201729c99109577880e  ./probes/presence-mask-green-20261211/summary.txt
+d9e864736f410c4f2e1c7de7d342270964a0a3aa8084cbb38c4aaf1cc984c608  ./probes/presence-mask-green-20261211/valid/generation-stderr.log
+f73506cfe9e3d19bd36b7d10051125570c0d3a3b7ef11dee1de3b43109e2449a  ./probes/presence-mask-green-20261211/valid/input.asn1
 11c24ffa7dea590d625ff06b641573dcc6c01f0a2127607592bf4dd30a6d3258  ./probes/presence-mask-red-20261211.A8GKv1/invalid-default/input.asn1
 fbfa88de59cf2833e6e7babd907e0cba7358d0f4605321b56f52f46a28c097d9  ./probes/presence-mask-red-20261211.A8GKv1/invalid-default/stderr.log
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./probes/presence-mask-red-20261211.A8GKv1/invalid-default/stdout.log
@@ -155,4 +167,4 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./provenance/w
 1d18fb662d602edcbc93e51e8d97e8c1a38e78a649fe3e2b46583f04483e1399  ./provenance/wcomp-value-set-operators-20261210-01/generation.log
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./provenance/wcomp-value-set-operators-runtime-red-20261210-01/runtime-build.log
 a3251c6f3e15611cc76342122027fa8ef88b20bd2716b93aa585c0d44bfe8c12  ./provenance/wcomp-value-set-operators-runtime-red-20261210-01/runtime.log
-485cc50bf3fab036dbc22f898991446dac7288a07f7440e4b76ab694cb5d0960  ./README.md
+f8aae9e444827f95e44322b49576332aef10a2d85db0593be950d631000e4b4f  ./README.md

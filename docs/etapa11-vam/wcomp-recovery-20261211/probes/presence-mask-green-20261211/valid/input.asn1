@@ -1,0 +1,24 @@
+PresenceMaskValid DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Base ::= SEQUENCE {
+    optionalValue INTEGER OPTIONAL,
+    defaultValue INTEGER DEFAULT 7,
+    requiredValue INTEGER
+}
+
+ValidPresent ::= Base (WITH COMPONENTS {
+    ...,
+    optionalValue PRESENT
+})
+
+ValidAbsent ::= Base (WITH COMPONENTS {
+    ...,
+    optionalValue ABSENT
+})
+
+ValidOptional ::= Base (WITH COMPONENTS {
+    ...,
+    optionalValue OPTIONAL
+})
+
+END
