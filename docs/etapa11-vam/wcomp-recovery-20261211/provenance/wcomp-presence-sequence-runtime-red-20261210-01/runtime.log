@@ -1,0 +1,5 @@
+PRESENCE_VALID: rc=0 expected=0
+PRESENCE_MISSING_LANE: rc=0 expected=-1
+ABSENCE_CONNECTION_PRESENT: rc=0 expected=-1
+PRESENCE_BOTH_INVALID: rc=0 expected=-1
+PRESENCE_WCOMP=RED failures=3

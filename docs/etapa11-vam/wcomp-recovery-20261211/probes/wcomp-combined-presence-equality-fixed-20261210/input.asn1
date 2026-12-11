@@ -1,0 +1,27 @@
+CombinedWcompsProbe DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Base ::= SEQUENCE {
+    laneId INTEGER OPTIONAL,
+    connectionId INTEGER OPTIONAL,
+    other INTEGER (0..10)
+}
+
+DirectRestricted ::= SEQUENCE {
+    laneId INTEGER OPTIONAL,
+    connectionId INTEGER OPTIONAL,
+    other INTEGER (0..10)
+} (WITH COMPONENTS {
+    ...,
+    laneId (2) PRESENT,
+    connectionId ABSENT,
+    other (7)
+})
+
+AliasRestricted ::= Base (WITH COMPONENTS {
+    ...,
+    laneId (2) PRESENT,
+    connectionId ABSENT,
+    other (7)
+})
+
+END

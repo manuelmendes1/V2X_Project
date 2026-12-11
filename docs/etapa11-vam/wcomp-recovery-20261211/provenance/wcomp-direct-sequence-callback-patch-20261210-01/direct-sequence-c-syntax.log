@@ -1,0 +1,10 @@
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-direct-sequence-single-lf-20261210/Restricted.c: In function ‘Restricted_constraint’:
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-direct-sequence-single-lf-20261210/Restricted.c:22:15: error: unknown type name ‘SEQUENCE_t’
+   22 |         const SEQUENCE_t *st = (const SEQUENCE_t *)sptr;
+      |               ^~~~~~~~~~
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-direct-sequence-single-lf-20261210/Restricted.c:22:39: error: unknown type name ‘SEQUENCE_t’
+   22 |         const SEQUENCE_t *st = (const SEQUENCE_t *)sptr;
+      |                                       ^~~~~~~~~~
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-direct-sequence-single-lf-20261210/Restricted.c:23:14: error: request for member ‘value’ in something not a structure or union
+   23 |         if(st->value != (long)2) {
+      |              ^~

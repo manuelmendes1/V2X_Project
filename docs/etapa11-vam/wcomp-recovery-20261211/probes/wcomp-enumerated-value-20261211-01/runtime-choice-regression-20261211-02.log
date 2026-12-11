@@ -1,0 +1,12 @@
+===== BASE: ENUMERATED ORIGINAL =====
+BASE_CAM: rc=0 expected=0
+BASE_DENM: rc=0 expected=0
+BASE_VAM: rc=0 expected=0
+BASE_PROTOCOL_256: rc=-1 expected=-1
+
+===== VAM HEADER: WITH COMPONENTS =====
+VAM_HEADER_VALID: rc=0 expected=0
+VAM_HEADER_CAM: rc=-1 expected=-1
+VAM_HEADER_DENM: rc=-1 expected=-1
+VAM_HEADER_PROTOCOL_2: rc=-1 expected=-1
+ENUMERATED_WCOMP=GREEN

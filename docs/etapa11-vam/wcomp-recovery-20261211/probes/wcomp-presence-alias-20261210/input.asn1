@@ -1,0 +1,15 @@
+PresenceAliasProbe DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Base ::= SEQUENCE {
+    laneId INTEGER OPTIONAL,
+    connectionId INTEGER OPTIONAL,
+    other INTEGER (0..10)
+}
+
+Restricted ::= Base (WITH COMPONENTS {
+    ...,
+    laneId PRESENT,
+    connectionId ABSENT
+})
+
+END

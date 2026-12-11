@@ -1,0 +1,34 @@
+VruClusterNestedProbe DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Shape ::= CHOICE {
+    rectangular NULL,
+    circular NULL,
+    polygonal NULL,
+    elliptical NULL,
+    radial NULL,
+    radialShapes NULL
+}
+
+VruClusterInformation ::= SEQUENCE {
+    clusterId INTEGER OPTIONAL,
+    clusterBoundingBoxShape Shape
+        (WITH COMPONENTS {
+            ...,
+            elliptical ABSENT,
+            radial ABSENT,
+            radialShapes ABSENT
+        }) OPTIONAL,
+    clusterCardinalitySize INTEGER,
+    clusterProfiles INTEGER OPTIONAL
+}
+
+VruClusterInformationContainer ::= SEQUENCE {
+    vruClusterInformation VruClusterInformation
+        (WITH COMPONENTS {
+            ...,
+            clusterId,
+            clusterBoundingBoxShape PRESENT
+        })
+}
+
+END

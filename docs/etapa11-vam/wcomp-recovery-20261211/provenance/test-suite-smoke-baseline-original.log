@@ -1,0 +1,1464 @@
+======================================================================
+   asn1c 3ed510a-2026-02-24: tests/tests-asn1c-smoke/test-suite.log
+======================================================================
+
+# TOTAL: 20
+# PASS:  1
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  19
+# XPASS: 0
+# ERROR: 0
+
+System information (uname -a): Linux 7.0.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec 2 13:12:37 UTC 2026 x86_64
+Distribution information (/etc/os-release):
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+
+.. contents:: :depth: 2
+
+FAIL: check-INTEGER.sh
+======================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-INTEGER.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-INTEGER.sh
++ rev
++ cut -c4-
++ cut -c7-
++ rev
++ tr _  
++ type=INTEGER
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh INTEGER
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' xINTEGER = x ']'
++ for type in "$@"
++ verify_type_with_variants INTEGER
++ local type=INTEGER
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify INTEGER '-no-gen-UPER '
++ local type=INTEGER
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf test-INTEGER
++ mkdir test-INTEGER
++ cd test-INTEGER
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=INTEGER END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-INTEGER'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-INTEGER'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=INTEGER END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-INTEGER.sh (exit status: 2)
+
+FAIL: check-INTEGER_0_1.sh
+==========================
+
+++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-INTEGER_0_1.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ type='INTEGER(0..1)'
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh 'INTEGER(0..1)'
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xINTEGER(0..1)' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'INTEGER(0..1)'
++ local 'type=INTEGER(0..1)'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'INTEGER(0..1)' '-no-gen-UPER '
++ local 'type=INTEGER(0..1)'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-INTEGER(0..1)'
++ mkdir 'test-INTEGER(0..1)'
++ cd 'test-INTEGER(0..1)'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=INTEGER(0..1) END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: expr constraint checking code for T
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
+Generated asn_constant.h
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-INTEGER(0..1)'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-INTEGER(0..1)'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=INTEGER(0..1) END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-INTEGER_0_1.sh (exit status: 2)
+
+FAIL: check-ENUMERATED_foo.sh
+=============================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-ENUMERATED_foo.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ type=ENUMERATED{foo}
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh ENUMERATED{foo}
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xENUMERATED{foo}' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'ENUMERATED{foo}'
++ local 'type=ENUMERATED{foo}'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'ENUMERATED{foo}' '-no-gen-UPER '
++ local 'type=ENUMERATED{foo}'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-ENUMERATED{foo}'
++ mkdir 'test-ENUMERATED{foo}'
++ cd 'test-ENUMERATED{foo}'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=ENUMERATED{foo} END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-ENUMERATED{foo}'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-ENUMERATED{foo}'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=ENUMERATED{foo} END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-ENUMERATED_foo.sh (exit status: 2)
+
+FAIL: check-NULL.sh
+===================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-NULL.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-NULL.sh
++ rev
++ cut -c4-
++ rev
++ tr _  
++ cut -c7-
++ type=NULL
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh NULL
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' xNULL = x ']'
++ for type in "$@"
++ verify_type_with_variants NULL
++ local type=NULL
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify NULL '-no-gen-UPER '
++ local type=NULL
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf test-NULL
++ mkdir test-NULL
++ cd test-NULL
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=NULL END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-NULL'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-NULL'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=NULL END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-NULL.sh (exit status: 2)
+
+FAIL: check-BOOLEAN.sh
+======================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-BOOLEAN.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-BOOLEAN.sh
++ rev
++ cut -c4-
++ tr _  
++ rev
++ cut -c7-
++ type=BOOLEAN
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh BOOLEAN
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' xBOOLEAN = x ']'
++ for type in "$@"
++ verify_type_with_variants BOOLEAN
++ local type=BOOLEAN
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify BOOLEAN '-no-gen-UPER '
++ local type=BOOLEAN
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf test-BOOLEAN
++ mkdir test-BOOLEAN
++ cd test-BOOLEAN
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=BOOLEAN END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-BOOLEAN'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-BOOLEAN'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=BOOLEAN END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-BOOLEAN.sh (exit status: 2)
+
+FAIL: check-BIT_STRING.sh
+=========================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-BIT_STRING.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-BIT_STRING.sh
++ rev
++ cut -c4-
++ rev
++ cut -c7-
++ tr _  
++ type=BIT STRING
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh BIT STRING
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xBIT STRING' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'BIT STRING'
++ local 'type=BIT STRING'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'BIT STRING' '-no-gen-UPER '
++ local 'type=BIT STRING'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-BIT STRING'
++ mkdir 'test-BIT STRING'
++ cd 'test-BIT STRING'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=BIT STRING END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-BIT STRING'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-BIT STRING'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=BIT STRING END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-BIT_STRING.sh (exit status: 2)
+
+FAIL: check-OBJECT_IDENTIFIER.sh
+================================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-OBJECT_IDENTIFIER.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ cut -c4-
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-OBJECT_IDENTIFIER.sh
++ rev
++ rev
++ + cut -c7-
+tr _  
++ type=OBJECT IDENTIFIER
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh OBJECT IDENTIFIER
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xOBJECT IDENTIFIER' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'OBJECT IDENTIFIER'
++ local 'type=OBJECT IDENTIFIER'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'OBJECT IDENTIFIER' '-no-gen-UPER '
++ local 'type=OBJECT IDENTIFIER'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-OBJECT IDENTIFIER'
++ mkdir 'test-OBJECT IDENTIFIER'
++ cd 'test-OBJECT IDENTIFIER'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=OBJECT IDENTIFIER END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-OBJECT IDENTIFIER'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-OBJECT IDENTIFIER'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=OBJECT IDENTIFIER END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-OBJECT_IDENTIFIER.sh (exit status: 2)
+
+FAIL: check-RELATIVE-OID.sh
+===========================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-RELATIVE-OID.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-RELATIVE-OID.sh
++ rev
++ + rev
+cut -c4-
++ cut -c7-
++ tr _  
++ type=RELATIVE-OID
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh RELATIVE-OID
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' xRELATIVE-OID = x ']'
++ for type in "$@"
++ verify_type_with_variants RELATIVE-OID
++ local type=RELATIVE-OID
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify RELATIVE-OID '-no-gen-UPER '
++ local type=RELATIVE-OID
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf test-RELATIVE-OID
++ mkdir test-RELATIVE-OID
++ cd test-RELATIVE-OID
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=RELATIVE-OID END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-RELATIVE-OID'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-RELATIVE-OID'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=RELATIVE-OID END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-RELATIVE-OID.sh (exit status: 2)
+
+FAIL: check-SEQUENCE_f_INTEGER.sh
+=================================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-SEQUENCE_f_INTEGER.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ type=SEQUENCE{f INTEGER}
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh SEQUENCE{f INTEGER}
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xSEQUENCE{f INTEGER}' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'SEQUENCE{f INTEGER}'
++ local 'type=SEQUENCE{f INTEGER}'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'SEQUENCE{f INTEGER}' '-no-gen-UPER '
++ local 'type=SEQUENCE{f INTEGER}'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-SEQUENCE{f INTEGER}'
++ mkdir 'test-SEQUENCE{f INTEGER}'
++ cd 'test-SEQUENCE{f INTEGER}'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=SEQUENCE{f INTEGER} END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: Compiling f at line 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-SEQUENCE{f INTEGER}'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-SEQUENCE{f INTEGER}'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=SEQUENCE{f INTEGER} END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-SEQUENCE_f_INTEGER.sh (exit status: 2)
+
+FAIL: check-CHOICE_f_INTEGER.sh
+===============================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-CHOICE_f_INTEGER.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ type=CHOICE{f INTEGER}
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh CHOICE{f INTEGER}
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xCHOICE{f INTEGER}' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'CHOICE{f INTEGER}'
++ local 'type=CHOICE{f INTEGER}'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'CHOICE{f INTEGER}' '-no-gen-UPER '
++ local 'type=CHOICE{f INTEGER}'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-CHOICE{f INTEGER}'
++ mkdir 'test-CHOICE{f INTEGER}'
++ cd 'test-CHOICE{f INTEGER}'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=CHOICE{f INTEGER} END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: Compiling f at line 1
+DEBUG: fail to fetch tags for T
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-CHOICE{f INTEGER}'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-CHOICE{f INTEGER}'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=CHOICE{f INTEGER} END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-CHOICE_f_INTEGER.sh (exit status: 2)
+
+FAIL: check-OCTET_STRING.sh
+===========================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-OCTET_STRING.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-OCTET_STRING.sh
++ rev
++ cut -c4-
++ rev
++ cut -c7-
++ tr _  
++ type=OCTET STRING
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh OCTET STRING
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xOCTET STRING' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'OCTET STRING'
++ local 'type=OCTET STRING'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'OCTET STRING' '-no-gen-UPER '
++ local 'type=OCTET STRING'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-OCTET STRING'
++ mkdir 'test-OCTET STRING'
++ cd 'test-OCTET STRING'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=OCTET STRING END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-OCTET STRING'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-OCTET STRING'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=OCTET STRING END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-OCTET_STRING.sh (exit status: 2)
+
+FAIL: check-IA5String.sh
+========================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-IA5String.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-IA5String.sh
++ rev
++ cut -c4-
++ rev
++ cut -c7-
++ tr _  
++ type=IA5String
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh IA5String
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' xIA5String = x ']'
++ for type in "$@"
++ verify_type_with_variants IA5String
++ local type=IA5String
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify IA5String '-no-gen-UPER '
++ local type=IA5String
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf test-IA5String
++ mkdir test-IA5String
++ cd test-IA5String
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=IA5String END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Emitting FROM constraint for T
+DEBUG: No PER value map necessary for T
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: *** Waiting for unfinished jobs....
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-IA5String'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o pdu_collection.o -c pdu_collection.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-IA5String'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=IA5String END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-IA5String.sh (exit status: 2)
+
+FAIL: check-IA5String_SIZE_1.sh
+===============================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-IA5String_SIZE_1.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ type=IA5String(SIZE(1))
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh IA5String(SIZE(1))
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xIA5String(SIZE(1))' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'IA5String(SIZE(1))'
++ local 'type=IA5String(SIZE(1))'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'IA5String(SIZE(1))' '-no-gen-UPER '
++ local 'type=IA5String(SIZE(1))'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-IA5String(SIZE(1))'
++ mkdir 'test-IA5String(SIZE(1))'
++ cd 'test-IA5String(SIZE(1))'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=IA5String(SIZE(1)) END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: expr constraint checking code for T
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Emitting FROM constraint for T
+DEBUG: No PER value map necessary for T
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-IA5String(SIZE(1))'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-IA5String(SIZE(1))'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=IA5String(SIZE(1)) END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-IA5String_SIZE_1.sh (exit status: 2)
+
+FAIL: check-UTF8String.sh
+=========================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-UTF8String.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-UTF8String.sh
++ rev
++ cut -c4-
++ rev
++ cut -c7-
++ tr _  
++ type=UTF8String
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh UTF8String
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' xUTF8String = x ']'
++ for type in "$@"
++ verify_type_with_variants UTF8String
++ local type=UTF8String
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify UTF8String '-no-gen-UPER '
++ local type=UTF8String
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf test-UTF8String
++ mkdir test-UTF8String
++ cd test-UTF8String
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=UTF8String END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ tail -10
++ CFLAGS=-O0
++ make -f converter-example.mk
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-UTF8String'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-UTF8String'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=UTF8String END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-UTF8String.sh (exit status: 2)
+
+FAIL: check-REAL.sh
+===================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-REAL.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-REAL.sh
++ rev
++ cut -c4-
++ rev
++ cut -c7-
++ tr _  
++ type=REAL
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh REAL
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' xREAL = x ']'
++ for type in "$@"
++ verify_type_with_variants REAL
++ local type=REAL
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify REAL '-no-gen-UPER '
++ local type=REAL
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf test-REAL
++ mkdir test-REAL
++ cd test-REAL
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=REAL END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-REAL'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-REAL'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=REAL END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-REAL.sh (exit status: 2)
+
+FAIL: check-SET_OF_INTEGER.sh
+=============================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-SET_OF_INTEGER.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-SET_OF_INTEGER.sh
++ rev
++ cut -c4-
++ rev
++ cut -c7-
++ tr _  
++ type=SET OF INTEGER
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh SET OF INTEGER
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xSET OF INTEGER' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'SET OF INTEGER'
++ local 'type=SET OF INTEGER'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'SET OF INTEGER' '-no-gen-UPER '
++ local 'type=SET OF INTEGER'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-SET OF INTEGER'
++ mkdir 'test-SET OF INTEGER'
++ cd 'test-SET OF INTEGER'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=SET OF INTEGER END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-SET OF INTEGER'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-SET OF INTEGER'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=SET OF INTEGER END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-SET_OF_INTEGER.sh (exit status: 2)
+
+FAIL: check-SEQUENCE_OF_INTEGER.sh
+==================================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-SEQUENCE_OF_INTEGER.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-SEQUENCE_OF_INTEGER.sh
++ rev
++ cut -c4-
++ rev
++ tr _  
++ cut -c7-
++ type=SEQUENCE OF INTEGER
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh SEQUENCE OF INTEGER
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' 'xSEQUENCE OF INTEGER' = x ']'
++ for type in "$@"
++ verify_type_with_variants 'SEQUENCE OF INTEGER'
++ local 'type=SEQUENCE OF INTEGER'
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify 'SEQUENCE OF INTEGER' '-no-gen-UPER '
++ local 'type=SEQUENCE OF INTEGER'
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf 'test-SEQUENCE OF INTEGER'
++ mkdir 'test-SEQUENCE OF INTEGER'
++ cd 'test-SEQUENCE OF INTEGER'
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=SEQUENCE OF INTEGER END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ CFLAGS=-O0
++ make -f converter-example.mk
++ tail -10
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: T.o] Error 1
+make[5]: *** Waiting for unfinished jobs....
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-SEQUENCE OF INTEGER'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o pdu_collection.o -c pdu_collection.c
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-SEQUENCE OF INTEGER'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=SEQUENCE OF INTEGER END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-SEQUENCE_OF_INTEGER.sh (exit status: 2)
+
+FAIL: check-JER-open-type.sh
+============================
+
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled TestFrame.c
+Compiled TestFrame.h
+Compiled TestMessage.c
+Compiled TestMessage.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-JER-open-type'
+gcc-11  -DASN_PDU_COLLECTION -I. -o TestFrame.o -c TestFrame.c
+In file included from TestFrame.c:8:
+TestFrame.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+gcc-11  -DASN_PDU_COLLECTION -I. -o TestMessage.o -c TestMessage.c
+make[5]: *** [converter-example.mk:36: TestFrame.o] Error 1
+make[5]: *** Waiting for unfinished jobs....
+In file included from TestMessage.c:8:
+TestMessage.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: TestMessage.o] Error 1
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-JER-open-type'
+ERROR: Failed to build library
+FAIL check-JER-open-type.sh (exit status: 1)
+
+FAIL: check-JER-enumerated-opentype.sh
+======================================
+
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled Criticality.c
+Compiled Criticality.h
+Compiled ResetType.c
+Compiled ResetType.h
+Compiled Cause.c
+Compiled Cause.h
+Compiled CauseRadioNetwork.c
+Compiled CauseRadioNetwork.h
+Compiled ProtocolIE.c
+Compiled ProtocolIE.h
+Compiled TestMessage.c
+Compiled TestMessage.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
+make[5]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-JER-enumerated-opentype'
+gcc-11  -DASN_PDU_COLLECTION -I. -o Criticality.o -c Criticality.c
+gcc-11  -DASN_PDU_COLLECTION -I. -o ResetType.o -c ResetType.c
+gcc-11  -DASN_PDU_COLLECTION -I. -o Cause.o -c Cause.c
+In file included from Criticality.c:8:
+Criticality.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: Criticality.o] Error 1
+make[5]: *** Waiting for unfinished jobs....
+In file included from ResetType.c:8:
+ResetType.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+In file included from Cause.c:8:
+Cause.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[5]: *** [converter-example.mk:36: ResetType.o] Error 1
+make[5]: *** [converter-example.mk:36: Cause.o] Error 1
+make[5]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-JER-enumerated-opentype'
+ERROR: Failed to build library
+FAIL check-JER-enumerated-opentype.sh (exit status: 1)
+

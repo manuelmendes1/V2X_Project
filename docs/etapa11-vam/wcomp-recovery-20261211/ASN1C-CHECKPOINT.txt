@@ -1,0 +1,11 @@
+ASN.1 WCOMP recovery checkpoint
+Date: 2026-12-11
+Source repository: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
+Source branch: wcomp-recovery-20261211
+Source commit: 960284031cff44c7dfdc284e0f44859e707e1fd7
+Commit subject: wip(asn1c): checkpoint WCOMP recovery experiment
+Source remote: https://github.com/mouse07410/asn1c.git
+Source remote push: NOT PERFORMED
+Patch: patch/asn1c-wcomp-recovery-20261211.patch
+Patch SHA-256: 42e4d9a8f9191edd6465517e4e7f82b0d8b3dec86ec341bf7b011acef1708be8
+Original experiment root: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210

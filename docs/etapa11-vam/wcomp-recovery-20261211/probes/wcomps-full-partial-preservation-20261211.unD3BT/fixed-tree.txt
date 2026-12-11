@@ -1,0 +1,37 @@
+WcompsFullPartialProbe DEFINITIONS AUTOMATIC TAGS ::=
+BEGIN
+
+Base ::= SEQUENCE {
+    laneId	 [0] IMPLICIT INTEGER
+-- Practical constraints (laneId): (MIN..MAX)  
+-- OER-visible constraints (laneId): (MIN..MAX)  
+-- PER-visible constraints (laneId): (MIN..MAX)  
+ OPTIONAL,
+    connectionId	 [1] IMPLICIT INTEGER
+-- Practical constraints (connectionId): (MIN..MAX)  
+-- OER-visible constraints (connectionId): (MIN..MAX)  
+-- PER-visible constraints (connectionId): (MIN..MAX)  
+ OPTIONAL,
+    requiredValue	 [2] IMPLICIT INTEGER
+-- Practical constraints (requiredValue): (MIN..MAX)  
+-- OER-visible constraints (requiredValue): (MIN..MAX)  
+-- PER-visible constraints (requiredValue): (MIN..MAX)  
+
+}
+-- Practical constraints (Base):   
+-- OER-visible constraints (Base):   
+-- PER-visible constraints (Base):   
+
+FullRestricted ::= Base (WITH COMPONENTS { laneId PRESENT })
+-- Combined constraints: (WITH COMPONENTS { laneId PRESENT })
+-- Practical constraints (Base):   
+-- OER-visible constraints (Base):   
+-- PER-visible constraints (Base):   
+
+PartialRestricted ::= Base (WITH COMPONENTS { ..., laneId PRESENT })
+-- Combined constraints: (WITH COMPONENTS { ..., laneId PRESENT })
+-- Practical constraints (Base):   
+-- OER-visible constraints (Base):   
+-- PER-visible constraints (Base):   
+
+END

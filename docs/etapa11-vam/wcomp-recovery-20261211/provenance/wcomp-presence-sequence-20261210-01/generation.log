@@ -1,0 +1,6 @@
+FATAL: Processing Restricted at line 4: component "laneId" at line 4 has the same tag as component "connectionId" at line 5 in input.asn1
+FATAL: Consider adding AUTOMATIC TAGS after module PresenceProbe DEFINITIONS, or manually tag components in input.asn1
+FATAL: Processing Restricted at line 4: component "laneId" at line 4 has the same tag as component "other" at line 7 in input.asn1
+FATAL: Consider adding AUTOMATIC TAGS after module PresenceProbe DEFINITIONS, or manually tag components in input.asn1
+FATAL: Processing Restricted at line 4: component "connectionId" at line 5 has the same tag as component "other" at line 7 in input.asn1
+FATAL: Consider adding AUTOMATIC TAGS after module PresenceProbe DEFINITIONS, or manually tag components in input.asn1

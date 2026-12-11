@@ -1,0 +1,178 @@
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether sleep supports fractional seconds... yes
+checking filesystem timestamp resolution... 0.01
+checking whether build environment is sane... yes
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for gawk... gawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking xargs -n works... yes
+checking how to create a pax tar archive... gnutar
+checking for gcc... gcc-11
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether gcc-11 accepts -g... yes
+checking for gcc-11 option to enable C11 features... none needed
+checking whether gcc-11 understands -c and -o together... yes
+checking whether make supports the include directive... yes (GNU style)
+checking dependency style of gcc-11... gcc3
+checking how to run the C preprocessor... gcc-11 -E
+checking whether ln -s works... yes
+checking whether make sets $(MAKE)... (cached) yes
+checking for bison... bison -y
+checking for flex... flex
+checking for lex output file root... lex.yy
+checking for lex library... none needed
+checking for library containing yywrap... -ll
+checking whether yytext is a pointer... yes
+checking for ar... ar
+checking the archiver (ar) interface... ar
+checking whether the compiler supports GNU C++... yes
+checking whether /usr/bin/g++-11 accepts -g... yes
+checking for /usr/bin/g++-11 option to enable C++11 features... none needed
+checking dependency style of /usr/bin/g++-11... gcc3
+checking for  option for large files... none needed
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... x86_64-pc-linux-gnu
+checking how to print strings... printf
+checking for a sed that does not truncate output... /usr/bin/sed
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for fgrep... /usr/bin/grep -F
+checking for ld used by gcc-11... /usr/bin/ld
+checking if the linker (/usr/bin/ld) is GNU ld... yes
+checking for BSD- or MS-compatible name lister (nm)... /usr/bin/nm -B
+checking the name lister (/usr/bin/nm -B) interface... BSD nm
+checking the maximum length of command line arguments... 1572864
+checking how to convert x86_64-pc-linux-gnu file names to x86_64-pc-linux-gnu format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-gnu file names to toolchain format... func_convert_file_noop
+checking for /usr/bin/ld option to reload object files... -r
+checking for file... file
+checking for objdump... objdump
+checking how to recognize dependent libraries... pass_all
+checking for dlltool... no
+checking how to associate runtime and link libraries... printf %s\n
+checking for ranlib... ranlib
+checking for archiver @FILE support... @
+checking for strip... strip
+checking command to parse /usr/bin/nm -B output from gcc-11 object... ok
+checking for sysroot... no
+checking for a working dd... /usr/bin/dd
+checking how to truncate binary pipes... /usr/bin/dd bs=4096 count=1
+checking for mt... mt
+checking if mt is a manifest tool... no
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for dlfcn.h... yes
+checking for objdir... .libs
+checking if gcc-11 supports -fno-rtti -fno-exceptions... no
+checking for gcc-11 option to produce PIC... -fPIC -DPIC
+checking if gcc-11 PIC flag -fPIC -DPIC works... yes
+checking if gcc-11 static flag -static works... yes
+checking if gcc-11 supports -c -o file.o... yes
+checking if gcc-11 supports -c -o file.o... (cached) yes
+checking whether the gcc-11 linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+checking whether -lc should be explicitly linked in... no
+checking dynamic linker characteristics... GNU/Linux ld.so
+checking how to hardcode library paths into programs... immediate
+checking whether stripping libraries is possible... yes
+checking if libtool supports shared libraries... yes
+checking whether to build shared libraries... yes
+checking whether to build static libraries... yes
+checking how to run the C++ preprocessor... /usr/bin/g++-11 -E
+checking for ld used by /usr/bin/g++-11... /usr/bin/ld -m elf_x86_64
+checking if the linker (/usr/bin/ld -m elf_x86_64) is GNU ld... yes
+checking whether the /usr/bin/g++-11 linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+checking for /usr/bin/g++-11 option to produce PIC... -fPIC -DPIC
+checking if /usr/bin/g++-11 PIC flag -fPIC -DPIC works... yes
+checking if /usr/bin/g++-11 static flag -static works... yes
+checking if /usr/bin/g++-11 supports -c -o file.o... yes
+checking if /usr/bin/g++-11 supports -c -o file.o... (cached) yes
+checking whether the /usr/bin/g++-11 linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+checking dynamic linker characteristics... (cached) GNU/Linux ld.so
+checking how to hardcode library paths into programs... immediate
+checking whether C compiler accepts -Wall... yes
+checking whether C compiler accepts -Wcast-qual... yes
+checking whether C compiler accepts -Wchar-subscripts... yes
+checking whether C compiler accepts -Wmissing-prototypes... yes
+checking whether C compiler accepts -Wmissing-declarations... yes
+checking whether C compiler accepts -Wno-error=attributes... yes
+checking whether C compiler accepts -Wno-error=cast-align... yes
+checking whether C compiler accepts -Wno-error=visibility... no
+checking whether C compiler accepts -Wno-error=parentheses-equality... no
+checking whether C compiler accepts -std=gnu99... yes
+checking whether C compiler accepts -Wno-error=unused-variable... yes
+checking whether to build with code coverage support... no
+checking whether C compiler accepts -std=c89... yes
+checking whether C compiler accepts -Wpedantic... yes
+checking whether C compiler accepts -Wno-long-long... yes
+checking whether C compiler and linker accept -fsanitize=undefined... yes
+checking whether C compiler accepts -fno-sanitize-recover=undefined... yes
+checking whether C compiler and linker accept -fsanitize=unsigned-integer-overflow... no
+checking whether C compiler accepts -fno-sanitize-recover=unsigned-integer-overflow... no
+checking whether C compiler and linker accept -fsanitize=nullability... no
+checking whether C compiler accepts -fno-sanitize-recover=nullability... no
+checking whether C compiler accepts -fno-omit-frame-pointer... yes
+checking whether C compiler and linker accept -fsanitize=address... yes
+checking whether C compiler accepts -fno-omit-frame-pointer... (cached) yes
+checking for sys/param.h... yes
+checking for netinet/in.h... yes
+checking whether byte ordering is bigendian... no
+checking for off_t... yes
+checking for size_t... yes
+checking whether struct tm is in sys/time.h or time.h... time.h
+checking for __int128... yes
+checking for intmax_t... yes
+checking size of void *... 8
+checking for library containing getopt... none required
+checking for strtoimax... yes
+checking for strtoll... yes
+checking for mergesort... no
+checking for mkstemps... yes
+checking for timegm... yes
+checking for random... yes
+checking for gcc-11 options needed to detect all undeclared functions... none needed
+checking whether strcasecmp is declared... yes
+checking whether vasprintf is declared... yes
+checking for pandoc... no
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating tests/tests-c-compiler/check-src/Makefile
+config.status: creating tests/tests-asn1c-compiler/Makefile
+config.status: creating tests/tests-asn1c-smoke/Makefile
+config.status: creating tests/tests-randomized/Makefile
+config.status: creating tests/tests-c-compiler/Makefile
+config.status: creating tests/tests-skeletons/Makefile
+config.status: creating tests/ioc-v2x/Makefile
+config.status: creating tests/ieee1609-ioc/Makefile
+config.status: creating tests/f1ap-regression/Makefile
+config.status: creating asn1-tools/enber/Makefile
+config.status: creating asn1-tools/unber/Makefile
+config.status: creating asn1-tools/Makefile
+config.status: creating libasn1compiler/Makefile
+config.status: creating libasn1common/Makefile
+config.status: creating libasn1parser/Makefile
+config.status: creating libasn1print/Makefile
+config.status: creating libasn1fix/Makefile
+config.status: creating doc/docsrc/Makefile
+config.status: creating skeletons/Makefile
+config.status: creating examples/Makefile
+config.status: creating doc/man/Makefile
+config.status: creating tests/Makefile
+config.status: creating asn1c/Makefile
+config.status: creating doc/Makefile
+config.status: creating Makefile
+config.status: creating config.h
+config.status: executing depfiles commands
+config.status: executing libtool commands

@@ -1,0 +1,22 @@
+make: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make  check-TESTS
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+PASS: check-CHOICE_f_INTEGER.sh
+PASS: check-SEQUENCE_f_INTEGER.sh
+PASS: check-SEQUENCE_OF_INTEGER.sh
+PASS: check-SET_OF_INTEGER.sh
+============================================================================
+Testsuite summary for asn1c 3ed510a-2026-02-24
+============================================================================
+# TOTAL: 4
+# PASS:  4
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  0
+# XPASS: 0
+# ERROR: 0
+============================================================================
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'

@@ -1,0 +1,145 @@
+make: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+make  all-recursive
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+Making all in libasn1common
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1common'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1common'
+Making all in libasn1parser
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make  all-am
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+Making all in libasn1fix
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc-11 -DHAVE_CONFIG_H -I. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix -I..  -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1common -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1parser   -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -MT asn1fix_constraint.lo -MD -MP -MF .deps/asn1fix_constraint.Tpo -c -o asn1fix_constraint.lo /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix/asn1fix_constraint.c
+libtool: compile:  gcc-11 -DHAVE_CONFIG_H -I. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix -I.. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1common -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1parser -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -MT asn1fix_constraint.lo -MD -MP -MF .deps/asn1fix_constraint.Tpo -c /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix/asn1fix_constraint.c  -fPIC -DPIC -o .libs/asn1fix_constraint.o
+libtool: compile:  gcc-11 -DHAVE_CONFIG_H -I. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix -I.. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1common -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1parser -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -MT asn1fix_constraint.lo -MD -MP -MF .deps/asn1fix_constraint.Tpo -c /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix/asn1fix_constraint.c -o asn1fix_constraint.o >/dev/null 2>&1
+mv -f .deps/asn1fix_constraint.Tpo .deps/asn1fix_constraint.Plo
+/bin/bash ../libtool  --tag=CC   --mode=link gcc-11  -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99   -o libasn1fix.la  asn1fix.lo asn1fix_misc.lo asn1fix_value.lo asn1fix_compat.lo asn1fix_constr.lo asn1fix_cstring.lo asn1fix_retrieve.lo asn1fix_bitstring.lo asn1fix_constraint.lo asn1fix_integer.lo asn1fix_crange.lo asn1fix_dereft.lo asn1fix_derefv.lo asn1fix_export.lo asn1fix_param.lo asn1fix_class.lo asn1fix_tags.lo asn1fix_enum.lo asn1fix_cws.lo asn1fix_constraint_compat.lo  
+libtool: link: rm -fr  .libs/libasn1fix.a .libs/libasn1fix.la
+libtool: link: ar cr .libs/libasn1fix.a .libs/asn1fix.o .libs/asn1fix_misc.o .libs/asn1fix_value.o .libs/asn1fix_compat.o .libs/asn1fix_constr.o .libs/asn1fix_cstring.o .libs/asn1fix_retrieve.o .libs/asn1fix_bitstring.o .libs/asn1fix_constraint.o .libs/asn1fix_integer.o .libs/asn1fix_crange.o .libs/asn1fix_dereft.o .libs/asn1fix_derefv.o .libs/asn1fix_export.o .libs/asn1fix_param.o .libs/asn1fix_class.o .libs/asn1fix_tags.o .libs/asn1fix_enum.o .libs/asn1fix_cws.o .libs/asn1fix_constraint_compat.o 
+libtool: link: ranlib .libs/libasn1fix.a
+libtool: link: ( cd ".libs" && rm -f "libasn1fix.la" && ln -s "../libasn1fix.la" "libasn1fix.la" )
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+Making all in libasn1print
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1print'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1print'
+Making all in libasn1compiler
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1compiler'
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc-11 -DHAVE_CONFIG_H -I. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler -I..  -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1common -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1parser -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1print -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix   -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -MT asn1c_C.lo -MD -MP -MF .deps/asn1c_C.Tpo -c -o asn1c_C.lo /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c
+/bin/bash ../libtool  --tag=CC   --mode=compile gcc-11 -DHAVE_CONFIG_H -I. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler -I..  -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1common -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1parser -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1print -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix   -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -MT asn1c_constraint.lo -MD -MP -MF .deps/asn1c_constraint.Tpo -c -o asn1c_constraint.lo /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c
+libtool: compile:  gcc-11 -DHAVE_CONFIG_H -I. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler -I.. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1common -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1parser -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1print -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -MT asn1c_C.lo -MD -MP -MF .deps/asn1c_C.Tpo -c /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c  -fPIC -DPIC -o .libs/asn1c_C.o
+libtool: compile:  gcc-11 -DHAVE_CONFIG_H -I. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler -I.. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1common -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1parser -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1print -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -MT asn1c_constraint.lo -MD -MP -MF .deps/asn1c_constraint.Tpo -c /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c  -fPIC -DPIC -o .libs/asn1c_constraint.o
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c: In function 'asn1c_lang_C_type_SEQUENCE_def':
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c:588:31: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+  588 |                 callback_name = MKID(expr);
+      |                               ^
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c:603:39: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+  603 |                         callback_name = MKID(expr);
+      |                                       ^
+libtool: compile:  gcc-11 -DHAVE_CONFIG_H -I. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler -I.. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1common -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1parser -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1print -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -MT asn1c_constraint.lo -MD -MP -MF .deps/asn1c_constraint.Tpo -c /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c -o asn1c_constraint.o >/dev/null 2>&1
+mv -f .deps/asn1c_constraint.Tpo .deps/asn1c_constraint.Plo
+libtool: compile:  gcc-11 -DHAVE_CONFIG_H -I. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler -I.. -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1common -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1parser -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1print -I/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1fix -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -MT asn1c_C.lo -MD -MP -MF .deps/asn1c_C.Tpo -c /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c -o asn1c_C.o >/dev/null 2>&1
+mv -f .deps/asn1c_C.Tpo .deps/asn1c_C.Plo
+/bin/bash ../libtool  --tag=CC   --mode=link gcc-11  -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99   -o libasn1compiler.la  asn1compiler.lo asn1c_misc.lo asn1c_out.lo asn1c_lang.lo asn1c_naming.lo asn1c_save.lo asn1c_C.lo asn1c_constraint.lo asn1c_compat.lo asn1c_ioc.lo asn1c_fdeps.lo asn1c_encoding.lo  
+libtool: link: rm -fr  .libs/libasn1compiler.a .libs/libasn1compiler.la
+libtool: link: ar cr .libs/libasn1compiler.a .libs/asn1compiler.o .libs/asn1c_misc.o .libs/asn1c_out.o .libs/asn1c_lang.o .libs/asn1c_naming.o .libs/asn1c_save.o .libs/asn1c_C.o .libs/asn1c_constraint.o .libs/asn1c_compat.o .libs/asn1c_ioc.o .libs/asn1c_fdeps.o .libs/asn1c_encoding.o 
+libtool: link: ranlib .libs/libasn1compiler.a
+libtool: link: ( cd ".libs" && rm -f "libasn1compiler.la" && ln -s "../libasn1compiler.la" "libasn1compiler.la" )
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1compiler'
+Making all in asn1-tools
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+Making all in unber
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+Making all in enber
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/enber'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/enber'
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+Making all in asn1c
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c'
+/bin/bash ../libtool  --tag=CC   --mode=link gcc-11  -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99   -o asn1c asn1c.o ../libasn1common/libasn1common.la ../libasn1parser/libasn1parser.la ../libasn1print/libasn1print.la ../libasn1fix/libasn1fix.la ../libasn1compiler/libasn1compiler.la 
+libtool: link: gcc-11 -g -O2 -Wall -Wcast-qual -Wchar-subscripts -Wmissing-prototypes -Wmissing-declarations -Wno-error=attributes -Wno-error=cast-align -std=gnu99 -o asn1c asn1c.o  ../libasn1common/.libs/libasn1common.a ../libasn1parser/.libs/libasn1parser.a ../libasn1print/.libs/libasn1print.a ../libasn1fix/.libs/libasn1fix.a ../libasn1compiler/.libs/libasn1compiler.a
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c'
+Making all in skeletons
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/skeletons'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/skeletons'
+Making all in tests
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+Making all in tests-asn1c-compiler
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+Making all in tests-skeletons
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+Making all in tests-asn1c-smoke
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+Making all in tests-c-compiler
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler'
+Making all in check-src
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler/check-src'
+make[4]: Nothing to be done for 'all'.
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler/check-src'
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler'
+make[4]: Nothing to be done for 'all-am'.
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler'
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler'
+Making all in tests-randomized
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-randomized'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-randomized'
+Making all in ioc-v2x
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/ioc-v2x'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/ioc-v2x'
+Making all in ieee1609-ioc
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/ieee1609-ioc'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/ieee1609-ioc'
+Making all in f1ap-regression
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/f1ap-regression'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/f1ap-regression'
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+Making all in examples
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/examples'
+make  all-am
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/examples'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/examples'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/examples'
+Making all in doc
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc'
+Making all in docsrc
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc/docsrc'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc/docsrc'
+Making all in man
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc/man'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc/man'
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc'
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+make: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
