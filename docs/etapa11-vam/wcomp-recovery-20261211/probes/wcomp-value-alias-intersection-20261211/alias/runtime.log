@@ -1,0 +1,5 @@
+ALIAS_NONE actual=-1 expected=-1 PASS
+ALIAS_LANE actual=0 expected=0 PASS
+ALIAS_CONNECTION actual=0 expected=0 PASS
+ALIAS_BOTH actual=-1 expected=-1 PASS
+WCOMP_ALIAS_UNION_RUNTIME=PASS

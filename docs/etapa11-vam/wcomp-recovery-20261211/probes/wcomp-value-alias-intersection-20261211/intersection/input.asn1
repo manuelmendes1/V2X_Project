@@ -1,0 +1,16 @@
+IntersectionProbe DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Position ::= SEQUENCE {
+    laneId INTEGER OPTIONAL,
+    connectionId INTEGER OPTIONAL
+}
+
+Both ::= Position (WITH COMPONENTS {
+    ...,
+    laneId PRESENT
+} ^ WITH COMPONENTS {
+    ...,
+    connectionId PRESENT
+})
+
+END

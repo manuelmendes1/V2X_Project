@@ -1,0 +1,18 @@
+ValueUnionProbe DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Position ::= SEQUENCE {
+    laneId INTEGER OPTIONAL,
+    connectionId INTEGER OPTIONAL
+}
+
+Restricted ::= Position (WITH COMPONENTS {
+    ...,
+    laneId PRESENT,
+    laneId (5..7)
+} | WITH COMPONENTS {
+    ...,
+    connectionId PRESENT,
+    connectionId (1..2)
+})
+
+END

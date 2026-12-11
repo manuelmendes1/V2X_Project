@@ -1014,7 +1014,7 @@ index 543833d..69c5bed 100644
  
  		        if(expr->expr_type == ASN_CONSTR_SEQUENCE_OF
 diff --git a/libasn1compiler/asn1c_constraint.c b/libasn1compiler/asn1c_constraint.c
-index 44ab318..1a21a79 100644
+index 44ab318..35a2861 100644
 --- a/libasn1compiler/asn1c_constraint.c
 +++ b/libasn1compiler/asn1c_constraint.c
 @@ -6,6 +6,8 @@
@@ -1026,7 +1026,7 @@ index 44ab318..1a21a79 100644
  
  static int asn1c_emit_constraint_tables(arg_t *arg, int got_size);
  static int emit_alphabet_check_loop(arg_t *arg, asn1cnst_range_t *range);
-@@ -18,6 +20,789 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
+@@ -18,6 +20,880 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
                                            asn1c_integer_t natural_stop);
  static int native_long_sign(arg_t *arg, asn1cnst_range_t *r);	/* -1, 0, 1 */
  
@@ -1595,29 +1595,16 @@ index 44ab318..1a21a79 100644
 +            if(!member)
 +                goto done;
 +
-+            /* Value constraints still require the range emitter. */
-+            if(component->el_count > 0)
-+                goto done;
-+
 +            is_default = (member->marker.flags & EM_DEFAULT) == EM_DEFAULT;
 +            is_optional = !is_default
 +                && ((member->marker.flags & EM_OPTIONAL) == EM_OPTIONAL);
 +
-+            if(component->presence == ACPRES_DEFAULT)
-+                goto done;
-+
-+            if(component->presence == ACPRES_OPTIONAL) {
-+                if(container_type->expr_type != ASN_CONSTR_SEQUENCE
-+                   || !is_optional)
-+                    goto done;
-+                continue;
-+            }
-+
-+            if(component->presence != ACPRES_PRESENT
-+               && component->presence != ACPRES_ABSENT)
-+                goto done;
-+
 +            if(container_type->expr_type == ASN_CONSTR_CHOICE) {
++                if(component->el_count > 0)
++                    goto done;
++                if(component->presence != ACPRES_PRESENT
++                   && component->presence != ACPRES_ABSENT)
++                    goto done;
 +                arg->expr = container_type;
 +                field = c_presence_name(arg, member);
 +                arg->expr = saved_expr;
@@ -1629,8 +1616,12 @@ index 44ab318..1a21a79 100644
 +                abuf_printf(term, "(st->present %s %s)",
 +                    component->presence == ACPRES_PRESENT ? "==" : "!=",
 +                    field);
-+            } else {
++            } else if(component->presence == ACPRES_PRESENT
++                      || component->presence == ACPRES_ABSENT) {
 +                if(!is_optional || !(member->marker.flags & EM_INDIRECT))
++                    goto done;
++                if(component->presence == ACPRES_ABSENT
++                   && component->el_count > 0)
 +                    goto done;
 +                arg->expr = member;
 +                field = asn1c_make_identifier(AMI_CHECK_RESERVED, member, 0);
@@ -1642,11 +1633,108 @@ index 44ab318..1a21a79 100644
 +                    goto done;
 +                abuf_printf(term, "(st->%s %s 0)", field,
 +                    component->presence == ACPRES_PRESENT ? "!=" : "==");
++            } else if(component->presence == ACPRES_OPTIONAL
++                      && component->el_count == 0) {
++                if(!is_optional)
++                    goto done;
++                continue;
++            } else if(component->presence != ACPRES_DEFAULT
++                      && component->presence != ACPRES_OPTIONAL) {
++                goto done;
 +            }
 +
-+            abuf_printf(buf, "%s%s", term_count ? " && " : "", term->buffer);
-+            term_count++;
-+            abuf_free(term);
++            if(term) {
++                abuf_printf(buf, "%s%s", term_count ? " && " : "",
++                            term->buffer);
++                term_count++;
++                abuf_free(term);
++                term = NULL;
++            }
++
++            if(component->el_count > 0) {
++                asn1p_constraint_t *value_constraint;
++                asn1cnst_range_t *value_range = NULL;
++                asn1p_expr_t *member_type = NULL;
++                abuf *member_value = NULL;
++                abuf *value_predicate = NULL;
++                int value_pointer;
++
++                if(component->el_count != 1)
++                    goto done;
++
++                value_constraint = component->elements[0];
++                if(!asn1c_wcomps_value_set_supported(value_constraint))
++                    goto done;
++
++                arg->expr = member;
++                member_type = WITH_MODULE_NAMESPACE(
++                    member->module, member_ns,
++                    asn1f_find_terminal_type_ex(
++                        arg->asn, member_ns, member));
++                arg->expr = saved_expr;
++
++                if(!member_type
++                   || (member_type->expr_type != ASN_BASIC_INTEGER
++                       && member_type->expr_type != ASN_BASIC_ENUMERATED)
++                   || asn1c_type_fits_long(arg, member) == FL_NOTFIT)
++                    goto done;
++
++                if(!field) {
++                    arg->expr = member;
++                    field = asn1c_make_identifier(
++                        AMI_CHECK_RESERVED, member, 0);
++                    arg->expr = saved_expr;
++                    if(!field)
++                        goto done;
++                }
++
++                value_range = asn1constraint_compute_constraint_range(
++                    member->Identifier, member_type->expr_type,
++                    value_constraint, ACT_EL_RANGE,
++                    NULL, NULL, CPR_noflags);
++
++                if(!value_range || value_range->incompatible)
++                    goto done;
++
++                member_value = abuf_new();
++                if(!member_value)
++                    goto done;
++
++                value_pointer =
++                    ((member->marker.flags & EM_OMITABLE) == EM_OMITABLE)
++                    && (member->marker.flags & EM_INDIRECT);
++
++                abuf_printf(member_value, "%sst->%s",
++                    value_pointer ? "*" : "", field);
++
++                value_predicate = emit_range_comparison_code(
++                    value_range, member_value->buffer, -1, -1);
++
++                if(!value_predicate
++                   || !value_predicate->buffer
++                   || value_predicate->length == 0)
++                    goto done;
++
++                term = abuf_new();
++                if(value_range->empty_constraint) {
++                    abuf_printf(term, "0");
++                } else if(is_optional && value_pointer) {
++                    abuf_printf(term, "((st->%s == 0) || (%s))",
++                        field, value_predicate->buffer);
++                } else {
++                    abuf_printf(term, "(%s)", value_predicate->buffer);
++                }
++
++                abuf_printf(buf, "%s%s", term_count ? " && " : "",
++                            term->buffer);
++                term_count++;
++
++                abuf_free(term);
++                abuf_free(value_predicate);
++                abuf_free(member_value);
++                asn1constraint_range_free(value_range);
++                term = NULL;
++            }
 +        }
 +
 +        if(!is_partial && container_type->expr_type == ASN_CONSTR_SEQUENCE) {
@@ -1750,12 +1838,14 @@ index 44ab318..1a21a79 100644
 +    unsigned int i;
 +    int emitted = 0;
 +
-+    if(ct && ct->type == ACT_CA_UNI
++    if(ct && (ct->type == ACT_CA_UNI || ct->type == ACT_CA_INT)
 +       && asn1c_constraint_contains_wcomps(ct)) {
 +        abuf *predicate = NULL;
 +        int predicate_ret =
 +            asn1c_wcomps_presence_predicate(arg, ct, &predicate);
 +        const char *type_name;
++        const char *operator_name =
++            ct->type == ACT_CA_UNI ? "union" : "intersection";
 +
 +        if(predicate_ret <= 0 || !predicate) {
 +            if(predicate)
@@ -1774,7 +1864,8 @@ index 44ab318..1a21a79 100644
 +        OUT("if(!(%s)) {\n", predicate->buffer);
 +        INDENT(+1);
 +        OUT("ASN__CTFAIL(app_key, td, sptr,\n");
-+        OUT("\t\"%%s: WITH COMPONENTS union constraint failed (%%s:%%d)\",\n");
++        OUT("\t\"%%s: WITH COMPONENTS %s constraint failed (%%s:%%d)\",\n",
++            operator_name);
 +        OUT("\ttd->name, __FILE__, __LINE__);\n");
 +        OUT("return -1;\n");
 +        INDENT(-1);
@@ -1816,7 +1907,7 @@ index 44ab318..1a21a79 100644
  static int
  ulong_optimization(arg_t *arg, asn1p_expr_type_e etype, asn1cnst_range_t *r_size,
  						asn1cnst_range_t *r_value)
-@@ -40,6 +825,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -40,6 +916,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	int ulong_optimize = 0;
  	int value_unsigned = 0;
  	int ret = 0;
@@ -1824,7 +1915,7 @@ index 44ab318..1a21a79 100644
  
  	ct = expr->combined_constraints;
  	if(ct == NULL)
-@@ -145,6 +931,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -145,6 +1022,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	OUT("}\n");
  	OUT("\n");
  

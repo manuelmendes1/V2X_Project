@@ -2,22 +2,23 @@ ASN.1 WCOMP recovery checkpoint
 Date: 2026-12-11
 Source repository: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
 Source branch: wcomp-recovery-20261211
-Source commit: 22c3af8f1dfa4ed83814434c5d6b725fe68cefa5
-Commit subject: wip(asn1c): emit boolean predicates for union WCOMP presence
-Source ancestry: 3ed510a (baseline), 9602840, 0629a59, 20d3199, 6547339, 22c3af8
+Source commit: d58f88651988a0af0d034d292deb56bfaaafdec6
+Commit subject: wip(asn1c): support value constraints, aliases and WCOMP intersection
+Source ancestry: 3ed510a (baseline), 9602840, 0629a59, 20d3199, 6547339, 22c3af8, d58f886
 Source remote: https://github.com/mouse07410/asn1c.git
 Source remote push: NOT PERFORMED
 Patch: patch/asn1c-wcomp-recovery-20261211.patch
-Patch SHA-256: 23f2a71e5e494b579deffce4594e4a5df00c9ae35fdee99c806825cd3511c15f
+Patch SHA-256: 57c2eec2b111a54f823639d5c880285043314b1ae48a5044fd50ab3168de6ff7
 Original experiment root: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210
 
 State 2026-12-11:
 - WCOMP-1 presence classification: GREEN (generation and runtime, 6/6).
 - Invalid DEFAULT PRESENT: generation exit 70, no C/H emitted.
 - WCOMP-2 Full/Partial: GREEN (implicit ABSENT in full spec; runtime 3/3).
-- WCOMP-3 boolean union: GREEN for MapPosition presence-only predicates.
-  Generated C: ((laneId != 0) && (connectionId == 0)) ||
-               ((laneId == 0) && (connectionId != 0)); runtime 4/4.
+- WCOMP-3 union predicates: GREEN (MapPosition 4/4).
+- WCOMP-4 value constraints, aliases and intersection: GREEN
+  (value union 6/6, alias union 4/4, intersection 4/4).
+- All earlier probes still pass with the rebuilt compiler.
 - Unsupported WCOMP operators still fail generation explicitly.
-- Value constraints inside a union predicate, remaining 26-owner regression,
-  VAM UPER round-trip and negative decode remain open.
+- Remaining: nested components, full 26-owner ETSI regression, VAM UPER
+  round-trip and negative decode.

@@ -1,0 +1,19 @@
+WARNING: Cannot find standard modules in /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c/../skeletons/standard-modules
+WARNING: Cannot read file-dependencies information from /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c/../skeletons
+
+Compiled Position.c
+Compiled Position.h
+Compiled Both.c
+Compiled Both.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
