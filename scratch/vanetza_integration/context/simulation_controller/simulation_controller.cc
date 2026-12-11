@@ -38,6 +38,7 @@
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/sumo_adapter/sumo_adapter.h"
 #include "vanetza_integration/vam/emitter/vam_vru_runtime.h"
+#include "vanetza_integration/vam/cluster/vam_cluster_operation_validation.h"
 #include "vanetza_integration/vam/transport/vam_transport_policy.h"
 #include "vanetza_integration/vam/time/vam_logical_clock.h"
 
@@ -1325,6 +1326,46 @@ SimulationController::ConfigureVamVruScenarioSubjects(
             return false;
         }
 
+        if (subject.cluster.has_value())
+        {
+            if (!subject.activateRole ||
+                subject.vbsState != VbsState::ActiveStandalone)
+            {
+                error =
+                    "A VAM scenario cluster requires role activation "
+                    "from ActiveStandalone: " + subject.personId;
+                return false;
+            }
+
+            if (subject.cluster->clusterId.value == 0)
+            {
+                error =
+                    "A VAM scenario cluster ID must be non-zero: " +
+                    subject.personId;
+                return false;
+            }
+
+            std::string clusterError;
+            if (!vanetza_integration::vam::ValidateVamClusterInformation(
+                    subject.cluster->information, clusterError))
+            {
+                error =
+                    "Invalid VAM scenario cluster information for " +
+                    subject.personId + ": " + clusterError;
+                return false;
+            }
+
+            if (subject.cluster->information.clusterId.has_value() &&
+                *subject.cluster->information.clusterId !=
+                    subject.cluster->clusterId)
+            {
+                error =
+                    "VAM scenario cluster information ID must match the "
+                    "declared cluster: " + subject.personId;
+                return false;
+            }
+        }
+
         staged.emplace(subject.personId, subject);
     }
 
@@ -2303,11 +2344,36 @@ SimulationController::ApplyVamVruScenarioSubjectConfiguration(
         return false;
     }
 
+    if (subject.cluster.has_value())
+    {
+        // Cluster transitions are always applied through the lifecycle API.
+        // A rejected creation rolls back the activation, so a subject can
+        // never be left active with an undeclared cluster context.
+        const auto clusterResult = ApplyVruSubjectClusterLifecycle(
+            personId,
+            vanetza_integration::vam::CreateCluster{
+                subject.cluster->clusterId,
+                subject.cluster->information});
+
+        if (!clusterResult.has_value() ||
+            (clusterResult->transition != VruTransitionResult::Applied &&
+             clusterResult->transition != VruTransitionResult::NoChange))
+        {
+            DeactivateVruSubject(personId);
+
+            NS_LOG_UNCOND(
+                "[VAM_SCENARIO] CLUSTER_CREATION_REJECTED"
+                << " person_id=" << personId);
+            return false;
+        }
+    }
+
     NS_LOG_UNCOND(
         "[VAM_SCENARIO] SUBJECT_ACTIVATED"
         << " person_id=" << personId
         << " station_id=" << subject.stationId
-        << " vbs_state=" << static_cast<unsigned int>(subject.vbsState));
+        << " vbs_state=" << static_cast<unsigned int>(subject.vbsState)
+        << " cluster=" << (subject.cluster.has_value() ? 1 : 0));
 
     return true;
 }

@@ -34,6 +34,15 @@ class SumoTrafficLightSpatemIntersectionBuilder;
 
 struct SumoVehicleRemoveDatagram;
 
+// Explicit cluster declaration for a scenario-owned VRU. The cluster is
+// created through ApplyVruSubjectClusterLifecycle after role activation;
+// it is never inferred from SUMO mobility or identity.
+struct VamVruScenarioSubjectClusterConfig
+{
+    vanetza_integration::vam::VamClusterId clusterId;
+    vanetza_integration::vam::VamClusterInformation information;
+};
+
 // Explicit scenario-owned VAM identity and role configuration.
 // No field is inferred from SUMO IDs, vClass, ns-3 node IDs, or MAC addresses.
 struct VamVruScenarioSubjectConfig
@@ -44,6 +53,7 @@ struct VamVruScenarioSubjectConfig
     std::uint32_t stationId{0};
     bool activateRole{false};
     VbsState vbsState{VbsState::Idle};
+    std::optional<VamVruScenarioSubjectClusterConfig> cluster{};
 };
 
 class SimulationController
