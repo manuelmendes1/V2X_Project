@@ -1014,7 +1014,7 @@ index 543833d..69c5bed 100644
  
  		        if(expr->expr_type == ASN_CONSTR_SEQUENCE_OF
 diff --git a/libasn1compiler/asn1c_constraint.c b/libasn1compiler/asn1c_constraint.c
-index 44ab318..35a2861 100644
+index 44ab318..811c595 100644
 --- a/libasn1compiler/asn1c_constraint.c
 +++ b/libasn1compiler/asn1c_constraint.c
 @@ -6,6 +6,8 @@
@@ -1026,7 +1026,7 @@ index 44ab318..35a2861 100644
  
  static int asn1c_emit_constraint_tables(arg_t *arg, int got_size);
  static int emit_alphabet_check_loop(arg_t *arg, asn1cnst_range_t *range);
-@@ -18,6 +20,880 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
+@@ -18,6 +20,891 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
                                            asn1c_integer_t natural_stop);
  static int native_long_sign(arg_t *arg, asn1cnst_range_t *r);	/* -1, 0, 1 */
  
@@ -1534,6 +1534,13 @@ index 44ab318..35a2861 100644
 +    if(!asn1c_constraint_contains_wcomps(ct))
 +        return 0;
 +
++    if(ct->type == ACT_CT_WCOMP) {
++        if(ct->el_count != 1)
++            return -1;
++        return asn1c_wcomps_presence_predicate(
++            arg, ct->elements[0], output);
++    }
++
 +    if(ct->type != ACT_CT_WCOMPS
 +       && ct->type != ACT_CA_SET
 +       && ct->type != ACT_CA_INT
@@ -1881,6 +1888,10 @@ index 44ab318..35a2861 100644
 +    if(ct->type == ACT_CT_WCOMPS)
 +        return asn1c_emit_wcomps_integer_checks(arg, ct);
 +
++    if(ct->type == ACT_CT_WCOMP && ct->el_count == 1)
++        return asn1c_emit_wcomps_checks_in_conjunction(
++            arg, ct->elements[0]);
++
 +    if(ct->type == ACT_CA_SET) {
 +        for(i = 0; i < ct->el_count; i++) {
 +            int ret = asn1c_emit_wcomps_checks_in_conjunction(
@@ -1907,7 +1918,7 @@ index 44ab318..35a2861 100644
  static int
  ulong_optimization(arg_t *arg, asn1p_expr_type_e etype, asn1cnst_range_t *r_size,
  						asn1cnst_range_t *r_value)
-@@ -40,6 +916,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -40,6 +927,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	int ulong_optimize = 0;
  	int value_unsigned = 0;
  	int ret = 0;
@@ -1915,7 +1926,7 @@ index 44ab318..35a2861 100644
  
  	ct = expr->combined_constraints;
  	if(ct == NULL)
-@@ -145,6 +1022,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -145,6 +1033,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	OUT("}\n");
  	OUT("\n");
  

@@ -1,0 +1,13 @@
+Official ETSI V2.4.1 generation with the WCOMP-recovery compiler — 2026-12-11
+asn1c source commit: 84a9a157ad8938148b41ec08e1d416c3824c5bd7
+d4e6fbf645fdc83748c9177159e57a5a72ef4a9f940239bfcf4579013d38e2bc  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c
+6cf2e237597872f41bd64c70845b53028135f56bfa13943356c0a93c5d9a0933  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c/asn1c
+a49ee1e97eb34eb1509219aad91e1f224db8b327b5ddbd4763aec8a193c7deff  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/provenance/etsi-asn1-inputs-20261211-01/VAM-PDU-Descriptions.asn
+4759290c600cd2cf273849654eb49bf278564db307e480455dc8b485d5a6803b  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/provenance/etsi-asn1-inputs-20261211-01/ETSI-ITS-CDD.asn
+GENERATION_RC=70
+GENERATED_C=0 GENERATED_H=0
+EventZone (CDD line 5547): WITH COMPONENT (WITH COMPONENTS {..., eventDeltaTime PRESENT}) over SEQUENCE OF EventPoint.
+CLASSIFICATION=UNSUPPORTED / FAIL-CLOSED — generation fails explicitly instead of silently dropping the constraint.
+No C/H files emitted; baseline generation had silently dropped this WCOMP.
+All seven earlier GREEN fixtures still generate with the rebuilt compiler (fixture-regressions.txt).
+WCOMP-6 is NOT complete: EventZone and any nested SEQUENCE OF component constraint remain unresolved.
