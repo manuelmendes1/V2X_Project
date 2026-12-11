@@ -1014,7 +1014,7 @@ index 543833d..69c5bed 100644
  
  		        if(expr->expr_type == ASN_CONSTR_SEQUENCE_OF
 diff --git a/libasn1compiler/asn1c_constraint.c b/libasn1compiler/asn1c_constraint.c
-index 44ab318..85ec8fe 100644
+index 44ab318..b2d41de 100644
 --- a/libasn1compiler/asn1c_constraint.c
 +++ b/libasn1compiler/asn1c_constraint.c
 @@ -6,6 +6,8 @@
@@ -1026,7 +1026,7 @@ index 44ab318..85ec8fe 100644
  
  static int asn1c_emit_constraint_tables(arg_t *arg, int got_size);
  static int emit_alphabet_check_loop(arg_t *arg, asn1cnst_range_t *range);
-@@ -18,6 +20,441 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
+@@ -18,6 +20,526 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
                                            asn1c_integer_t natural_stop);
  static int native_long_sign(arg_t *arg, asn1cnst_range_t *r);	/* -1, 0, 1 */
  
@@ -1099,6 +1099,8 @@ index 44ab318..85ec8fe 100644
 +    unsigned int i;
 +    int emitted = 0;
 +    int ret = -1;
++    int is_partial = 0;
++    const char **listed = NULL;
 +
 +    container_type = WITH_MODULE_NAMESPACE(
 +        saved_expr->module, container_ns,
@@ -1130,6 +1132,22 @@ index 44ab318..85ec8fe 100644
 +
 +    if(!container_c_name)
 +        goto unsupported;
++
++    listed = calloc(ct->el_count ? ct->el_count : 1, sizeof(*listed));
++    if(!listed)
++        goto unsupported;
++
++    /*
++     * ACT_EL_EXT is preserved by the fixer for PartialSpecification.
++     * A full specification has no marker: omitted OPTIONAL components
++     * are constrained to be ABSENT, not left unconstrained.
++     */
++    for(i = 0; i < ct->el_count; i++) {
++        if(ct->elements[i] && ct->elements[i]->type == ACT_EL_EXT) {
++            is_partial = 1;
++            break;
++        }
++    }
 +
 +    for(i = 0; i < ct->el_count; i++) {
 +        asn1p_constraint_t *component = ct->elements[i];
@@ -1167,6 +1185,8 @@ index 44ab318..85ec8fe 100644
 +        component_name = component_ref->components[0].name;
 +        if(!component_name)
 +            goto unsupported;
++
++        listed[i] = component_name;
 +
 +        member = asn1p_lookup_child(container_type, component_name);
 +        if(!member)
@@ -1380,6 +1400,70 @@ index 44ab318..85ec8fe 100644
 +        field_name = NULL;
 +    }
 +
++    if(!is_partial && container_type->expr_type == ASN_CONSTR_SEQUENCE) {
++        asn1p_expr_t *missing;
++
++        TQ_FOR(missing, &(container_type->members), next) {
++            int declared = 0;
++            int member_default;
++            int member_optional;
++            const char *name;
++
++            if(missing->expr_type == A1TC_EXTENSIBLE)
++                continue;
++
++            for(i = 0; i < ct->el_count; i++) {
++                if(listed[i] && missing->Identifier
++                   && !strcmp(listed[i], missing->Identifier)) {
++                    declared = 1;
++                    break;
++                }
++            }
++            if(declared)
++                continue;
++
++            member_default =
++                (missing->marker.flags & EM_DEFAULT) == EM_DEFAULT;
++            member_optional = !member_default
++                && ((missing->marker.flags & EM_OPTIONAL) == EM_OPTIONAL);
++
++            if(!member_optional
++               || !(missing->marker.flags & EM_INDIRECT))
++                continue;
++
++            arg->expr = missing;
++            name = asn1c_make_identifier(AMI_CHECK_RESERVED, missing, 0);
++            arg->expr = saved_expr;
++
++            if(!name)
++                goto unsupported;
++
++            free(field_name);
++            field_name = strdup(name);
++            if(!field_name)
++                goto unsupported;
++
++            if(!emitted) {
++                OUT("const %s_t *st = (const %s_t *)sptr;\n",
++                    container_c_name, container_c_name);
++            }
++
++            OUT("if(st->%s != 0) {\n", field_name);
++            INDENT(+1);
++            OUT("ASN__CTFAIL(app_key, td, sptr,\n");
++            OUT("\t\"%%s: WITH COMPONENTS ABSENT constraint failed for %s (%%s:%%d)\",\n",
++                field_name);
++            OUT("\ttd->name, __FILE__, __LINE__);\n");
++            OUT("return -1;\n");
++            INDENT(-1);
++            OUT("}\n");
++
++            emitted++;
++            free(field_name);
++            field_name = NULL;
++        }
++    }
++
 +    ret = emitted;
 +    goto cleanup;
 +
@@ -1400,6 +1484,7 @@ index 44ab318..85ec8fe 100644
 +        asn1constraint_range_free(value_range);
 +    free(field_name);
 +    free(container_c_name);
++    free(listed);
 +
 +    return ret;
 +}
@@ -1468,7 +1553,7 @@ index 44ab318..85ec8fe 100644
  static int
  ulong_optimization(arg_t *arg, asn1p_expr_type_e etype, asn1cnst_range_t *r_size,
  						asn1cnst_range_t *r_value)
-@@ -40,6 +477,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -40,6 +562,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	int ulong_optimize = 0;
  	int value_unsigned = 0;
  	int ret = 0;
@@ -1476,7 +1561,7 @@ index 44ab318..85ec8fe 100644
  
  	ct = expr->combined_constraints;
  	if(ct == NULL)
-@@ -145,6 +583,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -145,6 +668,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	OUT("}\n");
  	OUT("\n");
  

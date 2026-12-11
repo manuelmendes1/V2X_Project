@@ -1,0 +1,18 @@
+WcompsFullPartialSem DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Base ::= SEQUENCE {
+    laneId INTEGER OPTIONAL,
+    connectionId INTEGER OPTIONAL,
+    requiredValue INTEGER
+}
+
+FullRestricted ::= Base (WITH COMPONENTS {
+    laneId PRESENT
+})
+
+PartialRestricted ::= Base (WITH COMPONENTS {
+    ...,
+    laneId PRESENT
+})
+
+END

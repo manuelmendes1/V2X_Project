@@ -38,12 +38,16 @@ excluídos; são artefactos derivados e podem ser regenerados.
 3. A fixture válida com `OPTIONAL PRESENT`, `ABSENT` e `OPTIONAL` continua
    a gerar e o harness runtime valida os seis casos de presença
    (`probes/presence-mask-green-20261211/`).
-4. A semântica booleana WCOMP, incluindo UNION/OR e INTERSECTION/AND,
+4. A distinção Full/Partial está validada: a especificação completa emite
+   `ABSENT` implícito para componentes OPTIONAL omitidos, enquanto a
+   parcial preserva o marcador `...` e os deixa irrestritos
+   (`probes/wcomp-full-partial-runtime-20261211/`, 3/3 runtime).
+5. A semântica booleana WCOMP, incluindo UNION/OR e INTERSECTION/AND,
    permanece sujeita a correções e regressões; `MapPosition` ainda não
    foi aceite.
-5. A propagação de erro está validada nos três callsites auditados; outros
+6. A propagação de erro está validada nos três callsites auditados; outros
    caminhos de geração ainda exigem revisão antes da aceitação global.
-6. A aceitação global WCOMP e os critérios UPER VAM round-trip /
+7. A aceitação global WCOMP e os critérios UPER VAM round-trip /
    negative decode ainda não estão fechados.
 
 Este arquivo é um checkpoint de preservação, não uma declaração de

@@ -1,4 +1,4 @@
-e3721a59539915953a2c0eaca80466caaf5788da0cda9a47d7249ba85278b266  ./ASN1C-CHECKPOINT.txt
+86f41dbe13f4679398ed08f61ece015d028e55fb219eb730b5d1a13069fc587c  ./ASN1C-CHECKPOINT.txt
 517debc681f602904a984983d379c975f0b0ae4e765d7f2606ebc6f8c31ebb58  ./backups/asn1c_constraint.c.a1b-presence-mask
 9d24ada871ebcfe8f833c3b31a0bfb0f1fcd711a57f8bc265ea6484e97dc0656  ./baseline/baseline-error-propagation-20261211/asn1c_C.c
 d45b0a5fe6da5fd87ddb39814c8da516f8079ca249203865020f37d10285f3e7  ./baseline/baseline-error-propagation-20261211/asn1c_constraint.c
@@ -6,7 +6,7 @@ ee20aca75b6f6b8d7f7599eaf4256a7f05de69706e486bdfe94cba25644ab497  ./baseline/bas
 20e7e8f3205166f1b6d3533258b262293b5be682009bbc0e8813396658a42378  ./build/build-f1-rebuild-20261211.log
 4759290c600cd2cf273849654eb49bf278564db307e480455dc8b485d5a6803b  ./normative/ETSI-ITS-CDD.asn
 a49ee1e97eb34eb1509219aad91e1f224db8b327b5ddbd4763aec8a193c7deff  ./normative/VAM-PDU-Descriptions.asn
-207daa95d72df7ef78978b9a4d3eead83b6977bb4e68bfd46d8878431453152e  ./patch/asn1c-wcomp-recovery-20261211.patch
+542cebaa43c4f5ec43b2719538d3edabe974208b1134a0f3993d110c99f3d9a1  ./patch/asn1c-wcomp-recovery-20261211.patch
 fa53f2c5ce7267255233a0b724f820b95a8aef42bcfc2f4a2cd3d2f5bda0d530  ./PLANO_WCOMP_v20261211-02.md
 02403b13e72d4b36b533ccda9de4fc4042637011d48b765bffde4e7d3bae12d1  ./probes/presence-mask-green-20261211/build/asn1c-rebuild.log
 f14be77755a1923a4ec36a6d0634da445f69c54e550c4f1e540577adebc03655  ./probes/presence-mask-green-20261211/generation-exit.txt
@@ -52,6 +52,13 @@ dc9b18d226922760fceefb72294425ec33a35ebb2ce565d430dcc303797ca2d4  ./probes/wcomp
 eb78fd4da5f0d44362d5801b3d2f70138bbd81f4100099914397b4a2bd19ed23  ./probes/wcomp-enumerated-value-20261211-01/generated/generation.log
 1f016264cbef705ba49f7a5896701fb149717eb404b938f182a22172812873c1  ./probes/wcomp-enumerated-value-20261211-01/input.asn1
 6bb03a3c8778081a053a6fdc34b1f80db680520cea3196640fdd54cf9dfec766  ./probes/wcomp-enumerated-value-20261211-01/runtime-choice-regression-20261211-02.log
+4fc45d33fc007bb088b427c5477727f17cffe8b3e4e0cee96c16c41ab981a506  ./probes/wcomp-full-partial-runtime-20261211/exit.txt
+0e537c100dc760424eadcdb68af3830c5bc1551117c3b9c90a04dd57fa7a4475  ./probes/wcomp-full-partial-runtime-20261211/generation-stderr.log
+ec62792f965e93145cd7c2660664ef42be4774ea03e3391c3e53c6b0bd325e20  ./probes/wcomp-full-partial-runtime-20261211/harness.c
+908da84dc2a976000c523eaa9cc69625cc149c425bb5a94c2e2357605a95721e  ./probes/wcomp-full-partial-runtime-20261211/input.asn1
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./probes/wcomp-full-partial-runtime-20261211/runtime-build.log
+4d931a58aef168e81565692ab5eec533b58b4f16de50b0b52fa23b39e4023486  ./probes/wcomp-full-partial-runtime-20261211/runtime.log
+55598f282dea0865ac24348ae056e7c8c77ce37e323847473691b9901f59dbe1  ./probes/wcomp-full-partial-runtime-20261211/summary.txt
 98226a779d0443826d5a33eff8aa6e73347433d3ad59ea962e27a6a1ed66c8af  ./probes/wcomp-integer-sequence-green-20261210/c-syntax.log
 8a9580df5837ead83457aef155fec659390b0452532fa60112d95a32d85e89a5  ./probes/wcomp-integer-sequence-green-20261210/generation.log
 439444c021cfddfc3faaae90caee9e13c8dea7732b7550d1f44976dd8922d468  ./probes/wcomp-integer-sequence-green-20261210/input.asn1
@@ -167,4 +174,4 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./provenance/w
 1d18fb662d602edcbc93e51e8d97e8c1a38e78a649fe3e2b46583f04483e1399  ./provenance/wcomp-value-set-operators-20261210-01/generation.log
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./provenance/wcomp-value-set-operators-runtime-red-20261210-01/runtime-build.log
 a3251c6f3e15611cc76342122027fa8ef88b20bd2716b93aa585c0d44bfe8c12  ./provenance/wcomp-value-set-operators-runtime-red-20261210-01/runtime.log
-f8aae9e444827f95e44322b49576332aef10a2d85db0593be950d631000e4b4f  ./README.md
+86b7764c33a83a61bf01fc9a032508c34b10ba06685ac037b27d5af1acea56cb  ./README.md
