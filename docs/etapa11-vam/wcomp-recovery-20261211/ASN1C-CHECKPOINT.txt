@@ -2,22 +2,22 @@ ASN.1 WCOMP recovery checkpoint
 Date: 2026-12-11
 Source repository: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
 Source branch: wcomp-recovery-20261211
-Source commit: 65473390288662411659534bdd26f56d435a41ea
-Commit subject: wip(asn1c): constrain omitted components in full WCOMP specification
-Source ancestry: 3ed510a (baseline), 9602840 (checkpoint), 0629a59 (presence mask), 20d3199 (error propagation), 6547339 (full/partial semantics)
+Source commit: 22c3af8f1dfa4ed83814434c5d6b725fe68cefa5
+Commit subject: wip(asn1c): emit boolean predicates for union WCOMP presence
+Source ancestry: 3ed510a (baseline), 9602840, 0629a59, 20d3199, 6547339, 22c3af8
 Source remote: https://github.com/mouse07410/asn1c.git
 Source remote push: NOT PERFORMED
 Patch: patch/asn1c-wcomp-recovery-20261211.patch
-Patch SHA-256: 542cebaa43c4f5ec43b2719538d3edabe974208b1134a0f3993d110c99f3d9a1
+Patch SHA-256: 23f2a71e5e494b579deffce4594e4a5df00c9ae35fdee99c806825cd3511c15f
 Original experiment root: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210
 
 State 2026-12-11:
-- WCOMP-1 presence classification: GREEN at generation and runtime.
-- Valid OPTIONAL PRESENT/ABSENT/OPTIONAL fixtures: generation exit 0.
-- Invalid DEFAULT PRESENT: generation exit 70, no C/H files emitted.
-- WCOMP-2 Full/Partial: GREEN at generation and runtime.
-  Full specification emits implicit ABSENT checks for omitted OPTIONAL
-  components; Partial preserves ACT_EL_EXT and leaves them unconstrained.
-- Runtime presence harness: 6/6 PASS; Full/Partial harness: 3/3 PASS.
-- Boolean emitter (AND/OR/EXC/AEX), MapPosition union and full 26-owner
-  regression remain open.
+- WCOMP-1 presence classification: GREEN (generation and runtime, 6/6).
+- Invalid DEFAULT PRESENT: generation exit 70, no C/H emitted.
+- WCOMP-2 Full/Partial: GREEN (implicit ABSENT in full spec; runtime 3/3).
+- WCOMP-3 boolean union: GREEN for MapPosition presence-only predicates.
+  Generated C: ((laneId != 0) && (connectionId == 0)) ||
+               ((laneId == 0) && (connectionId != 0)); runtime 4/4.
+- Unsupported WCOMP operators still fail generation explicitly.
+- Value constraints inside a union predicate, remaining 26-owner regression,
+  VAM UPER round-trip and negative decode remain open.

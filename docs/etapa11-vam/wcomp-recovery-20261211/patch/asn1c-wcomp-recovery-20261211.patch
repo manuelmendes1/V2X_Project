@@ -1014,7 +1014,7 @@ index 543833d..69c5bed 100644
  
  		        if(expr->expr_type == ASN_CONSTR_SEQUENCE_OF
 diff --git a/libasn1compiler/asn1c_constraint.c b/libasn1compiler/asn1c_constraint.c
-index 44ab318..b2d41de 100644
+index 44ab318..1a21a79 100644
 --- a/libasn1compiler/asn1c_constraint.c
 +++ b/libasn1compiler/asn1c_constraint.c
 @@ -6,6 +6,8 @@
@@ -1026,7 +1026,7 @@ index 44ab318..b2d41de 100644
  
  static int asn1c_emit_constraint_tables(arg_t *arg, int got_size);
  static int emit_alphabet_check_loop(arg_t *arg, asn1cnst_range_t *range);
-@@ -18,6 +20,526 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
+@@ -18,6 +20,789 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
                                            asn1c_integer_t natural_stop);
  static int native_long_sign(arg_t *arg, asn1cnst_range_t *r);	/* -1, 0, 1 */
  
@@ -1511,15 +1511,278 @@ index 44ab318..b2d41de 100644
 +}
 +
 +/*
-+ * Until the Boolean predicate builder is implemented, only conjunction
-+ * containers may contain WITH COMPONENTS. Any other operator containing
-+ * WITH COMPONENTS fails generation instead of silently dropping it.
++ * Build a C boolean expression for presence-only WITH COMPONENTS subtrees.
++ * Returns 0 when the subtree has no WITH COMPONENTS, 1 when *output holds
++ * the predicate, and -1 for unsupported forms (generation must fail).
++ */
++static int
++asn1c_wcomps_presence_predicate(arg_t *arg, asn1p_constraint_t *ct,
++                                abuf **output)
++{
++    asn1p_expr_t *saved_expr = arg->expr;
++    asn1p_expr_t *container_type = NULL;
++    abuf *buf = NULL;
++    unsigned int i;
++    int is_partial = 0;
++    int term_count = 0;
++    const char **listed = NULL;
++    int ret = -1;
++
++    if(!ct)
++        return 0;
++
++    if(!asn1c_constraint_contains_wcomps(ct))
++        return 0;
++
++    if(ct->type != ACT_CT_WCOMPS
++       && ct->type != ACT_CA_SET
++       && ct->type != ACT_CA_INT
++       && ct->type != ACT_CA_UNI)
++        return -1;
++
++    buf = abuf_new();
++    if(!buf)
++        return -1;
++
++    if(ct->type == ACT_CT_WCOMPS) {
++        container_type = WITH_MODULE_NAMESPACE(
++            saved_expr->module, container_ns,
++            asn1f_find_terminal_type_ex(arg->asn, container_ns, saved_expr));
++
++        if(!container_type
++           || (container_type->expr_type != ASN_CONSTR_SEQUENCE
++               && container_type->expr_type != ASN_CONSTR_CHOICE))
++            goto done;
++
++        listed = calloc(ct->el_count ? ct->el_count : 1, sizeof(*listed));
++        if(!listed)
++            goto done;
++
++        for(i = 0; i < ct->el_count; i++) {
++            if(ct->elements[i] && ct->elements[i]->type == ACT_EL_EXT) {
++                is_partial = 1;
++                break;
++            }
++        }
++
++        for(i = 0; i < ct->el_count; i++) {
++            asn1p_constraint_t *component = ct->elements[i];
++            asn1p_ref_t *ref;
++            asn1p_expr_t *member;
++            const char *component_name;
++            const char *field = NULL;
++            abuf *term = NULL;
++            int is_default;
++            int is_optional;
++
++            if(!component || component->type == ACT_EL_EXT)
++                continue;
++
++            if(component->type != ACT_EL_VALUE
++               || !component->value
++               || component->value->type != ATV_REFERENCED
++               || !component->value->value.reference
++               || component->value->value.reference->comp_count != 1)
++                goto done;
++
++            ref = component->value->value.reference;
++            component_name = ref->components[0].name;
++            if(!component_name)
++                goto done;
++
++            listed[i] = component_name;
++            member = asn1p_lookup_child(container_type, component_name);
++            if(!member)
++                goto done;
++
++            /* Value constraints still require the range emitter. */
++            if(component->el_count > 0)
++                goto done;
++
++            is_default = (member->marker.flags & EM_DEFAULT) == EM_DEFAULT;
++            is_optional = !is_default
++                && ((member->marker.flags & EM_OPTIONAL) == EM_OPTIONAL);
++
++            if(component->presence == ACPRES_DEFAULT)
++                goto done;
++
++            if(component->presence == ACPRES_OPTIONAL) {
++                if(container_type->expr_type != ASN_CONSTR_SEQUENCE
++                   || !is_optional)
++                    goto done;
++                continue;
++            }
++
++            if(component->presence != ACPRES_PRESENT
++               && component->presence != ACPRES_ABSENT)
++                goto done;
++
++            if(container_type->expr_type == ASN_CONSTR_CHOICE) {
++                arg->expr = container_type;
++                field = c_presence_name(arg, member);
++                arg->expr = saved_expr;
++                if(!field)
++                    goto done;
++                term = abuf_new();
++                if(!term)
++                    goto done;
++                abuf_printf(term, "(st->present %s %s)",
++                    component->presence == ACPRES_PRESENT ? "==" : "!=",
++                    field);
++            } else {
++                if(!is_optional || !(member->marker.flags & EM_INDIRECT))
++                    goto done;
++                arg->expr = member;
++                field = asn1c_make_identifier(AMI_CHECK_RESERVED, member, 0);
++                arg->expr = saved_expr;
++                if(!field)
++                    goto done;
++                term = abuf_new();
++                if(!term)
++                    goto done;
++                abuf_printf(term, "(st->%s %s 0)", field,
++                    component->presence == ACPRES_PRESENT ? "!=" : "==");
++            }
++
++            abuf_printf(buf, "%s%s", term_count ? " && " : "", term->buffer);
++            term_count++;
++            abuf_free(term);
++        }
++
++        if(!is_partial && container_type->expr_type == ASN_CONSTR_SEQUENCE) {
++            asn1p_expr_t *missing;
++
++            TQ_FOR(missing, &(container_type->members), next) {
++                int declared = 0;
++                int is_default;
++                int is_optional;
++                const char *field;
++                abuf *term;
++
++                if(missing->expr_type == A1TC_EXTENSIBLE)
++                    continue;
++
++                for(i = 0; i < ct->el_count; i++) {
++                    if(listed[i] && missing->Identifier
++                       && !strcmp(listed[i], missing->Identifier)) {
++                        declared = 1;
++                        break;
++                    }
++                }
++                if(declared)
++                    continue;
++
++                is_default =
++                    (missing->marker.flags & EM_DEFAULT) == EM_DEFAULT;
++                is_optional = !is_default
++                    && ((missing->marker.flags & EM_OPTIONAL) == EM_OPTIONAL);
++
++                if(!is_optional || !(missing->marker.flags & EM_INDIRECT))
++                    continue;
++
++                arg->expr = missing;
++                field = asn1c_make_identifier(AMI_CHECK_RESERVED, missing, 0);
++                arg->expr = saved_expr;
++                if(!field)
++                    goto done;
++                term = abuf_new();
++                if(!term)
++                    goto done;
++                abuf_printf(term, "(st->%s == 0)", field);
++                abuf_printf(buf, "%s%s", term_count ? " && " : "",
++                            term->buffer);
++                term_count++;
++                abuf_free(term);
++            }
++        }
++
++        if(term_count == 0)
++            abuf_printf(buf, "1");
++    } else {
++        const char *op = ct->type == ACT_CA_UNI ? " || " : " && ";
++
++        for(i = 0; i < ct->el_count; i++) {
++            abuf *child = NULL;
++            int child_ret = asn1c_wcomps_presence_predicate(
++                arg, ct->elements[i], &child);
++
++            if(child_ret < 0) {
++                if(child)
++                    abuf_free(child);
++                goto done;
++            }
++            if(child_ret == 0) {
++                if(child)
++                    abuf_free(child);
++                continue;
++            }
++
++            abuf_printf(buf, "%s(%s)", term_count ? op : "", child->buffer);
++            term_count++;
++            abuf_free(child);
++        }
++
++        if(term_count == 0)
++            goto done;
++    }
++
++    *output = buf;
++    buf = NULL;
++    ret = 1;
++
++done:
++    arg->expr = saved_expr;
++    free(listed);
++    if(buf)
++        abuf_free(buf);
++    return ret;
++}
++
++/*
++ * Conjunction containers are emitted imperatively. A UNION of presence-only
++ * WITH COMPONENTS is emitted as one boolean expression; any other operator
++ * containing WITH COMPONENTS fails generation instead of silently dropping
++ * the constraint.
 + */
 +static int
 +asn1c_emit_wcomps_checks_in_conjunction(arg_t *arg,
 +                                         asn1p_constraint_t *ct) {
 +    unsigned int i;
 +    int emitted = 0;
++
++    if(ct && ct->type == ACT_CA_UNI
++       && asn1c_constraint_contains_wcomps(ct)) {
++        abuf *predicate = NULL;
++        int predicate_ret =
++            asn1c_wcomps_presence_predicate(arg, ct, &predicate);
++        const char *type_name;
++
++        if(predicate_ret <= 0 || !predicate) {
++            if(predicate)
++                abuf_free(predicate);
++            return -1;
++        }
++
++        type_name = asn1c_type_name(arg, arg->expr, TNF_SAFE);
++        if(!type_name) {
++            abuf_free(predicate);
++            return -1;
++        }
++
++        OUT("const %s_t *st = (const %s_t *)sptr;\n",
++            type_name, type_name);
++        OUT("if(!(%s)) {\n", predicate->buffer);
++        INDENT(+1);
++        OUT("ASN__CTFAIL(app_key, td, sptr,\n");
++        OUT("\t\"%%s: WITH COMPONENTS union constraint failed (%%s:%%d)\",\n");
++        OUT("\ttd->name, __FILE__, __LINE__);\n");
++        OUT("return -1;\n");
++        INDENT(-1);
++        OUT("}\n");
++
++        abuf_free(predicate);
++        return 1;
++    }
 +
 +    if(!ct)
 +        return 0;
@@ -1553,7 +1816,7 @@ index 44ab318..b2d41de 100644
  static int
  ulong_optimization(arg_t *arg, asn1p_expr_type_e etype, asn1cnst_range_t *r_size,
  						asn1cnst_range_t *r_value)
-@@ -40,6 +562,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -40,6 +825,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	int ulong_optimize = 0;
  	int value_unsigned = 0;
  	int ret = 0;
@@ -1561,7 +1824,7 @@ index 44ab318..b2d41de 100644
  
  	ct = expr->combined_constraints;
  	if(ct == NULL)
-@@ -145,6 +668,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -145,6 +931,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	OUT("}\n");
  	OUT("\n");
  

@@ -42,12 +42,14 @@ excluídos; são artefactos derivados e podem ser regenerados.
    `ABSENT` implícito para componentes OPTIONAL omitidos, enquanto a
    parcial preserva o marcador `...` e os deixa irrestritos
    (`probes/wcomp-full-partial-runtime-20261211/`, 3/3 runtime).
-5. A semântica booleana WCOMP, incluindo UNION/OR e INTERSECTION/AND,
-   permanece sujeita a correções e regressões; `MapPosition` ainda não
-   foi aceite.
+5. A união booleana de presença (`ACT_CA_UNI`) passou a ser emitida como
+   uma expressão C com agrupamento explícito. A fixture `MapPosition`
+   gera a expressão esperada e o harness runtime valida 4/4 casos
+   (`probes/wcomp-map-position-union-20261211/`).
 6. A propagação de erro está validada nos três callsites auditados; outros
-   caminhos de geração ainda exigem revisão antes da aceitação global.
-7. A aceitação global WCOMP e os critérios UPER VAM round-trip /
+   operadores WCOMP não suportados continuam a falhar a geração.
+7. A aceitação global WCOMP, constraints de valor dentro de uniões, a
+   regressão dos 26 owners e os critérios UPER VAM round-trip /
    negative decode ainda não estão fechados.
 
 Este arquivo é um checkpoint de preservação, não uma declaração de
@@ -57,8 +59,9 @@ conformidade ASN.1 nem de aceitação técnica da fase 11.6.
 
 O plano de recuperação completo está em `PLANO_WCOMP_v20261211-02.md`.
 
-- AND/OR, aliases, nesting e constraints de valores (WCOMP-3/WCOMP-4).
-- Regressão dos 26 owners ETSI e da união `MapPosition`.
+- Constraints de valor dentro de uniões, aliases, nesting e INTERSECTION
+  (WCOMP-4).
+- Regressão dos 26 owners ETSI e das restantes formas WCOMP.
 - Revisão dos restantes callsites de propagação de erro.
 - Regressões runtime, incluindo ASAN.
 - Fechar geração, compilação C, UPER round-trip e negative decode.
