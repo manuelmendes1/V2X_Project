@@ -98,7 +98,26 @@ documentada; **PARCIAL** quando falta evidência de escala/rotação.
 Estas limitações são de evidência/escopo, não falhas de runtime. Nenhuma
 permite entrega de VAM inválido nem marca gate como PASS sem prova.
 
-## 4. Decisão
+## 4. Evidência produzida sobre `101f98a`
+
+```text
+build: ninja -C cmake-cache -j4 ns3.47-v2x_sumo-default v2x_test_pki_issuer
+       ninja -n => no work to do
+       ns3.47-v2x_sumo-default SHA-256 9145bffcc40937d035405a3ba00de04e79703b04e96ed2e4a439fda1b8f775b9
+analyzer: 17/17 PASS
+suítes: red 402/402, green 81/81, all 483/483 (0 falhas, 0 erros)
+E2E: 2 READY, 1 create_cluster aplicado, 6 VAM_BTP_TX_OK (3 com cluster),
+     2 VAM_RECEPTION_OK (1 com cluster), 2 VAM_DELIVER_OK, 6 assinaturas V3,
+     16 VERIFY_OK, 0 FAIL/DROP/STALE, analyzer exit 0 e exit_criteria_all_pass=true
+artefactos: audit-artifacts/20261129/08-remediation/runtime-20261212-etapa11-v2-closeout/
+            (ns3.log, analyzer.json, analyzer.txt, e2e-metrics.txt,
+            evidence-manifest.txt, logs das três suítes)
+```
+
+As chaves temporárias ficaram fora do repositório; os artefactos guardam
+apenas paths, contagens e hashes.
+
+## 5. Decisão
 
 O plano v2 é declarado **DONE_WITH_SCOPE_LIMITS** para o baseline local:
 todos os comportamentos funcionais centrais foram executados e observados,
