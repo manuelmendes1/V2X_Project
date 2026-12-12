@@ -8,6 +8,8 @@
 #include "vanetza_integration/vam/transport/vam_transport_policy.h"
 #include "vanetza_integration/vam/rx/vam_rx_pipeline.h"
 #include "vanetza_integration/vam/types/vam_message.h"
+#include "vanetza_integration/srem/transport/srem_transport_policy.h"
+#include "vanetza_integration/srem/rx/srem_rx_pipeline.h"
 #include "vanetza_integration/vam/time/vam_logical_clock.h"
 #include "vanetza_integration/context/its_time/its_time_converter.h"
 #include "vanetza_integration/context/simulation_context/simulation_context.h"
@@ -45,6 +47,22 @@ NS_LOG_COMPONENT_DEFINE("VanetzaRuntime");
 
 namespace
 {
+
+class SremRuntimeConsumer final : public ISremRequestConsumer
+{
+public:
+    bool OnSrem(const SremMessage& message,
+                const SremReceiveMetadata& metadata) override
+    {
+        NS_LOG_UNCOND(
+            "[SREM_RX] delivered"
+            << " station=" << message.requestor.stationId
+            << " senderNode=" << metadata.senderNodeId
+            << " requests="
+            << (message.requests ? message.requests->size() : 0));
+        return true;
+    }
+};
 
 void
 CopyReceivedGeoNetPermissions(
@@ -669,6 +687,59 @@ VanetzaRuntime::Initialize()
                 << rx.payload.size()
                 << " aid="
                 << (rx.hasItsAid ? rx.itsAid : 0));
+        });
+
+    //=========================================================================
+    // SREM BTP RX boundary — Etapa 12.1
+    //
+    // SREM uses the direct SHB profile on BTP destination port 2007.
+    //=========================================================================
+    m_geonet->SetBtpRxHandler(
+        kSremBtpPort,
+        [this](const VanetzaGeoNetAdapter::BtpRxData& rx)
+        {
+            PacketContext* ctx = RxBridgeContext::Current();
+            if (!ctx)
+            {
+                NS_LOG_UNCOND(
+                    "[SREM_RX] ERROR: RxBridgeContext is null");
+                return;
+            }
+
+            ctx->btpDestinationPort = rx.destinationPort;
+            ctx->geonet.upperProtocol = rx.upperProtocol;
+            ctx->geonet.transportType = rx.transportType;
+            CopyReceivedGeoNetPermissions(*ctx, rx);
+            ctx->geonet.hasItsAid = rx.hasItsAid;
+            if (rx.hasItsAid)
+            {
+                ctx->geonet.itsAid = rx.itsAid;
+            }
+            ctx->geonet.hasSenderMid = rx.hasSourceMid;
+            if (rx.hasSourceMid)
+            {
+                ctx->geonet.senderMid = rx.sourceMid;
+            }
+
+            V2XWriteLog(
+                *ctx,
+                V2XLogLevel::INFO,
+                "SREM",
+                "SREM_RX_DISPATCH",
+                "port=" + std::to_string(rx.destinationPort) +
+                " payload=" + std::to_string(rx.payload.size()) +
+                " aid=" + std::to_string(rx.hasItsAid ? rx.itsAid : 0));
+
+            SremMessage message{};
+            SremReceiveMetadata metadata{};
+            static SremRuntimeConsumer consumer;
+            SremRxPipeline::Process(
+                *ctx,
+                rx.payload,
+                message,
+                metadata,
+                m_vehicle.sremReplay,
+                consumer);
         });
 
     //=========================================================================

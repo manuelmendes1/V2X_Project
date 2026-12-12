@@ -199,6 +199,11 @@ V2xV3VerifyService::verify(
         }
         break;
 
+    case V2xV3SecurityProfile::SremVehicle:
+        // SREM has no local in-tree verifier yet. Fail closed rather than
+        // routing AID 140 through the CAM/DENM profile.
+        break;
+
     case V2xV3SecurityProfile::Unsupported:
         break;
     }
