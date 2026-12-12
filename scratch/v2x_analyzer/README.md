@@ -167,6 +167,22 @@ encontrados nesta checkout.
 - Os intervalos respeitam a ordem dos eventos no log.
 - As falhas das diferentes etapas são separadas.
 
+## Métricas VAM — Etapa 11
+
+`metrics/vam.py` lê eventos `VAM_*` e a evidência auxiliar
+`[VAM_GENERATION]`. As contagens separam explicitamente:
+
+- mensagens VAM, pacotes físicos RX e entidades VRU;
+- clusters e membros de cluster — um VAM de cluster com cardinalidade N
+  continua a ser uma mensagem e um pacote, não N pacotes;
+- TX/RX por etapa, assinaturas V3, anexações de certificado e modo digest;
+- geração (candidatos, razões, supressão, intervalos), idade de referência
+  e atraso ponta-a-ponta.
+
+O parser reconhece `[VAM_GENERATION]`, as métricas são integradas em
+`FullReport`, `render_text`, `render_json` e `exit_criteria`, e os 17 testes
+do analyzer cobrem o pipeline VAM e os critérios de saída partilhados.
+
 ## Limitações conhecidas / por fazer
 
 - A variante `(CAM_RX, PIPELINE_OK)` em `aliases.PIPELINE_FINAL_OK` é

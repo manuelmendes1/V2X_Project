@@ -277,3 +277,33 @@ scratch/sumo/**/*.pfx
 # GeoNetworking transport decision records
 !/scratch/docs/GEONET/
 !/scratch/docs/GEONET/*.md
+
+# ------------------------------------------------------------
+# ETAPA 11 VAM: documented credential layout and closeout
+# ------------------------------------------------------------
+!/certificates/
+!/certificates/VAM/
+!/certificates/VAM/README.md
+!/certificates/VAM/manifest/
+!/certificates/VAM/manifest/README.md
+!/certificates/VAM/manifest/vam-profile.sha256
+!/certificates/VAM/trust-roots/
+!/certificates/VAM/trust-roots/.gitkeep
+!/certificates/VAM/authorization-authorities/
+!/certificates/VAM/authorization-authorities/.gitkeep
+!/certificates/VAM/enrolment-authorities/
+!/certificates/VAM/enrolment-authorities/.gitkeep
+!/certificates/VAM/authorization-tickets/
+!/certificates/VAM/authorization-tickets/.gitkeep
+!/certificates/VAM/vru-profile-1/
+!/certificates/VAM/vru-profile-1/.gitkeep
+!/certificates/VAM/vru-profile-2/
+!/certificates/VAM/vru-profile-2/.gitkeep
+!/certificates/VAM/test-fixtures/
+!/certificates/VAM/test-fixtures/README.md
+/certificates/**/*.key
+/certificates/**/*.p12
+/certificates/**/*.pfx
+
+!/docs/etapa11-vam/
+!/docs/etapa11-vam/*.md
