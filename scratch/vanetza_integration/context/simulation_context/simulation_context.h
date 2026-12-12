@@ -30,6 +30,12 @@ namespace SimulationContext
     extern std::string cpmRevocationDirectory;
     extern std::string vamRevocationDirectory;
 
+    // Explicit scenario-owned inputs for the VBS generation context.
+    // An unset value keeps the manager's own contract (no invented default).
+    extern std::optional<std::uint32_t> vamDccTGenVamMs;
+    extern std::optional<double>
+        vamTrajectoryInterceptionProbabilityPercent;
+
     // Optional authoritative projection metadata loaded from SUMO <location>.
     extern std::optional<ns3::SumoUtmWgs84ProjectionConfig> sumoProjection;
 

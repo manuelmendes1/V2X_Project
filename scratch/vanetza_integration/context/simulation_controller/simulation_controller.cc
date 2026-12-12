@@ -2506,6 +2506,9 @@ SimulationController::RunVamGeneration(std::uint64_t referenceTimeUs)
     using namespace vanetza_integration::vam;
 
     VamGenerationContext context{};
+    context.dccTGenVamMs = SimulationContext::vamDccTGenVamMs;
+    context.trajectoryInterceptionProbabilityPercent =
+        SimulationContext::vamTrajectoryInterceptionProbabilityPercent;
     std::vector<VamGenerationScheduledCandidate> candidates;
     VamGenerationSchedulerReport report{};
     std::string error;

@@ -77,6 +77,11 @@ int main(int argc, char* argv[]) {
     uint32_t vamTGenVamMaxMs = 5000;
     uint32_t vamTGenVamLfMinMs = 2000;
 
+    // Zero / NaN mean "not supplied": no generation-context value is invented.
+    uint32_t vamDccTGenVamMs = 0;
+    double vamTrajectoryInterceptionProbabilityPercent =
+        std::numeric_limits<double>::quiet_NaN();
+
     double vamVehicleSafeLateralMeters =
         std::numeric_limits<double>::quiet_NaN();
     double vamVehicleSafeLongitudinalMeters =
@@ -281,6 +286,16 @@ int main(int argc, char* argv[]) {
         vamTGenVamLfMinMs);
 
     cmd.AddValue(
+        "vamDccTGenVamMs",
+        "Intervalo de geração fornecido pela gestão/DCC; 0 = não fornecido",
+        vamDccTGenVamMs);
+
+    cmd.AddValue(
+        "vamTrajectoryInterceptionProbabilityPercent",
+        "Probabilidade de interceção do modelo externo; NaN = não fornecida",
+        vamTrajectoryInterceptionProbabilityPercent);
+
+    cmd.AddValue(
         "vamVehicleSafeLateralMeters",
         "Limiar lateral de proximidade segura para veículos",
         vamVehicleSafeLateralMeters);
@@ -423,6 +438,27 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
+    if (vamDccTGenVamMs != 0 &&
+        (vamDccTGenVamMs < vamTGenVamMinMs ||
+         vamDccTGenVamMs > vamTGenVamMaxMs))
+    {
+        std::cerr
+            << "[VAM_GENERATION] --vamDccTGenVamMs must be 0 or within "
+               "[--vamTGenVamMinMs, --vamTGenVamMaxMs]\n";
+        return 2;
+    }
+
+    if (std::isfinite(vamTrajectoryInterceptionProbabilityPercent) &&
+        (vamTrajectoryInterceptionProbabilityPercent < 0.0 ||
+         vamTrajectoryInterceptionProbabilityPercent > 100.0))
+    {
+        std::cerr
+            << "[VAM_GENERATION] "
+               "--vamTrajectoryInterceptionProbabilityPercent must be NaN "
+               "or within [0,100]\n";
+        return 2;
+    }
+
     if (enableVamGeneration && enableVamEvaluationScenario)
     {
         vamScenarioSubjects = MakeVamEvaluationScenarioSubjects();
@@ -550,6 +586,15 @@ int main(int argc, char* argv[]) {
     SimulationContext::spatemRevocationDirectory = spatemRevocationDir;
     SimulationContext::cpmRevocationDirectory = cpmRevocationDir;
     SimulationContext::vamRevocationDirectory = vamRevocationDir;
+    SimulationContext::vamDccTGenVamMs =
+        vamDccTGenVamMs == 0
+            ? std::nullopt
+            : std::optional<std::uint32_t>{vamDccTGenVamMs};
+    SimulationContext::vamTrajectoryInterceptionProbabilityPercent =
+        std::isfinite(vamTrajectoryInterceptionProbabilityPercent)
+            ? std::optional<double>{
+                  vamTrajectoryInterceptionProbabilityPercent}
+            : std::nullopt;
     SimulationContext::sumoProjection = sumoProjection;
 
 

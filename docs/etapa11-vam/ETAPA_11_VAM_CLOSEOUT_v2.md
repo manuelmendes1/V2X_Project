@@ -45,9 +45,9 @@ documentada; **PARCIAL** quando falta evidência de escala/rotação.
 | VAM-12 | Identidade separada | PASS | `test_vam_identity_separation.cc`, autoridade de identidade explícita |
 | VAM-13 | PoTi / coordenadas | PASS | `test_vam_poti_*`, projeção UTM validada no E2E |
 | VAM-14 | Tempo / freshness | PASS | `test_vam_logical_clock.py`, idades 101/102 ms no E2E |
-| VAM-15 | Gestão de geração / T_AssembleVAM | SCOPE | timers e LF container validados; orçamento de 50 ms não medido em wall-clock |
+| VAM-15 | Gestão de geração / T_AssembleVAM | SCOPE | timers e LF container validados; DCC/probabilidade agora fornecidos por CLI explícita; orçamento de 50 ms não medido em wall-clock |
 | VAM-16 | Triggers | PASS | `test_vam_generation_manager.cc`, razões `initial_activation`, `position_changed`, `ground_speed_changed` |
-| VAM-17 | Redundância / DCC | SCOPE | supressão e clamp demonstrados em testes; `VamGenerationContext` do chamador de runtime não alimenta observações de pares/DCC reais |
+| VAM-17 | Redundância / DCC | SCOPE | supressão e clamp demonstrados em testes; `vamDccTGenVamMs` e probabilidade de interceção agora alimentados por CLI explícita; observações de pares ainda sem fonte LDM |
 | VAM-18 | Codec UPER | PASS | fixtures WCOMP e round-trip `ItsPduHeaderVam` 8/8 |
 | VAM-19 | Negative decode | PASS | `DEFAULT PRESENT` rejeitado, payload truncado rejeitado, UPER malformado |
 | VAM-20 | Pasta `certificates/VAM/` | PASS | estrutura documentada neste checkout; nenhuma chave versionada |

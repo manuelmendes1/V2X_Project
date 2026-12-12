@@ -61,13 +61,17 @@ alega política de anexação medida.
 
 ## 4. Contexto de geração em runtime (VAM-15/17)
 
-`SimulationController::RunVamGeneration` cria `VamGenerationContext{}`.
-Os campos `dccTGenVamMs`, `trajectoryInterceptionProbabilityPercent`,
-`safeProximityObservations` e `redundancy` são validados e exercitados em
-testes, mas o cenário não tem fonte externa de LDM/DCC/modelo de trajetória.
-Não foram introduzidos valores por omissão: isso transformaria uma decisão
-de política num default silencioso. Estado: **limitação de integração
-registada**, sem efeito sobre a correção do caminho VAM validado.
+`SimulationController::RunVamGeneration` passou a alimentar
+`dccTGenVamMs` e `trajectoryInterceptionProbabilityPercent` a partir de
+entradas explícitas do cenário (`--vamDccTGenVamMs`,
+`--vamTrajectoryInterceptionProbabilityPercent`). Valores não fornecidos
+permanecem `std::nullopt`: não foi inventado default. O E2E com
+`--vamDccTGenVamMs=150 --vamTrajectoryInterceptionProbabilityPercent=20`
+termina com 4 TX, 2 RX, 2 entregas e analyzer PASS.
+
+`safeProximityObservations` e `redundancy` continuam sem fonte LDM/DCC real
+no cenário; são exercitados em testes. Estado: **SCOPE** — inputs explícitos
+em runtime, observações de pares ainda sem produtor externo.
 
 ## 5. Conclusão
 
