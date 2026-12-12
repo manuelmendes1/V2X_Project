@@ -1,0 +1,5 @@
+WITH COMPONENT over SEQUENCE OF element — runtime evidence 2026-12-11
+asn1c source commit: 815b0bbcb0a56fe8b6ab2e5c49d2aca6bc3e0553
+dc405f0ec615afaa77f4efc6bcea93ce6c42c26b0611b274360332bb01675ecc  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c
+GENERATION_RC=0
+Runtime 4/4: a present/b absent=0; a absent/b absent=-1; a present/b present=-1; a absent/b present=-1.

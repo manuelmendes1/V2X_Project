@@ -51,13 +51,13 @@ excluídos; são artefactos derivados e podem ser regenerados.
 7. Constraints de valor dentro de uniões, aliases de SEQUENCE e
    INTERSECTION estão GREEN (`probes/wcomp-value-alias-intersection-20261211/`,
    6/6 + 4/4 + 4/4).
-8. A geração oficial V2.4.1 falha explicitamente (exit 70, sem C/H) no
-   `EventZone`: um `WITH COMPONENT (WITH COMPONENTS {...})` sobre o
-   elemento de um `SEQUENCE OF`. Isto é fail-closed, mas a constraint
-   continua por resolver; os 26 owners não estão todos cobertos
-   (`probes/official-v241-regression-20261211/`).
-9. A aceitação global WCOMP e os critérios UPER VAM round-trip /
-   negative decode ainda não estão fechados.
+8. `WITH COMPONENT` sobre elementos de `SEQUENCE OF`/`SET OF` passou a
+   ser emitido como loop por elemento; fixture runtime 4/4
+   (`probes/wcomp-sequence-of-component-20261211/`).
+9. A geração oficial V2.4.1 passa: exit 0, 554 C e 437 H, zero FATAL e
+   `gcc -fsyntax-only` sem erros (`probes/official-v241-regression-20261211/`).
+10. A matriz runtime owner-a-owner dos 26 casos, o round-trip UPER VAM e
+    o negative decode ainda não estão fechados.
 
 Este arquivo é um checkpoint de preservação, não uma declaração de
 conformidade ASN.1 nem de aceitação técnica da fase 11.6.
@@ -66,10 +66,9 @@ conformidade ASN.1 nem de aceitação técnica da fase 11.6.
 
 O plano de recuperação completo está em `PLANO_WCOMP_v20261211-02.md`.
 
-- Resolver `WITH COMPONENT` sobre elementos de `SEQUENCE OF`/`SET OF`
-  (caso `EventZone`) e voltar a gerar os 26 owners ETSI.
+- Matriz runtime owner-a-owner dos 26 WCOMP ETSI.
 - Membros aninhados e constraints de valor em estruturas extensíveis.
-- Só depois: UPER round-trip e negative decode de VAM.
+- UPER round-trip e negative decode de VAM.
 - Revisão dos restantes callsites de propagação de erro.
 - Regressões runtime, incluindo ASAN.
 - Fechar geração, compilação C, UPER round-trip e negative decode.

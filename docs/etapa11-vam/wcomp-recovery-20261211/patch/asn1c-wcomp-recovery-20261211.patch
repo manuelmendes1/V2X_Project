@@ -1014,7 +1014,7 @@ index 543833d..69c5bed 100644
  
  		        if(expr->expr_type == ASN_CONSTR_SEQUENCE_OF
 diff --git a/libasn1compiler/asn1c_constraint.c b/libasn1compiler/asn1c_constraint.c
-index 44ab318..811c595 100644
+index 44ab318..d9adf21 100644
 --- a/libasn1compiler/asn1c_constraint.c
 +++ b/libasn1compiler/asn1c_constraint.c
 @@ -6,6 +6,8 @@
@@ -1026,7 +1026,7 @@ index 44ab318..811c595 100644
  
  static int asn1c_emit_constraint_tables(arg_t *arg, int got_size);
  static int emit_alphabet_check_loop(arg_t *arg, asn1cnst_range_t *range);
-@@ -18,6 +20,891 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
+@@ -18,6 +20,996 @@ static abuf *emit_range_comparison_code(asn1cnst_range_t *range,
                                            asn1c_integer_t natural_stop);
  static int native_long_sign(arg_t *arg, asn1cnst_range_t *r);	/* -1, 0, 1 */
  
@@ -1521,6 +1521,8 @@ index 44ab318..811c595 100644
 +{
 +    asn1p_expr_t *saved_expr = arg->expr;
 +    asn1p_expr_t *container_type = NULL;
++    asn1p_expr_t *subject_type = NULL;
++    const char *var = "st";
 +    abuf *buf = NULL;
 +    unsigned int i;
 +    int is_partial = 0;
@@ -1556,10 +1558,35 @@ index 44ab318..811c595 100644
 +            saved_expr->module, container_ns,
 +            asn1f_find_terminal_type_ex(arg->asn, container_ns, saved_expr));
 +
-+        if(!container_type
-+           || (container_type->expr_type != ASN_CONSTR_SEQUENCE
-+               && container_type->expr_type != ASN_CONSTR_CHOICE))
++        if(!container_type)
 +            goto done;
++
++        if(container_type->expr_type == ASN_CONSTR_SEQUENCE_OF
++           || container_type->expr_type == ASN_CONSTR_SET_OF) {
++            asn1p_expr_t *element_expr =
++                TQ_FIRST(&container_type->members);
++
++            if(!element_expr)
++                goto done;
++
++            subject_type = WITH_MODULE_NAMESPACE(
++                element_expr->module, container_ns,
++                asn1f_find_terminal_type_ex(
++                    arg->asn, container_ns, element_expr));
++
++            if(!subject_type
++               || (subject_type->expr_type != ASN_CONSTR_SEQUENCE
++                   && subject_type->expr_type != ASN_CONSTR_CHOICE))
++                goto done;
++
++            var = "el";
++        } else {
++            subject_type = container_type;
++
++            if(subject_type->expr_type != ASN_CONSTR_SEQUENCE
++               && subject_type->expr_type != ASN_CONSTR_CHOICE)
++                goto done;
++        }
 +
 +        listed = calloc(ct->el_count ? ct->el_count : 1, sizeof(*listed));
 +        if(!listed)
@@ -1598,7 +1625,7 @@ index 44ab318..811c595 100644
 +                goto done;
 +
 +            listed[i] = component_name;
-+            member = asn1p_lookup_child(container_type, component_name);
++            member = asn1p_lookup_child(subject_type, component_name);
 +            if(!member)
 +                goto done;
 +
@@ -1606,13 +1633,13 @@ index 44ab318..811c595 100644
 +            is_optional = !is_default
 +                && ((member->marker.flags & EM_OPTIONAL) == EM_OPTIONAL);
 +
-+            if(container_type->expr_type == ASN_CONSTR_CHOICE) {
++            if(subject_type->expr_type == ASN_CONSTR_CHOICE) {
 +                if(component->el_count > 0)
 +                    goto done;
 +                if(component->presence != ACPRES_PRESENT
 +                   && component->presence != ACPRES_ABSENT)
 +                    goto done;
-+                arg->expr = container_type;
++                arg->expr = subject_type;
 +                field = c_presence_name(arg, member);
 +                arg->expr = saved_expr;
 +                if(!field)
@@ -1620,7 +1647,8 @@ index 44ab318..811c595 100644
 +                term = abuf_new();
 +                if(!term)
 +                    goto done;
-+                abuf_printf(term, "(st->present %s %s)",
++                abuf_printf(term, "(%s->present %s %s)",
++                    var,
 +                    component->presence == ACPRES_PRESENT ? "==" : "!=",
 +                    field);
 +            } else if(component->presence == ACPRES_PRESENT
@@ -1638,7 +1666,7 @@ index 44ab318..811c595 100644
 +                term = abuf_new();
 +                if(!term)
 +                    goto done;
-+                abuf_printf(term, "(st->%s %s 0)", field,
++                abuf_printf(term, "(%s->%s %s 0)", var, field,
 +                    component->presence == ACPRES_PRESENT ? "!=" : "==");
 +            } else if(component->presence == ACPRES_OPTIONAL
 +                      && component->el_count == 0) {
@@ -1711,8 +1739,8 @@ index 44ab318..811c595 100644
 +                    ((member->marker.flags & EM_OMITABLE) == EM_OMITABLE)
 +                    && (member->marker.flags & EM_INDIRECT);
 +
-+                abuf_printf(member_value, "%sst->%s",
-+                    value_pointer ? "*" : "", field);
++                abuf_printf(member_value, "%s%s->%s",
++                    value_pointer ? "*" : "", var, field);
 +
 +                value_predicate = emit_range_comparison_code(
 +                    value_range, member_value->buffer, -1, -1);
@@ -1726,8 +1754,8 @@ index 44ab318..811c595 100644
 +                if(value_range->empty_constraint) {
 +                    abuf_printf(term, "0");
 +                } else if(is_optional && value_pointer) {
-+                    abuf_printf(term, "((st->%s == 0) || (%s))",
-+                        field, value_predicate->buffer);
++                    abuf_printf(term, "((%s->%s == 0) || (%s))",
++                        var, field, value_predicate->buffer);
 +                } else {
 +                    abuf_printf(term, "(%s)", value_predicate->buffer);
 +                }
@@ -1744,10 +1772,10 @@ index 44ab318..811c595 100644
 +            }
 +        }
 +
-+        if(!is_partial && container_type->expr_type == ASN_CONSTR_SEQUENCE) {
++        if(!is_partial && subject_type->expr_type == ASN_CONSTR_SEQUENCE) {
 +            asn1p_expr_t *missing;
 +
-+            TQ_FOR(missing, &(container_type->members), next) {
++            TQ_FOR(missing, &(subject_type->members), next) {
 +                int declared = 0;
 +                int is_default;
 +                int is_optional;
@@ -1783,7 +1811,7 @@ index 44ab318..811c595 100644
 +                term = abuf_new();
 +                if(!term)
 +                    goto done;
-+                abuf_printf(term, "(st->%s == 0)", field);
++                abuf_printf(term, "(%s->%s == 0)", var, field);
 +                abuf_printf(buf, "%s%s", term_count ? " && " : "",
 +                            term->buffer);
 +                term_count++;
@@ -1833,6 +1861,19 @@ index 44ab318..811c595 100644
 +    return ret;
 +}
 +
++static int
++asn1c_expr_is_collection(arg_t *arg)
++{
++    asn1p_expr_t *terminal = WITH_MODULE_NAMESPACE(
++        arg->expr->module, collection_ns,
++        asn1f_find_terminal_type_ex(
++            arg->asn, collection_ns, arg->expr));
++
++    return terminal
++        && (terminal->expr_type == ASN_CONSTR_SEQUENCE_OF
++            || terminal->expr_type == ASN_CONSTR_SET_OF);
++}
++
 +/*
 + * Conjunction containers are emitted imperatively. A UNION of presence-only
 + * WITH COMPONENTS is emitted as one boolean expression; any other operator
@@ -1845,14 +1886,19 @@ index 44ab318..811c595 100644
 +    unsigned int i;
 +    int emitted = 0;
 +
-+    if(ct && (ct->type == ACT_CA_UNI || ct->type == ACT_CA_INT)
-+       && asn1c_constraint_contains_wcomps(ct)) {
++    if(ct && asn1c_constraint_contains_wcomps(ct)
++       && (ct->type == ACT_CA_UNI
++           || ct->type == ACT_CA_INT
++           || (ct->type == ACT_CT_WCOMP
++               && asn1c_expr_is_collection(arg)))) {
 +        abuf *predicate = NULL;
 +        int predicate_ret =
 +            asn1c_wcomps_presence_predicate(arg, ct, &predicate);
-+        const char *type_name;
++        char *subject_name;
 +        const char *operator_name =
-+            ct->type == ACT_CA_UNI ? "union" : "intersection";
++            ct->type == ACT_CA_UNI ? "union"
++            : (ct->type == ACT_CA_INT ? "intersection"
++                                      : "WITH COMPONENT");
 +
 +        if(predicate_ret <= 0 || !predicate) {
 +            if(predicate)
@@ -1860,25 +1906,84 @@ index 44ab318..811c595 100644
 +            return -1;
 +        }
 +
-+        type_name = asn1c_type_name(arg, arg->expr, TNF_SAFE);
-+        if(!type_name) {
++        {
++            const char *base = c_name(arg).type.base_name;
++            const char *ident = asn1c_make_identifier(
++                AMI_USE_PREFIX, arg->expr, 0);
++            int generic = base && (!strcmp(base, "SEQUENCE")
++                                   || !strcmp(base, "SET")
++                                   || !strcmp(base, "CHOICE"));
++            const char *subject_tmp = generic ? ident : base;
++
++            subject_name = subject_tmp ? strdup(subject_tmp) : NULL;
++        }
++        if(!subject_name) {
 +            abuf_free(predicate);
 +            return -1;
 +        }
 +
-+        OUT("const %s_t *st = (const %s_t *)sptr;\n",
-+            type_name, type_name);
-+        OUT("if(!(%s)) {\n", predicate->buffer);
-+        INDENT(+1);
-+        OUT("ASN__CTFAIL(app_key, td, sptr,\n");
-+        OUT("\t\"%%s: WITH COMPONENTS %s constraint failed (%%s:%%d)\",\n",
-+            operator_name);
-+        OUT("\ttd->name, __FILE__, __LINE__);\n");
-+        OUT("return -1;\n");
-+        INDENT(-1);
-+        OUT("}\n");
++        {
++            asn1p_expr_t *terminal = WITH_MODULE_NAMESPACE(
++                arg->expr->module, caller_ns,
++                asn1f_find_terminal_type_ex(
++                    arg->asn, caller_ns, arg->expr));
++
++            if(terminal
++               && (terminal->expr_type == ASN_CONSTR_SEQUENCE_OF
++                   || terminal->expr_type == ASN_CONSTR_SET_OF)) {
++                asn1p_expr_t *element_expr =
++                    TQ_FIRST(&terminal->members);
++                asn1p_expr_t *element_type = element_expr
++                    ? WITH_MODULE_NAMESPACE(
++                          element_expr->module, element_ns,
++                          asn1f_find_terminal_type_ex(
++                              arg->asn, element_ns, element_expr))
++                    : NULL;
++                char *element_name = (element_type && element_expr)
++                    ? strdup(c_expr_name(arg, element_expr).type.c_name)
++                    : NULL;
++
++                if(!element_name) {
++                    abuf_free(predicate);
++                    return -1;
++                }
++
++                OUT("const %s_t *st = (const %s_t *)sptr;\n",
++                    subject_name, subject_name);
++                OUT("size_t i;\n");
++                OUT("for(i = 0; i < st->list.count; i++) {\n");
++                INDENT(+1);
++                OUT("const %s *el = st->list.array[i];\n",
++                    element_name);
++                free(element_name);
++                OUT("if(!(%s)) {\n", predicate->buffer);
++                INDENT(+1);
++                OUT("ASN__CTFAIL(app_key, td, sptr,\n");
++                OUT("\t\"%%s: WITH COMPONENTS %s constraint failed (%%s:%%d)\",\n",
++                    operator_name);
++                OUT("\ttd->name, __FILE__, __LINE__);\n");
++                OUT("return -1;\n");
++                INDENT(-1);
++                OUT("}\n");
++                INDENT(-1);
++                OUT("}\n");
++            } else {
++                OUT("const %s_t *st = (const %s_t *)sptr;\n",
++                    subject_name, subject_name);
++                OUT("if(!(%s)) {\n", predicate->buffer);
++                INDENT(+1);
++                OUT("ASN__CTFAIL(app_key, td, sptr,\n");
++                OUT("\t\"%%s: WITH COMPONENTS %s constraint failed (%%s:%%d)\",\n",
++                    operator_name);
++                OUT("\ttd->name, __FILE__, __LINE__);\n");
++                OUT("return -1;\n");
++                INDENT(-1);
++                OUT("}\n");
++            }
++        }
 +
 +        abuf_free(predicate);
++        free(subject_name);
 +        return 1;
 +    }
 +
@@ -1918,7 +2023,7 @@ index 44ab318..811c595 100644
  static int
  ulong_optimization(arg_t *arg, asn1p_expr_type_e etype, asn1cnst_range_t *r_size,
  						asn1cnst_range_t *r_value)
-@@ -40,6 +927,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -40,6 +1032,7 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	int ulong_optimize = 0;
  	int value_unsigned = 0;
  	int ret = 0;
@@ -1926,7 +2031,7 @@ index 44ab318..811c595 100644
  
  	ct = expr->combined_constraints;
  	if(ct == NULL)
-@@ -145,6 +1033,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
+@@ -145,6 +1138,12 @@ asn1c_emit_constraint_checking_code(arg_t *arg) {
  	OUT("}\n");
  	OUT("\n");
  

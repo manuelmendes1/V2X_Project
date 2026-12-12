@@ -1,0 +1,16 @@
+SeqOfWcompProbe DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Elem ::= SEQUENCE {
+    a INTEGER OPTIONAL,
+    b INTEGER OPTIONAL
+}
+
+Elems ::= SEQUENCE OF Elem
+
+Restricted ::= Elems (WITH COMPONENT (WITH COMPONENTS {
+    ...,
+    a PRESENT,
+    b ABSENT
+}))
+
+END
