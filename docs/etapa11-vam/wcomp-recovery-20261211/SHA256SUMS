@@ -1,4 +1,4 @@
-66947124f4e47c16c9846becadb4bb4095dfd7b6e524ff5391a9e6664b375fcb  ./ASN1C-CHECKPOINT.txt
+ca789b18fd208427027921da6cf6f501a92b9ac6228bd926be3e9ca27e8cf55c  ./ASN1C-CHECKPOINT.txt
 517debc681f602904a984983d379c975f0b0ae4e765d7f2606ebc6f8c31ebb58  ./backups/asn1c_constraint.c.a1b-presence-mask
 9d24ada871ebcfe8f833c3b31a0bfb0f1fcd711a57f8bc265ea6484e97dc0656  ./baseline/baseline-error-propagation-20261211/asn1c_C.c
 d45b0a5fe6da5fd87ddb39814c8da516f8079ca249203865020f37d10285f3e7  ./baseline/baseline-error-propagation-20261211/asn1c_constraint.c
@@ -13,6 +13,7 @@ fcfcf84b9db3152dfe29af0c99f2162a999883802a26d3add6d0521c5a38337b  ./probes/offic
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./probes/official-v241-regression-20261211/generation.log
 b888be32fbedc444ba6f21e4226c214b8adbeeccea28af35a7cb575328d53cd3  ./probes/official-v241-regression-20261211/generation.stderr
 64bb12e26322b0236a59d2fe8a74f14a9f9dafc6c4921343a3bc4afb68ba9e49  ./probes/official-v241-regression-20261211/summary.txt
+858566c1711d1aec099e404ff1d252e8aea8e6c450303cdd31c2ce2d5c6b6710  ./probes/official-v241-regression-20261211/wcomp-owner-inventory.txt
 02403b13e72d4b36b533ccda9de4fc4042637011d48b765bffde4e7d3bae12d1  ./probes/presence-mask-green-20261211/build/asn1c-rebuild.log
 f14be77755a1923a4ec36a6d0634da445f69c54e550c4f1e540577adebc03655  ./probes/presence-mask-green-20261211/generation-exit.txt
 5edfd6de9cd110db706385a85e84203a73bfa0ec1a4abbf7a11ac511f3cfc021  ./probes/presence-mask-green-20261211/invalid-default/generation-stderr.log
@@ -30,6 +31,11 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./probes/prese
 f73506cfe9e3d19bd36b7d10051125570c0d3a3b7ef11dee1de3b43109e2449a  ./probes/presence-mask-red-20261211.A8GKv1/valid/input.asn1
 29ef4c1bd57dcc0243f0aac93de25a0e9367f1274648bc45ff0baad90ac9db92  ./probes/presence-mask-red-20261211.A8GKv1/valid/stderr.log
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./probes/presence-mask-red-20261211.A8GKv1/valid/stdout.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./probes/vam-uper-roundtrip-20261211/build.log
+4fc45d33fc007bb088b427c5477727f17cffe8b3e4e0cee96c16c41ab981a506  ./probes/vam-uper-roundtrip-20261211/exit.txt
+21fbfabcd6fc41928d2e398fba1b05a7f05658201229d0b1e7ec4adf4cdf1ba9  ./probes/vam-uper-roundtrip-20261211/harness.c
+7778f5779f882741e443ecb291c55194a124fd6213362cd04dabd7857cf7b2d3  ./probes/vam-uper-roundtrip-20261211/runtime.log
+2706a957e6f15169ec614c266b0bb0fbd45ea4d41837b5855b6376cecb8c248e  ./probes/vam-uper-roundtrip-20261211/summary.txt
 f16c2c8092cd9e0a8fe22af2889dabcc19663791f0756f6255ab1a370dcfadeb  ./probes/wcomp-150-asttrace-20261210/generation.log
 0f29dbc5b4bef69cff0a3dc64a333dfc88cff2c67983d1b97989b8dcd4de7ac1  ./probes/wcomp-150-asttrace-20261210/input.asn1
 0acf923c336493794a835660d9a584efe444ef4ea4240b6cc80c91783b3fb66a  ./probes/wcomp-150-current.UCYzkh/generation.log
@@ -210,4 +216,4 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./provenance/w
 1d18fb662d602edcbc93e51e8d97e8c1a38e78a649fe3e2b46583f04483e1399  ./provenance/wcomp-value-set-operators-20261210-01/generation.log
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./provenance/wcomp-value-set-operators-runtime-red-20261210-01/runtime-build.log
 a3251c6f3e15611cc76342122027fa8ef88b20bd2716b93aa585c0d44bfe8c12  ./provenance/wcomp-value-set-operators-runtime-red-20261210-01/runtime.log
-87f5ca037e35e28562e88db26e9996ca0d96a61212fdded5feab0f98f40b49cb  ./README.md
+c5c147fb9ef3d3a61e1b535ab566f9b6bace2e9514380cde512bc5f396752824  ./README.md

@@ -56,8 +56,12 @@ excluídos; são artefactos derivados e podem ser regenerados.
    (`probes/wcomp-sequence-of-component-20261211/`).
 9. A geração oficial V2.4.1 passa: exit 0, 554 C e 437 H, zero FATAL e
    `gcc -fsyntax-only` sem erros (`probes/official-v241-regression-20261211/`).
-10. A matriz runtime owner-a-owner dos 26 casos, o round-trip UPER VAM e
-    o negative decode ainda não estão fechados.
+10. Inventário confirmado: 26 ocorrências em 14 owners, todas com checks
+    `WITH COMPONENTS` no C gerado.
+11. Round-trip UPER do cabeçalho VAM com negative decode PASS (8/8):
+    `probes/vam-uper-roundtrip-20261211/`.
+12. A matriz runtime owner-a-owner completa e a interoperabilidade ETSI
+    ainda não estão fechadas.
 
 Este arquivo é um checkpoint de preservação, não uma declaração de
 conformidade ASN.1 nem de aceitação técnica da fase 11.6.
@@ -68,7 +72,7 @@ O plano de recuperação completo está em `PLANO_WCOMP_v20261211-02.md`.
 
 - Matriz runtime owner-a-owner dos 26 WCOMP ETSI.
 - Membros aninhados e constraints de valor em estruturas extensíveis.
-- UPER round-trip e negative decode de VAM.
+- Interoperabilidade ETSI externa (fora do âmbito deste checkpoint).
 - Revisão dos restantes callsites de propagação de erro.
 - Regressões runtime, incluindo ASAN.
 - Fechar geração, compilação C, UPER round-trip e negative decode.

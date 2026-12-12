@@ -21,5 +21,10 @@ State 2026-12-11:
   generate 554 C / 437 H with exit 0, zero FATAL, and `gcc -fsyntax-only`
   passes with zero errors. WITH COMPONENT over SEQUENCE OF elements is
   emitted as an element loop; runtime fixture 4/4.
-- Remaining: owner-by-owner runtime matrix for all 26 ETSI WCOMP owners,
-  VAM UPER round-trip and negative decode. Stage 11.6 is not DONE.
+- Owner inventory: 26 occurrences in 14 owners; all 14 generated C files
+  contain WITH COMPONENTS checks (wcomp-owner-inventory.txt).
+- VAM UPER round-trip / negative decode: GREEN for ItsPduHeaderVam
+  (8/8: encode, decode, semantic comparison, invalid version rejected,
+  truncated payload rejected; probes/vam-uper-roundtrip-20261211/).
+- Remaining: runtime matrix for every one of the 26 owners and the wider
+  ETSI interoperability evidence. Stage 11.6 is not DONE.
