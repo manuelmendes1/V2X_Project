@@ -972,6 +972,129 @@ void TestClusterIdChangeMemberLifecycle()
 }
 
 
+void TestClusterInformationPersistenceAndUpdates()
+{
+    VamClusterInformation information{};
+    information.clusterId = VamClusterId{7};
+    information.clusterCardinalitySize = 2;
+    information.boundingBox = VamClusterBoundingBox{4.5, 1.7};
+    information.profiles = std::vector<VamClusterProfile>{
+        VamClusterProfile::Pedestrian,
+        VamClusterProfile::Bicyclist};
+
+    const auto created = VruClusterLifecycleStateMachine::Apply(
+        ActiveStandalone(),
+        {},
+        CreateCluster{VamClusterId{7}, information});
+
+    Require(
+        created.transition == VruTransitionResult::Applied,
+        "cluster creation with information must be applied");
+
+    Require(
+        created.nextContext.phase == VruClusterLifecyclePhase::Leader &&
+            created.nextContext.clusterId == VamClusterId{7},
+        "cluster creation with information must produce Leader context");
+
+    Require(
+        created.nextContext.clusterInformation == information,
+        "cluster creation must persist the provided information");
+
+    Require(
+        !created.operation.has_value(),
+        "cluster information is not a cluster operation");
+
+    VamClusterInformation updated = information;
+    updated.clusterCardinalitySize = 3;
+    updated.boundingBox = VamClusterBoundingBox{5.0, std::nullopt};
+
+    const auto update = VruClusterLifecycleStateMachine::Apply(
+        ClusterLeader(),
+        created.nextContext,
+        UpdateClusterInformation{updated});
+
+    Require(
+        update.transition == VruTransitionResult::NoChange,
+        "cluster information update must not change the leader state");
+
+    Require(
+        update.nextContext.clusterInformation == updated,
+        "cluster information update must persist the new composition");
+
+    Require(
+        !update.operation.has_value(),
+        "cluster information update must not fabricate an operation");
+
+    VamClusterInformation wrongId = information;
+    wrongId.clusterId = VamClusterId{8};
+
+    const auto beforeMismatch = created.nextContext;
+    const auto mismatched = VruClusterLifecycleStateMachine::Apply(
+        ClusterLeader(),
+        beforeMismatch,
+        UpdateClusterInformation{wrongId});
+
+    Require(
+        mismatched.transition == VruTransitionResult::Rejected,
+        "cluster information update must reject a mismatched cluster ID");
+
+    Require(
+        mismatched.nextContext == beforeMismatch &&
+            !mismatched.operation.has_value(),
+        "rejected cluster information update must be atomic");
+
+    VamClusterInformation invalid = information;
+    invalid.clusterCardinalitySize = 0;
+
+    const auto invalidCreate = VruClusterLifecycleStateMachine::Apply(
+        ActiveStandalone(),
+        {},
+        CreateCluster{VamClusterId{7}, invalid});
+
+    Require(
+        invalidCreate.transition == VruTransitionResult::Rejected,
+        "cluster creation must reject invalid information");
+
+    const auto invalidUpdate = VruClusterLifecycleStateMachine::Apply(
+        ClusterLeader(),
+        created.nextContext,
+        UpdateClusterInformation{invalid});
+
+    Require(
+        invalidUpdate.transition == VruTransitionResult::Rejected,
+        "cluster information update must reject invalid information");
+
+    VruClusterLifecycleContext mismatchedContext = created.nextContext;
+    mismatchedContext.clusterInformation = wrongId;
+
+    const auto persistedMismatch = VruClusterLifecycleStateMachine::Apply(
+        ClusterLeader(),
+        mismatchedContext,
+        RepeatLeaderBreakupNotification{});
+
+    Require(
+        persistedMismatch.transition == VruTransitionResult::Rejected,
+        "persisted cluster information must match the leader cluster ID");
+
+    // Non-leader phases must not carry cluster information.
+    VruClusterLifecycleContext joiningWithInformation;
+    joiningWithInformation.phase = VruClusterLifecyclePhase::Joining;
+    joiningWithInformation.clusterId = VamClusterId{7};
+    joiningWithInformation.joinTime = TimeMs(500);
+    joiningWithInformation.clusterInformation = information;
+
+    const auto rejectedJoiningWithInformation =
+        VruClusterLifecycleStateMachine::Apply(
+            ActiveStandalone(),
+            joiningWithInformation,
+            CompleteJoin{});
+
+    Require(
+        rejectedJoiningWithInformation.transition ==
+            VruTransitionResult::Rejected,
+        "cluster information is restricted to the Leader phase");
+}
+
 void TestPersistedContextPayloadsAreValidated()
 {
     auto requireRejectedAtomically =
@@ -1123,6 +1246,7 @@ int main()
     TestMemberBreakupAndCpmException();
     TestLowRiskAndClusterIdChange();
     TestClusterIdChangeMemberLifecycle();
+    TestClusterInformationPersistenceAndUpdates();
     TestPersistedContextPayloadsAreValidated();
     TestInvalidTimeIsRejectedAtomically();
 

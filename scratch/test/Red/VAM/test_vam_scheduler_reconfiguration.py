@@ -72,7 +72,7 @@ class TestVamSchedulerReconfiguration(unittest.TestCase):
     def replacement_construction_position(self):
         match = re.search(
             r"auto\s+replacementScheduler\s*=\s*"
-            r"std::make_unique\s*<\s*"
+            r"std::make_shared\s*<\s*"
             r"vanetza_integration::vam::VamGenerationScheduler\s*>\s*\(",
             self.configure,
             re.DOTALL,

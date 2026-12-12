@@ -390,7 +390,9 @@ SameCertificateEncoding(
                         std::to_string(v3Message->its_aid()) +
                         " signed=" +
                         std::to_string(
-                            v3Message->is_signed() ? 1 : 0));
+                            v3Message->is_signed() ? 1 : 0) +
+                        " contains_certificate=" +
+                        std::to_string(hasCertificate ? 1 : 0));
                 }
 
                 NS_LOG_UNCOND(

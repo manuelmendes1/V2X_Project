@@ -1,0 +1,6 @@
+VAM UPER round-trip with WCOMP-recovery generated code — 2026-12-11
+asn1c source commit: 815b0bbcb0a56fe8b6ab2e5c49d2aca6bc3e0553
+dc405f0ec615afaa77f4efc6bcea93ce6c42c26b0611b274360332bb01675ecc  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c
+24c40fc49e62a5278da814decc1a03b8eaa873ef5e0dadadbb5f200ab3b00669  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c/asn1c
+PDU: ItsPduHeaderVam (VAM header, WCOMP protocolVersion=3 / messageId=vam)
+Runtime 8/8: constraint valid, UPER encode/decode, semantic version/id/station, invalid version rejected, truncated payload rejected.

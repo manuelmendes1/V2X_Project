@@ -1,0 +1,7 @@
+WCOMP presence-mask GREEN evidence — 2026-12-11
+asn1c source commit: 20d3199dc6ce912543233cd2b1787b9eba768648
+e5bd0b424b63f5648a02969154e4afa0065d19f4b65edde4c6ce0d013a39bc13  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c
+7159beec30886b8389e8e2297775d72292b16c70e346e5743786522546329aed  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c
+11ba6f33c95e44879d0a31190a98befa2ee2d52a5c03117952fa46d860c4cb43  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c/asn1c
+Generation: valid OPTIONAL PRESENT/ABSENT/OPTIONAL accepted; DEFAULT PRESENT rejected (exit 70, no C/H emitted).
+Runtime: 6/6 presence checks PASS.

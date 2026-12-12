@@ -1,0 +1,11 @@
+WcompIntegerProbe DEFINITIONS ::= BEGIN
+
+Base ::= SEQUENCE {
+    value INTEGER (0..10)
+}
+
+Restricted ::= Base (WITH COMPONENTS {
+    value (2)
+})
+
+END

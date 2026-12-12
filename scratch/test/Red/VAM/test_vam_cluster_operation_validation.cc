@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <optional>
 #include <string>
 
 #include "vanetza_integration/vam/cluster/vam_cluster_operation_validation.h"
@@ -53,6 +54,33 @@ VamClusterOperation LeaveOperation(
     VamClusterOperation operation{};
     operation.clusterLeaveInfo = VamClusterLeaveInfo{id, reason};
     return operation;
+}
+
+void TestClusterInformationBoundingBoxBounds()
+{
+    const auto validate = [](double radius, std::optional<double> height) {
+        VamClusterInformation information{};
+        information.clusterCardinalitySize = 1;
+        information.boundingBox =
+            VamClusterBoundingBox{radius, height};
+
+        std::string error;
+        return ValidateVamClusterInformation(information, error) &&
+               error.empty();
+    };
+
+    Check(
+        validate(409.4, std::nullopt),
+        "bounding box radius at the StandardLength12b limit is accepted");
+    Check(
+        !validate(409.5, std::nullopt),
+        "bounding box radius above the encodable limit is rejected");
+    Check(
+        validate(1.0, 409.4),
+        "bounding box height at the StandardLength12b limit is accepted");
+    Check(
+        !validate(1.0, 409.5),
+        "bounding box height above the encodable limit is rejected");
 }
 
 void TestEmptyOperation()
@@ -280,6 +308,7 @@ void TestIndependentOptionalFields()
 
 int main()
 {
+    TestClusterInformationBoundingBoxBounds();
     TestEmptyOperation();
     TestIdentifierBoundaries();
     TestJoinTimeBoundaries();

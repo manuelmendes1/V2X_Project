@@ -73,6 +73,10 @@ class TestVamRxPipeline(unittest.TestCase):
                 "vam_header_validator.cc"
             ),
             root / (
+                "scratch/vanetza_integration/vam/cluster/"
+                "vam_cluster_operation_validation.cc"
+            ),
+            root / (
                 "scratch/vanetza_integration/vam/rx/"
                 "vam_rx_pipeline.cc"
             ),

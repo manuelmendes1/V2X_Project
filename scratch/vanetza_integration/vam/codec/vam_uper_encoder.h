@@ -29,7 +29,8 @@ struct VamUperEncodeResult
 class VamUperEncoder
 {
 public:
-    // Encodes the explicitly supported VAM R2 Profile 1 (pedestrian) subset.
+    // Encodes the explicitly supported VAM R2 Profile 1 (pedestrian) subset,
+    // including the cluster information and operation containers.
     // Unsupported semantic extensions are rejected instead of being dropped.
     static VamUperEncodeResult Encode(
         const VamInput& input,

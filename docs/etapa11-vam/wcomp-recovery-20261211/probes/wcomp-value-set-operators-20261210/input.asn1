@@ -1,0 +1,21 @@
+WcompValueSetOperators DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Base ::= SEQUENCE {
+    laneId INTEGER OPTIONAL,
+    connectionId INTEGER OPTIONAL,
+    other INTEGER (0..10)
+}
+
+UnionRestricted ::= Base (WITH COMPONENTS {
+    ...,
+    laneId (2 | 3) PRESENT,
+    connectionId ABSENT
+})
+
+IntersectionRestricted ::= Base (WITH COMPONENTS {
+    ...,
+    laneId (1..5 ^ 3..7) PRESENT,
+    connectionId ABSENT
+})
+
+END

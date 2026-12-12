@@ -56,12 +56,15 @@ _MAP = {
     ("CPM", "CPM_GEONET_RX_OK"): "geonet_rx_ok",
 
     ("SPATEM", "SPATEM_GEONET_RX_OK"): "geonet_rx_ok",
+    ("VAM", "VAM_GEONET_RX_OK"): "geonet_rx_ok",
     ("BTP", "BTP_RX_BEGIN"): "btp_rx_begin",
     ("BTP", "BTP_RX_OK"): "btp_rx_ok",
     ("CPM", "CPM_BTP_RX_OK"): "btp_rx_ok",
     ("CPM", "CPM_BTP_RX_FAIL"): "btp_rx_fail",
 
     ("SPATEM", "SPATEM_BTP_RX_OK"): "btp_rx_ok",
+    ("VAM", "VAM_BTP_RX_OK"): "btp_rx_ok",
+    ("VAM", "VAM_BTP_RX_FAIL"): "btp_rx_fail",
     ("SECURITY", "VERIFY_BEGIN"): "verify_begin",
     ("SECURITY", "VERIFY_OK"): "verify_ok",
     ("SPATEM", "SPATEM_VERIFY_OK"): "verify_ok",
@@ -70,12 +73,23 @@ _MAP = {
     ("CPM", "CPM_CRYPTO_VERIFY_FAIL"): "verify_fail",
     ("CPM", "CPM_PROFILE_CHECK_FAIL"):
         "profile_check_fail",
+    ("VAM", "VAM_PROFILE_CHECK_OK"): "verify_ok",
+    ("VAM", "VAM_PROFILE_CHECK_FAIL"): "profile_check_fail",
+    ("VAM", "VAM_CRYPTO_VERIFY_FAIL"): "verify_fail",
+    ("VAM", "VAM_IDENTITY_BINDING_FAIL"):
+        "sender_identity_fail",
 
     ("CAM", "DECODE_OK"): "decode_ok",
 
     ("SPATEM", "SPATEM_DECODE_OK"): "decode_ok",
     ("DENM", "DENM_DECODE_OK"): "decode_ok",
     ("CPM", "CPM_DECODE_OK"): "decode_ok",
+    ("VAM", "VAM_DECODE_OK"): "decode_ok",
+    ("VAM", "VAM_DECODE_FAIL"): "decode_fail",
+    ("VAM", "VAM_SEMANTIC_VALIDATION_FAIL"):
+        "semantic_validation_fail",
+    ("VAM", "VAM_APPLICATION_QUEUE_FULL"):
+        "application_queue_full",
     ("CAM", "DECODE_FAIL"): "decode_fail",
     ("CPM", "CPM_DECODE_FAIL"): "decode_fail",
     ("CPM", "CPM_SEMANTIC_VALIDATION_FAIL"):
@@ -90,6 +104,9 @@ _MAP = {
     ("SPATEM", "SPATEM_REPLAY_OK"): "replay_ok",
     ("DENM", "DENM_REPLAY_OK"): "replay_ok",
     ("CPM", "CPM_REPLAY_OK"): "replay_ok",
+    ("VAM", "VAM_REPLAY_OK"): "replay_ok",
+    ("VAM", "VAM_REPLAY_DROP"): "replay_drop",
+    ("VAM", "VAM_REPLAY_CACHE_FULL"): "replay_drop",
     ("REPLAY", "REPLAY_DROP"): "replay_drop",
     ("SPATEM", "SPATEM_REPLAY_DROP"): "replay_drop",
     ("DENM", "DENM_REPLAY_DROP"): "replay_drop",
@@ -100,12 +117,14 @@ _MAP = {
     ("SPATEM", "SPATEM_RECEPTION_OK"): "reception_ok",
     ("DENM", "DENM_RECEPTION_OK"): "reception_ok",
     ("CPM", "CPM_RECEPTION_OK"): "reception_ok",
+    ("VAM", "VAM_RECEPTION_OK"): "reception_ok",
 
     ("RX", "DELIVER_BEGIN"): "deliver_begin",
     ("RX", "DELIVER_OK"): "deliver_ok",
     ("SPATEM", "SPATEM_DELIVER_OK"): "deliver_ok",
     ("DENM", "DENM_DELIVER_OK"): "deliver_ok",
     ("CPM", "CPM_DELIVER_OK"): "deliver_ok",
+    ("VAM", "VAM_DELIVER_OK"): "deliver_ok",
 }
 
 
@@ -116,5 +135,14 @@ def compute(entries: list[LogEntry]) -> RxPipelineMetrics:
         field = _MAP.get((entry.module, entry.event))
         if field is not None:
             setattr(metrics, field, getattr(metrics, field) + 1)
+
+        # O pipeline VAM só loga a receção a partir de GEONET_RX_OK.
+        # Esse evento é, por construção, posterior à receção no acesso
+        # e ao encaminhamento GeoNetworking; contá-lo também nas duas
+        # etapas anteriores mantém a cadeia física observável sem
+        # inventar eventos que o emissor VAM não produz.
+        if entry.module == "VAM" and entry.event == "VAM_GEONET_RX_OK":
+            metrics.raw_rx += 1
+            metrics.access_rx_ok += 1
 
     return metrics

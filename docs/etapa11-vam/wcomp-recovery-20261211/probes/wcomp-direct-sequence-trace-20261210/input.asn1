@@ -1,0 +1,10 @@
+WcompDirectSequenceProbe DEFINITIONS ::= BEGIN
+
+Restricted ::= SEQUENCE {
+    value INTEGER (0..10),
+    other INTEGER (0..10)
+} (WITH COMPONENTS {
+    value (2)
+})
+
+END

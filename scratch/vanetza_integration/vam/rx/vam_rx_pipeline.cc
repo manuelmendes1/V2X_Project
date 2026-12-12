@@ -9,6 +9,8 @@
 
 #include <chrono>
 #include <cmath>
+#include <optional>
+#include <sstream>
 #include <string>
 
 namespace ns3
@@ -37,15 +39,177 @@ bool Fail(
     return false;
 }
 
+std::string ClusterInformationSummary(
+    const std::optional<
+        vanetza_integration::vam::VamClusterInformation>& information)
+{
+    if (!information.has_value())
+    {
+        return {};
+    }
+
+    std::ostringstream out;
+    out << " cluster_info_id=";
+
+    if (information->clusterId.has_value())
+    {
+        out << static_cast<unsigned>(information->clusterId->value);
+    }
+    else
+    {
+        out << "unavailable";
+    }
+
+    out << " cluster_cardinality="
+        << static_cast<unsigned>(
+               information->clusterCardinalitySize);
+
+    if (information->boundingBox.has_value())
+    {
+        out << " cluster_radius_m="
+            << information->boundingBox->radiusMeters;
+
+        if (information->boundingBox->heightMeters.has_value())
+        {
+            out << " cluster_height_m="
+                << *information->boundingBox->heightMeters;
+        }
+    }
+
+    if (information->profiles.has_value())
+    {
+        out << " cluster_profiles=";
+        bool first = true;
+
+        for (const auto profile : *information->profiles)
+        {
+            if (!first)
+            {
+                out << ',';
+            }
+
+            out << static_cast<unsigned>(profile);
+            first = false;
+        }
+    }
+
+    return out.str();
+}
+
+std::string ClusterOperationSummary(
+    const std::optional<
+        vanetza_integration::vam::VamClusterOperation>& operation)
+{
+    if (!operation.has_value())
+    {
+        return {};
+    }
+
+    std::ostringstream out;
+
+    out << " cluster_join_id=";
+
+    if (operation->clusterJoinInfo.has_value())
+    {
+        out << static_cast<unsigned>(
+            operation->clusterJoinInfo->clusterId.value);
+    }
+    else
+    {
+        out << "none";
+    }
+
+    out << " cluster_leave_id=";
+
+    if (operation->clusterLeaveInfo.has_value())
+    {
+        out << static_cast<unsigned>(
+                   operation->clusterLeaveInfo->clusterId.value)
+            << " cluster_leave_reason="
+            << static_cast<unsigned>(
+                   operation->clusterLeaveInfo->clusterLeaveReason);
+    }
+    else
+    {
+        out << "none";
+    }
+
+    out << " cluster_breakup_reason=";
+
+    if (operation->clusterBreakupInfo.has_value())
+    {
+        out << static_cast<unsigned>(
+            operation->clusterBreakupInfo->clusterBreakupReason);
+    }
+    else
+    {
+        out << "none";
+    }
+
+    out << " cluster_id_change=";
+
+    if (operation->clusterIdChangeTimeInfo.has_value())
+    {
+        out << "1 cluster_id_change_time_ms=";
+
+        if (operation->clusterIdChangeTimeInfo->duration.has_value())
+        {
+            out << operation->clusterIdChangeTimeInfo->duration->count();
+        }
+        else
+        {
+            out << "unavailable";
+        }
+    }
+    else
+    {
+        out << "0 cluster_id_change_time_ms=none";
+    }
+
+    return out.str();
+}
+
 std::string MessageSummary(
     const vanetza_integration::vam::VamMessage& message)
 {
-    return "station=" +
-        std::to_string(message.originatingStation.stationId.value) +
-        " generation_time_its_us=" +
-        std::to_string(message.generationTimeIts.count()) +
-        " received_at_unix_ms=" +
-        std::to_string(message.receivedAtUnixMs);
+    std::ostringstream out;
+    out << "station="
+        << message.originatingStation.stationId.value
+        << " generation_time_its_us="
+        << message.generationTimeIts.count()
+        << " reference_position_time_its_us="
+        << message.referencePositionTimeIts.count()
+        << " received_at_unix_ms="
+        << message.receivedAtUnixMs;
+
+    out << ClusterInformationSummary(message.clusterInformation);
+    out << ClusterOperationSummary(message.clusterOperation);
+
+    return out.str();
+}
+
+std::string ReceptionSummary(
+    const PacketContext& context,
+    const vanetza_integration::vam::VamMessage& message)
+{
+    const std::int64_t generationTimeMs =
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            message.generationTimeIts)
+            .count();
+    const std::int64_t referenceTimeMs =
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            message.referencePositionTimeIts)
+            .count();
+
+    std::ostringstream out;
+    out << MessageSummary(message)
+        << " reception_time_its_ms=" << context.itsTimestampMs
+        << " generation_age_ms="
+        << (context.itsTimestampMs - generationTimeMs)
+        << " reference_time_age_ms="
+        << (context.itsTimestampMs - referenceTimeMs);
+
+    return out.str();
 }
 
 bool ValidateSemantics(
@@ -248,7 +412,7 @@ VamRxPipeline::Process(
         V2XLogLevel::DEBUG,
         "VAM",
         "VAM_DECODE_OK",
-        MessageSummary(*decoded.message));
+        ReceptionSummary(context, *decoded.message));
 
     std::string semanticError;
     if (!ValidateSemantics(*decoded.message, semanticError))
@@ -360,7 +524,7 @@ VamRxPipeline::Process(
         V2XLogLevel::DEBUG,
         "VAM",
         "VAM_REPLAY_OK",
-        MessageSummary(*decoded.message));
+        ReceptionSummary(context, *decoded.message));
 
     context.AdvancePipeline(PipelineStage::RECEPTION);
     message = *decoded.message;
@@ -381,7 +545,7 @@ VamRxPipeline::Process(
         V2XLogLevel::INFO,
         "VAM",
         "VAM_RECEPTION_OK",
-        MessageSummary(message));
+        ReceptionSummary(context, message));
 
     context.AdvancePipeline(PipelineStage::DELIVER);
     context.MarkSuccess();
@@ -391,7 +555,7 @@ VamRxPipeline::Process(
         V2XLogLevel::INFO,
         "VAM",
         "VAM_DELIVER_OK",
-        MessageSummary(message));
+        ReceptionSummary(context, message));
 
     return true;
 }

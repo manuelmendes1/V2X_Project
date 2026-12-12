@@ -1,7 +1,9 @@
 #include "vanetza_integration/vam/cluster/vam_cluster_operation_validation.h"
 
 #include <chrono>
+#include <cmath>
 #include <cstdint>
+#include <set>
 
 namespace vanetza_integration
 {
@@ -66,7 +68,88 @@ bool IsValidBreakupReason(VamClusterBreakupReason reason)
     return false;
 }
 
+bool IsValidClusterProfile(VamClusterProfile profile)
+{
+    switch (profile)
+    {
+        case VamClusterProfile::Pedestrian:
+        case VamClusterProfile::Bicyclist:
+        case VamClusterProfile::Motorcyclist:
+        case VamClusterProfile::Animal:
+            return true;
+    }
+
+    return false;
+}
+
 } // namespace
+
+bool ValidateVamClusterInformation(
+    const VamClusterInformation& information,
+    std::string& error)
+{
+    error.clear();
+
+    if (information.clusterCardinalitySize == 0)
+    {
+        return Reject(
+            error,
+            "cluster cardinality must include at least the leader");
+    }
+
+    if (information.boundingBox.has_value())
+    {
+        const auto& box = *information.boundingBox;
+
+        // StandardLength12b resolves 0.1 m units; 4095 is the reserved
+        // unavailable code, so 409.4 m is the largest encodable value.
+        if (!std::isfinite(box.radiusMeters) ||
+            box.radiusMeters <= 0.0 ||
+            box.radiusMeters > 409.4)
+        {
+            return Reject(
+                error,
+                "cluster bounding box radius is outside StandardLength12b");
+        }
+
+        if (box.heightMeters.has_value() &&
+            (!std::isfinite(*box.heightMeters) ||
+             *box.heightMeters < 0.0 ||
+             *box.heightMeters > 409.4))
+        {
+            return Reject(
+                error,
+                "cluster bounding box height is outside StandardLength12b");
+        }
+    }
+
+    if (information.profiles.has_value())
+    {
+        if (information.profiles->empty())
+        {
+            return Reject(error, "cluster profile set must not be empty");
+        }
+
+        std::set<std::uint8_t> uniqueProfiles;
+
+        for (const auto profile : *information.profiles)
+        {
+            if (!IsValidClusterProfile(profile))
+            {
+                return Reject(error, "cluster profile is undefined");
+            }
+
+            if (!uniqueProfiles
+                     .insert(static_cast<std::uint8_t>(profile))
+                     .second)
+            {
+                return Reject(error, "cluster profile is duplicated");
+            }
+        }
+    }
+
+    return true;
+}
 
 bool VamClusterOperationValidation::Validate(
     const VamClusterOperation& operation,

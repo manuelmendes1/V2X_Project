@@ -1,0 +1,19 @@
+MapPositionProbe DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Position ::= SEQUENCE {
+    laneId INTEGER OPTIONAL,
+    connectionId INTEGER OPTIONAL,
+    requiredValue INTEGER
+}
+
+MapPosition ::= Position (WITH COMPONENTS {
+    ...,
+    laneId PRESENT,
+    connectionId ABSENT
+} | WITH COMPONENTS {
+    ...,
+    laneId ABSENT,
+    connectionId PRESENT
+})
+
+END

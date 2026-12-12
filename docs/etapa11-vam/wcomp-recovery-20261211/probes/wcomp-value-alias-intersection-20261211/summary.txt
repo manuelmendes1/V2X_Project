@@ -1,0 +1,6 @@
+WCOMP-4 evidence — 2026-12-11
+asn1c source commit: d58f88651988a0af0d034d292deb56bfaaafdec6
+184c7877ed28d92c84984a06b064dcdf73a0e65c1a37e92b0182b854bb68abe0  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c
+19b109c11fd799b03e69175fa225d8ca23b2a664b04d32acedac0e82b35d69b1  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c/asn1c
+value union: 6/6 runtime PASS; alias union: 4/4 PASS; intersection: 4/4 PASS.
+Regressions: presence valid=0, invalid DEFAULT PRESENT=70 with no C/H, Full/Partial=0, MapPosition=0.

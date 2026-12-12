@@ -1,0 +1,857 @@
+make: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+Making check in libasn1common
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1common'
+make[1]: Nothing to be done for 'check'.
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1common'
+Making check in libasn1parser
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make  check-am
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make  check_asn1p_integer
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+  CC       check_asn1p_integer.o
+  CCLD     check_asn1p_integer
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make  check-TESTS
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+PASS: check_asn1p_integer
+============================================================================
+Testsuite summary for asn1c 3ed510a-2026-02-24
+============================================================================
+# TOTAL: 1
+# PASS:  1
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  0
+# XPASS: 0
+# ERROR: 0
+============================================================================
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+Making check in libasn1fix
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+make  check_crange check_fixer
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+  CC       check_crange-asn1fix_crange.o
+  CC       check_crange-asn1fix_constraint_compat.o
+  CC       check_fixer-check_fixer.o
+  CCLD     check_fixer
+  CCLD     check_crange
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+make  check-TESTS
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+PASS: check_crange
+PASS: check_fixer
+============================================================================
+Testsuite summary for asn1c 3ed510a-2026-02-24
+============================================================================
+# TOTAL: 2
+# PASS:  2
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  0
+# XPASS: 0
+# ERROR: 0
+============================================================================
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+Making check in libasn1print
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1print'
+make[1]: Nothing to be done for 'check'.
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1print'
+Making check in libasn1compiler
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1compiler'
+make[1]: Nothing to be done for 'check'.
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1compiler'
+Making check in asn1-tools
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+Making check in unber
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+make  check_unber \
+  check_unber.sh
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+  CC       check_unber-check_unber.o
+make[3]: Nothing to be done for '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/asn1-tools/unber/check_unber.sh'.
+  CCLD     check_unber
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+make  check-TESTS
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+PASS: check_unber.sh
+============================================================================
+Testsuite summary for asn1c 3ed510a-2026-02-24
+============================================================================
+# TOTAL: 1
+# PASS:  1
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  0
+# XPASS: 0
+# ERROR: 0
+============================================================================
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+Making check in enber
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/enber'
+make[2]: Nothing to be done for 'check'.
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/enber'
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make  check-xxber.sh
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make[3]: Nothing to be done for '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/asn1-tools/check-xxber.sh'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make  check-TESTS
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+PASS: check-xxber.sh
+============================================================================
+Testsuite summary for asn1c 3ed510a-2026-02-24
+============================================================================
+# TOTAL: 1
+# PASS:  1
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  0
+# XPASS: 0
+# ERROR: 0
+============================================================================
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+Making check in asn1c
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c'
+make[1]: Nothing to be done for 'check'.
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c'
+Making check in skeletons
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/skeletons'
+make  check-converter_example check-converter_c89_example  libasn1cskeletons.la libasn1cskeletons_c89.la 
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/skeletons'
+  CC       libasn1cskeletons_la-ANY.lo
+  CC       libasn1cskeletons_la-BIT_STRING.lo
+  CC       check_converter_example-converter-example.o
+  CC       libasn1cskeletons_la-BIT_STRING_oer.lo
+  CC       libasn1cskeletons_la-BMPString.lo
+  CC       libasn1cskeletons_la-BOOLEAN.lo
+  CC       libasn1cskeletons_la-ENUMERATED.lo
+  CC       libasn1cskeletons_la-GeneralString.lo
+  CC       libasn1cskeletons_la-GeneralizedTime.lo
+  CC       libasn1cskeletons_la-GraphicString.lo
+  CC       libasn1cskeletons_la-IA5String.lo
+  CC       libasn1cskeletons_la-INTEGER.lo
+  CC       libasn1cskeletons_la-INTEGER_oer.lo
+  CC       libasn1cskeletons_la-ISO646String.lo
+  CC       libasn1cskeletons_la-NULL.lo
+  CC       libasn1cskeletons_la-NativeEnumerated.lo
+  CC       libasn1cskeletons_la-NativeEnumerated_oer.lo
+  CC       libasn1cskeletons_la-NativeInteger.lo
+  CC       libasn1cskeletons_la-NativeInteger_oer.lo
+  CC       libasn1cskeletons_la-NativeReal.lo
+  CC       libasn1cskeletons_la-NumericString.lo
+  CC       libasn1cskeletons_la-OBJECT_IDENTIFIER.lo
+  CC       libasn1cskeletons_la-OCTET_STRING.lo
+  CC       libasn1cskeletons_la-OCTET_STRING_oer.lo
+  CC       libasn1cskeletons_la-OPEN_TYPE.lo
+  CC       libasn1cskeletons_la-OPEN_TYPE_oer.lo
+  CC       libasn1cskeletons_la-ObjectDescriptor.lo
+  CC       libasn1cskeletons_la-PrintableString.lo
+  CC       libasn1cskeletons_la-REAL.lo
+  CC       libasn1cskeletons_la-RELATIVE-OID.lo
+  CC       libasn1cskeletons_la-T61String.lo
+  CC       libasn1cskeletons_la-TeletexString.lo
+  CC       libasn1cskeletons_la-UTCTime.lo
+  CC       libasn1cskeletons_la-UTF8String.lo
+  CC       libasn1cskeletons_la-UniversalString.lo
+  CC       libasn1cskeletons_la-VideotexString.lo
+  CC       libasn1cskeletons_la-VisibleString.lo
+  CC       libasn1cskeletons_la-asn_SEQUENCE_OF.lo
+  CC       libasn1cskeletons_la-asn_SET_OF.lo
+  CC       libasn1cskeletons_la-asn_application.lo
+  CC       libasn1cskeletons_la-asn_codecs_prim.lo
+  CC       libasn1cskeletons_la-asn_internal.lo
+  CC       libasn1cskeletons_la-asn_bit_data.lo
+  CC       libasn1cskeletons_la-asn_random_fill.lo
+  CC       libasn1cskeletons_la-ber_decoder.lo
+  CC       libasn1cskeletons_la-ber_tlv_length.lo
+  CC       libasn1cskeletons_la-ber_tlv_tag.lo
+  CC       libasn1cskeletons_la-constr_CHOICE.lo
+  CC       libasn1cskeletons_la-constr_CHOICE_oer.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_oer.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_OF.lo
+  CC       libasn1cskeletons_la-constr_SET.lo
+  CC       libasn1cskeletons_la-constr_SET_OF.lo
+  CC       libasn1cskeletons_la-constr_SET_OF_oer.lo
+  CC       libasn1cskeletons_la-constr_TYPE.lo
+  CC       libasn1cskeletons_la-constraints.lo
+  CC       libasn1cskeletons_la-der_encoder.lo
+  CC       libasn1cskeletons_la-oer_decoder.lo
+  CC       libasn1cskeletons_la-oer_encoder.lo
+  CC       libasn1cskeletons_la-oer_support.lo
+  CC       libasn1cskeletons_la-per_decoder.lo
+  CC       libasn1cskeletons_la-per_encoder.lo
+  CC       libasn1cskeletons_la-per_opentype.lo
+  CC       libasn1cskeletons_la-per_support.lo
+  CC       libasn1cskeletons_la-aper_decoder.lo
+  CC       libasn1cskeletons_la-aper_encoder.lo
+  CC       libasn1cskeletons_la-aper_opentype.lo
+  CC       libasn1cskeletons_la-aper_support.lo
+  CC       libasn1cskeletons_la-uper_decoder.lo
+  CC       libasn1cskeletons_la-uper_encoder.lo
+  CC       libasn1cskeletons_la-uper_opentype.lo
+  CC       libasn1cskeletons_la-uper_support.lo
+  CC       libasn1cskeletons_la-xer_decoder.lo
+  CC       libasn1cskeletons_la-xer_encoder.lo
+  CC       libasn1cskeletons_la-jer_decoder.lo
+  CC       libasn1cskeletons_la-jer_encoder.lo
+  CC       libasn1cskeletons_la-xer_support.lo
+  CC       libasn1cskeletons_la-jer_support.lo
+  CC       libasn1cskeletons_la-cbor_decoder.lo
+  CC       libasn1cskeletons_la-cbor_encoder.lo
+  CC       libasn1cskeletons_la-cbor_support.lo
+  CC       libasn1cskeletons_la-ANY_aper.lo
+  CC       libasn1cskeletons_la-ANY_ber.lo
+  CC       libasn1cskeletons_la-ANY_uper.lo
+  CC       libasn1cskeletons_la-ANY_xer.lo
+  CC       libasn1cskeletons_la-ANY_jer.lo
+  CC       libasn1cskeletons_la-BIT_STRING_print.lo
+  CC       libasn1cskeletons_la-BIT_STRING_rfill.lo
+  CC       libasn1cskeletons_la-BIT_STRING_uper.lo
+  CC       libasn1cskeletons_la-BIT_STRING_xer.lo
+  CC       libasn1cskeletons_la-BIT_STRING_jer.lo
+  CC       libasn1cskeletons_la-BMPString_print.lo
+  CC       libasn1cskeletons_la-BMPString_xer.lo
+  CC       libasn1cskeletons_la-BOOLEAN_aper.lo
+  CC       libasn1cskeletons_la-BOOLEAN_ber.lo
+  CC       libasn1cskeletons_la-BOOLEAN_oer.lo
+  CC       libasn1cskeletons_la-BOOLEAN_print.lo
+  CC       libasn1cskeletons_la-BOOLEAN_rfill.lo
+  CC       libasn1cskeletons_la-BOOLEAN_uper.lo
+  CC       libasn1cskeletons_la-BOOLEAN_xer.lo
+  CC       libasn1cskeletons_la-BOOLEAN_jer.lo
+  CC       libasn1cskeletons_la-ENUMERATED_aper.lo
+  CC       libasn1cskeletons_la-ENUMERATED_jer.lo
+  CC       libasn1cskeletons_la-ENUMERATED_oer.lo
+  CC       libasn1cskeletons_la-ENUMERATED_uper.lo
+  CC       libasn1cskeletons_la-GeneralizedTime_ber.lo
+  CC       libasn1cskeletons_la-GeneralizedTime_print.lo
+  CC       libasn1cskeletons_la-GeneralizedTime_rfill.lo
+  CC       libasn1cskeletons_la-GeneralizedTime_xer.lo
+  CC       libasn1cskeletons_la-GeneralizedTime_jer.lo
+  CC       libasn1cskeletons_la-INTEGER_aper.lo
+  CC       libasn1cskeletons_la-INTEGER_ber.lo
+  CC       libasn1cskeletons_la-INTEGER_print.lo
+  CC       libasn1cskeletons_la-INTEGER_rfill.lo
+  CC       libasn1cskeletons_la-INTEGER_uper.lo
+  CC       libasn1cskeletons_la-INTEGER_xer.lo
+  CC       libasn1cskeletons_la-INTEGER_jer.lo
+  CC       libasn1cskeletons_la-NULL_aper.lo
+  CC       libasn1cskeletons_la-NULL_ber.lo
+  CC       libasn1cskeletons_la-NULL_oer.lo
+  CC       libasn1cskeletons_la-NULL_print.lo
+  CC       libasn1cskeletons_la-NULL_rfill.lo
+  CC       libasn1cskeletons_la-NULL_uper.lo
+  CC       libasn1cskeletons_la-NULL_xer.lo
+  CC       libasn1cskeletons_la-NULL_jer.lo
+  CC       libasn1cskeletons_la-NativeEnumerated_aper.lo
+  CC       libasn1cskeletons_la-NativeEnumerated_ber.lo
+  CC       libasn1cskeletons_la-NativeEnumerated_uper.lo
+  CC       libasn1cskeletons_la-NativeEnumerated_xer.lo
+  CC       libasn1cskeletons_la-NativeEnumerated_jer.lo
+  CC       libasn1cskeletons_la-NativeInteger_aper.lo
+  CC       libasn1cskeletons_la-NativeInteger_ber.lo
+  CC       libasn1cskeletons_la-NativeInteger_print.lo
+  CC       libasn1cskeletons_la-NativeInteger_rfill.lo
+  CC       libasn1cskeletons_la-NativeInteger_uper.lo
+  CC       libasn1cskeletons_la-NativeInteger_xer.lo
+  CC       libasn1cskeletons_la-NativeInteger_jer.lo
+  CC       libasn1cskeletons_la-NativeReal_aper.lo
+  CC       libasn1cskeletons_la-NativeReal_ber.lo
+  CC       libasn1cskeletons_la-NativeReal_oer.lo
+  CC       libasn1cskeletons_la-NativeReal_print.lo
+  CC       libasn1cskeletons_la-NativeReal_rfill.lo
+  CC       libasn1cskeletons_la-NativeReal_uper.lo
+  CC       libasn1cskeletons_la-NativeReal_xer.lo
+  CC       libasn1cskeletons_la-NativeReal_jer.lo
+  CC       libasn1cskeletons_la-OBJECT_IDENTIFIER_print.lo
+  CC       libasn1cskeletons_la-OBJECT_IDENTIFIER_rfill.lo
+  CC       libasn1cskeletons_la-OBJECT_IDENTIFIER_xer.lo
+  CC       libasn1cskeletons_la-OBJECT_IDENTIFIER_jer.lo
+  CC       libasn1cskeletons_la-OCTET_STRING_aper.lo
+  CC       libasn1cskeletons_la-OCTET_STRING_ber.lo
+  CC       libasn1cskeletons_la-OCTET_STRING_print.lo
+  CC       libasn1cskeletons_la-OCTET_STRING_rfill.lo
+  CC       libasn1cskeletons_la-OCTET_STRING_uper.lo
+  CC       libasn1cskeletons_la-OCTET_STRING_xer.lo
+  CC       libasn1cskeletons_la-OCTET_STRING_jer.lo
+  CC       libasn1cskeletons_la-OPEN_TYPE_aper.lo
+  CC       libasn1cskeletons_la-OPEN_TYPE_ber.lo
+  CC       libasn1cskeletons_la-OPEN_TYPE_cbor.lo
+  CC       libasn1cskeletons_la-OPEN_TYPE_print.lo
+  CC       libasn1cskeletons_la-OPEN_TYPE_uper.lo
+  CC       libasn1cskeletons_la-OPEN_TYPE_xer.lo
+  CC       libasn1cskeletons_la-OPEN_TYPE_jer.lo
+  CC       libasn1cskeletons_la-REAL_aper.lo
+  CC       libasn1cskeletons_la-REAL_oer.lo
+  CC       libasn1cskeletons_la-REAL_print.lo
+  CC       libasn1cskeletons_la-REAL_rfill.lo
+  CC       libasn1cskeletons_la-REAL_uper.lo
+  CC       libasn1cskeletons_la-REAL_xer.lo
+  CC       libasn1cskeletons_la-REAL_jer.lo
+  CC       libasn1cskeletons_la-RELATIVE-OID_print.lo
+  CC       libasn1cskeletons_la-RELATIVE-OID_rfill.lo
+  CC       libasn1cskeletons_la-RELATIVE-OID_xer.lo
+  CC       libasn1cskeletons_la-RELATIVE-OID_jer.lo
+  CC       libasn1cskeletons_la-UTCTime_print.lo
+  CC       libasn1cskeletons_la-UTCTime_rfill.lo
+  CC       libasn1cskeletons_la-UTCTime_xer.lo
+  CC       libasn1cskeletons_la-UTCTime_jer.lo
+  CC       libasn1cskeletons_la-UTF8String_print.lo
+  CC       libasn1cskeletons_la-UTF8String_rfill.lo
+  CC       libasn1cskeletons_la-UniversalString_print.lo
+  CC       libasn1cskeletons_la-UniversalString_xer.lo
+  CC       libasn1cskeletons_la-UniversalString_jer.lo
+  CC       libasn1cskeletons_la-asn_codecs_prim_ber.lo
+  CC       libasn1cskeletons_la-asn_codecs_prim_xer.lo
+  CC       libasn1cskeletons_la-asn_codecs_prim_jer.lo
+  CC       libasn1cskeletons_la-constr_CHOICE_aper.lo
+  CC       libasn1cskeletons_la-constr_CHOICE_ber.lo
+  CC       libasn1cskeletons_la-constr_CHOICE_print.lo
+  CC       libasn1cskeletons_la-constr_CHOICE_rfill.lo
+  CC       libasn1cskeletons_la-constr_CHOICE_uper.lo
+  CC       libasn1cskeletons_la-constr_CHOICE_xer.lo
+  CC       libasn1cskeletons_la-constr_CHOICE_jer.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_OF_aper.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_OF_ber.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_OF_uper.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_OF_xer.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_OF_jer.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_aper.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_ber.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_print.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_rfill.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_uper.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_xer.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_jer.lo
+  CC       libasn1cskeletons_la-constr_SET_OF_aper.lo
+  CC       libasn1cskeletons_la-constr_SET_OF_ber.lo
+  CC       libasn1cskeletons_la-constr_SET_OF_print.lo
+  CC       libasn1cskeletons_la-constr_SET_OF_rfill.lo
+  CC       libasn1cskeletons_la-constr_SET_OF_uper.lo
+  CC       libasn1cskeletons_la-constr_SET_OF_xer.lo
+  CC       libasn1cskeletons_la-constr_SET_OF_jer.lo
+  CC       libasn1cskeletons_la-constr_SET_ber.lo
+  CC       libasn1cskeletons_la-constr_SET_print.lo
+  CC       libasn1cskeletons_la-constr_SET_rfill.lo
+  CC       libasn1cskeletons_la-constr_SET_xer.lo
+  CC       libasn1cskeletons_la-constr_SET_jer.lo
+  CC       libasn1cskeletons_la-asn_codecs_prim_cbor.lo
+  CC       libasn1cskeletons_la-BIT_STRING_cbor.lo
+  CC       libasn1cskeletons_la-BOOLEAN_cbor.lo
+  CC       libasn1cskeletons_la-ENUMERATED_cbor.lo
+  CC       libasn1cskeletons_la-INTEGER_cbor.lo
+  CC       libasn1cskeletons_la-NULL_cbor.lo
+  CC       libasn1cskeletons_la-NativeEnumerated_cbor.lo
+  CC       libasn1cskeletons_la-NativeInteger_cbor.lo
+  CC       libasn1cskeletons_la-NativeReal_cbor.lo
+  CC       libasn1cskeletons_la-OCTET_STRING_cbor.lo
+  CC       libasn1cskeletons_la-REAL_cbor.lo
+  CC       libasn1cskeletons_la-constr_CHOICE_cbor.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_OF_cbor.lo
+  CC       libasn1cskeletons_la-constr_SEQUENCE_cbor.lo
+  CC       libasn1cskeletons_la-constr_SET_OF_cbor.lo
+  CC       libasn1cskeletons_la-constr_SET_cbor.lo
+  CC       check_converter_c89_example-converter-example.o
+  CC       libasn1cskeletons_c89_la-ANY.lo
+  CC       libasn1cskeletons_c89_la-BIT_STRING.lo
+  CC       libasn1cskeletons_c89_la-BIT_STRING_oer.lo
+  CC       libasn1cskeletons_c89_la-BMPString.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN.lo
+  CC       libasn1cskeletons_c89_la-ENUMERATED.lo
+  CC       libasn1cskeletons_c89_la-GeneralString.lo
+  CC       libasn1cskeletons_c89_la-GeneralizedTime.lo
+  CC       libasn1cskeletons_c89_la-GraphicString.lo
+  CC       libasn1cskeletons_c89_la-IA5String.lo
+  CC       libasn1cskeletons_c89_la-INTEGER.lo
+  CC       libasn1cskeletons_c89_la-INTEGER_oer.lo
+  CC       libasn1cskeletons_c89_la-ISO646String.lo
+  CC       libasn1cskeletons_c89_la-NULL.lo
+  CC       libasn1cskeletons_c89_la-NativeEnumerated.lo
+  CC       libasn1cskeletons_c89_la-NativeEnumerated_oer.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger_oer.lo
+  CC       libasn1cskeletons_c89_la-NativeReal.lo
+  CC       libasn1cskeletons_c89_la-NumericString.lo
+  CC       libasn1cskeletons_c89_la-OBJECT_IDENTIFIER.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING_oer.lo
+  CC       libasn1cskeletons_c89_la-OPEN_TYPE.lo
+  CC       libasn1cskeletons_c89_la-OPEN_TYPE_oer.lo
+  CC       libasn1cskeletons_c89_la-ObjectDescriptor.lo
+  CC       libasn1cskeletons_c89_la-PrintableString.lo
+  CC       libasn1cskeletons_c89_la-REAL.lo
+  CC       libasn1cskeletons_c89_la-RELATIVE-OID.lo
+  CC       libasn1cskeletons_c89_la-T61String.lo
+  CC       libasn1cskeletons_c89_la-TeletexString.lo
+  CC       libasn1cskeletons_c89_la-UTCTime.lo
+  CC       libasn1cskeletons_c89_la-UTF8String.lo
+  CC       libasn1cskeletons_c89_la-UniversalString.lo
+  CC       libasn1cskeletons_c89_la-VideotexString.lo
+  CC       libasn1cskeletons_c89_la-VisibleString.lo
+  CC       libasn1cskeletons_c89_la-asn_SEQUENCE_OF.lo
+  CC       libasn1cskeletons_c89_la-asn_SET_OF.lo
+  CC       libasn1cskeletons_c89_la-asn_application.lo
+  CC       libasn1cskeletons_c89_la-asn_codecs_prim.lo
+  CC       libasn1cskeletons_c89_la-asn_internal.lo
+  CC       libasn1cskeletons_c89_la-asn_bit_data.lo
+  CC       libasn1cskeletons_c89_la-asn_random_fill.lo
+  CC       libasn1cskeletons_c89_la-ber_decoder.lo
+  CC       libasn1cskeletons_c89_la-ber_tlv_length.lo
+  CC       libasn1cskeletons_c89_la-ber_tlv_tag.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE_oer.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_oer.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_OF.lo
+  CC       libasn1cskeletons_c89_la-constr_SET.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF_oer.lo
+  CC       libasn1cskeletons_c89_la-constr_TYPE.lo
+  CC       libasn1cskeletons_c89_la-constraints.lo
+  CC       libasn1cskeletons_c89_la-der_encoder.lo
+  CC       libasn1cskeletons_c89_la-oer_decoder.lo
+  CC       libasn1cskeletons_c89_la-oer_encoder.lo
+  CC       libasn1cskeletons_c89_la-oer_support.lo
+  CC       libasn1cskeletons_c89_la-per_decoder.lo
+  CC       libasn1cskeletons_c89_la-per_encoder.lo
+  CC       libasn1cskeletons_c89_la-per_opentype.lo
+  CC       libasn1cskeletons_c89_la-per_support.lo
+  CC       libasn1cskeletons_c89_la-aper_decoder.lo
+  CC       libasn1cskeletons_c89_la-aper_encoder.lo
+  CC       libasn1cskeletons_c89_la-aper_opentype.lo
+  CC       libasn1cskeletons_c89_la-aper_support.lo
+  CC       libasn1cskeletons_c89_la-uper_decoder.lo
+  CC       libasn1cskeletons_c89_la-uper_encoder.lo
+  CC       libasn1cskeletons_c89_la-uper_opentype.lo
+  CC       libasn1cskeletons_c89_la-uper_support.lo
+  CC       libasn1cskeletons_c89_la-xer_decoder.lo
+  CC       libasn1cskeletons_c89_la-xer_encoder.lo
+  CC       libasn1cskeletons_c89_la-jer_decoder.lo
+  CC       libasn1cskeletons_c89_la-jer_encoder.lo
+  CC       libasn1cskeletons_c89_la-xer_support.lo
+  CC       libasn1cskeletons_c89_la-jer_support.lo
+  CC       libasn1cskeletons_c89_la-cbor_decoder.lo
+  CC       libasn1cskeletons_c89_la-cbor_encoder.lo
+  CC       libasn1cskeletons_c89_la-cbor_support.lo
+  CC       libasn1cskeletons_c89_la-ANY_aper.lo
+  CC       libasn1cskeletons_c89_la-ANY_ber.lo
+  CC       libasn1cskeletons_c89_la-ANY_uper.lo
+  CC       libasn1cskeletons_c89_la-ANY_xer.lo
+  CC       libasn1cskeletons_c89_la-ANY_jer.lo
+  CC       libasn1cskeletons_c89_la-BIT_STRING_print.lo
+  CC       libasn1cskeletons_c89_la-BIT_STRING_rfill.lo
+  CC       libasn1cskeletons_c89_la-BIT_STRING_uper.lo
+  CC       libasn1cskeletons_c89_la-BIT_STRING_xer.lo
+  CC       libasn1cskeletons_c89_la-BIT_STRING_jer.lo
+  CC       libasn1cskeletons_c89_la-BMPString_print.lo
+  CC       libasn1cskeletons_c89_la-BMPString_xer.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN_aper.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN_ber.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN_oer.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN_print.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN_rfill.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN_uper.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN_xer.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN_jer.lo
+  CC       libasn1cskeletons_c89_la-ENUMERATED_aper.lo
+  CC       libasn1cskeletons_c89_la-ENUMERATED_jer.lo
+  CC       libasn1cskeletons_c89_la-ENUMERATED_oer.lo
+  CC       libasn1cskeletons_c89_la-ENUMERATED_uper.lo
+  CC       libasn1cskeletons_c89_la-GeneralizedTime_ber.lo
+  CC       libasn1cskeletons_c89_la-GeneralizedTime_print.lo
+  CC       libasn1cskeletons_c89_la-GeneralizedTime_rfill.lo
+  CC       libasn1cskeletons_c89_la-GeneralizedTime_xer.lo
+  CC       libasn1cskeletons_c89_la-GeneralizedTime_jer.lo
+  CC       libasn1cskeletons_c89_la-INTEGER_aper.lo
+  CC       libasn1cskeletons_c89_la-INTEGER_ber.lo
+  CC       libasn1cskeletons_c89_la-INTEGER_print.lo
+  CC       libasn1cskeletons_c89_la-INTEGER_rfill.lo
+  CC       libasn1cskeletons_c89_la-INTEGER_uper.lo
+  CC       libasn1cskeletons_c89_la-INTEGER_xer.lo
+  CC       libasn1cskeletons_c89_la-INTEGER_jer.lo
+  CC       libasn1cskeletons_c89_la-NULL_aper.lo
+  CC       libasn1cskeletons_c89_la-NULL_ber.lo
+  CC       libasn1cskeletons_c89_la-NULL_oer.lo
+  CC       libasn1cskeletons_c89_la-NULL_print.lo
+  CC       libasn1cskeletons_c89_la-NULL_rfill.lo
+  CC       libasn1cskeletons_c89_la-NULL_uper.lo
+  CC       libasn1cskeletons_c89_la-NULL_xer.lo
+  CC       libasn1cskeletons_c89_la-NULL_jer.lo
+  CC       libasn1cskeletons_c89_la-NativeEnumerated_aper.lo
+  CC       libasn1cskeletons_c89_la-NativeEnumerated_ber.lo
+  CC       libasn1cskeletons_c89_la-NativeEnumerated_uper.lo
+  CC       libasn1cskeletons_c89_la-NativeEnumerated_xer.lo
+  CC       libasn1cskeletons_c89_la-NativeEnumerated_jer.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger_aper.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger_ber.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger_print.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger_rfill.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger_uper.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger_xer.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger_jer.lo
+  CC       libasn1cskeletons_c89_la-NativeReal_aper.lo
+  CC       libasn1cskeletons_c89_la-NativeReal_ber.lo
+  CC       libasn1cskeletons_c89_la-NativeReal_oer.lo
+  CC       libasn1cskeletons_c89_la-NativeReal_print.lo
+  CC       libasn1cskeletons_c89_la-NativeReal_rfill.lo
+  CC       libasn1cskeletons_c89_la-NativeReal_uper.lo
+  CC       libasn1cskeletons_c89_la-NativeReal_xer.lo
+  CC       libasn1cskeletons_c89_la-NativeReal_jer.lo
+  CC       libasn1cskeletons_c89_la-OBJECT_IDENTIFIER_print.lo
+  CC       libasn1cskeletons_c89_la-OBJECT_IDENTIFIER_rfill.lo
+  CC       libasn1cskeletons_c89_la-OBJECT_IDENTIFIER_xer.lo
+  CC       libasn1cskeletons_c89_la-OBJECT_IDENTIFIER_jer.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING_aper.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING_ber.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING_print.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING_rfill.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING_uper.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING_xer.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING_jer.lo
+  CC       libasn1cskeletons_c89_la-OPEN_TYPE_aper.lo
+  CC       libasn1cskeletons_c89_la-OPEN_TYPE_ber.lo
+  CC       libasn1cskeletons_c89_la-OPEN_TYPE_cbor.lo
+  CC       libasn1cskeletons_c89_la-OPEN_TYPE_print.lo
+  CC       libasn1cskeletons_c89_la-OPEN_TYPE_uper.lo
+  CC       libasn1cskeletons_c89_la-OPEN_TYPE_xer.lo
+  CC       libasn1cskeletons_c89_la-OPEN_TYPE_jer.lo
+  CC       libasn1cskeletons_c89_la-REAL_aper.lo
+  CC       libasn1cskeletons_c89_la-REAL_oer.lo
+  CC       libasn1cskeletons_c89_la-REAL_print.lo
+  CC       libasn1cskeletons_c89_la-REAL_rfill.lo
+  CC       libasn1cskeletons_c89_la-REAL_uper.lo
+  CC       libasn1cskeletons_c89_la-REAL_xer.lo
+  CC       libasn1cskeletons_c89_la-REAL_jer.lo
+  CC       libasn1cskeletons_c89_la-RELATIVE-OID_print.lo
+  CC       libasn1cskeletons_c89_la-RELATIVE-OID_rfill.lo
+  CC       libasn1cskeletons_c89_la-RELATIVE-OID_xer.lo
+  CC       libasn1cskeletons_c89_la-RELATIVE-OID_jer.lo
+  CC       libasn1cskeletons_c89_la-UTCTime_print.lo
+  CC       libasn1cskeletons_c89_la-UTCTime_rfill.lo
+  CC       libasn1cskeletons_c89_la-UTCTime_xer.lo
+  CC       libasn1cskeletons_c89_la-UTCTime_jer.lo
+  CC       libasn1cskeletons_c89_la-UTF8String_print.lo
+  CC       libasn1cskeletons_c89_la-UTF8String_rfill.lo
+  CC       libasn1cskeletons_c89_la-UniversalString_print.lo
+  CC       libasn1cskeletons_c89_la-UniversalString_xer.lo
+  CC       libasn1cskeletons_c89_la-UniversalString_jer.lo
+  CC       libasn1cskeletons_c89_la-asn_codecs_prim_ber.lo
+  CC       libasn1cskeletons_c89_la-asn_codecs_prim_xer.lo
+  CC       libasn1cskeletons_c89_la-asn_codecs_prim_jer.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE_aper.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE_ber.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE_print.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE_rfill.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE_uper.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE_xer.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE_jer.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_OF_aper.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_OF_ber.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_OF_uper.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_OF_xer.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_OF_jer.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_aper.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_ber.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_print.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_rfill.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_uper.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_xer.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_jer.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF_aper.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF_ber.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF_print.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF_rfill.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF_uper.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF_xer.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF_jer.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_ber.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_print.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_rfill.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_xer.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_jer.lo
+  CC       libasn1cskeletons_c89_la-asn_codecs_prim_cbor.lo
+  CC       libasn1cskeletons_c89_la-BIT_STRING_cbor.lo
+  CC       libasn1cskeletons_c89_la-BOOLEAN_cbor.lo
+  CC       libasn1cskeletons_c89_la-ENUMERATED_cbor.lo
+  CC       libasn1cskeletons_c89_la-INTEGER_cbor.lo
+  CC       libasn1cskeletons_c89_la-NULL_cbor.lo
+  CC       libasn1cskeletons_c89_la-NativeEnumerated_cbor.lo
+  CC       libasn1cskeletons_c89_la-NativeInteger_cbor.lo
+  CC       libasn1cskeletons_c89_la-NativeReal_cbor.lo
+  CC       libasn1cskeletons_c89_la-OCTET_STRING_cbor.lo
+  CC       libasn1cskeletons_c89_la-REAL_cbor.lo
+  CC       libasn1cskeletons_c89_la-constr_CHOICE_cbor.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_OF_cbor.lo
+  CC       libasn1cskeletons_c89_la-constr_SEQUENCE_cbor.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_OF_cbor.lo
+  CC       libasn1cskeletons_c89_la-constr_SET_cbor.lo
+  CCLD     libasn1cskeletons.la
+  CCLD     libasn1cskeletons_c89.la
+make[2]: 'libasn1cskeletons.la' is up to date.
+  CCLD     check-converter_example
+make[2]: 'libasn1cskeletons_c89.la' is up to date.
+  CCLD     check-converter_c89_example
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/skeletons'
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/skeletons'
+Making check in tests
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+Making check in tests-asn1c-compiler
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+make  check-parsing.sh
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+make[3]: Nothing to be done for '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-compiler/check-parsing.sh'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+make  check-TESTS
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+PASS: check-parsing.sh
+============================================================================
+Testsuite summary for asn1c 3ed510a-2026-02-24
+============================================================================
+# TOTAL: 1
+# PASS:  1
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  0
+# XPASS: 0
+# ERROR: 0
+============================================================================
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+Making check in tests-skeletons
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+make  check-ber_tlv_tag check-length check-bits check-copy check-OIDs check-GeneralizedTime check-OCTET_STRING check-UTF8String check-UTCTime check-INTEGER check-REAL check-XER check-XER-base64 check-XER-empty-names check-XER-empty-optionals check-XER-formatting check-XER-formatting-regression check-XER-CHOICE-formatting check-JER check-CBOR check-OER-support check-OER-INTEGER check-OER-NativeEnumerated check-APER-support check-APER-OCTET_STRING check-APER-INTEGER check-APER-INTEGER-constraint check-APER-INTEGER-semiconstrained check-APER-INTEGER-extensible-semi check-APER-INTEGER-f1ap check-UPER-support check-UPER-UniversalString check-UPER-INTEGER check-UPER-INTEGER-semiconstrained check-recursive-overflow 
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+  CC       check-ber_tlv_tag.o
+  CC       check-length.o
+  CC       check-copy.o
+  CC       check-bits.o
+  CC       check-OIDs.o
+  CC       check-GeneralizedTime.o
+  CC       check-OCTET_STRING.o
+  CC       check-UTF8String.o
+  CC       check-UTCTime.o
+  CC       check-INTEGER.o
+  CC       check-REAL.o
+  CC       check-XER.o
+  CC       check-XER-base64.o
+  CC       check-XER-empty-names.o
+  CC       check_XER_empty_optionals-check-XER-empty-optionals.o
+  CC       check-XER-formatting.o
+  CC       check-XER-formatting-regression.o
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-skeletons/check-XER-base64.c: In function ‘test_encode_decode’:
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-skeletons/check-XER-base64.c:67:56: warning: ‘%s’ directive output may be truncated writing up to 4095 bytes into a region of size 4091 [-Wformat-truncation=]
+   67 |         snprintf(xml_buffer, sizeof(xml_buffer), "<tag>%s</tag>", encode_buffer);
+      |                                                        ^~         ~~~~~~~~~~~~~
+In file included from /usr/include/stdio.h:974,
+                 from /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-skeletons/check-XER-base64.c:4:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:68:10: note: ‘__builtin___snprintf_chk’ output between 12 and 4107 bytes into a destination of size 4096
+   68 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   69 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   70 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+  CC       check-XER-CHOICE-formatting.o
+  CC       check-JER.o
+  CC       check-CBOR.o
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-skeletons/check-CBOR.c: In function ‘test_bit_string_roundtrip’:
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-skeletons/check-CBOR.c:278:25: warning: format ‘%d’ expects argument of type ‘int’, but argument 4 has type ‘size_t’ {aka ‘long unsigned int’} [-Wformat=]
+  278 |         fprintf(stderr, "FAIL: BIT_STRING mismatch %s: "
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  279 |                 "size=%d (want %d), unused=%d (want %d)\n",
+  280 |                 label, decoded->size, nbytes,
+      |                        ~~~~~~~~~~~~~
+      |                               |
+      |                               size_t {aka long unsigned int}
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-skeletons/check-CBOR.c:279:24: note: format string is defined here
+  279 |                 "size=%d (want %d), unused=%d (want %d)\n",
+      |                       ~^
+      |                        |
+      |                        int
+      |                       %ld
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-skeletons/check-CBOR.c: In function ‘test_octet_string_roundtrip’:
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-skeletons/check-CBOR.c:363:25: warning: format ‘%d’ expects argument of type ‘int’, but argument 4 has type ‘size_t’ {aka ‘long unsigned int’} [-Wformat=]
+  363 |         fprintf(stderr, "FAIL: OCTET_STRING size mismatch %s: "
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  364 |                 "got %d, want %zu\n", label, decoded->size, len);
+      |                                              ~~~~~~~~~~~~~
+      |                                                     |
+      |                                                     size_t {aka long unsigned int}
+/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-skeletons/check-CBOR.c:364:23: note: format string is defined here
+  364 |                 "got %d, want %zu\n", label, decoded->size, len);
+      |                      ~^
+      |                       |
+      |                       int
+      |                      %ld
+  CC       check-OER-support.o
+  CC       check-OER-INTEGER.o
+  CC       check-OER-NativeEnumerated.o
+  CC       check-APER-support.o
+  CC       check-APER-OCTET_STRING.o
+  CC       check-APER-INTEGER.o
+  CC       check-APER-INTEGER-constraint.o
+  CC       check-APER-INTEGER-semiconstrained.o
+  CC       check-APER-INTEGER-extensible-semi.o
+  CC       check-APER-INTEGER-f1ap.o
+  CC       check-UPER-support.o
+  CC       check-UPER-UniversalString.o
+  CC       check-UPER-INTEGER.o
+  CC       check-UPER-INTEGER-semiconstrained.o
+  CC       check-recursive-overflow.o
+  CCLD     check-ber_tlv_tag
+  CCLD     check-length
+  CCLD     check-bits
+  CCLD     check-copy
+  CCLD     check-OIDs
+  CCLD     check-GeneralizedTime
+  CCLD     check-OCTET_STRING
+  CCLD     check-UTF8String
+  CCLD     check-UTCTime
+  CCLD     check-INTEGER
+  CCLD     check-REAL
+  CCLD     check-XER
+  CCLD     check-XER-base64
+  CCLD     check-XER-empty-names
+  CCLD     check-XER-empty-optionals
+  CCLD     check-XER-formatting
+  CCLD     check-XER-formatting-regression
+  CCLD     check-XER-CHOICE-formatting
+  CCLD     check-JER
+  CCLD     check-CBOR
+  CCLD     check-OER-support
+  CCLD     check-OER-INTEGER
+  CCLD     check-OER-NativeEnumerated
+  CCLD     check-APER-support
+  CCLD     check-APER-OCTET_STRING
+  CCLD     check-APER-INTEGER
+  CCLD     check-APER-INTEGER-constraint
+  CCLD     check-APER-INTEGER-semiconstrained
+  CCLD     check-APER-INTEGER-extensible-semi
+  CCLD     check-APER-INTEGER-f1ap
+  CCLD     check-UPER-support
+  CCLD     check-UPER-UniversalString
+  CCLD     check-UPER-INTEGER
+  CCLD     check-UPER-INTEGER-semiconstrained
+  CCLD     check-recursive-overflow
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+make  check-TESTS
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+PASS: check-ber_tlv_tag
+PASS: check-bits
+PASS: check-copy
+PASS: check-OIDs
+PASS: check-GeneralizedTime
+PASS: check-OCTET_STRING
+PASS: check-UTCTime
+PASS: check-INTEGER
+PASS: check-XER
+PASS: check-XER-base64
+PASS: check-XER-empty-names
+PASS: check-XER-empty-optionals
+PASS: check-UTF8String
+PASS: check-XER-formatting
+PASS: check-XER-formatting-regression
+PASS: check-XER-CHOICE-formatting
+PASS: check-JER
+PASS: check-CBOR
+PASS: check-OER-support
+PASS: check-OER-INTEGER
+PASS: check-OER-NativeEnumerated
+PASS: check-APER-OCTET_STRING
+PASS: check-APER-support
+PASS: check-APER-INTEGER-constraint
+PASS: check-APER-INTEGER
+PASS: check-APER-INTEGER-semiconstrained
+PASS: check-APER-INTEGER-extensible-semi
+PASS: check-APER-INTEGER-f1ap
+PASS: check-UPER-support
+PASS: check-UPER-UniversalString
+PASS: check-UPER-INTEGER
+PASS: check-UPER-INTEGER-semiconstrained
+PASS: check-recursive-overflow
+PASS: check-REAL
+PASS: check-length
+============================================================================
+Testsuite summary for asn1c 3ed510a-2026-02-24
+============================================================================
+# TOTAL: 35
+# PASS:  35
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  0
+# XPASS: 0
+# ERROR: 0
+============================================================================
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+Making check in tests-asn1c-smoke
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make  check-TESTS
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+FAIL: check-ENUMERATED_foo.sh
+FAIL: check-INTEGER_0_1.sh
+FAIL: check-INTEGER.sh
+FAIL: check-NULL.sh
+FAIL: check-BOOLEAN.sh
+FAIL: check-OBJECT_IDENTIFIER.sh
+FAIL: check-BIT_STRING.sh
+FAIL: check-RELATIVE-OID.sh
+FAIL: check-CHOICE_f_INTEGER.sh
+FAIL: check-SEQUENCE_f_INTEGER.sh
+FAIL: check-OCTET_STRING.sh
+FAIL: check-IA5String.sh
+FAIL: check-IA5String_SIZE_1.sh
+FAIL: check-UTF8String.sh
+FAIL: check-REAL.sh
+FAIL: check-SET_OF_INTEGER.sh
+PASS: check-Time.sh
+FAIL: check-JER-open-type.sh
+FAIL: check-JER-enumerated-opentype.sh
+FAIL: check-SEQUENCE_OF_INTEGER.sh
+============================================================================
+Testsuite summary for asn1c 3ed510a-2026-02-24
+============================================================================
+# TOTAL: 20
+# PASS:  1
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  19
+# XPASS: 0
+# ERROR: 0
+============================================================================
+See tests/tests-asn1c-smoke/test-suite.log for debugging.
+Some test(s) failed.  Please report this to https://github.com/mouse07410/asn1c,
+together with the test-suite.log file (gzipped) and your system
+information.  Thanks.
+============================================================================
+make[4]: *** [Makefile:566: test-suite.log] Error 1
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[3]: *** [Makefile:701: check-TESTS] Error 2
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[2]: *** [Makefile:906: check-am] Error 2
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[1]: *** [Makefile:396: check-recursive] Error 1
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+make: *** [Makefile:500: check-recursive] Error 1
+make: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'

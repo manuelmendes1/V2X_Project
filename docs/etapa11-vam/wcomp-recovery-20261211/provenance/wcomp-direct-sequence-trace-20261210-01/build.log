@@ -1,0 +1,118 @@
+make: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+make  all-recursive
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+Making all in libasn1common
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1common'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1common'
+Making all in libasn1parser
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make  all-am
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1parser'
+Making all in libasn1fix
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+  CC       asn1fix.lo
+  CCLD     libasn1fix.la
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1fix'
+Making all in libasn1print
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1print'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1print'
+Making all in libasn1compiler
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1compiler'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/libasn1compiler'
+Making all in asn1-tools
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+Making all in unber
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/unber'
+Making all in enber
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/enber'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools/enber'
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1-tools'
+Making all in asn1c
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c'
+  CCLD     asn1c
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c'
+Making all in skeletons
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/skeletons'
+make[2]: Nothing to be done for 'all'.
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/skeletons'
+Making all in tests
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+Making all in tests-asn1c-compiler
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-compiler'
+Making all in tests-skeletons
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-skeletons'
+Making all in tests-asn1c-smoke
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+Making all in tests-c-compiler
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler'
+Making all in check-src
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler/check-src'
+make[4]: Nothing to be done for 'all'.
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler/check-src'
+make[4]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler'
+make[4]: Nothing to be done for 'all-am'.
+make[4]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler'
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-c-compiler'
+Making all in tests-randomized
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-randomized'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-randomized'
+Making all in ioc-v2x
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/ioc-v2x'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/ioc-v2x'
+Making all in ieee1609-ioc
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/ieee1609-ioc'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/ieee1609-ioc'
+Making all in f1ap-regression
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/f1ap-regression'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/f1ap-regression'
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests'
+Making all in examples
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/examples'
+make  all-am
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/examples'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/examples'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/examples'
+Making all in doc
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc'
+Making all in docsrc
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc/docsrc'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc/docsrc'
+Making all in man
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc/man'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc/man'
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc'
+make[3]: Nothing to be done for 'all-am'.
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/doc'
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'
+make: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build'

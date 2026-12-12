@@ -16,6 +16,7 @@ from .connectivity import ConnectivityMetrics
 from .duplicates import DuplicateMetrics
 from .rx_pipeline import RxPipelineMetrics
 from .tx_pipeline import TxPipelineMetrics
+from .vam import VamMetrics
 
 
 @dataclass
@@ -43,6 +44,7 @@ def compute(
     tx: TxPipelineMetrics,
     rx: RxPipelineMetrics,
     dup: DuplicateMetrics,
+    vam: VamMetrics | None = None,
 ) -> ExitCriteriaResult:
 
     criteria: list[Criterion] = []
@@ -155,11 +157,17 @@ def compute(
         )
     )
 
+    vam_vrus = vam.vru_entities if vam is not None else 0
+    identified_entities = max(conn.n_vehicles, vam_vrus)
+
     criteria.append(
         Criterion(
             "Veículos identificados",
-            conn.n_vehicles >= 2,
-            f"n_vehicles={conn.n_vehicles}",
+            identified_entities >= 2,
+            (
+                f"n_vehicles={conn.n_vehicles} "
+                f"vru_entities={vam_vrus}"
+            ),
         )
     )
 
@@ -173,5 +181,69 @@ def compute(
             ),
         )
     )
+
+    if vam is not None and vam.has_vam_traffic:
+        vam_failures = (
+            vam.generate_fail
+            + vam.encode_fail
+            + vam.btp_tx_fail
+            + vam.crypto_verify_fail
+            + vam.identity_binding_fail
+            + vam.btp_rx_fail
+            + vam.profile_check_fail
+            + vam.decode_fail
+            + vam.semantic_validation_fail
+            + vam.sender_identity_fail
+            + vam.application_queue_full
+        )
+
+        criteria.append(
+            Criterion(
+                "VAM sem falhas TX/RX",
+                vam_failures == 0,
+                (
+                    f"generate={vam.generate_fail} "
+                    f"encode={vam.encode_fail} "
+                    f"btp_tx={vam.btp_tx_fail} "
+                    f"verify={vam.crypto_verify_fail} "
+                    f"identity={vam.identity_binding_fail} "
+                    f"btp_rx={vam.btp_rx_fail} "
+                    f"profile={vam.profile_check_fail} "
+                    f"decode={vam.decode_fail} "
+                    f"semantic={vam.semantic_validation_fail} "
+                    f"sender_identity={vam.sender_identity_fail} "
+                    f"queue={vam.application_queue_full} "
+                    f"freshness_drop_filtered={vam.freshness_drop} "
+                    f"replay_drop_filtered={vam.replay_drop}"
+                ),
+            )
+        )
+
+        tx_accounted = (
+            vam.individual_tx_messages + vam.cluster_tx_messages
+            == vam.btp_tx_ok
+        )
+        rx_accounted = (
+            vam.individual_rx_messages + vam.cluster_rx_messages
+            == vam.decode_ok
+        )
+
+        criteria.append(
+            Criterion(
+                "VAM mensagens, pacotes e membros distintos",
+                tx_accounted and rx_accounted,
+                (
+                    f"messages={vam.vam_messages} "
+                    f"physical_packets={vam.physical_packets} "
+                    f"vrus={vam.vru_entities} "
+                    f"clusters={vam.clusters} "
+                    f"cluster_members={vam.cluster_members} "
+                    f"tx_individual={vam.individual_tx_messages} "
+                    f"tx_cluster={vam.cluster_tx_messages} "
+                    f"rx_individual={vam.individual_rx_messages} "
+                    f"rx_cluster={vam.cluster_rx_messages}"
+                ),
+            )
+        )
 
     return ExitCriteriaResult(criteria=criteria)

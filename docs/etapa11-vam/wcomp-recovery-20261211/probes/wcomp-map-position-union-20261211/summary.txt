@@ -1,0 +1,7 @@
+MapPosition WCOMP union evidence — 2026-12-11
+asn1c source commit: 22c3af8f1dfa4ed83814434c5d6b725fe68cefa5
+5f7f9f238e6fce95dbecc2cf9b4463c8e31e2bc784cdb0a3426ef70e2f822563  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c
+bcf293b42bbf695b3c4f87fb51e94f594c10ac1a3d3121b2e837436097bb2bff  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c/asn1c
+Generated predicate: ((st->laneId != 0) && (st->connectionId == 0)) || ((st->laneId == 0) && (st->connectionId != 0))
+Runtime 4/4: absent/absent=-1, present/absent=0, absent/present=0, present/present=-1.
+Regressions: valid OPTIONAL=0, invalid DEFAULT PRESENT=70 with no C/H, Full/Partial=0.

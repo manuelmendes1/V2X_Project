@@ -1,0 +1,6 @@
+BASE_VALID: rc=0
+BASE_OTHER_11: rc=-1 error="INTEGER: constraint failed (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-integer-sequence-sequence-fallback-20261210/Base.c:55)"
+RESTRICTED_VALID: rc=0
+RESTRICTED_WCOMP_3: rc=-1 error="Restricted: WITH COMPONENTS constraint failed for value (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-integer-sequence-sequence-fallback-20261210/Restricted.c:26)"
+RESTRICTED_OTHER_11: rc=-1 error="INTEGER: constraint failed (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-integer-sequence-sequence-fallback-20261210/Base.c:55)"
+INHERITED_SEQUENCE_VALIDATION=ALREADY_WORKING

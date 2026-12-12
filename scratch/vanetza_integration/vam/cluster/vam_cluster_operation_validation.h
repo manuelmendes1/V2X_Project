@@ -17,5 +17,11 @@ public:
         std::string& error);
 };
 
+// Valida os limites físicos e o perfil de um contentor de informação de
+// cluster antes da codificação ou da decisão de geração.
+bool ValidateVamClusterInformation(
+    const VamClusterInformation& information,
+    std::string& error);
+
 } // namespace vam
 } // namespace vanetza_integration

@@ -55,6 +55,8 @@ _MAP = {
     ("CAM", "GENERATE_OK"): "generate_ok",
     ("SPATEM", "SPATEM_GENERATE_OK"): "generate_ok",
     ("DENM", "GENERATE_OK"): "generate_ok",
+    ("VAM", "VAM_GENERATE_OK"): "generate_ok",
+    ("VAM", "VAM_GENERATE_FAIL"): "generate_fail",
 
     ("CAM", "ENCODE_BEGIN"): "encode_begin",
     ("CAM", "ENCODE_OK"): "encode_ok",
@@ -62,6 +64,8 @@ _MAP = {
     ("DENM", "ENCODE_OK"): "encode_ok",
     ("CPM", "CPM_ENCODE_OK"): "encode_ok",
     ("CPM", "CPM_ENCODE_FAIL"): "encode_fail",
+    ("VAM", "VAM_ENCODE_OK"): "encode_ok",
+    ("VAM", "VAM_ENCODE_FAIL"): "encode_fail",
     ("CAM", "ENCODE_FAIL"): "encode_fail",
 
     ("SECURITY", "SIGN_BEGIN"): "sign_begin",

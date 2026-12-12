@@ -1,0 +1,132 @@
+make: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make  check-TESTS
+make[1]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[2]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+FAIL: check-INTEGER.sh
+======================================================================
+   asn1c 3ed510a-2026-02-24: tests/tests-asn1c-smoke/test-suite.log
+======================================================================
+
+# TOTAL: 1
+# PASS:  0
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  1
+# XPASS: 0
+# ERROR: 0
+
+System information (uname -a): Linux 7.0.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec 2 13:12:37 UTC 2026 x86_64
+Distribution information (/etc/os-release):
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+
+.. contents:: :depth: 2
+
+FAIL: check-INTEGER.sh
+======================
+
++ dirname /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-INTEGER.sh
++ basepath=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke
++ basename /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-INTEGER.sh
++ rev
++ cut -c4-
++ rev
++ cut -c7-
++ tr _  
++ type=INTEGER
++ /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/tests/tests-asn1c-smoke/check-asn1c-smoke.sh INTEGER
++ set -e
++ set -o pipefail
++ top_builddir=../..
++ top_srcdir=/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
++ trap print_state EXIT ERR
++ '[' xINTEGER = x ']'
++ for type in "$@"
++ verify_type_with_variants INTEGER
++ local type=INTEGER
++ for flags in "-no-gen-UPER" "-no-gen-APER" "-no-gen-OER" "-no-gen-XER" "-no-gen-JER" "-no-gen-BER" "-no-gen-print" "-no-gen-random-fill" "-no-gen-UPER -no-gen-APER -no-gen-OER -no-gen-XER -no-gen-JER -no-gen-BER -no-gen-print -no-gen-random-fill" ""
++ for native in "" "-fwide-types"
++ verify INTEGER '-no-gen-UPER '
++ local type=INTEGER
++ local 'flags=-no-gen-UPER '
++ cleanup
++ rm -rf '*.[acho]' 'Makefile.am.*' '*.mk' '*.txt' '*.asn'
++ rm -f converter-example
++ rm -rf test-INTEGER
++ mkdir test-INTEGER
++ cd test-INTEGER
++ asncmd='../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo '../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn'
++ echo 'make -f converter-example.mk'
++ echo 'Module DEFINITIONS::=BEGIN T::=INTEGER END'
++ ../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER test.asn
+WARNING: Cannot find standard modules in ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/standard-modules
+DEBUG: Compiling T at line 1
+DEBUG: emit tag vectors for T 0, 1, 1
+DEBUG: Saving compiled data
+WARNING: Cannot read file-dependencies information from ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons
+
+Compiled T.c
+Compiled T.h
+Generated asn_config.h
+Generated Makefile.am.libasncodec
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert
++ tail -10
++ CFLAGS=-O0
++ make -f converter-example.mk
+In file included from T.c:8:
+T.h:12:10: fatal error: asn_application.h: No such file or directory
+   12 | #include <asn_application.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make[3]: *** [converter-example.mk:36: T.o] Error 1
+make[3]: Entering directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-INTEGER'
+gcc-11 -O0 -DASN_DISABLE_UPER_SUPPORT  -DASN_DISABLE_UPER_SUPPORT -DASN_PDU_COLLECTION -I. -o T.o -c T.c
+make[3]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke/test-INTEGER'
++ print_state
++ local err=2
++ set +x
+Error 2 while processing:
+Module DEFINITIONS::=BEGIN T::=INTEGER END
+../../../asn1c/asn1c -fall-defs-global -Wdebug-compiler -flink-skeletons -S ..//home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons -no-gen-UPER  test.asn
+make -f converter-example.mk
+FAILED
+FAIL check-INTEGER.sh (exit status: 2)
+
+============================================================================
+Testsuite summary for asn1c 3ed510a-2026-02-24
+============================================================================
+# TOTAL: 1
+# PASS:  0
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  1
+# XPASS: 0
+# ERROR: 0
+============================================================================
+See tests/tests-asn1c-smoke/test-suite.log for debugging.
+Some test(s) failed.  Please report this to https://github.com/mouse07410/asn1c,
+together with the test-suite.log file (gzipped) and your system
+information.  Thanks.
+============================================================================
+make[2]: *** [Makefile:566: test-suite.log] Error 1
+make[2]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make[1]: *** [Makefile:701: check-TESTS] Error 2
+make[1]: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'
+make: *** [Makefile:906: check-am] Error 2
+make: Leaving directory '/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/tests/tests-asn1c-smoke'

@@ -57,6 +57,7 @@ bool IsValidContext(const LifecycleContext& context)
     const bool hasBreakupInfo = context.breakupInfo.has_value();
     const bool hasLeaveInfo = context.leaveInfo.has_value();
     const bool hasIdChangeTime = context.clusterIdChangeTime.has_value();
+    const bool hasInformation = context.clusterInformation.has_value();
 
     switch (context.phase)
     {
@@ -66,14 +67,16 @@ bool IsValidContext(const LifecycleContext& context)
                    !hasJoinTime &&
                    !hasBreakupInfo &&
                    !hasLeaveInfo &&
-                   !hasIdChangeTime;
+                   !hasIdChangeTime &&
+                   !hasInformation;
 
         case LifecyclePhase::Joining:
             return hasId &&
                    hasJoinTime &&
                    !hasBreakupInfo &&
                    !hasLeaveInfo &&
-                   !hasIdChangeTime;
+                   !hasIdChangeTime &&
+                   !hasInformation;
 
         case LifecyclePhase::MemberPendingConfirmation:
         case LifecyclePhase::PassiveCpmCluster:
@@ -81,9 +84,16 @@ bool IsValidContext(const LifecycleContext& context)
                    !hasJoinTime &&
                    !hasBreakupInfo &&
                    !hasLeaveInfo &&
-                   !hasIdChangeTime;
+                   !hasIdChangeTime &&
+                   !hasInformation;
 
         case LifecyclePhase::Member:
+            return hasId &&
+                   !hasJoinTime &&
+                   !hasBreakupInfo &&
+                   !hasLeaveInfo &&
+                   !hasInformation;
+
         case LifecyclePhase::Leader:
             return hasId &&
                    !hasJoinTime &&
@@ -102,7 +112,8 @@ bool IsValidContext(const LifecycleContext& context)
                    !hasJoinTime &&
                    !hasBreakupInfo &&
                    hasLeaveInfo &&
-                   !hasIdChangeTime;
+                   !hasIdChangeTime &&
+                   !hasInformation;
     }
 
     return false;
@@ -203,6 +214,26 @@ bool ValidateContextPayloads(
         if (!ValidateOperation(operation, error))
         {
             error = "invalid persisted cluster ID change payload: " + error;
+            return false;
+        }
+    }
+
+    if (context.clusterInformation.has_value())
+    {
+        if (!ValidateVamClusterInformation(
+                *context.clusterInformation, error))
+        {
+            error = "invalid persisted cluster information: " + error;
+            return false;
+        }
+
+        if (context.clusterInformation->clusterId.has_value() &&
+            context.clusterId.has_value() &&
+            *context.clusterInformation->clusterId !=
+                *context.clusterId)
+        {
+            error =
+                "persisted cluster information does not match the cluster ID";
             return false;
         }
     }
@@ -371,17 +402,89 @@ VruClusterLifecycleStateMachine::Apply(
                         "a newly created cluster ID must be non-zero");
                 }
 
+                if (value.information.has_value())
+                {
+                    std::string infoError;
+                    if (!ValidateVamClusterInformation(
+                            *value.information, infoError))
+                    {
+                        return Reject(
+                            currentRole,
+                            currentContext,
+                            infoError.c_str());
+                    }
+
+                    if (value.information->clusterId.has_value() &&
+                        *value.information->clusterId != value.clusterId)
+                    {
+                        return Reject(
+                            currentRole,
+                            currentContext,
+                            "cluster information ID does not match the created cluster");
+                    }
+                }
+
                 auto nextRole = currentRole;
                 nextRole.vbs = VbsState::ActiveClusterLeader;
 
                 LifecycleContext nextContext;
                 nextContext.phase = LifecyclePhase::Leader;
                 nextContext.clusterId = value.clusterId;
+                nextContext.clusterInformation = value.information;
 
-                // ClusterInformation remains deliberately unmodelled.
                 return MakeResult(
                     VruTransitionResult::Applied,
                     nextRole,
+                    nextContext);
+            }
+            else if constexpr (
+                std::is_same_v<Event, UpdateClusterInformation>)
+            {
+                if (currentRole.vbs != VbsState::ActiveClusterLeader ||
+                    (currentContext.phase != LifecyclePhase::Leader &&
+                     currentContext.phase !=
+                         LifecyclePhase::LeaderBreakupWarning) ||
+                    !currentContext.clusterId.has_value())
+                {
+                    return Reject(
+                        currentRole,
+                        currentContext,
+                        "cluster information update requires a cluster leader");
+                }
+
+                std::string infoError;
+                if (!ValidateVamClusterInformation(
+                        value.information, infoError))
+                {
+                    return Reject(
+                        currentRole,
+                        currentContext,
+                        infoError.c_str());
+                }
+
+                if (value.information.clusterId.has_value() &&
+                    *value.information.clusterId !=
+                        *currentContext.clusterId)
+                {
+                    return Reject(
+                        currentRole,
+                        currentContext,
+                        "updated cluster information ID does not match the leader cluster");
+                }
+
+                auto nextContext = currentContext;
+                auto information = value.information;
+
+                if (!information.clusterId.has_value())
+                {
+                    information.clusterId = *currentContext.clusterId;
+                }
+
+                nextContext.clusterInformation = std::move(information);
+
+                return MakeResult(
+                    VruTransitionResult::NoChange,
+                    currentRole,
                     nextContext);
             }
             else if constexpr (std::is_same_v<Event, BeginJoin>)

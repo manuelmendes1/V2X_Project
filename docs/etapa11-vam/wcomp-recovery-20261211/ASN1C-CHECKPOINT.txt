@@ -1,0 +1,30 @@
+ASN.1 WCOMP recovery checkpoint
+Date: 2026-12-11
+Source repository: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source
+Source branch: wcomp-recovery-20261211
+Source commit: 815b0bbcb0a56fe8b6ab2e5c49d2aca6bc3e0553
+Commit subject: wip(asn1c): emit WITH COMPONENT constraints over collection elements
+Source ancestry: 3ed510a (baseline), 9602840, 0629a59, 20d3199, 6547339, 22c3af8, d58f886, 84a9a15, 815b0bb
+Source remote: https://github.com/mouse07410/asn1c.git
+Source remote push: NOT PERFORMED
+Patch: patch/asn1c-wcomp-recovery-20261211.patch
+Patch SHA-256: c9f13cf99dcff3e5959f1c8d7e3b7e643ab53e314bee3e50093a4c9ce4a8555a
+Original experiment root: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210
+
+State 2026-12-11:
+- WCOMP-1 presence classification: GREEN (generation and runtime, 6/6).
+- WCOMP-2 Full/Partial: GREEN (implicit ABSENT in full spec; runtime 3/3).
+- WCOMP-3 union predicates: GREEN (MapPosition 4/4).
+- WCOMP-4 value constraints, aliases and intersection: GREEN
+  (value union 6/6, alias union 4/4, intersection 4/4).
+- WCOMP-6 generation/compile layer: GREEN. Official ETSI V2.4.1 inputs
+  generate 554 C / 437 H with exit 0, zero FATAL, and `gcc -fsyntax-only`
+  passes with zero errors. WITH COMPONENT over SEQUENCE OF elements is
+  emitted as an element loop; runtime fixture 4/4.
+- Owner inventory: 26 occurrences in 14 owners; all 14 generated C files
+  contain WITH COMPONENTS checks (wcomp-owner-inventory.txt).
+- VAM UPER round-trip / negative decode: GREEN for ItsPduHeaderVam
+  (8/8: encode, decode, semantic comparison, invalid version rejected,
+  truncated payload rejected; probes/vam-uper-roundtrip-20261211/).
+- Remaining: runtime matrix for every one of the 26 owners and the wider
+  ETSI interoperability evidence. Stage 11.6 is not DONE.

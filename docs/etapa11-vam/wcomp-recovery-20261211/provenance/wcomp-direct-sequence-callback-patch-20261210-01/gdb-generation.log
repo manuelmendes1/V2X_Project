@@ -1,0 +1,111 @@
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+DEBUG: Compiling Restricted at line 4
+DEBUG: Compiling value at line 4
+DEBUG: Compiling other at line 5
+DEBUG: constructed SEQUENCE constraint checking code for Restricted
+asn1c: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_out.c:32: asn1c_compiled_output: Assertion `p[1] == '\0'' failed.
+
+Program received signal SIGABRT, Aborted.
+__pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./nptl/pthread_kill.c:44
+warning: 44	./nptl/pthread_kill.c: No such file or directory
+
+Thread 1 (Thread 0x7ffff7f95740 (LWP 134024) "asn1c"):
+#0  __pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./nptl/pthread_kill.c:44
+        tid = <optimized out>
+        ret = 0
+        pd = <optimized out>
+        old_mask = {__val = {140737488341872}}
+        ret = <optimized out>
+#1  __pthread_kill_internal (threadid=<optimized out>, signo=6) at ./nptl/pthread_kill.c:89
+No locals.
+#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:100
+No locals.
+#3  0x00007ffff7c45b7e in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+        ret = <optimized out>
+#4  0x00007ffff7c288ec in __GI_abort () at ./stdlib/abort.c:77
+        act = {__sigaction_handler = {sa_handler = 0x2000000002, sa_sigaction = 0x2000000002}, sa_mask = {__val = {93824992909952, 140737488342048, 140737350687087, 140737488343068, 93824992364297, 140737488342032, 14644794883647049984, 93824992908064, 0, 93824992899568, 93824992906960, 140737488343068, 0, 140737488342096, 140737351221596, 0}}, sa_flags = -136465061, sa_restorer = 0x1000}
+#5  0x00007ffff7c29979 in __libc_message_impl (vma_name=vma_name@entry=0x7ffff7ddb55b "glibc: assert", fmt=<optimized out>) at ../sysdeps/posix/libc_fatal.c:138
+        ap = {{gp_offset = 48, fp_offset = 32767, overflow_arg_area = 0x7fffffffce28, reg_save_area = 0x7fffffffcda0}}
+        fd = 2
+        iov = {{iov_base = 0x7fffffffdf26, iov_len = 5}, {iov_base = 0x7ffff7ddb661, iov_len = 2}, {iov_base = 0x5555555a38f8, iov_len = 153}, {iov_base = 0x7ffff7ddfd36, iov_len = 1}, {iov_base = 0x7fffffffce55, iov_len = 2}, {iov_base = 0x7ffff7ddfd39, iov_len = 2}, {iov_base = 0x5555555b7940 <__PRETTY_FUNCTION__.0>, iov_len = 21}, {iov_base = 0x7ffff7ddb661, iov_len = 2}, {iov_base = 0x7ffff7ddfd3f, iov_len = 11}, {iov_base = 0x5555555ab5a6, iov_len = 12}, {iov_base = 0x7ffff7ddfd4c, iov_len = 10}, {iov_base = 0x4, iov_len = 0}, {iov_base = 0xa, iov_len = 0}, {iov_base = 0x5, iov_len = 2448131358720}, {iov_base = 0x7ffff7de4b20 <_nl_default_dirname>, iov_len = 93824992917728}}
+        iovcnt = <optimized out>
+        total = <optimized out>
+        cp = <optimized out>
+#6  0x00007ffff7c3bf75 in __libc_message_wrapper (vmaname=0x7ffff7ddb55b "glibc: assert", fmt=<optimized out>) at ../include/stdio.h:203
+No locals.
+#7  __assert_fail (assertion=assertion@entry=0x5555555ab5a6 "p[1] == '\\0'", file=file@entry=0x5555555a38f8 "/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_out.c", line=line@entry=32, function=function@entry=0x5555555b7940 <__PRETTY_FUNCTION__.0> "asn1c_compiled_output") at ./assert/assert.c:37
+        linebuf = "\177\000\000\340 `UU32"
+        linestr = 0x7fffffffce55 "32"
+#8  0x000055555555dd9d in asn1c_compiled_output (arg=arg@entry=0x7fffffffd7c0, source=source@entry=0x5555555a4e68 "/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c", lineno=lineno@entry=574, func=func@entry=0x5555555b80e0 <__func__.44> "asn1c_lang_C_type_SEQUENCE_def", fmt=fmt@entry=0x5555555ac6dc "}\n\n") at /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_out.c:32
+        dst = <optimized out>
+        p = <optimized out>
+        lf_found = 1
+        ap = {{gp_offset = 40, fp_offset = 48, overflow_arg_area = 0x7fffffffcfe0, reg_save_area = 0x7fffffffcef0}}
+        m = <optimized out>
+        ret = <optimized out>
+        __PRETTY_FUNCTION__ = "asn1c_compiled_output"
+        debug_reserve_size = <optimized out>
+#9  0x000055555558d81c in asn1c_lang_C_type_SEQUENCE_def (arg=arg@entry=0x7fffffffd7c0, opt_ioc=0x0) at /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c:574
+        callback_saved_target = 5
+        callback_name = 0x555555601a30 "Restricted"
+        expr = 0x5555555f6670
+        v = <optimized out>
+        elements = <optimized out>
+        first_extension = -1
+        tag2el = 0x5555555f9710
+        tag2el_count = 2
+        tags_count = 1432362544
+        all_tags_count = 21845
+        tv_mode = <optimized out>
+        roms_count = <optimized out>
+        aoms_count = <optimized out>
+        saved_target = 5
+        __func__ = "asn1c_lang_C_type_SEQUENCE_def"
+#10 0x000055555559136f in asn1c_lang_C_type_SEQUENCE (arg=0x7fffffffd7c0) at /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_C.c:479
+        expr = 0x5555555f6670
+        v = <optimized out>
+        comp_mode = <optimized out>
+        saved_target = 5
+        ioc_tao = {ioct = 0x0, objset = 0x0, fatal_error = 0}
+        ext_num = <optimized out>
+        __func__ = "asn1c_lang_C_type_SEQUENCE"
+        __PRETTY_FUNCTION__ = "asn1c_lang_C_type_SEQUENCE"
+#11 0x000055555557f114 in asn1c_compile_expr (arg=arg@entry=0x7fffffffd7c0, opt_ioc=opt_ioc@entry=0x0) at /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1compiler.c:192
+        expr = 0x5555555f6670
+        type_cb = 0x555555590ed0 <asn1c_lang_C_type_SEQUENCE>
+        ret = <optimized out>
+        __PRETTY_FUNCTION__ = "asn1c_compile_expr"
+        __func__ = "asn1c_compile_expr"
+#12 0x000055555557fd72 in asn1_compile (asn=asn@entry=0x5555555f6a20, datadir=datadir@entry=0x7fffffffdf63 "/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons", destdir=destdir@entry=0x5555555aaa1c "", flags=flags@entry=(A1C_DEBUG | A1C_NO_C99 | A1C_ALL_DEFS_GLOBAL | A1C_LINK_SKELETONS | A1C_GEN_OER | A1C_GEN_UPER | A1C_GEN_EXAMPLE | A1C_GEN_BER | A1C_GEN_XER | A1C_GEN_PRINT | A1C_GEN_RFILL | A1C_GEN_APER | A1C_GEN_JER | A1C_GEN_CBOR), argc=7, optc=6, argv=0x7fffffffdae8, complex_threshold=4) at /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1compiler.c:110
+        cs = <optimized out>
+        arg_s = {flags = (A1C_DEBUG | A1C_NO_C99 | A1C_ALL_DEFS_GLOBAL | A1C_LINK_SKELETONS | A1C_GEN_OER | A1C_GEN_UPER | A1C_GEN_EXAMPLE | A1C_GEN_BER | A1C_GEN_XER | A1C_GEN_PRINT | A1C_GEN_RFILL | A1C_GEN_APER | A1C_GEN_JER | A1C_GEN_CBOR), logger_cb = 0x55555557ef50 <default_logger_cb>, default_cb = 0x55555557f070 <asn1c_compile_expr>, target = 0x5555556020e0, complex_threshold = 4, asn = 0x5555555f6a20, ns = 0x5555555e11f0, expr = 0x5555555f6670, embed = 0, param = {localvalidation_expr = 0x0}}
+        arg = 0x7fffffffd7c0
+        mod = 0x5555555f62c0
+        ret = <optimized out>
+        __PRETTY_FUNCTION__ = "asn1_compile"
+#13 0x000055555555f083 in main (ac=1, av=0x7fffffffdb18) at /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/asn1c/asn1c.c:499
+        asn1_parser_flags = <optimized out>
+        asn1_fixer_flags = A1F_NOFLAGS
+        asn1_compiler_flags = (A1C_DEBUG | A1C_NO_C99 | A1C_ALL_DEFS_GLOBAL | A1C_LINK_SKELETONS | A1C_GEN_OER | A1C_GEN_UPER | A1C_GEN_EXAMPLE | A1C_GEN_BER | A1C_GEN_XER | A1C_GEN_PRINT | A1C_GEN_RFILL | A1C_GEN_APER | A1C_GEN_JER | A1C_GEN_CBOR)
+        asn1_printer_flags = APF_NOFLAGS
+        print_arg__print_out = 0
+        print_arg__fix_n_print = 0
+        warnings_as_errors = 0
+        skeletons_dir = 0x7fffffffdf63 "/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons"
+        destdir = <optimized out>
+        debug_type_names = 0x0
+        debug_type_names_count = <optimized out>
+        asn = 0x5555555f6a20
+        ret = <optimized out>
+        ch = <optimized out>
+        i = <optimized out>
+        exit_code = 0
+        complex_threshold = 4
+        __PRETTY_FUNCTION__ = "main"
+        cleanup = <optimized out>

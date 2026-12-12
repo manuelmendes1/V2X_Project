@@ -9,6 +9,7 @@
 #include "ns3/simulator.h"
 
 #include <iomanip>
+#include <optional>
 #include <sstream>
 #include <string>
 
@@ -33,6 +34,156 @@ std::string PayloadFingerprint(
     return out.str();
 }
 
+const char* VbsStateName(
+    vanetza_integration::vru::role::VbsState state)
+{
+    using VbsState = vanetza_integration::vru::role::VbsState;
+
+    switch (state)
+    {
+        case VbsState::Idle:
+            return "idle";
+        case VbsState::ActiveStandalone:
+            return "active_standalone";
+        case VbsState::ActiveClusterLeader:
+            return "active_cluster_leader";
+        case VbsState::Passive:
+            return "passive";
+    }
+
+    return "unknown";
+}
+
+std::string ClusterInformationSummary(
+    const std::optional<
+        vanetza_integration::vam::VamClusterInformation>& information)
+{
+    if (!information.has_value())
+    {
+        return {};
+    }
+
+    std::ostringstream out;
+    out << " cluster_info_id=";
+
+    if (information->clusterId.has_value())
+    {
+        out << static_cast<unsigned>(information->clusterId->value);
+    }
+    else
+    {
+        out << "unavailable";
+    }
+
+    out << " cluster_cardinality="
+        << static_cast<unsigned>(
+               information->clusterCardinalitySize);
+
+    if (information->boundingBox.has_value())
+    {
+        out << " cluster_radius_m="
+            << information->boundingBox->radiusMeters;
+
+        if (information->boundingBox->heightMeters.has_value())
+        {
+            out << " cluster_height_m="
+                << *information->boundingBox->heightMeters;
+        }
+    }
+
+    if (information->profiles.has_value())
+    {
+        out << " cluster_profiles=";
+        bool first = true;
+
+        for (const auto profile : *information->profiles)
+        {
+            if (!first)
+            {
+                out << ',';
+            }
+
+            out << static_cast<unsigned>(profile);
+            first = false;
+        }
+    }
+
+    return out.str();
+}
+
+std::string ClusterOperationSummary(
+    const std::optional<
+        vanetza_integration::vam::VamClusterOperation>& operation)
+{
+    if (!operation.has_value())
+    {
+        return {};
+    }
+
+    std::ostringstream out;
+
+    out << " cluster_join_id=";
+
+    if (operation->clusterJoinInfo.has_value())
+    {
+        out << static_cast<unsigned>(
+            operation->clusterJoinInfo->clusterId.value);
+    }
+    else
+    {
+        out << "none";
+    }
+
+    out << " cluster_leave_id=";
+
+    if (operation->clusterLeaveInfo.has_value())
+    {
+        out << static_cast<unsigned>(
+                   operation->clusterLeaveInfo->clusterId.value)
+            << " cluster_leave_reason="
+            << static_cast<unsigned>(
+                   operation->clusterLeaveInfo->clusterLeaveReason);
+    }
+    else
+    {
+        out << "none";
+    }
+
+    out << " cluster_breakup_reason=";
+
+    if (operation->clusterBreakupInfo.has_value())
+    {
+        out << static_cast<unsigned>(
+            operation->clusterBreakupInfo->clusterBreakupReason);
+    }
+    else
+    {
+        out << "none";
+    }
+
+    out << " cluster_id_change=";
+
+    if (operation->clusterIdChangeTimeInfo.has_value())
+    {
+        out << "1 cluster_id_change_time_ms=";
+
+        if (operation->clusterIdChangeTimeInfo->duration.has_value())
+        {
+            out << operation->clusterIdChangeTimeInfo->duration->count();
+        }
+        else
+        {
+            out << "unavailable";
+        }
+    }
+    else
+    {
+        out << "0 cluster_id_change_time_ms=none";
+    }
+
+    return out.str();
+}
+
 std::string InputSummary(
     const vanetza_integration::vam::VamInput& input)
 {
@@ -41,6 +192,7 @@ std::string InputSummary(
     out << "station=" << input.originatingStation.stationId.value
         << " generation_time_its_us="
         << input.generationTimeIts.count()
+        << " vbs=" << VbsStateName(input.vruRole.vbs)
         << " reference_latitude_deg=";
 
     if (input.referencePosition.latitudeDeg.has_value())
@@ -62,6 +214,9 @@ std::string InputSummary(
     {
         out << "unavailable";
     }
+
+    out << ClusterInformationSummary(input.clusterInformation);
+    out << ClusterOperationSummary(input.clusterOperation);
 
     return out.str();
 }

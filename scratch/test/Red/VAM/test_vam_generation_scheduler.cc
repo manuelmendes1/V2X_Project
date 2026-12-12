@@ -727,6 +727,95 @@ bool TestProjectionFailureIsAtomicAcrossSubjects()
 }
 
 
+bool TestSubmittedTransactionLifetimeAndDrain()
+{
+    ItsStationIdentityAuthority::Instance().Clear();
+    VehicleRegistry::Instance().Clear();
+    SumoVehicleLifecycleRegistry::Instance().Clear();
+
+    SumoPersonRegistry persons;
+    SumoVruSubjectRegistry subjects;
+    VamGenerationScheduler scheduler(Config());
+
+    bool ok = AddPerson(
+        persons, subjects, "ped-submitted", 0, 0.0, true);
+    ok &= RegisterIdentity(scheduler, "ped-submitted", 5201);
+
+    VamGenerationContext context{};
+    std::vector<VamGenerationScheduledCandidate> candidates;
+    VamGenerationSchedulerReport report{};
+    std::string error;
+
+    ok &= RunStep(
+        scheduler, 100000, persons, subjects, context,
+        candidates, report, error);
+
+    const bool hasCandidate = candidates.size() == 1 &&
+        candidates.front().transactionHandle.has_value();
+    ok &= Check(
+        hasCandidate,
+        "SUBMITTED_FIXTURE_HAS_TRANSACTION_HANDLE");
+
+    if (!hasCandidate)
+    {
+        return false;
+    }
+
+    const auto handle = *candidates.front().transactionHandle;
+
+    ok &= Check(
+        scheduler.MarkGenerationSubmitted(handle, error) && error.empty(),
+        "SUBMITTED_TRANSACTION_IS_OWNED_BY_TRANSPORT");
+
+    ok &= Check(
+        scheduler.GetInFlightTransactionCount() == 1 &&
+            scheduler.GetPendingCandidates().size() == 1,
+        "SUBMITTED_TRANSACTION_IS_COUNTED_AS_IN_FLIGHT");
+
+    // Accepted REMOVE must not destroy a submitted transaction. It moves the
+    // runtime to the full-handle in-flight ledger until the transport resolves.
+    ok &= Check(
+        scheduler.InvalidatePersonPresence("ped-submitted", error) &&
+            error.empty(),
+        "REMOVE_RETAINS_SUBMITTED_TRANSACTION_IN_FLIGHT");
+
+    ok &= Check(
+        scheduler.GetInFlightTransactionCount() == 1,
+        "IN_FLIGHT_LEDGER_SURVIVES_PRESENCE_REMOVAL");
+
+    ok &= Check(
+        !scheduler.DrainTransactions(error) &&
+            error.find("transport completions pending=1") !=
+                std::string::npos,
+        "DRAIN_BLOCKED_BY_PENDING_TRANSPORT_COMPLETION");
+
+    // The completion callback is the only path allowed to resolve a
+    // submitted transaction.
+    ok &= Check(
+        !scheduler.ConfirmGeneration(handle, 150, error) &&
+            !scheduler.AbortGeneration(handle, error),
+        "SUBMITTED_TRANSACTION_REJECTS_DIRECT_CONFIRM_AND_ABORT");
+
+    ok &= Check(
+        scheduler.CompleteGeneration(handle, true, 150, error) &&
+            error.empty(),
+        "LATE_TRANSPORT_COMPLETION_RESOLVES_IN_FLIGHT_TRANSACTION");
+
+    ok &= Check(
+        scheduler.GetInFlightTransactionCount() == 0,
+        "LATE_COMPLETION_CLEARS_IN_FLIGHT_LEDGER");
+
+    ok &= Check(
+        !scheduler.CompleteGeneration(handle, true, 150, error),
+        "SECOND_TERMINAL_COMPLETION_IS_REJECTED");
+
+    ok &= Check(
+        scheduler.DrainTransactions(error) && error.empty(),
+        "DRAIN_SUCCEEDS_AFTER_LATE_COMPLETION");
+
+    return ok;
+}
+
 bool TestConfiguredProjectionRejectsPositionAgeBoundary()
 {
     ItsStationIdentityAuthority::Instance().Clear();
@@ -791,6 +880,167 @@ bool TestConfiguredProjectionRejectsPositionAgeBoundary()
 }
 
 
+bool TestClusterLeaderAndPassiveMemberGeneration()
+{
+    ItsStationIdentityAuthority::Instance().Clear();
+    VehicleRegistry::Instance().Clear();
+    SumoVehicleLifecycleRegistry::Instance().Clear();
+
+    SumoPersonRegistry persons;
+    SumoVruSubjectRegistry subjects;
+    VamGenerationScheduler scheduler(Config());
+
+    bool ok = AddPerson(
+        persons, subjects, "ped-leader", 0, 0.0, true);
+    ok &= AddPerson(
+        persons, subjects, "ped-member", 0, 1.0, true);
+    ok &= RegisterIdentity(scheduler, "ped-leader", 5401);
+    ok &= RegisterIdentity(scheduler, "ped-member", 5402);
+
+    VamClusterInformation information{};
+    information.clusterId = VamClusterId{7};
+    information.clusterCardinalitySize = 2;
+    information.boundingBox =
+        VamClusterBoundingBox{4.0, std::nullopt};
+    information.profiles = std::vector<VamClusterProfile>{
+        VamClusterProfile::Pedestrian};
+
+    const auto created = subjects.ApplyClusterLifecycle(
+        "ped-leader",
+        CreateCluster{VamClusterId{7}, information});
+
+    ok &= Check(
+        created.has_value() &&
+            created->transition == VruTransitionResult::Applied &&
+            subjects.Find("ped-leader").has_value() &&
+            subjects.Find("ped-leader")->roleState.vbs ==
+                VbsState::ActiveClusterLeader,
+        "CLUSTER_LEADER_ROLE_APPLIED_FROM_LIFECYCLE");
+
+    const auto joining = subjects.ApplyClusterLifecycle(
+        "ped-member",
+        BeginJoin{
+            VamClusterId{7},
+            VamClusterOperationTime{
+                std::chrono::milliseconds{500}}});
+
+    ok &= Check(
+        joining.has_value() &&
+            joining->transition == VruTransitionResult::Applied &&
+            joining->operation.has_value() &&
+            joining->operation->clusterJoinInfo.has_value(),
+        "MEMBER_JOIN_OPERATION_CREATED");
+
+    VamGenerationContext context{};
+    std::vector<VamGenerationScheduledCandidate> candidates;
+    VamGenerationSchedulerReport report{};
+    std::string error;
+
+    ok &= RunStep(
+        scheduler, 100000, persons, subjects, context,
+        candidates, report, error);
+
+    const auto findCandidate =
+        [&candidates](const std::string& personId)
+            -> const VamGenerationScheduledCandidate*
+        {
+            for (const auto& candidate : candidates)
+            {
+                if (candidate.egoPersonId == personId)
+                {
+                    return &candidate;
+                }
+            }
+            return nullptr;
+        };
+
+    const auto* leaderCandidate = findCandidate("ped-leader");
+    const auto* memberCandidate = findCandidate("ped-member");
+
+    ok &= Check(
+        leaderCandidate != nullptr &&
+            leaderCandidate->input.clusterInformation == information,
+        "LEADER_CANDIDATE_CARRIES_CLUSTER_INFORMATION");
+
+    ok &= Check(
+        memberCandidate != nullptr &&
+            memberCandidate->input.clusterOperation.has_value() &&
+            memberCandidate->input.clusterOperation->clusterJoinInfo
+                .has_value() &&
+            memberCandidate->input.clusterOperation->clusterJoinInfo
+                    ->clusterId == VamClusterId{7},
+        "JOINING_MEMBER_CANDIDATE_CARRIES_JOIN_OPERATION");
+
+    if (leaderCandidate == nullptr || memberCandidate == nullptr ||
+        !leaderCandidate->transactionHandle.has_value() ||
+        !memberCandidate->transactionHandle.has_value())
+    {
+        return false;
+    }
+
+    error.clear();
+    ok &= Check(
+        scheduler.ConfirmGeneration(
+            *leaderCandidate->transactionHandle, 100, error) &&
+            scheduler.ConfirmGeneration(
+                *memberCandidate->transactionHandle, 100, error),
+        "INITIAL_CLUSTER_CANDIDATES_CONFIRMED");
+
+    const auto completeJoin = subjects.ApplyClusterLifecycle(
+        "ped-member", CompleteJoin{});
+    const auto confirmJoin = subjects.ApplyClusterLifecycle(
+        "ped-member", ConfirmJoin{});
+
+    ok &= Check(
+        completeJoin.has_value() &&
+            completeJoin->transition == VruTransitionResult::Applied &&
+            confirmJoin.has_value() &&
+            confirmJoin->transition == VruTransitionResult::Applied &&
+            subjects.Find("ped-member").has_value() &&
+            subjects.Find("ped-member")->roleState.vbs == VbsState::Passive,
+        "CONFIRMED_MEMBER_ENTERS_PASSIVE_STATE");
+
+    const auto announcement = subjects.ApplyClusterLifecycle(
+        "ped-leader",
+        AnnounceClusterIdChange{
+            VamClusterOperationTime{
+                std::chrono::milliseconds{1500}}});
+
+    ok &= Check(
+        announcement.has_value() &&
+            announcement->transition == VruTransitionResult::NoChange &&
+            announcement->operation.has_value() &&
+            announcement->operation->clusterIdChangeTimeInfo.has_value(),
+        "LEADER_ID_CHANGE_OPERATION_CREATED");
+
+    candidates.clear();
+    report = {};
+    error.clear();
+
+    ok &= RunStep(
+        scheduler, 200000, persons, subjects, context,
+        candidates, report, error);
+
+    leaderCandidate = findCandidate("ped-leader");
+    memberCandidate = findCandidate("ped-member");
+
+    ok &= Check(
+        leaderCandidate != nullptr &&
+            leaderCandidate->input.clusterOperation.has_value() &&
+            leaderCandidate->input.clusterOperation ==
+                announcement->operation &&
+            leaderCandidate->decision.reason ==
+                VamGenerationReason::ClusterOperationChanged,
+        "LEADER_CANDIDATE_CARRIES_ID_CHANGE_OPERATION");
+
+    ok &= Check(
+        memberCandidate == nullptr &&
+            report.blockedByPolicy == 1,
+        "PASSIVE_CLUSTER_MEMBER_DOES_NOT_GENERATE_VAM");
+
+    return ok;
+}
+
 } // namespace
 
 int main()
@@ -805,6 +1055,8 @@ int main()
     ok &= TestPerSubjectTransactionIsolation();
     ok &= TestCadenceAndTimeRegression();
     ok &= TestRemovalAndReentry();
+    ok &= TestClusterLeaderAndPassiveMemberGeneration();
+    ok &= TestSubmittedTransactionLifetimeAndDrain();
     ok &= TestDrainPreservesIdentity();
     ok &= TestConfiguredProjectionBuildsWgs84PotiReference();
     ok &= TestProjectionFailureIsAtomicAcrossSubjects();

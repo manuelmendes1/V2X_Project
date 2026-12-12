@@ -251,7 +251,8 @@ int main(int argc, char* argv[]) {
 
     cmd.AddValue(
         "enableVamGeneration",
-        "Ativa a avaliação de candidatos VAM; não transmite VAM",
+        "Ativa a geração, assinatura e transmissão VAM; requer "
+        "--vamPkiDir e --vamCredentialMapFile",
         enableVamGeneration);
 
     cmd.AddValue(

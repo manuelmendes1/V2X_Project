@@ -65,6 +65,10 @@ struct VamGenerationSchedulerReport
     std::size_t skippedPendingTransactions{};
     std::size_t evaluatedSubjects{};
     std::size_t blockedByPolicy{};
+    std::size_t notDue{};
+    std::size_t noTrigger{};
+    std::size_t suppressedByRedundancy{};
+    std::size_t generationCandidates{};
     std::size_t retiredAbortAttempts{};
     std::size_t retiredAbortSuccesses{};
     std::size_t pendingRetiredTransactions{};

@@ -31,6 +31,7 @@ enum class VamGenerationReason
     MaximumGenerationInterval,
     TrajectoryInterceptionProbabilityChanged,
     ClusterOperationChanged,
+    ClusterInformationChanged,
     NewParticipantWithinSafeDistance
 };
 
@@ -145,6 +146,7 @@ private:
         VamHighFrequencyState highFrequencyState{};
         std::optional<double> trajectoryInterceptionProbabilityPercent;
         std::optional<VamClusterOperation> clusterOperation;
+        std::optional<VamClusterInformation> clusterInformation;
     };
 
     struct PendingGeneration

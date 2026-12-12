@@ -1,4 +1,5 @@
 #include "vanetza_integration/vam/codec/vam_uper_encoder.h"
+#include "vanetza_integration/vam/codec/vam_uper_decoder.h"
 #include "vanetza_integration/vam/types/vam_input.h"
 
 #include <vanetza/asn1/vam.hpp>
@@ -243,6 +244,143 @@ bool TestInvalidInputIsRejectedAtomically()
     return passed;
 }
 
+bool TestClusterContainersRoundTrip()
+{
+    VamInput input = MakeValidPedestrianInput();
+    input.vruRole.vbs =
+        vanetza_integration::vru::role::VbsState::ActiveClusterLeader;
+
+    VamClusterInformation information{};
+    information.clusterId = VamClusterId{7};
+    information.clusterCardinalitySize = 3;
+    information.boundingBox = VamClusterBoundingBox{4.5, 1.7};
+    information.profiles = std::vector<VamClusterProfile>{
+        VamClusterProfile::Pedestrian,
+        VamClusterProfile::Bicyclist};
+    input.clusterInformation = information;
+
+    VamClusterOperation operation{};
+    operation.clusterJoinInfo = VamClusterJoinInfo{
+        VamClusterId{7},
+        VamClusterOperationTime{std::chrono::milliseconds{500}}};
+    operation.clusterIdChangeTimeInfo =
+        VamClusterOperationTime{std::chrono::milliseconds{1500}};
+    input.clusterOperation = operation;
+
+    const auto encoded = Encode(input, false);
+    bool passed = Check(
+        encoded.success && encoded.error.empty(),
+        "CLUSTER_CONTAINERS_ENCODED");
+    if (!encoded.success)
+    {
+        std::cerr << "VAM_CLUSTER_ENCODE_ERROR=" << encoded.error << '\n';
+        return false;
+    }
+
+    const auto decoded = VamUperDecoder::Decode(
+        encoded.bytes, 1700000000000LL, 123456);
+    passed = Check(
+        decoded.success && decoded.message.has_value(),
+        "CLUSTER_CONTAINERS_ROUNDTRIP_DECODE") && passed;
+    if (!decoded.success || !decoded.message.has_value())
+    {
+        std::cerr << "VAM_CLUSTER_DECODE_ERROR=" << decoded.error << '\n';
+        return false;
+    }
+
+    const auto& message = *decoded.message;
+
+    passed = Check(
+        message.clusterInformation.has_value() &&
+            *message.clusterInformation == information,
+        "CLUSTER_INFORMATION_ROUNDTRIP") && passed;
+
+    passed = Check(
+        message.clusterOperation.has_value() &&
+            *message.clusterOperation == operation,
+        "CLUSTER_OPERATION_ROUNDTRIP") && passed;
+
+    passed = Check(
+        message.generationTimeIts ==
+            std::chrono::milliseconds{123445},
+        "CLUSTER_VAM_GENERATION_TIME_RECOVERED") && passed;
+
+    VamInput leaveInput = MakeValidPedestrianInput();
+    leaveInput.clusterOperation = VamClusterOperation{
+        std::nullopt,
+        VamClusterLeaveInfo{
+            VamClusterId{9},
+            VamClusterLeaveReason::ClusterLeaderLost},
+        std::nullopt,
+        std::nullopt};
+
+    const auto leaveEncoded = Encode(leaveInput, false);
+    const auto leaveDecoded = leaveEncoded.success
+        ? VamUperDecoder::Decode(
+              leaveEncoded.bytes, 1700000000000LL, 123456)
+        : VamUperDecodeResult{};
+
+    passed = Check(
+        leaveEncoded.success && leaveDecoded.success &&
+            leaveDecoded.message.has_value() &&
+            leaveDecoded.message->clusterOperation ==
+                leaveInput.clusterOperation,
+        "CLUSTER_LEAVE_OPERATION_ROUNDTRIP") && passed;
+
+    return passed;
+}
+
+bool TestInvalidClusterInputIsRejectedAtomically()
+{
+    const auto rejected = [](const VamUperEncodeResult& result) {
+        return !result.success && result.bytes.empty() &&
+               result.encodedBits == 0 && !result.error.empty();
+    };
+
+    VamInput motionPrediction = MakeValidPedestrianInput();
+    motionPrediction.motionPrediction = VamMotionPrediction{};
+    const auto motionPredictionResult = Encode(motionPrediction, false);
+
+    VamInput emptyCardinality = MakeValidPedestrianInput();
+    emptyCardinality.clusterInformation = VamClusterInformation{};
+    emptyCardinality.clusterInformation->clusterCardinalitySize = 0;
+    const auto emptyCardinalityResult = Encode(emptyCardinality, false);
+
+    VamInput emptyProfiles = MakeValidPedestrianInput();
+    emptyProfiles.clusterInformation = VamClusterInformation{};
+    emptyProfiles.clusterInformation->profiles =
+        std::vector<VamClusterProfile>{};
+    const auto emptyProfilesResult = Encode(emptyProfiles, false);
+
+    VamInput oversizedBox = MakeValidPedestrianInput();
+    oversizedBox.clusterInformation = VamClusterInformation{};
+    oversizedBox.clusterInformation->boundingBox =
+        VamClusterBoundingBox{409.5, std::nullopt};
+    const auto oversizedBoxResult = Encode(oversizedBox, false);
+
+    VamInput emptyOperation = MakeValidPedestrianInput();
+    emptyOperation.clusterOperation = VamClusterOperation{};
+    const auto emptyOperationResult = Encode(emptyOperation, false);
+
+    bool passed = Check(
+        rejected(motionPredictionResult),
+        "MOTION_PREDICTION_REJECTED_WITHOUT_PARTIAL_PAYLOAD");
+    passed = Check(
+        rejected(emptyCardinalityResult),
+        "ZERO_CLUSTER_CARDINALITY_REJECTED") && passed;
+    passed = Check(
+        rejected(emptyProfilesResult),
+        "EMPTY_CLUSTER_PROFILES_REJECTED") && passed;
+    passed = Check(
+        rejected(oversizedBoxResult),
+        "CLUSTER_BOUNDING_BOX_RESERVED_LENGTH_REJECTED") && passed;
+    passed = Check(
+        rejected(emptyOperationResult),
+        "EMPTY_CLUSTER_OPERATION_REJECTED") && passed;
+
+    return passed;
+}
+
 } // namespace
 
 int main()
@@ -251,6 +389,8 @@ int main()
     passed = TestProfile1RoundTripAndLowFrequencyContainer() && passed;
     passed = TestUnavailableHighFrequencyValues() && passed;
     passed = TestInvalidInputIsRejectedAtomically() && passed;
+    passed = TestClusterContainersRoundTrip() && passed;
+    passed = TestInvalidClusterInputIsRejectedAtomically() && passed;
 
     if (!passed)
     {

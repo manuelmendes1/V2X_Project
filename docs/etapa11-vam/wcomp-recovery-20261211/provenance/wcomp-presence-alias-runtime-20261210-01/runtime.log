@@ -1,0 +1,16 @@
+===== BASE: ORIGINAL SEMANTICS =====
+BASE_OPTIONALS_ABSENT: rc=0 expected=0
+BASE_OPTIONALS_PRESENT: rc=0 expected=0
+BASE_OTHER_10: rc=0 expected=0
+BASE_OTHER_11: rc=-1 expected=-1 error="INTEGER: constraint failed (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-presence-alias-runtime-20261210/Base.c:30)"
+BASE_ALIAS_SEMANTICS=PASS
+
+===== RESTRICTED: ADDITIONAL WCOMP =====
+RESTRICTED_VALID: rc=0 expected=0
+RESTRICTED_MISSING_LANE: rc=-1 expected=-1 error="Restricted: WITH COMPONENTS PRESENT constraint failed for laneId (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-presence-alias-runtime-20261210/Restricted.c:26)"
+RESTRICTED_CONNECTION_PRESENT: rc=-1 expected=-1 error="Restricted: WITH COMPONENTS ABSENT constraint failed for connectionId (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-presence-alias-runtime-20261210/Restricted.c:32)"
+RESTRICTED_BOTH_INVALID: rc=-1 expected=-1 error="Restricted: WITH COMPONENTS PRESENT constraint failed for laneId (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-presence-alias-runtime-20261210/Restricted.c:26)"
+RESTRICTED_OTHER_11: rc=-1 expected=-1 error="INTEGER: constraint failed (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-presence-alias-runtime-20261210/Base.c:30)"
+RESTRICTED_PRESENCE_AND_INHERITANCE=PASS
+
+PRESENCE_ALIAS_WCOMP=GREEN

@@ -1,0 +1,5 @@
+DEBUG: Compiling Restricted at line 4
+DEBUG: Compiling value at line 4
+DEBUG: Compiling other at line 5
+DEBUG: constructed SEQUENCE constraint checking code for Restricted
+asn1c: /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_out.c:32: asn1c_compiled_output: Assertion `p[1] == '\0'' failed.

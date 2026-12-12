@@ -1,0 +1,7 @@
+WCOMP Full/Partial runtime evidence — 2026-12-11
+asn1c source commit: 65473390288662411659534bdd26f56d435a41ea
+daf194b7ddf983eff36edcabd3d4a72d62ae5326c32afe4c0d40a88d33e14dcc  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/libasn1compiler/asn1c_constraint.c
+36da2d7e72d68f476522edbd642bb9f4d1850440f5a5b9f6f30bb7351073da9c  /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/build/asn1c/asn1c
+GENERATION_EXIT=0
+Full spec emits implicit ABSENT for connectionId; Partial spec leaves it unconstrained.
+Runtime: FULL_ONLY_LANE_PRESENT=0, FULL_BOTH_PRESENT=-1, PARTIAL_BOTH_PRESENT=0.

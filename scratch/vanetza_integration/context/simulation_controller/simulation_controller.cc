@@ -38,6 +38,7 @@
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/sumo_adapter/sumo_adapter.h"
 #include "vanetza_integration/vam/emitter/vam_vru_runtime.h"
+#include "vanetza_integration/vam/cluster/vam_cluster_operation_validation.h"
 #include "vanetza_integration/vam/transport/vam_transport_policy.h"
 #include "vanetza_integration/vam/time/vam_logical_clock.h"
 
@@ -48,8 +49,11 @@
 
 #include <cstdint>
 #include <iostream>
+#include <sstream>
 #include <set>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include <cstdlib>
 #include <cerrno>
 
@@ -80,6 +84,177 @@ VruProfileName(
     }
 
     return "Invalid";
+}
+
+const char*
+VruClusterLifecycleEventName(
+    const vanetza_integration::vam::VruClusterLifecycleEvent& event)
+{
+    using namespace vanetza_integration::vam;
+
+    return std::visit(
+        [](const auto& value) -> const char*
+        {
+            using Event = std::decay_t<decltype(value)>;
+
+            if constexpr (std::is_same_v<Event, EnterActiveStandalone>)
+            {
+                return "enter_active_standalone";
+            }
+            else if constexpr (std::is_same_v<Event, CreateCluster>)
+            {
+                return "create_cluster";
+            }
+            else if constexpr (
+                std::is_same_v<Event, UpdateClusterInformation>)
+            {
+                return "update_cluster_information";
+            }
+            else if constexpr (std::is_same_v<Event, BeginJoin>)
+            {
+                return "begin_join";
+            }
+            else if constexpr (
+                std::is_same_v<Event, RepeatJoinNotification>)
+            {
+                return "repeat_join_notification";
+            }
+            else if constexpr (std::is_same_v<Event, CompleteJoin>)
+            {
+                return "complete_join";
+            }
+            else if constexpr (std::is_same_v<Event, ConfirmJoin>)
+            {
+                return "confirm_join";
+            }
+            else if constexpr (std::is_same_v<Event, CancelJoin>)
+            {
+                return "cancel_join";
+            }
+            else if constexpr (std::is_same_v<Event, FailJoin>)
+            {
+                return "fail_join";
+            }
+            else if constexpr (
+                std::is_same_v<Event, RepeatLeaveNotification>)
+            {
+                return "repeat_leave_notification";
+            }
+            else if constexpr (
+                std::is_same_v<Event, CompleteLeaveNotification>)
+            {
+                return "complete_leave_notification";
+            }
+            else if constexpr (std::is_same_v<Event, LeaveCluster>)
+            {
+                return "leave_cluster";
+            }
+            else if constexpr (std::is_same_v<Event, LeaderLost>)
+            {
+                return "leader_lost";
+            }
+            else if constexpr (
+                std::is_same_v<Event, BeginLeaderBreakup>)
+            {
+                return "begin_leader_breakup";
+            }
+            else if constexpr (
+                std::is_same_v<Event, RepeatLeaderBreakupNotification>)
+            {
+                return "repeat_leader_breakup_notification";
+            }
+            else if constexpr (
+                std::is_same_v<Event, CompleteLeaderBreakup>)
+            {
+                return "complete_leader_breakup";
+            }
+            else if constexpr (
+                std::is_same_v<Event, ReceiveClusterBreakup>)
+            {
+                return "receive_cluster_breakup";
+            }
+            else if constexpr (std::is_same_v<Event, EnterLowRiskArea>)
+            {
+                return "enter_low_risk_area";
+            }
+            else if constexpr (std::is_same_v<Event, ExitLowRiskArea>)
+            {
+                return "exit_low_risk_area";
+            }
+            else if constexpr (
+                std::is_same_v<Event, AnnounceClusterIdChange>)
+            {
+                return "announce_cluster_id_change";
+            }
+            else if constexpr (
+                std::is_same_v<Event, CompleteLeaderClusterIdChange>)
+            {
+                return "complete_leader_cluster_id_change";
+            }
+            else if constexpr (
+                std::is_same_v<Event, ReceiveClusterIdChangeNotice>)
+            {
+                return "receive_cluster_id_change_notice";
+            }
+            else if constexpr (
+                std::is_same_v<Event, ResolveMemberClusterIdChange>)
+            {
+                return "resolve_member_cluster_id_change";
+            }
+
+            return "unknown";
+        },
+        event);
+}
+
+const char*
+VruClusterPhaseName(
+    vanetza_integration::vam::VruClusterLifecyclePhase phase)
+{
+    using vanetza_integration::vam::VruClusterLifecyclePhase;
+
+    switch (phase)
+    {
+        case VruClusterLifecyclePhase::None:
+            return "none";
+        case VruClusterLifecyclePhase::Joining:
+            return "joining";
+        case VruClusterLifecyclePhase::MemberPendingConfirmation:
+            return "member_pending_confirmation";
+        case VruClusterLifecyclePhase::Member:
+            return "member";
+        case VruClusterLifecyclePhase::Leader:
+            return "leader";
+        case VruClusterLifecyclePhase::LeaderBreakupWarning:
+            return "leader_breakup_warning";
+        case VruClusterLifecyclePhase::LeavingNotification:
+            return "leaving_notification";
+        case VruClusterLifecyclePhase::PassiveLowRisk:
+            return "passive_low_risk";
+        case VruClusterLifecyclePhase::PassiveCpmCluster:
+            return "passive_cpm_cluster";
+    }
+
+    return "unknown";
+}
+
+const char*
+VruTransitionResultName(
+    vanetza_integration::vru::role::VruTransitionResult result)
+{
+    using vanetza_integration::vru::role::VruTransitionResult;
+
+    switch (result)
+    {
+        case VruTransitionResult::Applied:
+            return "applied";
+        case VruTransitionResult::NoChange:
+            return "no_change";
+        case VruTransitionResult::Rejected:
+            return "rejected";
+    }
+
+    return "unknown";
 }
 
 // Builds the VAM transport/security pipeline for one active VRU endpoint.
@@ -195,7 +370,7 @@ bool InitializeVamVruRuntime(
 Time SimulationController::m_stepLength = MilliSeconds(100);
 SumoPersonRegistry SimulationController::m_sumoPersonRegistry{};
 SumoVruSubjectRegistry SimulationController::m_sumoVruSubjectRegistry{};
-std::unique_ptr<vanetza_integration::vam::VamGenerationScheduler>
+std::shared_ptr<vanetza_integration::vam::VamGenerationScheduler>
     SimulationController::m_vamGenerationScheduler;
 std::map<std::string, VamVruScenarioSubjectConfig>
     SimulationController::m_vamVruScenarioSubjects{};
@@ -995,7 +1170,7 @@ SimulationController::ConfigureVamGeneration(
     // Build the replacement first. Construction failure or validation
     // rejection cannot destroy the currently active scheduler.
     auto replacementScheduler =
-        std::make_unique<
+        std::make_shared<
             vanetza_integration::vam::VamGenerationScheduler>(
                 std::move(config),
                 std::move(abortExecutor));
@@ -1040,7 +1215,7 @@ SimulationController::ConfigureVamGeneration(
         << " t_gen_max_ms=" << generation.tGenVamMaxMs
         << " maximum_sample_age_us="
         << evaluation.proximity.maximumSampleAgeUs
-        << " mode=EVALUATION_ONLY");
+        << " mode=TX_ENABLED");
 
     return true;
 }
@@ -1149,6 +1324,46 @@ SimulationController::ConfigureVamVruScenarioSubjects(
                 "A VAM scenario subject with role activation enabled "
                 "must use VbsState::ActiveStandalone: " + subject.personId;
             return false;
+        }
+
+        if (subject.cluster.has_value())
+        {
+            if (!subject.activateRole ||
+                subject.vbsState != VbsState::ActiveStandalone)
+            {
+                error =
+                    "A VAM scenario cluster requires role activation "
+                    "from ActiveStandalone: " + subject.personId;
+                return false;
+            }
+
+            if (subject.cluster->clusterId.value == 0)
+            {
+                error =
+                    "A VAM scenario cluster ID must be non-zero: " +
+                    subject.personId;
+                return false;
+            }
+
+            std::string clusterError;
+            if (!vanetza_integration::vam::ValidateVamClusterInformation(
+                    subject.cluster->information, clusterError))
+            {
+                error =
+                    "Invalid VAM scenario cluster information for " +
+                    subject.personId + ": " + clusterError;
+                return false;
+            }
+
+            if (subject.cluster->information.clusterId.has_value() &&
+                *subject.cluster->information.clusterId !=
+                    subject.cluster->clusterId)
+            {
+                error =
+                    "VAM scenario cluster information ID must match the "
+                    "declared cluster: " + subject.personId;
+                return false;
+            }
         }
 
         staged.emplace(subject.personId, subject);
@@ -1789,7 +2004,7 @@ SimulationController::HandlePersonUpdateFromSumo(
                     "[VAM_GENERATION] CANDIDATE_ABORT_FAILED"
                     << " person_id=" << datagram.personId
                     << " error=" << vamInvalidationError
-                    << " mode=EVALUATION_ONLY");
+                    << " mode=TX_ENABLED");
             }
         }
     }
@@ -2129,11 +2344,36 @@ SimulationController::ApplyVamVruScenarioSubjectConfiguration(
         return false;
     }
 
+    if (subject.cluster.has_value())
+    {
+        // Cluster transitions are always applied through the lifecycle API.
+        // A rejected creation rolls back the activation, so a subject can
+        // never be left active with an undeclared cluster context.
+        const auto clusterResult = ApplyVruSubjectClusterLifecycle(
+            personId,
+            vanetza_integration::vam::CreateCluster{
+                subject.cluster->clusterId,
+                subject.cluster->information});
+
+        if (!clusterResult.has_value() ||
+            (clusterResult->transition != VruTransitionResult::Applied &&
+             clusterResult->transition != VruTransitionResult::NoChange))
+        {
+            DeactivateVruSubject(personId);
+
+            NS_LOG_UNCOND(
+                "[VAM_SCENARIO] CLUSTER_CREATION_REJECTED"
+                << " person_id=" << personId);
+            return false;
+        }
+    }
+
     NS_LOG_UNCOND(
         "[VAM_SCENARIO] SUBJECT_ACTIVATED"
         << " person_id=" << personId
         << " station_id=" << subject.stationId
-        << " vbs_state=" << static_cast<unsigned int>(subject.vbsState));
+        << " vbs_state=" << static_cast<unsigned int>(subject.vbsState)
+        << " cluster=" << (subject.cluster.has_value() ? 1 : 0));
 
     return true;
 }
@@ -2144,7 +2384,93 @@ SimulationController::ApplyVruSubjectClusterLifecycle(
     const std::string& personId,
     const vanetza_integration::vam::VruClusterLifecycleEvent& event)
 {
-    return m_sumoVruSubjectRegistry.ApplyClusterLifecycle(personId, event);
+    const auto result =
+        m_sumoVruSubjectRegistry.ApplyClusterLifecycle(personId, event);
+
+    using vanetza_integration::vru::role::VruTransitionResult;
+
+    const auto& context = result.has_value()
+        ? result->nextContext
+        : vanetza_integration::vam::VruClusterLifecycleContext{};
+    const VruTransitionResult transition = result.has_value()
+        ? result->transition
+        : VruTransitionResult::Rejected;
+
+    const auto owner = ItsStationIdentityOwner{
+        ItsStationIdentityOwnerKind::ItsStation,
+        "vam-vru:" + personId};
+    const auto stationId =
+        ItsStationIdentityAuthority::Instance().FindStationId(owner);
+
+    PacketContext logContext;
+    logContext.simulationStep =
+        static_cast<std::int64_t>(SimulationContext::simulationStep);
+    logContext.simulationTime = Simulator::Now().GetSeconds();
+    logContext.timestamp =
+        static_cast<std::uint64_t>(Simulator::Now().GetMicroSeconds());
+    logContext.senderVehId = personId;
+    logContext.senderStationId =
+        stationId.has_value() ? *stationId : 0U;
+
+    std::ostringstream message;
+    message << "event="
+            << VruClusterLifecycleEventName(event)
+            << " result="
+            << (result.has_value()
+                    ? VruTransitionResultName(transition)
+                    : "unknown_subject")
+            << " phase=" << VruClusterPhaseName(context.phase)
+            << " cluster_id=";
+
+    if (context.clusterId.has_value())
+    {
+        message << static_cast<unsigned>(context.clusterId->value);
+    }
+    else
+    {
+        message << "none";
+    }
+
+    message << " cardinality=";
+
+    if (context.clusterInformation.has_value())
+    {
+        message << static_cast<unsigned>(
+            context.clusterInformation->clusterCardinalitySize);
+    }
+    else
+    {
+        message << "none";
+    }
+
+    message << " has_operation="
+            << (result.has_value() && result->operation.has_value()
+                    ? 1
+                    : 0);
+
+    if (result.has_value() && result->operation.has_value())
+    {
+        const auto& operation = *result->operation;
+        message << " operation_join="
+                << (operation.clusterJoinInfo.has_value() ? 1 : 0)
+                << " operation_leave="
+                << (operation.clusterLeaveInfo.has_value() ? 1 : 0)
+                << " operation_breakup="
+                << (operation.clusterBreakupInfo.has_value() ? 1 : 0)
+                << " operation_id_change="
+                << (operation.clusterIdChangeTimeInfo.has_value()
+                        ? 1
+                        : 0);
+    }
+
+    V2XWriteLog(
+        logContext,
+        V2XLogLevel::INFO,
+        "VAM",
+        "VAM_CLUSTER_TRANSITION",
+        message.str());
+
+    return result;
 }
 
 
@@ -2220,6 +2546,11 @@ SimulationController::RunVamGeneration(std::uint64_t referenceTimeUs)
         << " evaluated=" << report.evaluatedSubjects
         << " candidates=" << candidates.size()
         << " blocked_by_policy=" << report.blockedByPolicy
+        << " not_due=" << report.notDue
+        << " no_trigger=" << report.noTrigger
+        << " suppressed_by_redundancy="
+        << report.suppressedByRedundancy
+        << " generation_candidates=" << report.generationCandidates
         << " missing_identity=" << report.skippedMissingIdentity
         << " missing_subject=" << report.skippedMissingSubject
         << " pending=" << report.skippedPendingTransactions);
@@ -2366,16 +2697,35 @@ SimulationController::RunVamGeneration(std::uint64_t referenceTimeUs)
                 candidate.egoPersonId,
                 PayloadType::VAM);
 
-        auto* scheduler = m_vamGenerationScheduler.get();
+        // The transport may resolve this completion after the controller has
+        // replaced or released the scheduler. Retain only a weak lifetime
+        // reference and resolve the transaction only while the originating
+        // scheduler still exists.
+        const std::weak_ptr<
+            vanetza_integration::vam::VamGenerationScheduler>
+            schedulerLifetime = m_vamGenerationScheduler;
 
         const std::int64_t submittedAtNs3Us =
             Simulator::Now().GetMicroSeconds();
 
         auto completion =
             std::make_shared<TxCompletion>(
-                [scheduler, handle, referenceTimeUs, submittedAtNs3Us](
+                [schedulerLifetime, handle, referenceTimeUs, submittedAtNs3Us](
                     const TxCompletionResult& result)
                 {
+                    const auto scheduler = schedulerLifetime.lock();
+
+                    if (!scheduler)
+                    {
+                        NS_LOG_UNCOND(
+                            "[VAM_GENERATION] CANDIDATE_COMPLETE_SKIPPED"
+                            << " person_id=" << handle.PersonId()
+                            << " transaction_id="
+                            << handle.TransactionId()
+                            << " reason=SCHEDULER_LIFETIME_EXPIRED");
+                        return;
+                    }
+
                     bool success =
                         result.status == TxCompletionStatus::Success;
                     std::int64_t confirmedAtMs = 0;

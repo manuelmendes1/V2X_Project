@@ -1,0 +1,15 @@
+Restricted.c: In function ‘Restricted_constraint’:
+Restricted.c:21:15: error: unknown type name ‘value_t’
+   21 |         const value_t *st = (const value_t *)sptr;
+      |               ^~~~~~~
+Restricted.c:21:36: error: unknown type name ‘value_t’
+   21 |         const value_t *st = (const value_t *)sptr;
+      |                                    ^~~~~~~
+Restricted.c:22:14: error: request for member ‘value’ in something not a structure or union
+   22 |         if(st->value != (long)2) {
+      |              ^~
+Restricted.c:34:60: error: ‘value_constraint’ undeclared (first use in this function); did you mean ‘INTEGER_constraint’?
+   34 |         if(td->encoding_constraints.general_constraints != value_constraint) {
+      |                                                            ^~~~~~~~~~~~~~~~
+      |                                                            INTEGER_constraint
+Restricted.c:34:60: note: each undeclared identifier is reported only once for each function it appears in

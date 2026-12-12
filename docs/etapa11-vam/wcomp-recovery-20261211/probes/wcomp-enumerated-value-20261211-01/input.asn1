@@ -1,0 +1,20 @@
+VamHeaderEnumProbe DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+MessageId ::= ENUMERATED {
+    cam(2),
+    denm(3),
+    vam(16)
+}
+
+Base ::= SEQUENCE {
+    protocolVersion INTEGER (0..255),
+    messageId MessageId
+}
+
+VamHeader ::= Base (WITH COMPONENTS {
+    ...,
+    protocolVersion (3),
+    messageId (vam)
+})
+
+END

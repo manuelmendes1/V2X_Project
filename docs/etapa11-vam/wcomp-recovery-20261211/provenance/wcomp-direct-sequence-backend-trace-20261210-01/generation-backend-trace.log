@@ -1,0 +1,280 @@
+[WCOMP_TRACE] CHECK_ENTER name=Restricted meta=1 expr_type=32 constraints=0x5bfb1850a060 combined=(nil)
+[WCOMP_TRACE] raw ptr=0x5bfb1850a060 type=15/SET line=8 children=1
+[WCOMP_TRACE]   child ptr=0x5bfb18509fd0 type=11/MultipleTypeConstraints line=8 children=1
+[WCOMP_TRACE]     child ptr=0x5bfb18509f40 type=2/SingleValue line=8 children=1
+[WCOMP_TRACE]       child ptr=0x5bfb18509eb0 type=15/SET line=7 children=1
+[WCOMP_TRACE]         child ptr=0x5bfb18509e50 type=2/SingleValue line=7 children=0
+[WCOMP_TRACE] combined_before=NULL
+[WCOMP_TRACE] TERMINAL_TYPE name=Restricted expr_type=32 meta=1
+[WCOMP_TRACE] CHECK_AFTER_PULLUP name=Restricted ret=0 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0
+[WCOMP_TRACE] combined_after ptr=0x5bfb18512ea0 type=15/SET line=8 children=1
+[WCOMP_TRACE]   child ptr=0x5bfb1850ade0 type=11/MultipleTypeConstraints line=8 children=1
+[WCOMP_TRACE]     child ptr=0x5bfb1850ae40 type=2/SingleValue line=8 children=1
+[WCOMP_TRACE]       child ptr=0x5bfb1850aea0 type=15/SET line=7 children=1
+[WCOMP_TRACE]         child ptr=0x5bfb1850af00 type=2/SingleValue line=7 children=0
+[WCOMP_TRACE] CHECK_ENTER name=value meta=1 expr_type=67 constraints=0x5bfb185095e0 combined=(nil)
+[WCOMP_TRACE] raw ptr=0x5bfb185095e0 type=15/SET line=4 children=1
+[WCOMP_TRACE]   child ptr=0x5bfb18509580 type=3/ValueRange line=4 children=0
+[WCOMP_TRACE] combined_before=NULL
+[WCOMP_TRACE] TERMINAL_TYPE name=value expr_type=67 meta=1
+[WCOMP_TRACE] CHECK_AFTER_PULLUP name=value ret=0 constraints=0x5bfb185095e0 combined=0x5bfb1850b050
+[WCOMP_TRACE] combined_after ptr=0x5bfb1850b050 type=15/SET line=4 children=1
+[WCOMP_TRACE]   child ptr=0x5bfb1850b0b0 type=3/ValueRange line=4 children=0
+[WCOMP_TRACE] CHECK_ENTER name=other meta=1 expr_type=67 constraints=0x5bfb18509990 combined=(nil)
+[WCOMP_TRACE] raw ptr=0x5bfb18509990 type=15/SET line=5 children=1
+[WCOMP_TRACE]   child ptr=0x5bfb18509930 type=3/ValueRange line=5 children=0
+[WCOMP_TRACE] combined_before=NULL
+[WCOMP_TRACE] TERMINAL_TYPE name=other expr_type=67 meta=1
+[WCOMP_TRACE] CHECK_AFTER_PULLUP name=other ret=0 constraints=0x5bfb18509990 combined=0x5bfb1850b400
+[WCOMP_TRACE] combined_after ptr=0x5bfb1850b400 type=15/SET line=5 children=1
+[WCOMP_TRACE]   child ptr=0x5bfb1850b460 type=3/ValueRange line=5 children=0
+[WCOMP_TRACE] CHECK_ENTER name=EXTERNAL meta=1 expr_type=32 constraints=(nil) combined=(nil)
+[WCOMP_TRACE] raw=NULL
+[WCOMP_TRACE] combined_before=NULL
+[WCOMP_TRACE] TERMINAL_TYPE name=EXTERNAL expr_type=32 meta=1
+[WCOMP_TRACE] CHECK_AFTER_PULLUP name=EXTERNAL ret=0 constraints=(nil) combined=(nil)
+[WCOMP_TRACE] combined_after=NULL
+DEBUG: Compiling Restricted at line 4
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509400 arg_expr=0x5bfb18509670 name=value meta=1 type=67 embed=0 constraints=0x5bfb185095e0 combined=0x5bfb1850b050 terminal=0x5bfb18509400
+DEBUG: Compiling value at line 4
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb185097b0 arg_expr=0x5bfb18509670 name=other meta=1 type=67 embed=0 constraints=0x5bfb18509990 combined=0x5bfb1850b400 terminal=0x5bfb185097b0
+DEBUG: Compiling other at line 5
+[WCOMP_BACKEND] SEQUENCE_DEF expr=0x5bfb18509670 arg_expr=0x5bfb18509670 name=Restricted meta=1 type=32 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509400 arg_expr=0x5bfb18509670 name=value meta=1 type=67 embed=0 constraints=0x5bfb185095e0 combined=0x5bfb1850b050 terminal=0x5bfb18509400
+DEBUG: member constraint checking code for value
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509400 arg_expr=0x5bfb18509670 name=value meta=1 type=67 embed=0 constraints=0x5bfb185095e0 combined=0x5bfb1850b050 terminal=0x5bfb18509400
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509670 arg_expr=0x5bfb18509670 name=Restricted meta=1 type=32 embed=0 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0 terminal=0x5bfb18509670
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509400 arg_expr=0x5bfb18509670 name=value meta=1 type=67 embed=0 constraints=0x5bfb185095e0 combined=0x5bfb1850b050 terminal=0x5bfb18509400
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509670 arg_expr=0x5bfb18509670 name=Restricted meta=1 type=32 embed=0 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0 terminal=0x5bfb18509670
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509400 arg_expr=0x5bfb18509670 name=value meta=1 type=67 embed=0 constraints=0x5bfb185095e0 combined=0x5bfb1850b050 terminal=0x5bfb18509400
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb185097b0 arg_expr=0x5bfb18509670 name=other meta=1 type=67 embed=0 constraints=0x5bfb18509990 combined=0x5bfb1850b400 terminal=0x5bfb185097b0
+DEBUG: member constraint checking code for other
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb185097b0 arg_expr=0x5bfb18509670 name=other meta=1 type=67 embed=0 constraints=0x5bfb18509990 combined=0x5bfb1850b400 terminal=0x5bfb185097b0
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509670 arg_expr=0x5bfb18509670 name=Restricted meta=1 type=32 embed=0 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0 terminal=0x5bfb18509670
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb185097b0 arg_expr=0x5bfb18509670 name=other meta=1 type=67 embed=0 constraints=0x5bfb18509990 combined=0x5bfb1850b400 terminal=0x5bfb185097b0
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509670 arg_expr=0x5bfb18509670 name=Restricted meta=1 type=32 embed=0 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0 terminal=0x5bfb18509670
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb185097b0 arg_expr=0x5bfb18509670 name=other meta=1 type=67 embed=0 constraints=0x5bfb18509990 combined=0x5bfb1850b400 terminal=0x5bfb185097b0
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509670 arg_expr=0x5bfb18509670 name=Restricted meta=1 type=32 embed=0 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0 terminal=0x5bfb18509670
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509670 arg_expr=0x5bfb18509670 name=Restricted meta=1 type=32 embed=0 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0 terminal=0x5bfb18509670
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509670 arg_expr=0x5bfb18509670 name=Restricted meta=1 type=32 embed=0 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0 terminal=0x5bfb18509670
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18509670 arg_expr=0x5bfb18509670 name=Restricted meta=1 type=32 embed=0 constraints=0x5bfb1850a060 combined=0x5bfb18512ea0 terminal=0x5bfb18509670
+[WCOMP_BACKEND] TYPE_DEF_GENERAL expr=0x5bfb18509670 name=Restricted constraints=0x5bfb1850a060 combined=0x5bfb18512ea0 no_constraints=0
+DEBUG: Compiling EXTERNAL at line 35
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18513ee0 arg_expr=0x5bfb18514000 name=direct-reference meta=1 type=72 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18513ee0
+DEBUG: Compiling direct-reference at line 35
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514140 arg_expr=0x5bfb18514000 name=indirect-reference meta=1 type=67 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514140
+DEBUG: Compiling indirect-reference at line 36
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514280 arg_expr=0x5bfb18514000 name=data-value-descriptor meta=1 type=518 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514280
+DEBUG: Compiling data-value-descriptor at line 37
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514500 arg_expr=0x5bfb18514000 name=encoding meta=1 type=33 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514500
+DEBUG: Compiling encoding at line 39
+DEBUG: Compiling single-ASN1-type at line 39
+DEBUG: Compiling octet-aligned at line 40
+DEBUG: Compiling arbitrary at line 41
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb185143e0 arg_expr=0x5bfb18514500 name=single-ASN1-type meta=1 type=64 embed=1 constraints=(nil) combined=(nil) terminal=0x5bfb185143e0
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514640 arg_expr=0x5bfb18514500 name=octet-aligned meta=1 type=71 embed=1 constraints=(nil) combined=(nil) terminal=0x5bfb18514640
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514780 arg_expr=0x5bfb18514500 name=arbitrary meta=1 type=70 embed=1 constraints=(nil) combined=(nil) terminal=0x5bfb18514780
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514500 arg_expr=0x5bfb18514500 name=encoding meta=1 type=33 embed=1 constraints=(nil) combined=(nil) terminal=0x5bfb18514500
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514500 arg_expr=0x5bfb18514500 name=encoding meta=1 type=33 embed=1 constraints=(nil) combined=(nil) terminal=0x5bfb18514500
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514500 arg_expr=0x5bfb18514500 name=encoding meta=1 type=33 embed=1 constraints=(nil) combined=(nil) terminal=0x5bfb18514500
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514500 arg_expr=0x5bfb18514500 name=encoding meta=1 type=33 embed=1 constraints=(nil) combined=(nil) terminal=0x5bfb18514500
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514500 arg_expr=0x5bfb18514500 name=encoding meta=1 type=33 embed=1 constraints=(nil) combined=(nil) terminal=0x5bfb18514500
+[WCOMP_BACKEND] TYPE_DEF_GENERAL expr=0x5bfb18514500 name=encoding constraints=(nil) combined=(nil) no_constraints=0
+[WCOMP_BACKEND] SEQUENCE_DEF expr=0x5bfb18514000 arg_expr=0x5bfb18514000 name=EXTERNAL meta=1 type=32 constraints=(nil) combined=(nil)
+DEBUG: Searching tag in complex expression encoding:21 at line 39
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18513ee0 arg_expr=0x5bfb18514000 name=direct-reference meta=1 type=72 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18513ee0
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514140 arg_expr=0x5bfb18514000 name=indirect-reference meta=1 type=67 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514140
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514280 arg_expr=0x5bfb18514000 name=data-value-descriptor meta=1 type=518 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514280
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514500 arg_expr=0x5bfb18514000 name=encoding meta=1 type=33 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514500
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514000 arg_expr=0x5bfb18514000 name=EXTERNAL meta=1 type=32 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514000
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514000 arg_expr=0x5bfb18514000 name=EXTERNAL meta=1 type=32 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514000
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514000 arg_expr=0x5bfb18514000 name=EXTERNAL meta=1 type=32 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514000
+[WCOMP_BACKEND] TYPE_DEF_ENTER expr=0x5bfb18514000 arg_expr=0x5bfb18514000 name=EXTERNAL meta=1 type=32 embed=0 constraints=(nil) combined=(nil) terminal=0x5bfb18514000
+[WCOMP_BACKEND] TYPE_DEF_GENERAL expr=0x5bfb18514000 name=EXTERNAL constraints=(nil) combined=(nil) no_constraints=0
+DEBUG: Saving compiled data
+Compiled Restricted.c (contents unchanged)
+Compiled Restricted.h (contents unchanged)
+Compiled EXTERNAL.c (contents unchanged)
+Compiled EXTERNAL.h (contents unchanged)
+Generated asn_config.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ANY.h is already here as ANY.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ANY.c is already here as ANY.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING.h is already here as OCTET_STRING.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE.h is already here as OPEN_TYPE.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE.c is already here as OPEN_TYPE.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE.h is already here as constr_CHOICE.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/GraphicString.h is already here as GraphicString.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/GraphicString.c is already here as GraphicString.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER.h is already here as INTEGER.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER.c is already here as INTEGER.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger.h is already here as NativeInteger.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger.c is already here as NativeInteger.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OBJECT_IDENTIFIER.h is already here as OBJECT_IDENTIFIER.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OBJECT_IDENTIFIER.c is already here as OBJECT_IDENTIFIER.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_codecs_prim.h is already here as asn_codecs_prim.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ObjectDescriptor.h is already here as ObjectDescriptor.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ObjectDescriptor.c is already here as ObjectDescriptor.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE.c is already here as constr_CHOICE.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE.h is already here as constr_SEQUENCE.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE.c is already here as constr_SEQUENCE.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_application.h is already here as asn_application.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_application.c is already here as asn_application.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_ioc.h is already here as asn_ioc.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_system.h is already here as asn_system.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_codecs.h is already here as asn_codecs.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_internal.h is already here as asn_internal.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_internal.c is already here as asn_internal.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_bit_data.h is already here as asn_bit_data.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_bit_data.c is already here as asn_bit_data.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING.c is already here as OCTET_STRING.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/BIT_STRING.h is already here as BIT_STRING.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/BIT_STRING.c is already here as BIT_STRING.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_codecs_prim.c is already here as asn_codecs_prim.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ber_tlv_length.h is already here as ber_tlv_length.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ber_tlv_length.c is already here as ber_tlv_length.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ber_tlv_tag.h is already here as ber_tlv_tag.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ber_tlv_tag.c is already here as ber_tlv_tag.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_TYPE.h is already here as constr_TYPE.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_TYPE.c is already here as constr_TYPE.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constraints.h is already here as constraints.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constraints.c is already here as constraints.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ber_decoder.h is already here as ber_decoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/der_encoder.h is already here as der_encoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ber_decoder.c is already here as ber_decoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/der_encoder.c is already here as der_encoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ANY_ber.c is already here as ANY_ber.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER_ber.c is already here as INTEGER_ber.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger_ber.c is already here as NativeInteger_ber.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING_ber.c is already here as OCTET_STRING_ber.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE_ber.c is already here as OPEN_TYPE_ber.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_codecs_prim_ber.c is already here as asn_codecs_prim_ber.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE_ber.c is already here as constr_CHOICE_ber.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE_ber.c is already here as constr_SEQUENCE_ber.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/xer_support.h is already here as xer_support.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/xer_decoder.h is already here as xer_decoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/xer_encoder.h is already here as xer_encoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/xer_support.c is already here as xer_support.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/xer_decoder.c is already here as xer_decoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/xer_encoder.c is already here as xer_encoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ANY_xer.c is already here as ANY_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/BIT_STRING_xer.c is already here as BIT_STRING_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER_xer.c is already here as INTEGER_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_codecs_prim_xer.c is already here as asn_codecs_prim_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger_xer.c is already here as NativeInteger_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OBJECT_IDENTIFIER_xer.c is already here as OBJECT_IDENTIFIER_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING_xer.c is already here as OCTET_STRING_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE_xer.c is already here as OPEN_TYPE_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE_xer.c is already here as constr_CHOICE_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE_xer.c is already here as constr_SEQUENCE_xer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/oer_decoder.h is already here as oer_decoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/oer_encoder.h is already here as oer_encoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/oer_support.h is already here as oer_support.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/oer_decoder.c is already here as oer_decoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/oer_encoder.c is already here as oer_encoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/oer_support.c is already here as oer_support.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE_oer.c is already here as OPEN_TYPE_oer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER_oer.c is already here as INTEGER_oer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/BIT_STRING_oer.c is already here as BIT_STRING_oer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING_oer.c is already here as OCTET_STRING_oer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger_oer.c is already here as NativeInteger_oer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE_oer.c is already here as constr_CHOICE_oer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE_oer.c is already here as constr_SEQUENCE_oer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/per_decoder.h is already here as per_decoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/per_encoder.h is already here as per_encoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/per_support.h is already here as per_support.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/per_opentype.h is already here as per_opentype.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/per_decoder.c is already here as per_decoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/per_encoder.c is already here as per_encoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/per_support.c is already here as per_support.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/per_opentype.c is already here as per_opentype.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/uper_decoder.h is already here as uper_decoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/uper_encoder.h is already here as uper_encoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/uper_support.h is already here as uper_support.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/uper_opentype.h is already here as uper_opentype.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/uper_decoder.c is already here as uper_decoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/uper_encoder.c is already here as uper_encoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/uper_support.c is already here as uper_support.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/uper_opentype.c is already here as uper_opentype.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ANY_uper.c is already here as ANY_uper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/BIT_STRING_uper.c is already here as BIT_STRING_uper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER_uper.c is already here as INTEGER_uper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger_uper.c is already here as NativeInteger_uper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING_uper.c is already here as OCTET_STRING_uper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE_uper.c is already here as OPEN_TYPE_uper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE_uper.c is already here as constr_CHOICE_uper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE_uper.c is already here as constr_SEQUENCE_uper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/aper_decoder.h is already here as aper_decoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/aper_encoder.h is already here as aper_encoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/aper_support.h is already here as aper_support.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/aper_opentype.h is already here as aper_opentype.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/aper_decoder.c is already here as aper_decoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/aper_encoder.c is already here as aper_encoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/aper_support.c is already here as aper_support.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/aper_opentype.c is already here as aper_opentype.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ANY_aper.c is already here as ANY_aper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER_aper.c is already here as INTEGER_aper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger_aper.c is already here as NativeInteger_aper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING_aper.c is already here as OCTET_STRING_aper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE_aper.c is already here as OPEN_TYPE_aper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE_aper.c is already here as constr_CHOICE_aper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE_aper.c is already here as constr_SEQUENCE_aper.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/BIT_STRING_print.c is already here as BIT_STRING_print.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER_print.c is already here as INTEGER_print.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger_print.c is already here as NativeInteger_print.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OBJECT_IDENTIFIER_print.c is already here as OBJECT_IDENTIFIER_print.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING_print.c is already here as OCTET_STRING_print.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE_print.c is already here as OPEN_TYPE_print.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE_print.c is already here as constr_CHOICE_print.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE_print.c is already here as constr_SEQUENCE_print.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_random_fill.h is already here as asn_random_fill.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_random_fill.c is already here as asn_random_fill.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/BIT_STRING_rfill.c is already here as BIT_STRING_rfill.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER_rfill.c is already here as INTEGER_rfill.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger_rfill.c is already here as NativeInteger_rfill.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OBJECT_IDENTIFIER_rfill.c is already here as OBJECT_IDENTIFIER_rfill.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING_rfill.c is already here as OCTET_STRING_rfill.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE_rfill.c is already here as constr_CHOICE_rfill.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE_rfill.c is already here as constr_SEQUENCE_rfill.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/jer_support.h is already here as jer_support.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/jer_decoder.h is already here as jer_decoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/jer_encoder.h is already here as jer_encoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/jer_support.c is already here as jer_support.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/jer_decoder.c is already here as jer_decoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/jer_encoder.c is already here as jer_encoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/ANY_jer.c is already here as ANY_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/BIT_STRING_jer.c is already here as BIT_STRING_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER_jer.c is already here as INTEGER_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger_jer.c is already here as NativeInteger_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OBJECT_IDENTIFIER_jer.c is already here as OBJECT_IDENTIFIER_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING_jer.c is already here as OCTET_STRING_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE_jer.c is already here as OPEN_TYPE_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_codecs_prim_jer.c is already here as asn_codecs_prim_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE_jer.c is already here as constr_CHOICE_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE_jer.c is already here as constr_SEQUENCE_jer.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/cbor_support.h is already here as cbor_support.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/cbor_decoder.h is already here as cbor_decoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/cbor_encoder.h is already here as cbor_encoder.h
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/cbor_support.c is already here as cbor_support.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/cbor_decoder.c is already here as cbor_decoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/cbor_encoder.c is already here as cbor_encoder.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/BIT_STRING_cbor.c is already here as BIT_STRING_cbor.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/INTEGER_cbor.c is already here as INTEGER_cbor.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/NativeInteger_cbor.c is already here as NativeInteger_cbor.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OCTET_STRING_cbor.c is already here as OCTET_STRING_cbor.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/asn_codecs_prim_cbor.c is already here as asn_codecs_prim_cbor.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_CHOICE_cbor.c is already here as constr_CHOICE_cbor.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/constr_SEQUENCE_cbor.c is already here as constr_SEQUENCE_cbor.c
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/OPEN_TYPE_cbor.c is already here as OPEN_TYPE_cbor.c
+Generated Makefile.am.libasncodec
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/converter-example.c is already here as converter-example.c
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated converter-example.mk
+File /home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/source/skeletons/converter-example.c is already here as converter-example.c
+Generated pdu_collection.c
+NOTE: Multiple PDU types available. The converter-example uses the first PDU by default.
+      To decode a specific PDU type, add -DPDU=YourTypeName to CFLAGS in converter-example.mk
+      See pdu_collection.c for the complete list of available PDU types.
+Generated Makefile.am.asn1convert

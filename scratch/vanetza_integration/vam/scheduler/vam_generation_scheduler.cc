@@ -49,6 +49,58 @@ AllocateSchedulerInstanceId() noexcept
     return identity;
 }
 
+void
+ApplyClusterStateToInput(
+    const ns3::SumoVruSubjectSnapshot& subject,
+    VamInput& input)
+{
+    const auto& context = subject.clusterContext;
+
+    // The leader is the only VRU that publishes cluster information.
+    if (subject.roleState.vbs ==
+            vru::role::VbsState::ActiveClusterLeader &&
+        context.clusterInformation.has_value())
+    {
+        input.clusterInformation = context.clusterInformation;
+    }
+
+    // Pending lifecycle payloads are announced in the next VAM. Repeated
+    // notifications are reproduced from the same persisted context.
+    VamClusterOperation operation{};
+
+    if (context.joinTime.has_value() &&
+        context.clusterId.has_value())
+    {
+        operation.clusterJoinInfo = VamClusterJoinInfo{
+            *context.clusterId,
+            *context.joinTime};
+    }
+
+    if (context.breakupInfo.has_value())
+    {
+        operation.clusterBreakupInfo = *context.breakupInfo;
+    }
+
+    if (context.leaveInfo.has_value())
+    {
+        operation.clusterLeaveInfo = *context.leaveInfo;
+    }
+
+    if (context.clusterIdChangeTime.has_value())
+    {
+        operation.clusterIdChangeTimeInfo =
+            *context.clusterIdChangeTime;
+    }
+
+    if (operation.clusterJoinInfo.has_value() ||
+        operation.clusterBreakupInfo.has_value() ||
+        operation.clusterLeaveInfo.has_value() ||
+        operation.clusterIdChangeTimeInfo.has_value())
+    {
+        input.clusterOperation = std::move(operation);
+    }
+}
+
 bool ComposeItsTime(
     std::int64_t itsStartClockUs,
     std::uint64_t simulationTimeUs,
@@ -508,6 +560,8 @@ VamGenerationScheduler::BuildInput(
     // A aceleração longitudinal também permanece ausente:
     // não existe uma observação validada neste feed.
 
+    ApplyClusterStateToInput(subject, candidate);
+
     output = std::move(candidate);
     error.clear();
     return true;
@@ -732,10 +786,23 @@ VamGenerationScheduler::EvaluateStep(
 
         ++nextReport.evaluatedSubjects;
 
-        if (decision.outcome ==
-            VamGenerationOutcome::BlockedByPolicy)
+        switch (decision.outcome)
         {
-            ++nextReport.blockedByPolicy;
+            case VamGenerationOutcome::BlockedByPolicy:
+                ++nextReport.blockedByPolicy;
+                break;
+            case VamGenerationOutcome::NotDue:
+                ++nextReport.notDue;
+                break;
+            case VamGenerationOutcome::NoTrigger:
+                ++nextReport.noTrigger;
+                break;
+            case VamGenerationOutcome::SuppressedByRedundancy:
+                ++nextReport.suppressedByRedundancy;
+                break;
+            case VamGenerationOutcome::GenerationCandidate:
+                ++nextReport.generationCandidates;
+                break;
         }
 
         if (decision.outcome ==

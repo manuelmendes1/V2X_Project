@@ -35,6 +35,7 @@ struct VruClusterLifecycleContext
     std::optional<VamClusterBreakupInfo> breakupInfo;
     std::optional<VamClusterLeaveInfo> leaveInfo;
     std::optional<VamClusterOperationTime> clusterIdChangeTime;
+    std::optional<VamClusterInformation> clusterInformation;
 
     friend bool operator==(
         const VruClusterLifecycleContext&,
@@ -52,6 +53,15 @@ struct EnterActiveStandalone
 struct CreateCluster
 {
     VamClusterId clusterId;
+    std::optional<VamClusterInformation> information{};
+};
+
+// Atualiza explicitamente a composição/bounding box do cluster líder.
+// A transição de estado não muda; o contexto persistido é a fonte do
+// próximo VAM de cluster.
+struct UpdateClusterInformation
+{
+    VamClusterInformation information;
 };
 
 struct BeginJoin
@@ -154,6 +164,7 @@ struct ResolveMemberClusterIdChange
 using VruClusterLifecycleEvent = std::variant<
     EnterActiveStandalone,
     CreateCluster,
+    UpdateClusterInformation,
     BeginJoin,
     RepeatJoinNotification,
     CompleteJoin,

@@ -104,9 +104,16 @@ int main()
 
     RequirePermissions(
         VruRolePolicy::Evaluate(clusterLeader, VruProfile::Pedestrian, false),
-        false, true, VruTxDecisionReason::ClusterLeaderDeferred,
+        true, true, VruTxDecisionReason::ClusterLeader,
         VruRxDecisionReason::RoleOn,
-        "cluster leader TX must remain deferred in this stage");
+        "cluster leader must transmit aggregate cluster VAMs");
+
+    RequirePermissions(
+        VruRolePolicy::Evaluate(
+            clusterLeader, VruProfile::Motorcyclist, false),
+        false, true, VruTxDecisionReason::UnsupportedProfile,
+        VruRxDecisionReason::RoleOn,
+        "cluster leader with unsupported profile must block TX");
 
     RequirePermissions(
         VruRolePolicy::Evaluate(passive, VruProfile::Pedestrian, false),
@@ -171,8 +178,30 @@ int main()
                                 break;
 
                             case VbsState::ActiveClusterLeader:
-                                expectedTxReason =
-                                    VruTxDecisionReason::ClusterLeaderDeferred;
+                                switch (profile)
+                                {
+                                    case VruProfile::Pedestrian:
+                                    case VruProfile::BicyclistLightVruVehicle:
+                                        expectedTransmit = true;
+                                        expectedTxReason =
+                                            VruTxDecisionReason::ClusterLeader;
+                                        break;
+
+                                    case VruProfile::Animal:
+                                        expectedTransmit = equipmentConfirmed;
+                                        expectedTxReason =
+                                            equipmentConfirmed
+                                                ? VruTxDecisionReason::ClusterLeader
+                                                : VruTxDecisionReason::EquipmentNotConfirmed;
+                                        break;
+
+                                    case VruProfile::Motorcyclist:
+                                    case VruProfile::Unknown:
+                                    default:
+                                        expectedTxReason =
+                                            VruTxDecisionReason::UnsupportedProfile;
+                                        break;
+                                }
                                 break;
 
                             case VbsState::Passive:

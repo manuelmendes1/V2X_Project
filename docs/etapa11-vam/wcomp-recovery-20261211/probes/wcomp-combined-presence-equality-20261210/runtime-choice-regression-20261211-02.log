@@ -1,0 +1,24 @@
+===== BASE: ORIGINAL SEMANTICS =====
+BASE_OPTIONALS_ABSENT: rc=0 expected=0
+BASE_OPTIONALS_PRESENT: rc=0 expected=0
+BASE_OTHER_10: rc=0 expected=0
+BASE_OTHER_11: rc=-1 expected=-1 error="INTEGER: constraint failed (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-combined-presence-equality-20261210/generated-choice-regression-20261211-01/Base.c:30)"
+BASE_SEMANTICS=PASS
+
+===== DIRECT: PRESENCE + VALUE =====
+DIRECT_VALID: rc=0 expected=0
+DIRECT_LANE_MISSING: rc=-1 expected=-1 error="DirectRestricted: WITH COMPONENTS PRESENT constraint failed for laneId (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-combined-presence-equality-20261210/generated-choice-regression-20261211-01/DirectRestricted.c:26)"
+DIRECT_LANE_VALUE_3: rc=-1 expected=-1 error="DirectRestricted: WITH COMPONENTS value constraint failed for laneId (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-combined-presence-equality-20261210/generated-choice-regression-20261211-01/DirectRestricted.c:32)"
+DIRECT_CONNECTION_PRESENT: rc=-1 expected=-1 error="DirectRestricted: WITH COMPONENTS ABSENT constraint failed for connectionId (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-combined-presence-equality-20261210/generated-choice-regression-20261211-01/DirectRestricted.c:38)"
+DIRECT_OTHER_6: rc=-1 expected=-1 error="DirectRestricted: WITH COMPONENTS value constraint failed for other (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-combined-presence-equality-20261210/generated-choice-regression-20261211-01/DirectRestricted.c:44)"
+DIRECT_COMBINED_WCOMP=PASS
+
+===== ALIAS: PRESENCE + VALUE + INHERITANCE =====
+ALIAS_VALID: rc=0 expected=0
+ALIAS_LANE_MISSING: rc=-1 expected=-1 error="AliasRestricted: WITH COMPONENTS PRESENT constraint failed for laneId (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-combined-presence-equality-20261210/generated-choice-regression-20261211-01/AliasRestricted.c:26)"
+ALIAS_LANE_VALUE_3: rc=-1 expected=-1 error="AliasRestricted: WITH COMPONENTS value constraint failed for laneId (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-combined-presence-equality-20261210/generated-choice-regression-20261211-01/AliasRestricted.c:32)"
+ALIAS_CONNECTION_PRESENT: rc=-1 expected=-1 error="AliasRestricted: WITH COMPONENTS ABSENT constraint failed for connectionId (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-combined-presence-equality-20261210/generated-choice-regression-20261211-01/AliasRestricted.c:38)"
+ALIAS_OTHER_6: rc=-1 expected=-1 error="AliasRestricted: WITH COMPONENTS value constraint failed for other (/home/mmendes/final/v2x-artifacts/etapa11-vam-etsi-241/recovery-20261210-01/experiments/wcomps-reconstruction-20261210/probes/wcomp-combined-presence-equality-20261210/generated-choice-regression-20261211-01/AliasRestricted.c:44)"
+ALIAS_COMBINED_WCOMP=PASS
+
+COMBINED_WCOMP=GREEN

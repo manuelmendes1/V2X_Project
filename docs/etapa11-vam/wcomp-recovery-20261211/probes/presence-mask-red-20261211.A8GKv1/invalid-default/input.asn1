@@ -1,0 +1,14 @@
+PresenceMaskInvalidDefault DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+Base ::= SEQUENCE {
+    optionalValue INTEGER OPTIONAL,
+    defaultValue INTEGER DEFAULT 7,
+    requiredValue INTEGER
+}
+
+InvalidDefaultPresent ::= Base (WITH COMPONENTS {
+    ...,
+    defaultValue PRESENT
+})
+
+END
