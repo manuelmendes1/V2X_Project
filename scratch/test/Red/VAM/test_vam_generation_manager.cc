@@ -192,6 +192,73 @@ bool TestPositionThresholdIsStrict()
            result.outcome == VamGenerationOutcome::GenerationCandidate;
 }
 
+bool TestPositionThresholdAcrossAntimeridian()
+{
+    VamGenerationManager manager;
+    auto input = PedestrianInput();
+    input.referencePosition.longitudeDeg = 179.99999;
+    VamGenerationResult result{};
+    std::string error;
+
+    bool ok = Evaluate(manager, 0, input, {}, result, error) &&
+              Confirm(manager, result, 0, error);
+
+    input.referencePosition.longitudeDeg = -179.99999;
+    error.clear();
+    ok = Evaluate(manager, 100, input, {}, result, error) && ok;
+    const bool subThresholdMovementIgnored =
+        result.outcome == VamGenerationOutcome::NoTrigger;
+
+    input.referencePosition.longitudeDeg = -179.99994;
+    error.clear();
+    ok = Evaluate(manager, 200, input, {}, result, error) && ok;
+    const bool aboveThresholdMovementTriggers =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.reason == VamGenerationReason::PositionChanged;
+
+    const bool passed =
+        ok && subThresholdMovementIgnored &&
+        aboveThresholdMovementTriggers;
+    Check(
+        passed,
+        "POSITION_THRESHOLD_USES_WRAPPED_LONGITUDE_ACROSS_ANTIMERIDIAN");
+    return passed;
+}
+
+bool TestPositionThresholdAtHighLatitude()
+{
+    VamGenerationManager manager;
+    auto input = PedestrianInput();
+    input.referencePosition.latitudeDeg = 89.0;
+    input.referencePosition.longitudeDeg = 0.0;
+    VamGenerationResult result{};
+    std::string error;
+
+    bool ok = Evaluate(manager, 0, input, {}, result, error) &&
+              Confirm(manager, result, 0, error);
+
+    input.referencePosition.longitudeDeg = 0.0003;
+    error.clear();
+    ok = Evaluate(manager, 100, input, {}, result, error) && ok;
+    const bool subThresholdMovementIgnored =
+        result.outcome == VamGenerationOutcome::NoTrigger;
+
+    input.referencePosition.longitudeDeg = 0.003;
+    error.clear();
+    ok = Evaluate(manager, 200, input, {}, result, error) && ok;
+    const bool aboveThresholdMovementTriggers =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.reason == VamGenerationReason::PositionChanged;
+
+    const bool passed =
+        ok && subThresholdMovementIgnored &&
+        aboveThresholdMovementTriggers;
+    Check(
+        passed,
+        "POSITION_THRESHOLD_SCALES_LONGITUDE_DISTANCE_AT_HIGH_LATITUDE");
+    return passed;
+}
+
 bool TestSpeedThresholdIsStrict()
 {
     VamGenerationManager manager;
@@ -1373,6 +1440,8 @@ int main()
     TestInitialGenerationAndMinimumInterval();
     TestActivationTransitionTriggersImmediately();
     TestPositionThresholdIsStrict();
+    TestPositionThresholdAcrossAntimeridian();
+    TestPositionThresholdAtHighLatitude();
     TestSpeedThresholdIsStrict();
     TestOrientationWrapAndStrictThreshold();
     TestMaximumGenerationIntervalIsStrict();
