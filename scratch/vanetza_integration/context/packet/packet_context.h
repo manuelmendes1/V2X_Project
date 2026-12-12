@@ -165,6 +165,7 @@ struct PacketContext
 
     // HashedId8 of the certificate that produced the successful V3 verdict.
     std::string verifiedCertificateIdHex;
+    std::vector<uint8_t> verifiedSsp;
 
     //=========================================================================
     // Pipeline control
