@@ -64,7 +64,7 @@ documentada; **PARCIAL** quando falta evidência de escala/rotação.
 | VAM-31 | SUMO pedestrian | PASS | `vam_persons.sumocfg`, bridge SUMO→ns-3 |
 | VAM-32 | Cluster | PASS | `create_cluster` aplicado, cluster 7, 3 TX/1 RX de cluster |
 | VAM-33 | Robustez Red/Green | PASS | suítes `red` 402, `green` 81, `all` 483 sem falhas |
-| VAM-34 | Congestionamento | PARCIAL | 6 VAM/8 s com payload 34–42 B medidos; sem varredura de carga |
+| VAM-34 | Congestionamento | SCOPE | varredura de cadência 25/50/100 ms com 4 TX e 2 entregas em todos os casos; sem varredura de VRUs |
 | VAM-35..38 | CAM/DENM/SPATEM/CPM | PASS | mesmas suítes completas e analyzer sem regressões |
 | VAM-39 | Build de produção | PASS | target up-to-date, hash `9145bffc...` |
 | VAM-40 | Evidência runtime | PASS | logs, contagens, hashes e manifests arquivados |
@@ -115,7 +115,9 @@ artefactos: audit-artifacts/20261129/08-remediation/runtime-20261212-etapa11-v2-
 ```
 
 As chaves temporárias ficaram fora do repositório; os artefactos guardam
-apenas paths, contagens e hashes.
+apenas paths, contagens e hashes. O estado das limitações e a decisão
+normativa estão em `ETAPA_11_VAM_FECHO_DE_LIMITACOES.md` e
+`ETAPA_11_DECISAO_NORMATIVA_VAM.md`.
 
 ## 5. Decisão
 
