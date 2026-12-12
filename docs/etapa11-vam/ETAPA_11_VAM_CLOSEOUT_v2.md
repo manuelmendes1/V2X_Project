@@ -105,13 +105,18 @@ build: ninja -C cmake-cache -j4 ns3.47-v2x_sumo-default v2x_test_pki_issuer
        ninja -n => no work to do
        ns3.47-v2x_sumo-default SHA-256 9145bffcc40937d035405a3ba00de04e79703b04e96ed2e4a439fda1b8f775b9
 analyzer: 17/17 PASS
-suítes: red 402/402, green 81/81, all 483/483 (0 falhas, 0 erros)
+suítes: red 402/402, green 81/81, all 483/483 (0 falhas, 0 erros);
+       após a ligação do contexto explícito de geração: red 405/405,
+       green 81/81, all 486/486 (0 falhas, 0 erros)
 E2E: 2 READY, 1 create_cluster aplicado, 6 VAM_BTP_TX_OK (3 com cluster),
      2 VAM_RECEPTION_OK (1 com cluster), 2 VAM_DELIVER_OK, 6 assinaturas V3,
      16 VERIFY_OK, 0 FAIL/DROP/STALE, analyzer exit 0 e exit_criteria_all_pass=true
 artefactos: audit-artifacts/20261129/08-remediation/runtime-20261212-etapa11-v2-closeout/
             (ns3.log, analyzer.json, analyzer.txt, e2e-metrics.txt,
             evidence-manifest.txt, logs das três suítes)
+            e runtime-20261212-etapa11-v2-limits/ (E2E com contexto
+            explícito, suítes 405/81/486, binário 99c69b71...
+            e evidence-manifest.txt verificado)
 ```
 
 As chaves temporárias ficaram fora do repositório; os artefactos guardam
