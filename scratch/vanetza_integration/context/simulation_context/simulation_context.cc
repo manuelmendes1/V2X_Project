@@ -22,6 +22,8 @@ namespace SimulationContext
     std::string spatemRevocationDirectory;
     std::string cpmRevocationDirectory;
     std::string vamRevocationDirectory;
+    std::optional<std::uint32_t> vamDccTGenVamMs;
+    std::optional<double> vamTrajectoryInterceptionProbabilityPercent;
     std::optional<ns3::SumoUtmWgs84ProjectionConfig> sumoProjection;
 
     bool ConfigureItsTime(const std::string& utc, std::string& error)

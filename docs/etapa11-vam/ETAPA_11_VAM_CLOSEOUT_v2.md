@@ -45,9 +45,9 @@ documentada; **PARCIAL** quando falta evidência de escala/rotação.
 | VAM-12 | Identidade separada | PASS | `test_vam_identity_separation.cc`, autoridade de identidade explícita |
 | VAM-13 | PoTi / coordenadas | PASS | `test_vam_poti_*`, projeção UTM validada no E2E |
 | VAM-14 | Tempo / freshness | PASS | `test_vam_logical_clock.py`, idades 101/102 ms no E2E |
-| VAM-15 | Gestão de geração / T_AssembleVAM | SCOPE | timers e LF container validados; orçamento de 50 ms não medido em wall-clock |
+| VAM-15 | Gestão de geração / T_AssembleVAM | SCOPE | timers e LF container validados; DCC/probabilidade agora fornecidos por CLI explícita; orçamento de 50 ms não medido em wall-clock |
 | VAM-16 | Triggers | PASS | `test_vam_generation_manager.cc`, razões `initial_activation`, `position_changed`, `ground_speed_changed` |
-| VAM-17 | Redundância / DCC | SCOPE | supressão e clamp demonstrados em testes; `VamGenerationContext` do chamador de runtime não alimenta observações de pares/DCC reais |
+| VAM-17 | Redundância / DCC | SCOPE | supressão e clamp demonstrados em testes; `vamDccTGenVamMs` e probabilidade de interceção agora alimentados por CLI explícita; observações de pares ainda sem fonte LDM |
 | VAM-18 | Codec UPER | PASS | fixtures WCOMP e round-trip `ItsPduHeaderVam` 8/8 |
 | VAM-19 | Negative decode | PASS | `DEFAULT PRESENT` rejeitado, payload truncado rejeitado, UPER malformado |
 | VAM-20 | Pasta `certificates/VAM/` | PASS | estrutura documentada neste checkout; nenhuma chave versionada |
@@ -64,7 +64,7 @@ documentada; **PARCIAL** quando falta evidência de escala/rotação.
 | VAM-31 | SUMO pedestrian | PASS | `vam_persons.sumocfg`, bridge SUMO→ns-3 |
 | VAM-32 | Cluster | PASS | `create_cluster` aplicado, cluster 7, 3 TX/1 RX de cluster |
 | VAM-33 | Robustez Red/Green | PASS | suítes `red` 402, `green` 81, `all` 483 sem falhas |
-| VAM-34 | Congestionamento | PARCIAL | 6 VAM/8 s com payload 34–42 B medidos; sem varredura de carga |
+| VAM-34 | Congestionamento | SCOPE | varredura de cadência 25/50/100 ms com 4 TX e 2 entregas em todos os casos; sem varredura de VRUs |
 | VAM-35..38 | CAM/DENM/SPATEM/CPM | PASS | mesmas suítes completas e analyzer sem regressões |
 | VAM-39 | Build de produção | PASS | target up-to-date, hash `9145bffc...` |
 | VAM-40 | Evidência runtime | PASS | logs, contagens, hashes e manifests arquivados |
@@ -115,6 +115,9 @@ artefactos: audit-artifacts/20261129/08-remediation/runtime-20261212-etapa11-v2-
 ```
 
 As chaves temporárias ficaram fora do repositório; os artefactos guardam
+apenas paths, contagens e hashes. O estado das limitações e a decisão
+normativa estão em `ETAPA_11_VAM_FECHO_DE_LIMITACOES.md` e
+`ETAPA_11_DECISAO_NORMATIVA_VAM.md`.
 apenas paths, contagens e hashes. Medições detalhadas e o estado das
 limitações estão em `ETAPA_11_VAM_MEDICOES_E_LIMITACOES.md`.
 
