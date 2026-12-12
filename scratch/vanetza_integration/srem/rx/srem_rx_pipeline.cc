@@ -1,0 +1,119 @@
+#include "vanetza_integration/srem/rx/srem_rx_pipeline.h"
+
+#include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/srem/replay/srem_replay_protection.h"
+#include "vanetza_integration/srem/security/srem_ssp_validator.h"
+#include "vanetza_integration/srem/transport/srem_transport_policy.h"
+#include "vanetza_integration/wrappers/vanetza/srem/vanetza_srem_codec.h"
+
+namespace ns3
+{
+
+bool
+SremRxPipeline::Process(
+    PacketContext& context,
+    const std::vector<std::uint8_t>& payload,
+    SremMessage& message,
+    SremReceiveMetadata& metadata,
+    SremReplayContext& replay,
+    ISremRequestConsumer& consumer)
+{
+    context.payload.type = PayloadType::SREM;
+    context.AdvancePipeline(PipelineStage::VERIFY);
+
+    if (context.btpDestinationPort != kSremBtpPort)
+    {
+        context.reason = "wrong_srem_btp_port";
+        context.MarkFailure();
+        return false;
+    }
+    if (context.geonet.itsAid != kSremItsAid)
+    {
+        context.reason = "wrong_srem_its_aid";
+        context.MarkFailure();
+        return false;
+    }
+    if (!context.verificationPerformed ||
+        !context.verificationSucceeded)
+    {
+        context.reason = "srem_security_verification_failed";
+        context.MarkFailure();
+        V2XWriteLog(
+            context,
+            V2XLogLevel::ERROR,
+            "SREM",
+            "SREM_SECURITY_VERIFY_FAIL",
+            "aid=" + std::to_string(kSremItsAid));
+        return false;
+    }
+
+    context.AdvancePipeline(PipelineStage::DECODE);
+    const auto decoded = VanetzaSremCodec::Decode(payload);
+    if (!decoded.success ||
+        !decoded.message)
+    {
+        context.reason = decoded.error.empty()
+            ? "srem_decode_failed"
+            : decoded.error;
+        context.MarkFailure();
+        return false;
+    }
+
+    message = *decoded.message;
+    if (context.verifiedSsp.empty())
+    {
+        context.reason = "missing_authenticated_srem_ssp";
+        context.MarkFailure();
+        return false;
+    }
+    const auto sspVerdict =
+        SremSspValidator::Validate(context.verifiedSsp, message);
+    if (!sspVerdict.allowed)
+    {
+        context.reason = sspVerdict.reason;
+        context.MarkFailure();
+        V2XWriteLog(
+            context,
+            V2XLogLevel::ERROR,
+            "SREM",
+            "SREM_SSP_DENIED",
+            sspVerdict.reason);
+        return false;
+    }
+    metadata.receivedAtSimUs = context.timestamp;
+    metadata.senderStationId = message.requestor.stationId;
+
+    context.AdvancePipeline(PipelineStage::REPLAY);
+    const auto replayDecision =
+        SremReplayProtection::Process(
+            context,
+            message,
+            replay,
+            context.verifiedCertificateIdHex);
+    if (replayDecision != SremReplayDecision::Accepted)
+    {
+        context.reason =
+            replayDecision == SremReplayDecision::Duplicate
+                ? "srem_duplicate"
+                : replayDecision == SremReplayDecision::OutOfOrder
+                    ? "srem_out_of_order"
+                    : replayDecision == SremReplayDecision::Conflict
+                        ? "srem_replay_conflict"
+                        : "srem_replay_invalid";
+        context.MarkDrop();
+        return false;
+    }
+
+    context.AdvancePipeline(PipelineStage::DELIVER);
+    if (!consumer.OnSrem(message, metadata))
+    {
+        context.reason = "srem_consumer_rejected";
+        context.MarkFailure();
+        return false;
+    }
+
+    context.MarkSuccess();
+    return true;
+}
+
+} // namespace ns3

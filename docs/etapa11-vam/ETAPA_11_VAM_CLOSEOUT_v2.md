@@ -118,6 +118,8 @@ As chaves temporárias ficaram fora do repositório; os artefactos guardam
 apenas paths, contagens e hashes. O estado das limitações e a decisão
 normativa estão em `ETAPA_11_VAM_FECHO_DE_LIMITACOES.md` e
 `ETAPA_11_DECISAO_NORMATIVA_VAM.md`.
+apenas paths, contagens e hashes. Medições detalhadas e o estado das
+limitações estão em `ETAPA_11_VAM_MEDICOES_E_LIMITACOES.md`.
 
 ## 5. Decisão
 

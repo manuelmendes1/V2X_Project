@@ -11,7 +11,8 @@ enum class V2xV3SecurityProfile : std::uint8_t
     VehicleCamDenm,
     VamVru,
     SpatemRsu,
-    CpmRsu
+    CpmRsu,
+    SremVehicle
 };
 
 constexpr V2xV3SecurityProfile
@@ -28,6 +29,8 @@ ClassifyV2xV3SecurityProfile(std::uint32_t aid) noexcept
         return V2xV3SecurityProfile::SpatemRsu;
     case 639:
         return V2xV3SecurityProfile::CpmRsu;
+    case 140:
+        return V2xV3SecurityProfile::SremVehicle;
     default:
         return V2xV3SecurityProfile::Unsupported;
     }

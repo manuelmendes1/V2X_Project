@@ -17,6 +17,7 @@
 #include "vanetza_integration/cpm/reception/cpm_reception_queue.h"
 #include "vanetza_integration/vam/reception/vam_reception_queue.h"
 #include "vanetza_integration/vam/replay/vam_replay_context.h"
+#include "vanetza_integration/srem/replay/srem_replay_context.h"
 #include "context/vehicle_mobility/vehicle_mobility_context.h"
 #include "vanetza_integration/vanetza_runtime/vanetza_runtime.h"
 
@@ -106,6 +107,7 @@ namespace ns3 {
 
         VamReplayContext vamReplay;
         VamReceptionQueue vamReception;
+        SremReplayContext sremReplay;
 
         // ------------------------------------------------------------------------
         // Networking
