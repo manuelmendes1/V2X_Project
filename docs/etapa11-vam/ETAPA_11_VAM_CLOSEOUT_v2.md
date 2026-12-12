@@ -47,7 +47,7 @@ documentada; **PARCIAL** quando falta evidência de escala/rotação.
 | VAM-14 | Tempo / freshness | PASS | `test_vam_logical_clock.py`, idades 101/102 ms no E2E |
 | VAM-15 | Gestão de geração / T_AssembleVAM | SCOPE | timers e LF container validados; orçamento de 50 ms não medido em wall-clock |
 | VAM-16 | Triggers | PASS | `test_vam_generation_manager.cc`, razões `initial_activation`, `position_changed`, `ground_speed_changed` |
-| VAM-17 | Redundância / DCC | PASS | contadores `STEP_EVALUATED`, `suppressed_by_redundancy`, DCC clamp |
+| VAM-17 | Redundância / DCC | SCOPE | supressão e clamp demonstrados em testes; `VamGenerationContext` do chamador de runtime não alimenta observações de pares/DCC reais |
 | VAM-18 | Codec UPER | PASS | fixtures WCOMP e round-trip `ItsPduHeaderVam` 8/8 |
 | VAM-19 | Negative decode | PASS | `DEFAULT PRESENT` rejeitado, payload truncado rejeitado, UPER malformado |
 | VAM-20 | Pasta `certificates/VAM/` | PASS | estrutura documentada neste checkout; nenhuma chave versionada |
@@ -87,6 +87,13 @@ documentada; **PARCIAL** quando falta evidência de escala/rotação.
    existe ensaio de interoperabilidade entre as duas edições. O perfil
    implementado permanece o documentado em 11.1; V2.4.1 é evidência de
    geração/codec, não uma nova decisão normativa automática.
+6. **Perfil de geração em runtime (VAM-15/17)** — o chamador de produção
+   cria `VamGenerationContext{}` sem observações de pares, probabilidade de
+   interceção ou `dccTGenVamMs`; estes fluxos são exercitados nos testes e
+   não no cenário E2E.
+7. **Containers opcionais (VAM-18)** — o codec cobre o subconjunto
+   pedestrian/cluster validado; `VamMotionPrediction` permanece um marcador
+   rejeitado, sem emissão de predição de movimento.
 
 Estas limitações são de evidência/escopo, não falhas de runtime. Nenhuma
 permite entrega de VAM inválido nem marca gate como PASS sem prova.
