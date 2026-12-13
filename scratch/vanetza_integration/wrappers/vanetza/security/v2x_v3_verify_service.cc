@@ -108,6 +108,19 @@ V2xV3VerifyService::V2xV3VerifyService(
                 DenmV3VerifyProfile::Vehicle);
     }
 
+    // SREM shares the vehicle trust domain with the shared V3 signer; its
+    // profile gate still restricts verification to AID 140.
+    if (!vehiclePkiRunDirectory.empty())
+    {
+        m_sremVerifier =
+            std::make_unique<DenmV3VerifyService>(
+                runtime,
+                position,
+                vehiclePkiRunDirectory,
+                vehicleRevocationDirectory,
+                DenmV3VerifyProfile::Srem);
+    }
+
     if (!vamPkiDirectory.empty())
     {
         m_vamVerifier =
@@ -201,8 +214,12 @@ V2xV3VerifyService::verify(
         break;
 
     case V2xV3SecurityProfile::SremVehicle:
-        // SREM has no local in-tree verifier yet. Fail closed rather than
-        // routing AID 140 through the CAM/DENM profile.
+        // Dedicated SREM profile: AID 140 is accepted only here, never
+        // through the CAM/DENM or VAM verifier.
+        if (m_sremVerifier)
+        {
+            return m_sremVerifier->verify(request);
+        }
         break;
 
     case V2xV3SecurityProfile::Unsupported:

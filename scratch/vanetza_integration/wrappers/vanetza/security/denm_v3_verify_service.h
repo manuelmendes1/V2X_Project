@@ -31,7 +31,8 @@ namespace ns3
 enum class DenmV3VerifyProfile
 {
     Vehicle,
-    Vam
+    Vam,
+    Srem
 };
 
 class DenmV3VerifyService final :

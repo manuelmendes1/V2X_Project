@@ -46,6 +46,7 @@ private:
 
     std::unique_ptr<vanetza::security::VerifyService> m_vehicleVerifier;
     std::unique_ptr<vanetza::security::VerifyService> m_vamVerifier;
+    std::unique_ptr<vanetza::security::VerifyService> m_sremVerifier;
     std::unique_ptr<vanetza::security::VerifyService> m_spatemVerifier;
     std::unique_ptr<vanetza::security::VerifyService> m_cpmVerifier;
 };
