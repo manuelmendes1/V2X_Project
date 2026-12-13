@@ -50,5 +50,12 @@ public:
 
     static int Receive(int socketFd, char* buffer, std::size_t bufferSize, sockaddr_in& sender, socklen_t& senderLen);
 
+    // Accept datagrams only from the configured SUMO peer address. The UDP
+    // source port is intentionally not constrained: the bridge sends from an
+    // ephemeral port. This is ingress validation, not authentication.
+    static bool IsAllowedSender(
+        const sockaddr_in& sender,
+        const sockaddr_in& expectedPeer);
+
     static bool Send(int socketFd, const sockaddr_in& destination, const std::string& message);
 };
