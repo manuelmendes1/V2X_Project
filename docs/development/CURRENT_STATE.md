@@ -31,11 +31,12 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 
 ## Current gate evidence
 
-- Suites on this branch: Red **405**, Green **85**, All **490**, 0 failures,
-  0 errors (evidence: `runtime-20261213-git-site-review/`).
+- Suites on this branch: Red **408**, Green **85**, All **493**, 0 failures,
+  0 errors (evidence: `runtime-20261213-sumo-ingress/`).
 - Analyzer: **19/19** tests, including VAM and SREM metrics.
-- Build: `ns3.47-v2x_sumo-default` SHA-256 `35c365ee...`;
-  `v2x_test_pki_issuer` SHA-256 `a56c14a9...`; `ninja -n` clean.
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `ea3fba72...`; `ninja -n` clean.
+- SUMO ingress: datagrams are accepted only from the configured peer address
+  and oversized datagrams are detected with `MSG_TRUNC` and rejected.
 - VAM E2E with explicit generation context: 4 TX, 2 RX, 2 deliveries,
   cluster 7 and `exit_criteria_all_pass=true`.
 - CAM position scale is `kCamPositionScale = 1e7` (1/10 microdegree) in
