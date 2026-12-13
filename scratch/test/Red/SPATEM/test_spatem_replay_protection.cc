@@ -225,6 +225,35 @@ bool TestIdenticalNonSemanticPayloadAfterWindowIsAccepted()
         " entries=" + std::to_string(replay.database.size()));
 }
 
+bool TestNonSemanticDuplicateAtWindowBoundaryIsRejected()
+{
+    ns3::SpatemReplayContext replay;
+    const auto message = MakeMessage(std::nullopt, std::nullopt);
+
+    auto first = MakeContext(1000000, {0x52, 0x01, 0x02});
+    const bool firstAccepted =
+        ns3::SpatemReplayProtection::Process(first, message, replay);
+
+    auto boundary = MakeContext(1001000, {0x52, 0x01, 0x02});
+    const bool boundaryAccepted =
+        ns3::SpatemReplayProtection::Process(
+        boundary, message, replay);
+
+    const bool passed =
+        firstAccepted &&
+        !boundaryAccepted &&
+        boundary.reason == "spatem_replay_detected" &&
+        replay.database.size() == 1 &&
+        replay.database.begin()->second.timestamp == 1000000ULL;
+
+    return Check(
+        "nonsemantic_duplicate_at_window_boundary_rejected",
+        passed,
+        "boundary_accepted=" + std::to_string(boundaryAccepted) +
+        " reason=" + boundary.reason +
+        " entries=" + std::to_string(replay.database.size()));
+}
+
 bool TestMultiIntersectionRejectionIsAtomic()
 {
     ns3::SpatemReplayContext replay;
@@ -295,6 +324,7 @@ int main()
              TestDifferentTimestampDomainsKeepIndependentHistory(),
              TestIdenticalNonSemanticDuplicateIsRejectedAcrossReceiveTimestamps(),
              TestIdenticalNonSemanticPayloadAfterWindowIsAccepted(),
+             TestNonSemanticDuplicateAtWindowBoundaryIsRejected(),
              TestMultiIntersectionRejectionIsAtomic()})
     {
         if (result)
