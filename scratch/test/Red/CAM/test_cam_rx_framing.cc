@@ -118,6 +118,26 @@ int main()
                 frame.signature.size() == 4);
     }
 
+    // Trailing zero octets are still signature bytes, not UPER padding.
+    {
+        auto withZeroSignature = encoded;
+        withZeroSignature.insert(withZeroSignature.end(), 4, 0x00u);
+
+        ns3::PacketContext context{};
+        CamPayloadParts frame{};
+        const bool accepted =
+            RxUnpack::ExtractRaw(context, withZeroSignature, frame);
+
+        ok &= Check(
+            "CAM_FRAMING_ZERO_SIGNATURE_ACCEPTED",
+            accepted);
+
+        ok &= Check(
+            "CAM_FRAMING_ZERO_SIGNATURE_PRESERVED",
+            frame.payload == encoded &&
+                frame.signature == std::vector<std::uint8_t>(4, 0x00u));
+    }
+
     // A truncated CAM must fail closed at the codec boundary.
     {
         auto truncated = encoded;
