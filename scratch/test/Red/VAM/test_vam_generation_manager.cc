@@ -164,6 +164,48 @@ bool TestActivationTransitionTriggersImmediately()
     return idleBlocked && immediateAfterActivation;
 }
 
+bool TestReactivationWaitsForMinimumIntervalWithoutLosingTransition()
+{
+    VamGenerationManager manager;
+    auto input = PedestrianInput();
+    VamGenerationResult result{};
+    std::string error;
+
+    bool ok = Evaluate(manager, 0, input, {}, result, error) &&
+              Confirm(manager, result, 0, error);
+
+    input.vruRole.role = VruRoleStatus::Off;
+    input.vruRole.vbs = VbsState::Idle;
+    error.clear();
+    ok = Evaluate(
+             manager, 50, input, {}, result, error, TxBlocked()) &&
+         ok;
+    const bool deactivationBlocked =
+        result.outcome == VamGenerationOutcome::BlockedByPolicy;
+
+    input.vruRole.role = VruRoleStatus::On;
+    input.vruRole.vbs = VbsState::ActiveStandalone;
+    error.clear();
+    ok = Evaluate(manager, 99, input, {}, result, error) && ok;
+    const bool minimumIntervalStillApplies =
+        result.outcome == VamGenerationOutcome::NotDue;
+
+    error.clear();
+    ok = Evaluate(manager, 100, input, {}, result, error) && ok;
+    const bool activationTransitionRemainsPending =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.reason == VamGenerationReason::InitialActivation &&
+        result.includeLowFrequencyContainer;
+
+    const bool passed =
+        ok && deactivationBlocked && minimumIntervalStillApplies &&
+        activationTransitionRemainsPending;
+    Check(
+        passed,
+        "REACTIVATION_TRANSITION_SURVIVES_MINIMUM_INTERVAL_GATE");
+    return passed;
+}
+
 bool TestPositionThresholdIsStrict()
 {
     VamGenerationManager manager;
@@ -1536,6 +1578,7 @@ int main()
 {
     TestInitialGenerationAndMinimumInterval();
     TestActivationTransitionTriggersImmediately();
+    TestReactivationWaitsForMinimumIntervalWithoutLosingTransition();
     TestPositionThresholdIsStrict();
     TestPositionThresholdAcrossAntimeridian();
     TestPositionThresholdAtHighLatitude();
