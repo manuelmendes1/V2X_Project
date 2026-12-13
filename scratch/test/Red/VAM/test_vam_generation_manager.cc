@@ -390,6 +390,39 @@ bool TestOrientationWrapAndStrictThreshold()
            result.outcome == VamGenerationOutcome::GenerationCandidate;
 }
 
+bool TestEquivalentZeroAnd360DegreeHeadings()
+{
+    VamGenerationManager manager;
+    auto input = PedestrianInput();
+    input.highFrequencyState.headingDeg = 360.0;
+    VamGenerationResult result{};
+    std::string error;
+
+    bool ok = Evaluate(manager, 0, input, {}, result, error) &&
+              Confirm(manager, result, 0, error);
+
+    input.highFrequencyState.headingDeg = 0.0;
+    error.clear();
+    ok = Evaluate(manager, 100, input, {}, result, error) && ok;
+    const bool equivalentHeadingsDoNotTrigger =
+        result.outcome == VamGenerationOutcome::NoTrigger;
+
+    input.highFrequencyState.headingDeg = 4.01;
+    error.clear();
+    ok = Evaluate(manager, 200, input, {}, result, error) && ok;
+    const bool actualChangeTriggers =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.reason ==
+            VamGenerationReason::GroundVelocityOrientationChanged;
+
+    const bool passed =
+        ok && equivalentHeadingsDoNotTrigger && actualChangeTriggers;
+    Check(
+        passed,
+        "HEADING_ZERO_AND_360_ARE_EQUIVALENT_FOR_CHANGE_DETECTION");
+    return passed;
+}
+
 bool TestMaximumGenerationIntervalIsStrict()
 {
     VamGenerationManager manager;
@@ -1585,6 +1618,7 @@ int main()
     TestUnavailablePositionDoesNotReplaceConfirmedPosition();
     TestSpeedThresholdIsStrict();
     TestOrientationWrapAndStrictThreshold();
+    TestEquivalentZeroAnd360DegreeHeadings();
     TestMaximumGenerationIntervalIsStrict();
     TestTrajectoryProbabilityUsesPercentagePoints();
     TestLowFrequencyContainerPeriodicity();
