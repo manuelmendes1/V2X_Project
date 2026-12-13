@@ -139,6 +139,31 @@ int main()
             true);
     }
 
+    // An entry expires at its exact deadline, not one tick later.
+    {
+        ns3::DenmReplayContext replay{};
+        constexpr std::uint64_t firstArrivalUs = 1500000;
+
+        ok &= RunCase(
+            "denm_exact_ttl_first_accepted",
+            DenmManagementAction::NEW,
+            3,
+            firstArrivalUs,
+            0x30,
+            replay,
+            true);
+
+        ok &= RunCase(
+            "denm_duplicate_accepted_at_exact_ttl",
+            DenmManagementAction::NEW,
+            3,
+            firstArrivalUs +
+                ns3::DenmReplayContext::kEntryTtlUs,
+            0x30,
+            replay,
+            true);
+    }
+
     // Terminal actions keep the ActionID blocked for the long TTL.
     {
         ns3::DenmReplayContext replay{};
