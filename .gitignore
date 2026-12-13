@@ -260,6 +260,7 @@ scratch/sumo/**/*.pfx
 !/docs/development/
 !/docs/development/THIRD_PARTY_NOTICES.md
 !/docs/development/CURRENT_STATE.md
+!/docs/development/ADR-004-TRANSPORTE-NATIVO.md
 !/docs/superpowers/
 !/docs/superpowers/specs/
 !/docs/superpowers/specs/*.md

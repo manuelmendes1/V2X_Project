@@ -104,10 +104,22 @@ class TestVamRxPermissionsIntegration(unittest.TestCase):
             r"CopyReceivedGeoNetPermissions\s*\(\s*\*ctx\s*,\s*rx\s*\)",
             self.runtime_cc,
         )
+        # Derive the expectation from the registered application handlers
+        # instead of freezing a count that changes when a new protocol is
+        # added (CAM, DENM, SPATEM, CPM, VAM, SREM, ...).
+        handler_markers = re.findall(
+            r"ctx->btpDestinationPort\s*=\s*rx\.destinationPort",
+            self.runtime_cc,
+        )
+        self.assertGreaterEqual(
+            len(handler_markers),
+            5,
+            "EXPECTED_AT_LEAST_FIVE_APPLICATION_HANDLERS",
+        )
         self.assertEqual(
             len(runtime_handler_calls),
-            5,
-            "EXPECTED_FIVE_APPLICATION_HANDLERS_TO_PRESERVE_PERMISSIONS",
+            len(handler_markers),
+            "EVERY_APPLICATION_HANDLER_MUST_PRESERVE_PERMISSIONS",
         )
 
 

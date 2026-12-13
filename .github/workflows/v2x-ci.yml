@@ -26,6 +26,8 @@ jobs:
         run: git diff origin/main...HEAD --check
 
   full-v2x:
+    # Self-hosted runner: never execute code from forks in a public repo.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, linux, v2x-ns3]
     timeout-minutes: 120
     env:
