@@ -15,12 +15,15 @@
 
 namespace
 {
-bool EncodeDenm(std::uint64_t referenceMs, std::vector<std::uint8_t>& payload)
+bool EncodeDenm(
+    std::uint64_t referenceMs,
+    std::vector<std::uint8_t>& payload,
+    std::uint16_t sequenceNumber = 1)
 {
     DenmInput input{};
     input.action = DenmManagementAction::NEW;
     input.actionId.originatingStationId = 9001;
-    input.actionId.sequenceNumber = 1;
+    input.actionId.sequenceNumber = sequenceNumber;
     input.detectionTimeItsMs = referenceMs;
     input.referenceTimeItsMs = referenceMs;
     input.eventPosition.latitude = 38.7223;
@@ -146,9 +149,13 @@ int main()
     std::vector<std::uint8_t> acceptedPayload;
     std::vector<std::uint8_t> stalePayload;
     std::vector<std::uint8_t> futurePayload;
+    std::vector<std::uint8_t> maximumAgePayload;
+    std::vector<std::uint8_t> beyondMaximumAgePayload;
     if (!EncodeDenm(1000, acceptedPayload) ||
         !EncodeDenm(1000, stalePayload) ||
-        !EncodeDenm(2001, futurePayload))
+        !EncodeDenm(2001, futurePayload) ||
+        !EncodeDenm(1000, maximumAgePayload, 2) ||
+        !EncodeDenm(1000, beyondMaximumAgePayload, 3))
     {
         return 2;
     }
@@ -156,6 +163,11 @@ int main()
     bool ok = true;
     ok &= CheckCase("fresh_boundary_accepted", 2000, acceptedPayload,
                     mid, linkMac, "", true);
+    ok &= CheckCase("maximum_age_boundary_accepted", 6000, maximumAgePayload,
+                    mid, linkMac, "", true);
+    ok &= CheckCase("one_ms_past_maximum_age_rejected", 6001,
+                    beyondMaximumAgePayload, mid, linkMac, "denm_stale",
+                    false);
     ok &= CheckCase("stale_rejected_before_replay", 6001, stalePayload,
                     mid, linkMac, "denm_stale", false);
     ok &= CheckCase("future_rejected_before_replay", 999, futurePayload,
