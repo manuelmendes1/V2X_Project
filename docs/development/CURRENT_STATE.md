@@ -33,8 +33,8 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 
 ## Current gate evidence
 
-- Suites on this branch: Red **412**, Green **85**, All **497**, 0 failures,
-  0 errors (evidence: `runtime-20261213-srem-v3/`).
+- Suites on this branch: Red **415**, Green **85**, All **500**, 0 failures,
+  0 errors (evidence: `runtime-20261213-srem-verify-final/`).
 - Analyzer: **19/19** tests, including VAM and SREM metrics.
 - SREM UPER round-trip harness: 20 semantic checks plus truncated-payload
   rejection (`test_srem_uper_codec.py`); V3 signer authorization is covered
