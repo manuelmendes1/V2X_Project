@@ -18,6 +18,7 @@ from .metrics import (
     errors,
     exit_criteria,
     rx_pipeline,
+    srem,
     timing,
     trigger_reasons,
     tx_pipeline,
@@ -36,6 +37,7 @@ class FullReport:
     rx: rx_pipeline.RxPipelineMetrics
     cpm: cpm.CpmMetrics
     vam: vam.VamMetrics
+    srem: srem.SremMetrics
     err: errors.ErrorMetrics
     conn: connectivity.ConnectivityMetrics
     veh: vehicles.VehicleMetrics
@@ -62,6 +64,7 @@ def build_report(
     rx = rx_pipeline.compute(entries)
     cpm_metrics = cpm.compute(entries)
     vam_metrics = vam.compute(entries)
+    srem_metrics = srem.compute(entries)
     err = errors.compute(entries)
     conn = connectivity.compute(
         entries,
@@ -82,6 +85,7 @@ def build_report(
         rx=rx,
         cpm=cpm_metrics,
         vam=vam_metrics,
+        srem=srem_metrics,
         err=err,
         conn=conn,
         veh=veh,
@@ -461,6 +465,25 @@ def render_text(r: FullReport) -> str:
         )
     else:
         w("  Reference age / E2E delay (ms): sem amostras")
+
+    w("")
+    w("-" * 72)
+    w("SREM")
+    w("-" * 72)
+    srem_rows = [
+        ("Payload packets", r.srem.payload_packets),
+        ("Messages", r.srem.messages),
+        ("Requests", r.srem.requests),
+        ("Delivered", r.srem.delivered),
+        ("Rejected", r.srem.rejected),
+    ]
+    for label, value in srem_rows:
+        w(f"  {label:<24}{value:>7}")
+    srem_events = ", ".join(
+        f"{name}:{count}"
+        for name, count in sorted(r.srem.events.items())
+    )
+    w(f"  Eventos: {srem_events or 'none'}")
 
     w("")
     w("-" * 72)
