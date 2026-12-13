@@ -138,15 +138,17 @@ struct DenmV3VerifyService::Impl
         runtime(runtime),
         profile(profile),
         profileName(
-            profile == DenmV3VerifyProfile::Vam ? "VAM" : "Vehicle"),
+            profile == DenmV3VerifyProfile::Vam ? "VAM"
+            : profile == DenmV3VerifyProfile::Srem ? "SREM"
+                                                   : "Vehicle"),
         pkiOwner(
-            profile == DenmV3VerifyProfile::Vam
-                ? "VAM VRU"
-                : "DENM vehicle"),
+            profile == DenmV3VerifyProfile::Vam ? "VAM VRU"
+            : profile == DenmV3VerifyProfile::Srem ? "SREM vehicle"
+                                                   : "DENM vehicle"),
         diagnosticPrefix(
-            profile == DenmV3VerifyProfile::Vam
-                ? "VAM_V3"
-                : "DENM_V3")
+            profile == DenmV3VerifyProfile::Vam ? "VAM_V3"
+            : profile == DenmV3VerifyProfile::Srem ? "SREM_V3"
+                                                   : "DENM_V3")
     {
         if (pkiRunDirectory.empty() && !revocationDirectory.empty())
         {
@@ -372,10 +374,13 @@ DenmV3VerifyService::verify(
 
     const bool isVam =
         m_impl->profile == DenmV3VerifyProfile::Vam && aid == 638;
+    const bool isSrem =
+        m_impl->profile == DenmV3VerifyProfile::Srem && aid == 140;
 
-    // DENM and VAM share verification mechanics, never trust configuration.
-    // The profile gate is evaluated before CRL or cryptographic verification.
-    if ((isVehicleDenm || isVam) && m_impl->pkiConfigured)
+    // DENM, VAM and SREM share verification mechanics, never trust
+    // configuration. The profile gate is evaluated before CRL or
+    // cryptographic verification.
+    if ((isVehicleDenm || isVam || isSrem) && m_impl->pkiConfigured)
     {
         if (auto failure = m_impl->EnsureCrlValid(aid))
         {
@@ -552,6 +557,10 @@ DenmV3VerifyService::verify(
     else if (m_impl->profile == DenmV3VerifyProfile::Vam && aid == 638)
     {
         rejectionReason = "vam_pki_not_configured";
+    }
+    else if (m_impl->profile == DenmV3VerifyProfile::Srem && aid == 140)
+    {
+        rejectionReason = "srem_pki_not_configured";
     }
 
     PacketContext* ctx = RxBridgeContext::Current();

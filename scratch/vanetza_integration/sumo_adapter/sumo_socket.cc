@@ -164,7 +164,25 @@ int SumoSocket::Receive(int socketFd, char* buffer, std::size_t bufferSize, sock
     // Perform a non-blocking receive operation. MSG_DONTWAIT guarantees that the simulation loop never blocks waiting for external SUMO traffic.
     // =====================================================
 
-    return ::recvfrom(socketFd, buffer, bufferSize, MSG_DONTWAIT, reinterpret_cast<sockaddr*>(&sender), &senderLen);
+    // MSG_TRUNC makes the return value the real datagram length even when it
+    // exceeds bufferSize. The caller rejects oversized datagrams instead of
+    // silently parsing a truncated fragment.
+    return ::recvfrom(
+        socketFd,
+        buffer,
+        bufferSize,
+        MSG_DONTWAIT | MSG_TRUNC,
+        reinterpret_cast<sockaddr*>(&sender),
+        &senderLen);
+}
+
+bool SumoSocket::IsAllowedSender(
+    const sockaddr_in& sender,
+    const sockaddr_in& expectedPeer)
+{
+    return sender.sin_family == AF_INET
+        && expectedPeer.sin_family == AF_INET
+        && sender.sin_addr.s_addr == expectedPeer.sin_addr.s_addr;
 }
 
 bool SumoSocket::Send(int socketFd, const sockaddr_in& destination, const std::string& message){

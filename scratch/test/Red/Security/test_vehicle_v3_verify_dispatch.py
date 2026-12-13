@@ -72,7 +72,7 @@ class TestVehicleV3VerifyDispatch(unittest.TestCase):
             "        m_impl->profile == DenmV3VerifyProfile::Vehicle && aid == 37;",
             self.verify_method,
         )
-        marker = "if ((isVehicleDenm || isVam) && m_impl->pkiConfigured)"
+        marker = "if ((isVehicleDenm || isVam || isSrem) && m_impl->pkiConfigured)"
         body = extract_block(self.verify_method, marker)
         self.assertIn("m_impl->realVerifier->verify(request)", body)
         self.assertIn("ctx->verifiedItsAid", body)
@@ -84,11 +84,22 @@ class TestVehicleV3VerifyDispatch(unittest.TestCase):
             "        m_impl->profile == DenmV3VerifyProfile::Vam && aid == 638;",
             self.verify_method,
         )
-        marker = "if ((isVehicleDenm || isVam) && m_impl->pkiConfigured)"
+        marker = "if ((isVehicleDenm || isVam || isSrem) && m_impl->pkiConfigured)"
         body = extract_block(self.verify_method, marker)
         self.assertIn("m_impl->EnsureCrlValid(aid)", body)
         self.assertIn("m_impl->realVerifier->verify(request)", body)
         self.assertIn("VAM_V3", self.source)
+
+    def test_srem_aid140_is_srem_profile_only(self):
+        self.assertIn(
+            "const bool isSrem =\n"
+            "        m_impl->profile == DenmV3VerifyProfile::Srem && aid == 140;",
+            self.verify_method,
+        )
+        marker = "if ((isVehicleDenm || isVam || isSrem) && m_impl->pkiConfigured)"
+        body = extract_block(self.verify_method, marker)
+        self.assertIn("m_impl->realVerifier->verify(request)", body)
+        self.assertIn("SREM_V3", self.source)
 
     def test_vehicle_profile_rejects_vam_and_unknown_aids(self):
         self.assertIn(

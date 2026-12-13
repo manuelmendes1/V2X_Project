@@ -137,10 +137,19 @@ class TestV3CrlServiceWiring(unittest.TestCase):
         denm_calls = self.dispatcher.split(
             "std::make_unique<DenmV3VerifyService>("
         )[1:]
-        self.assertEqual(len(denm_calls), 2)
+        self.assertEqual(len(denm_calls), 3)
 
         vehicle_call = denm_calls[0].split(");", 1)[0]
-        vam_call = denm_calls[1].split(");", 1)[0]
+        srem_call = denm_calls[1].split(");", 1)[0]
+        vam_call = denm_calls[2].split(");", 1)[0]
+
+        for token in (
+            "vehiclePkiRunDirectory",
+            "vehicleRevocationDirectory",
+            "DenmV3VerifyProfile::Srem",
+        ):
+            with self.subTest(srem_required=token):
+                self.assertIn(token, srem_call)
 
         for token in (
             "vehiclePkiRunDirectory",

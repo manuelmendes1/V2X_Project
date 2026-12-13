@@ -1,6 +1,6 @@
 {
   "stage": "ETAPA_12_1",
-  "status": "IMPLEMENTED_WITH_SCOPE_LIMITS_NORMATIVE_GATE_OPEN",
+  "status": "SREM_V3_SIGN_AND_VERIFY_IMPLEMENTED_SSEM_PENDING",
   "messageId": 9,
   "protocolVersion": 2,
   "itsAid": 140,
@@ -9,7 +9,7 @@
   "asn1LocalHash": "652bc65ced1c42c62d5c93d3959557b5457271c0c36419fcd78327d3b0081abf",
   "asn1V231PublishedHash": "8381a329ed5259679bacc1919b8de16976d057828217d04a10a3b6946aa59596",
   "normativeGate": "OPEN_UNTIL_V231_ASN1_UPER_AND_HASH_ARE_VALIDATED",
-  "implementationNote": "Runtime baseline uses a hand-rolled SREM binary codec; normative ASN.1/UPER encoding and dedicated V3 sign/verify remain outstanding.",
+  "implementationNote": "UPER codec, per-AID V3 signing authorization and a dedicated AID 140 verifier profile are implemented; the SSEM counterpart remains outstanding.",
   "transport": "SHB",
   "confidentiality": false,
   "sequenceMinimum": 0,

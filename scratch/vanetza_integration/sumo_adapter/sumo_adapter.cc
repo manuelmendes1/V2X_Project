@@ -95,6 +95,34 @@ SumoAdapter::Poll()
             break;
         }
 
+        if (!SumoSocket::IsAllowedSender(sender, m_sumoAddr)) {
+            V2XWriteLog(
+                SimulationContext::simulationStep,
+                V2XLogLevel::ERROR,
+                "SUMO",
+                "SENDER_REJECTED",
+                "-",
+                0,
+                0,
+                -1,
+                "datagram from unconfigured SUMO peer");
+            continue;
+        }
+
+        if (static_cast<std::size_t>(bytes) > sizeof(buffer) - 1) {
+            V2XWriteLog(
+                SimulationContext::simulationStep,
+                V2XLogLevel::ERROR,
+                "SUMO",
+                "DATAGRAM_TRUNCATED",
+                "-",
+                0,
+                0,
+                -1,
+                "datagram larger than ingress buffer");
+            continue;
+        }
+
         buffer[bytes] = '\0';
 
         const std::string message(buffer, bytes);

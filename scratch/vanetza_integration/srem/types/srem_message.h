@@ -110,7 +110,7 @@ inline bool IsValidSremMessage(const SremMessage& message) noexcept
     {
         if (request.requestType < SremRequestType::PriorityRequest ||
             request.requestType > SremRequestType::PriorityCancellation ||
-            request.durationMs && *request.durationMs > 65535)
+            (request.durationMs && *request.durationMs > 65535))
         {
             return false;
         }

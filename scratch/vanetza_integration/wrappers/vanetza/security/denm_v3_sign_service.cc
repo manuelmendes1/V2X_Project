@@ -28,6 +28,7 @@ namespace
 constexpr vanetza::ItsAid kCamItsAid = 36;
 constexpr vanetza::ItsAid kDenmItsAid = 37;
 constexpr vanetza::ItsAid kVamItsAid = 638;
+constexpr vanetza::ItsAid kSremItsAid = 140;
 
 bool
 SameCertificateEncoding(
@@ -189,10 +190,12 @@ SameCertificateEncoding(
         const bool camAuthorized = validFor(kCamItsAid);
         const bool denmAuthorized = validFor(kDenmItsAid);
         const bool vamAuthorized = validFor(kVamItsAid);
+        const bool sremAuthorized = validFor(kSremItsAid);
 
         if (!camAuthorized &&
             !denmAuthorized &&
-            !vamAuthorized)
+            !vamAuthorized &&
+            !sremAuthorized)
         {
             return false;
         }
@@ -254,6 +257,7 @@ SameCertificateEncoding(
             m_camAuthorized = camAuthorized;
             m_denmAuthorized = denmAuthorized;
             m_vamAuthorized = vamAuthorized;
+            m_sremAuthorized = sremAuthorized;
 
             return true;
         }
@@ -270,7 +274,8 @@ SameCertificateEncoding(
     {
         if (request.its_aid != kCamItsAid &&
             request.its_aid != kDenmItsAid &&
-            request.its_aid != kVamItsAid)
+            request.its_aid != kVamItsAid &&
+            request.its_aid != kSremItsAid)
         {
             return vanetza::security::SignConfirm::failure(
                 vanetza::security::SignConfirmError::No_Certificate);
@@ -281,7 +286,9 @@ SameCertificateEncoding(
                 ? m_camAuthorized
                 : request.its_aid == kDenmItsAid
                     ? m_denmAuthorized
-                    : m_vamAuthorized;
+                    : request.its_aid == kVamItsAid
+                        ? m_vamAuthorized
+                        : m_sremAuthorized;
 
         if (!authorized || !m_denmSigner)
         {
@@ -294,7 +301,9 @@ SameCertificateEncoding(
                 ? "CAM"
                 : request.its_aid == kDenmItsAid
                     ? "DENM"
-                    : "VAM";
+                    : request.its_aid == kVamItsAid
+                        ? "VAM"
+                        : "SREM";
 
         auto txContext = TxBridgeContext::Current();
 

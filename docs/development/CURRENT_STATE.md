@@ -13,8 +13,10 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
   async scheduler, cluster lifecycle, PoTi, V3 security, production TX/RX and
   analyzer metrics. Closeout: `docs/etapa11-vam/ETAPA_11_VAM_CLOSEOUT_v2.md`.
 - SREM baseline: request manager, replay, RX pipeline, SSP validation,
-  synthetic source, BTP port 2007 / AID 140 and analyzer metrics. The
-  remaining normative gaps are recorded in `scratch/docs/SREM/`.
+  synthetic source, BTP port 2007 / AID 140, Vanetza ASN.1 UPER codec and
+  analyzer metrics, per-AID V3 signing authorization and a dedicated AID 140
+  verifier profile. SSEM and SREM↔SSEM runtime correlation remain open; the
+  state is recorded in `scratch/docs/SREM/`.
 - Shared checked ITS clock, absolute TX timestamps and RX freshness before
   replay/delivery.
 - Domain-scoped Vehicle, SPATEM, CPM, VAM and SREM V3 security profiles with
@@ -31,11 +33,15 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 
 ## Current gate evidence
 
-- Suites on this branch: Red **405**, Green **85**, All **490**, 0 failures,
-  0 errors (evidence: `runtime-20261213-git-site-review/`).
+- Suites on this branch: Red **415**, Green **85**, All **500**, 0 failures,
+  0 errors (evidence: `runtime-20261213-srem-verify-final/`).
 - Analyzer: **19/19** tests, including VAM and SREM metrics.
-- Build: `ns3.47-v2x_sumo-default` SHA-256 `35c365ee...`;
-  `v2x_test_pki_issuer` SHA-256 `a56c14a9...`; `ninja -n` clean.
+- SREM UPER round-trip harness: 20 semantic checks plus truncated-payload
+  rejection (`test_srem_uper_codec.py`); V3 signer authorization is covered
+  by `test_srem_v3_signer_contract.py`.
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `8841d474...`; `ninja -n` clean.
+- SUMO ingress: datagrams are accepted only from the configured peer address
+  and oversized datagrams are detected with `MSG_TRUNC` and rejected.
 - VAM E2E with explicit generation context: 4 TX, 2 RX, 2 deliveries,
   cluster 7 and `exit_criteria_all_pass=true`.
 - CAM position scale is `kCamPositionScale = 1e7` (1/10 microdegree) in
@@ -45,8 +51,8 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 ## Not yet demonstrated
 
 - External ETSI/ITS-G5 interoperability or certification.
-- SREM normative UPER codec and dedicated V3 sign/verify services (current
-  SREM codec is a scoped binary baseline, not the V2.3.1 ASN.1 module).
+- The SSEM counterpart and SREM↔SSEM runtime correlation; SREM UPER,
+  signing authorization and the AID 140 verifier are implemented.
 - SSEM and the nine other Release-2 protocol plans listed as PROPOSED with
   open normative gates: MAPEM, IVIM, RTCMEM, POIM, IMZM, MIM, MVM and PIM.
 - VAM pseudonym rotation with multiple tickets, digest-only signer
