@@ -70,11 +70,12 @@ private:
     CredentialMaterialResolver& m_materialResolver;
 
     // Per-application authorization of the active ticket. The same signer
-    // can emit CAM, DENM and VAM, but a ticket must explicitly authorize
-    // each application it is used for.
+    // can emit CAM, DENM, VAM and SREM, but a ticket must explicitly
+    // authorize each application it is used for.
     bool m_camAuthorized = false;
     bool m_denmAuthorized = false;
     bool m_vamAuthorized = false;
+    bool m_sremAuthorized = false;
 
     vanetza::ManualRuntime& m_runtime;
     vanetza::PositionProvider& m_position;
