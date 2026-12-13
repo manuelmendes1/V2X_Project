@@ -259,6 +259,39 @@ bool TestPositionThresholdAtHighLatitude()
     return passed;
 }
 
+bool TestUnavailablePositionDoesNotReplaceConfirmedPosition()
+{
+    VamGenerationManager manager;
+    auto input = PedestrianInput();
+    VamGenerationResult result{};
+    std::string error;
+
+    bool ok = Evaluate(manager, 0, input, {}, result, error) &&
+              Confirm(manager, result, 0, error);
+
+    input.referencePosition.latitudeDeg.reset();
+    input.referencePosition.longitudeDeg.reset();
+    error.clear();
+    ok = Evaluate(manager, 100, input, {}, result, error) && ok;
+    const bool unavailablePositionDoesNotTrigger =
+        result.outcome == VamGenerationOutcome::NoTrigger;
+
+    SetEastOffsetMeters(input, 5.0);
+    error.clear();
+    ok = Evaluate(manager, 200, input, {}, result, error) && ok;
+    const bool movementFromConfirmedPositionTriggers =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.reason == VamGenerationReason::PositionChanged;
+
+    const bool passed =
+        ok && unavailablePositionDoesNotTrigger &&
+        movementFromConfirmedPositionTriggers;
+    Check(
+        passed,
+        "UNAVAILABLE_POSITION_PRESERVES_CONFIRMED_POSITION_BASELINE");
+    return passed;
+}
+
 bool TestSpeedThresholdIsStrict()
 {
     VamGenerationManager manager;
@@ -1442,6 +1475,7 @@ int main()
     TestPositionThresholdIsStrict();
     TestPositionThresholdAcrossAntimeridian();
     TestPositionThresholdAtHighLatitude();
+    TestUnavailablePositionDoesNotReplaceConfirmedPosition();
     TestSpeedThresholdIsStrict();
     TestOrientationWrapAndStrictThreshold();
     TestMaximumGenerationIntervalIsStrict();
