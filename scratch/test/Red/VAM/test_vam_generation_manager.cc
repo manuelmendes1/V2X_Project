@@ -1437,6 +1437,70 @@ bool TestTransactionsAreAtomicAndSingleUse()
            repeatedConfirmRejected;
 }
 
+bool TestIncompletePositionRejectsWithoutMutatingManager()
+{
+    VamGenerationManager manager;
+    const auto validInput = PedestrianInput();
+    VamGenerationResult initial{};
+    std::string error;
+    const bool initialConfirmed =
+        Evaluate(manager, 0, validInput, {}, initial, error) &&
+        Confirm(manager, initial, 0, error);
+
+    const auto rejectsWithoutMutation =
+        [&](VamInput invalidInput) {
+            VamGenerationResult output{};
+            output.outcome = VamGenerationOutcome::BlockedByPolicy;
+            output.shouldGenerate = true;
+            output.reason =
+                VamGenerationReason::TrajectoryInterceptionProbabilityChanged;
+            output.includeLowFrequencyContainer = true;
+            output.effectiveTGenVamMs = 777;
+            output.transactionId = 999;
+
+            error.clear();
+            const bool rejected =
+                !Evaluate(manager, 100, invalidInput, {}, output, error) &&
+                !error.empty();
+            const bool outputPreserved =
+                output.outcome == VamGenerationOutcome::BlockedByPolicy &&
+                output.shouldGenerate &&
+                output.reason ==
+                    VamGenerationReason::TrajectoryInterceptionProbabilityChanged &&
+                output.includeLowFrequencyContainer &&
+                output.effectiveTGenVamMs == 777 &&
+                output.transactionId == 999;
+            return rejected && outputPreserved;
+        };
+
+    auto latitudeOnly = validInput;
+    latitudeOnly.referencePosition.longitudeDeg.reset();
+    const bool latitudeOnlyRejected =
+        rejectsWithoutMutation(latitudeOnly);
+
+    auto longitudeOnly = validInput;
+    longitudeOnly.referencePosition.latitudeDeg.reset();
+    const bool longitudeOnlyRejected =
+        rejectsWithoutMutation(longitudeOnly);
+
+    VamGenerationResult recovery{};
+    error.clear();
+    const bool recoveryAccepted =
+        Evaluate(manager, 99, validInput, {}, recovery, error);
+    const bool managerStatePreserved =
+        recoveryAccepted && error.empty() &&
+        recovery.outcome == VamGenerationOutcome::NotDue &&
+        !recovery.shouldGenerate;
+
+    const bool passed =
+        initialConfirmed && latitudeOnlyRejected &&
+        longitudeOnlyRejected && managerStatePreserved;
+    Check(
+        passed,
+        "INCOMPLETE_POSITION_REJECTS_WITHOUT_MUTATING_MANAGER_OR_OUTPUT");
+    return passed;
+}
+
 bool TestInvalidTimeAndConfigPreserveOutput()
 {
     VamGenerationManager manager;
@@ -1498,6 +1562,7 @@ int main()
     TestInvalidSafeProximityObservationsPreserveManagerState();
     TestInvalidClusterOperationsPreserveManagerState();
     TestTransactionsAreAtomicAndSingleUse();
+    TestIncompletePositionRejectsWithoutMutatingManager();
     TestInvalidTimeAndConfigPreserveOutput();
 
     if (failures != 0)
