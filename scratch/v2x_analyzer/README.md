@@ -179,6 +179,8 @@ encontrados nesta checkout.
 - geração (candidatos, razões, supressão, intervalos), idade de referência
   e atraso ponta-a-ponta.
 
+`metrics/srem.py` contabiliza eventos e payloads SREM por porta BTP 2007,
+com contagens separadas de mensagens, pedidos, entregas e rejeições.
 O parser reconhece `[VAM_GENERATION]`, as métricas são integradas em
 `FullReport`, `render_text`, `render_json` e `exit_criteria`, e os 17 testes
 do analyzer cobrem o pipeline VAM e os critérios de saída partilhados.

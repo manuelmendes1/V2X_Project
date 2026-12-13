@@ -117,10 +117,19 @@ class TestVamSspMetadataWiring(unittest.TestCase):
             r"CopyReceivedGeoNetPermissions\s*\(\s*\*ctx\s*,\s*rx\s*\)",
             self.runtime_cc,
         )
+        handler_markers = re.findall(
+            r"ctx->btpDestinationPort\s*=\s*rx\.destinationPort",
+            self.runtime_cc,
+        )
+        self.assertGreaterEqual(
+            len(handler_markers),
+            5,
+            "EXPECTED_AT_LEAST_FIVE_BTP_HANDLERS",
+        )
         self.assertEqual(
             len(calls),
-            5,
-            "PERMISSIONS_NOT_PROPAGATED_TO_ALL_FIVE_BTP_HANDLERS",
+            len(handler_markers),
+            "PERMISSIONS_NOT_PROPAGATED_TO_ALL_BTP_HANDLERS",
         )
 
     def test_raw_permissions_are_not_mistaken_for_a_security_verdict(self):

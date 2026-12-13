@@ -161,7 +161,8 @@ struct CpmV3VerifyService::Impl
             vanetza::security::VerificationReport::Configuration_Problem,
             aid,
             {},
-            vanetza::security::CertificateValidity::valid(),
+            vanetza::security::CertificateValidity(
+                vanetza::security::CertificateInvalidReason::Off_Time_Period),
             {}};
 
         PacketContext* context = RxBridgeContext::Current();

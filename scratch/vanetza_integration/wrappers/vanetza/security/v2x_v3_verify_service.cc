@@ -33,7 +33,8 @@ MakeVerificationFailure(
         report,
         aid,
         {},
-        vanetza::security::CertificateValidity::valid(),
+        vanetza::security::CertificateValidity(
+            vanetza::security::CertificateInvalidReason::Off_Time_Period),
         {}
     };
 }

@@ -1,6 +1,6 @@
 ---
 title: "Etapa 11 — VAM — Plano de Implementação e Validação"
-status: "PROPOSED"
+status: "EXECUTED_WITH_SCOPE_LIMITS"
 type: "FUNCTIONAL DEVELOPMENT AND VALIDATION PLAN"
 date: 2026-11-03
 project: "ns-3.47 + Vanetza + SUMO V2X Integration"
