@@ -261,7 +261,7 @@ Durante a escrita deste plano surgiram, por outro processo, dois ficheiros não 
 
 1. modelo neutro: implementado em `scratch/vanetza_integration/srem/types/`;
 2. gestão de `requestId`/sequência: implementada em `srem/lifecycle/srem_request_manager.cc`;
-3. codec de aplicação: existe em `wrappers/vanetza/srem/vanetza_srem_codec.cc`, mas é serializador binário manual — **UPER normativo pendente**;
+3. codec de aplicação: `wrappers/vanetza/srem/vanetza_srem_codec.cc` usa agora `vanetza::asn1::Srem` (módulo ASN.1 instalado), com validação antes de codificar e depois de descodificar; round-trip semântico e rejeição de truncamento em `test_srem_uper_codec.py`;
 4. `PayloadType::SREM`, handler 2007 e perfil de transporte: implementados;
 5. signer/verifier V3 dedicados para AID 140: **pendentes** (o perfil genérico classifica AID 140);
 6. validação SSP: implementada em `srem/security/srem_ssp_validator.cc`;

@@ -13,8 +13,9 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
   async scheduler, cluster lifecycle, PoTi, V3 security, production TX/RX and
   analyzer metrics. Closeout: `docs/etapa11-vam/ETAPA_11_VAM_CLOSEOUT_v2.md`.
 - SREM baseline: request manager, replay, RX pipeline, SSP validation,
-  synthetic source, BTP port 2007 / AID 140 and analyzer metrics. The
-  remaining normative gaps are recorded in `scratch/docs/SREM/`.
+  synthetic source, BTP port 2007 / AID 140, Vanetza ASN.1 UPER codec and
+  analyzer metrics. Dedicated V3 sign/verify services and SSEM remain open;
+  the state is recorded in `scratch/docs/SREM/`.
 - Shared checked ITS clock, absolute TX timestamps and RX freshness before
   replay/delivery.
 - Domain-scoped Vehicle, SPATEM, CPM, VAM and SREM V3 security profiles with
@@ -46,8 +47,8 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 ## Not yet demonstrated
 
 - External ETSI/ITS-G5 interoperability or certification.
-- SREM normative UPER codec and dedicated V3 sign/verify services (current
-  SREM codec is a scoped binary baseline, not the V2.3.1 ASN.1 module).
+- Dedicated SREM V3 sign/verify services and the SSEM counterpart; the SREM
+  UPER codec is implemented and round-trip validated.
 - SSEM and the nine other Release-2 protocol plans listed as PROPOSED with
   open normative gates: MAPEM, IVIM, RTCMEM, POIM, IMZM, MIM, MVM and PIM.
 - VAM pseudonym rotation with multiple tickets, digest-only signer
