@@ -32,10 +32,12 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 
 ## Current gate evidence
 
-- Suites on this branch: Red **408**, Green **85**, All **493**, 0 failures,
-  0 errors (evidence: `runtime-20261213-sumo-ingress/`).
+- Suites on this branch: Red **409**, Green **85**, All **494**, 0 failures,
+  0 errors (evidence: `runtime-20261213-srem-uper/`).
 - Analyzer: **19/19** tests, including VAM and SREM metrics.
-- Build: `ns3.47-v2x_sumo-default` SHA-256 `ea3fba72...`; `ninja -n` clean.
+- SREM UPER round-trip harness: 20 semantic checks plus truncated-payload
+  rejection (`test_srem_uper_codec.py`).
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `73090ff7...`; `ninja -n` clean.
 - SUMO ingress: datagrams are accepted only from the configured peer address
   and oversized datagrams are detected with `MSG_TRUNC` and rejected.
 - VAM E2E with explicit generation context: 4 TX, 2 RX, 2 deliveries,
