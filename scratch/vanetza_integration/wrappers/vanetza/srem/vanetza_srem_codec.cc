@@ -1,56 +1,254 @@
 #include "vanetza_integration/wrappers/vanetza/srem/vanetza_srem_codec.h"
 
+#include <vanetza/asn1/srem.hpp>
+
+#include <cstdlib>
+#include <cstring>
+#include <string>
+
 namespace ns3
 {
+
 namespace
 {
 
-void AppendU16(std::vector<std::uint8_t>& out, std::uint16_t value)
-{
-    out.push_back(static_cast<std::uint8_t>((value >> 8U) & 0xFFU));
-    out.push_back(static_cast<std::uint8_t>(value & 0xFFU));
-}
+using vanetza::asn1::allocate;
 
-void AppendU32(std::vector<std::uint8_t>& out, std::uint32_t value)
+void SetDescriptiveName(DescriptiveName_t& target, const std::string& value)
 {
-    out.push_back(static_cast<std::uint8_t>((value >> 24U) & 0xFFU));
-    out.push_back(static_cast<std::uint8_t>((value >> 16U) & 0xFFU));
-    out.push_back(static_cast<std::uint8_t>((value >> 8U) & 0xFFU));
-    out.push_back(static_cast<std::uint8_t>(value & 0xFFU));
-}
-
-bool ReadU16(
-    const std::vector<std::uint8_t>& input,
-    std::size_t& offset,
-    std::uint16_t& value)
-{
-    if (offset + 2 > input.size())
+    target.buf = static_cast<std::uint8_t*>(std::malloc(value.size()));
+    if (target.buf != nullptr)
     {
+        std::memcpy(target.buf, value.data(), value.size());
+        target.size = value.size();
+    }
+}
+
+bool
+ToAsn1(const SremMessage& source, vanetza::asn1::Srem& target, std::string& error)
+{
+    if (!IsValidSremMessage(source))
+    {
+        error = "invalid_srem_message";
         return false;
     }
-    value =
-        static_cast<std::uint16_t>(
-            (static_cast<std::uint16_t>(input[offset]) << 8U) |
-            input[offset + 1U]);
-    offset += 2;
+
+    auto& message = *target;
+    message.header.protocolVersion = 2;
+    message.header.messageID = ItsPduHeader__messageID_srem;
+    message.header.stationID =
+        static_cast<StationID_t>(source.requestor.stationId);
+
+    message.srm.timeStamp = allocate<MinuteOfTheYear_t>();
+    *message.srm.timeStamp =
+        static_cast<MinuteOfTheYear_t>(source.timestamp.minuteOfYear);
+    message.srm.second =
+        static_cast<DSecond_t>(source.timestamp.dSecond);
+    message.srm.sequenceNumber = allocate<MsgCount_t>();
+    *message.srm.sequenceNumber =
+        static_cast<MsgCount_t>(*source.sequenceNumber);
+
+    message.srm.requestor.id.present = VehicleID_PR_stationID;
+    message.srm.requestor.id.choice.stationID =
+        static_cast<StationID_t>(source.requestor.stationId);
+    message.srm.requestor.type = allocate<RequestorType_t>();
+    message.srm.requestor.type->role =
+        static_cast<BasicVehicleRole_t>(source.requestor.role);
+    if (source.requestor.vehicleType.has_value())
+    {
+        message.srm.requestor.type->hpmsType = allocate<VehicleType_t>();
+        *message.srm.requestor.type->hpmsType =
+            static_cast<VehicleType_t>(*source.requestor.vehicleType);
+    }
+    if (source.requestor.name.has_value())
+    {
+        message.srm.requestor.name = allocate<DescriptiveName_t>();
+        SetDescriptiveName(*message.srm.requestor.name, *source.requestor.name);
+    }
+    if (source.requestor.routeName.has_value())
+    {
+        message.srm.requestor.routeName = allocate<DescriptiveName_t>();
+        SetDescriptiveName(
+            *message.srm.requestor.routeName, *source.requestor.routeName);
+    }
+
+    message.srm.requests = allocate<SignalRequestList_t>();
+
+    for (const auto& item : *source.requests)
+    {
+        auto* package = allocate<SignalRequestPackage_t>();
+        package->request.id.id =
+            static_cast<IntersectionID_t>(item.intersection.id);
+        if (item.intersection.region.has_value())
+        {
+            package->request.id.region = allocate<RoadRegulatorID_t>();
+            *package->request.id.region =
+                static_cast<RoadRegulatorID_t>(*item.intersection.region);
+        }
+        package->request.requestID =
+            static_cast<RequestID_t>(item.requestId);
+        package->request.requestType =
+            static_cast<PriorityRequestType_t>(item.requestType);
+
+        package->request.inBoundLane.present =
+            IntersectionAccessPoint_PR_lane;
+        package->request.inBoundLane.choice.lane =
+            static_cast<LaneID_t>(item.inbound.lane);
+
+        if (item.outbound.has_value())
+        {
+            package->request.outBoundLane =
+                allocate<IntersectionAccessPoint_t>();
+            package->request.outBoundLane->present =
+                IntersectionAccessPoint_PR_lane;
+            package->request.outBoundLane->choice.lane =
+                static_cast<LaneID_t>(item.outbound->lane);
+        }
+
+        if (item.estimatedArrival.has_value())
+        {
+            package->minute = allocate<MinuteOfTheYear_t>();
+            *package->minute = static_cast<MinuteOfTheYear_t>(
+                item.estimatedArrival->minuteOfYear);
+            package->second = allocate<DSecond_t>();
+            *package->second =
+                static_cast<DSecond_t>(item.estimatedArrival->dSecond);
+        }
+
+        if (item.durationMs.has_value())
+        {
+            package->duration = allocate<DSecond_t>();
+            *package->duration =
+                static_cast<DSecond_t>(*item.durationMs);
+        }
+
+        ASN_SEQUENCE_ADD(&message.srm.requests->list, package);
+    }
+
     return true;
 }
 
-bool ReadU32(
-    const std::vector<std::uint8_t>& input,
-    std::size_t& offset,
-    std::uint32_t& value)
+bool
+FromAsn1(const vanetza::asn1::Srem& source, SremMessage& target, std::string& error)
 {
-    if (offset + 4 > input.size())
+    const auto& message = *source;
+
+    if (message.header.protocolVersion != 2 ||
+        message.header.messageID != ItsPduHeader__messageID_srem)
     {
+        error = "unsupported_srem_header";
         return false;
     }
-    value =
-        (static_cast<std::uint32_t>(input[offset]) << 24U) |
-        (static_cast<std::uint32_t>(input[offset + 1U]) << 16U) |
-        (static_cast<std::uint32_t>(input[offset + 2U]) << 8U) |
-        static_cast<std::uint32_t>(input[offset + 3U]);
-    offset += 4;
+
+    if (!message.srm.timeStamp || !message.srm.sequenceNumber ||
+        !message.srm.requests || message.srm.requests->list.count == 0)
+    {
+        error = "missing_srem_container";
+        return false;
+    }
+
+    target.timestamp.minuteOfYear =
+        static_cast<std::uint32_t>(*message.srm.timeStamp);
+    target.timestamp.dSecond =
+        static_cast<std::uint16_t>(message.srm.second);
+    target.sequenceNumber =
+        static_cast<std::uint8_t>(*message.srm.sequenceNumber);
+
+    target.requestor.stationId =
+        static_cast<std::uint32_t>(message.header.stationID);
+    if (message.srm.requestor.type)
+    {
+        target.requestor.role = static_cast<std::uint16_t>(
+            message.srm.requestor.type->role);
+        if (message.srm.requestor.type->hpmsType)
+        {
+            target.requestor.vehicleType = static_cast<std::uint16_t>(
+                *message.srm.requestor.type->hpmsType);
+        }
+    }
+    if (message.srm.requestor.name)
+    {
+        target.requestor.name =
+            std::string(
+                reinterpret_cast<const char*>(
+                    message.srm.requestor.name->buf),
+                message.srm.requestor.name->size);
+    }
+    if (message.srm.requestor.routeName)
+    {
+        target.requestor.routeName =
+            std::string(
+                reinterpret_cast<const char*>(
+                    message.srm.requestor.routeName->buf),
+                message.srm.requestor.routeName->size);
+    }
+
+    target.requests = std::vector<SremRequestPackage>{};
+
+    for (std::size_t i = 0; i < message.srm.requests->list.count; ++i)
+    {
+        const auto& asnRequest = *message.srm.requests->list.array[i];
+        SremRequestPackage request;
+        request.intersection.id =
+            static_cast<std::uint16_t>(asnRequest.request.id.id);
+        if (asnRequest.request.id.region)
+        {
+            request.intersection.region = static_cast<std::uint16_t>(
+                *asnRequest.request.id.region);
+        }
+        request.requestId =
+            static_cast<std::uint8_t>(asnRequest.request.requestID);
+        request.requestType = static_cast<SremRequestType>(
+            asnRequest.request.requestType);
+
+        if (asnRequest.request.inBoundLane.present !=
+            IntersectionAccessPoint_PR_lane)
+        {
+            error = "unsupported_inbound_lane_representation";
+            return false;
+        }
+        request.inbound.lane = static_cast<std::uint8_t>(
+            asnRequest.request.inBoundLane.choice.lane);
+
+        if (asnRequest.request.outBoundLane)
+        {
+            if (asnRequest.request.outBoundLane->present !=
+                IntersectionAccessPoint_PR_lane)
+            {
+                error = "unsupported_outbound_lane_representation";
+                return false;
+            }
+            SremLaneAccess outbound;
+            outbound.lane = static_cast<std::uint8_t>(
+                asnRequest.request.outBoundLane->choice.lane);
+            request.outbound = outbound;
+        }
+
+        if (asnRequest.minute && asnRequest.second)
+        {
+            SremUtcTime arrival;
+            arrival.minuteOfYear =
+                static_cast<std::uint32_t>(*asnRequest.minute);
+            arrival.dSecond =
+                static_cast<std::uint16_t>(*asnRequest.second);
+            request.estimatedArrival = arrival;
+        }
+
+        if (asnRequest.duration)
+        {
+            request.durationMs =
+                static_cast<std::uint16_t>(*asnRequest.duration);
+        }
+
+        target.requests->push_back(request);
+    }
+
+    if (!IsValidSremMessage(target))
+    {
+        error = "decoded_srem_failed_validation";
+        return false;
+    }
+
     return true;
 }
 
@@ -60,72 +258,25 @@ SremCodecResult
 VanetzaSremCodec::Encode(const SremMessage& message)
 {
     SremCodecResult result;
-    if (!IsValidSremMessage(message))
+    vanetza::asn1::Srem srem;
+
+    if (!ToAsn1(message, srem, result.error))
     {
-        result.error = "invalid_srem_message";
         return result;
     }
 
-    // Compatibility envelope for the local implementation.
-    // This is a deterministic, versioned binary envelope and not a claim
-    // of ETSI UPER conformance until G-12.1-NORM closes on V2.3.1.
-    std::vector<std::uint8_t> bytes{
-        'S', 'R', 'E', 'M', 9, 2,
-        static_cast<std::uint8_t>(*message.sequenceNumber)};
-    AppendU32(bytes, message.requestor.stationId);
-    AppendU16(bytes, message.requestor.role);
-    AppendU32(bytes, message.timestamp.minuteOfYear);
-    AppendU16(bytes, message.timestamp.dSecond);
-    bytes.push_back(static_cast<std::uint8_t>(message.requests->size()));
-
-    for (const auto& request : *message.requests)
+    if (!srem.validate(result.error))
     {
-        if (request.intersection.region)
-        {
-            bytes.push_back(1);
-            AppendU16(bytes, *request.intersection.region);
-        }
-        else
-        {
-            bytes.push_back(0);
-        }
-        AppendU16(bytes, request.intersection.id);
-        bytes.push_back(request.requestId);
-        bytes.push_back(static_cast<std::uint8_t>(request.requestType));
-        bytes.push_back(request.inbound.lane);
-        if (request.outbound)
-        {
-            bytes.push_back(1);
-            bytes.push_back(request.outbound->lane);
-        }
-        else
-        {
-            bytes.push_back(0);
-        }
-        if (request.estimatedArrival)
-        {
-            bytes.push_back(1);
-            AppendU32(bytes, request.estimatedArrival->minuteOfYear);
-            AppendU16(bytes, request.estimatedArrival->dSecond);
-        }
-        else
-        {
-            bytes.push_back(0);
-        }
-        if (request.durationMs)
-        {
-            bytes.push_back(1);
-            AppendU16(bytes, *request.durationMs);
-        }
-        else
-        {
-            bytes.push_back(0);
-        }
+        return result;
     }
 
-    result.success = true;
-    result.bytes = std::move(bytes);
-    result.message = message;
+    const auto buffer = srem.encode();
+    result.bytes.assign(buffer.begin(), buffer.end());
+    result.success = !result.bytes.empty();
+    if (!result.success)
+    {
+        result.error = "srem_uper_encode_failed";
+    }
     return result;
 }
 
@@ -133,146 +284,27 @@ SremCodecResult
 VanetzaSremCodec::Decode(const std::vector<std::uint8_t>& bytes)
 {
     SremCodecResult result;
-    if (bytes.size() < 15 ||
-        bytes[0] != 'S' || bytes[1] != 'R' ||
-        bytes[2] != 'E' || bytes[3] != 'M' ||
-        bytes[4] != 9 || bytes[5] != 2)
+    vanetza::asn1::Srem srem;
+
+    if (bytes.empty() || !srem.decode(bytes.data(), bytes.size()))
     {
-        result.error = "wrong_srem_header";
+        result.error = "srem_uper_decode_failed";
         return result;
     }
 
-    std::size_t offset = 6;
+    if (!srem.validate(result.error))
+    {
+        return result;
+    }
+
     SremMessage message;
-    message.sequenceNumber = bytes[offset++];
-
-    if (!ReadU32(bytes, offset, message.requestor.stationId) ||
-        !ReadU16(bytes, offset, message.requestor.role) ||
-        !ReadU32(bytes, offset, message.timestamp.minuteOfYear) ||
-        (offset >= bytes.size()) ||
-        !ReadU16(bytes, offset, message.timestamp.dSecond))
+    if (!FromAsn1(srem, message, result.error))
     {
-        result.error = "truncated_srem_message";
         return result;
     }
 
-    if (offset >= bytes.size())
-    {
-        result.error = "truncated_srem_message";
-        return result;
-    }
-    const std::uint8_t count = bytes[offset++];
-    if (count < 1 || count > 32)
-    {
-        result.error = "invalid_request_cardinality";
-        return result;
-    }
-
-    std::vector<SremRequestPackage> requests;
-    requests.reserve(count);
-    for (std::uint8_t index = 0; index < count; ++index)
-    {
-        SremRequestPackage request;
-        if (offset >= bytes.size())
-        {
-            result.error = "truncated_srem_request";
-            return result;
-        }
-        const std::uint8_t hasRegion = bytes[offset++];
-        if (hasRegion > 1)
-        {
-            result.error = "invalid_region_presence";
-            return result;
-        }
-        if (hasRegion)
-        {
-            std::uint16_t region = 0;
-            if (!ReadU16(bytes, offset, region))
-            {
-                result.error = "truncated_srem_request";
-                return result;
-            }
-            request.intersection.region = region;
-        }
-
-        if (!ReadU16(bytes, offset, request.intersection.id) ||
-            offset + 3 > bytes.size())
-        {
-            result.error = "truncated_srem_request";
-            return result;
-        }
-        request.requestId = bytes[offset++];
-        request.requestType =
-            static_cast<SremRequestType>(bytes[offset++]);
-        request.inbound.lane = bytes[offset++];
-
-        if (offset >= bytes.size())
-        {
-            result.error = "truncated_srem_request";
-            return result;
-        }
-        const std::uint8_t hasOutbound = bytes[offset++];
-        if (hasOutbound)
-        {
-            if (offset >= bytes.size())
-            {
-                result.error = "truncated_srem_request";
-                return result;
-            }
-            request.outbound = SremLaneAccess{bytes[offset++]};
-        }
-        if (offset >= bytes.size())
-        {
-            result.error = "truncated_srem_request";
-            return result;
-        }
-        const std::uint8_t hasEta = bytes[offset++];
-        if (hasEta)
-        {
-            SremUtcTime eta;
-            if (!ReadU32(bytes, offset, eta.minuteOfYear) ||
-                !ReadU16(bytes, offset, eta.dSecond))
-            {
-                result.error = "truncated_srem_request";
-                return result;
-            }
-            request.estimatedArrival = eta;
-        }
-        if (offset >= bytes.size())
-        {
-            result.error = "truncated_srem_request";
-            return result;
-        }
-        const std::uint8_t hasDuration = bytes[offset++];
-        if (hasDuration)
-        {
-            std::uint16_t duration = 0;
-            if (!ReadU16(bytes, offset, duration))
-            {
-                result.error = "truncated_srem_request";
-                return result;
-            }
-            request.durationMs = duration;
-        }
-        requests.push_back(request);
-    }
-
-    if (offset != bytes.size())
-    {
-        result.error = "trailing_srem_bytes";
-        return result;
-    }
-
-    message.requests = std::move(requests);
-    if (!IsValidSremMessage(message))
-    {
-        result.error = "invalid_decoded_srem_message";
-        return result;
-    }
-
-    result.success = true;
     result.message = message;
-    result.bytes = bytes;
+    result.success = true;
     return result;
 }
 
