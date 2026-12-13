@@ -23,7 +23,7 @@ contradiz os próprios planos.
 | `RELEASE2/` | Fundação e roadmap | `ETAPA_12_0_*_PLANO.md` PROPOSED; roadmap actualizado para VAM `DONE_WITH_SCOPE_LIMITS` | componentes comuns (PacketContext, registo BTP, perfis V3) existem; `ProtocolDescriptor`/LDM dedicados não | **parcial** |
 | `RTCMEM/` | Correções GNSS RTCM | `ETAPA_12_5_RTCMEM_PLANO.md` PROPOSED; lacunas confirmadas | nenhum | **por implementar — gate normativo aberto** |
 | `SPATEM/` | Signal Phase and Timing | `ETAPA_9_SPATEM_PLANO.txt` CLOSED/VALIDATED | `spatem/`, RSU, wrappers, testes | implementado |
-| `SREM/` | Signal Request Extended | `ETAPA_12_1_SREM_PLANO.md` PROPOSED mas lista de lacunas actualizada | `srem/`, handler 2007, AID 140, codec UPER Vanetza, `metrics/srem.py` | **implementado com limites**: falta signer/verifier V3 dedicado e o par SSEM |
+| `SREM/` | Signal Request Extended | `ETAPA_12_1_SREM_PLANO.md` PROPOSED mas lista de lacunas actualizada | `srem/`, handler 2007, AID 140, codec UPER Vanetza, autorização de assinatura V3, `metrics/srem.py` | **implementado com limites**: falta verificador V3 dedicado e o par SSEM |
 | `SSEM/` | Signal Status Extended | `ETAPA_12_2_SSEM_PLANO.md` PROPOSED | nenhum | **por implementar — par SREM em falta** |
 | `VAM/` | VRU Awareness | `ETAPA_11_VAM_PLANO.md` agora `EXECUTED_WITH_SCOPE_LIMITS`; `docs/etapa11-vam/ETAPA_11_VAM_CLOSEOUT_v2.md` | `vam/`, `vru/`, codec, cluster, `metrics/vam.py` | implementado; limitações de evidência documentadas |
 

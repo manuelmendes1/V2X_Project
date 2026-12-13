@@ -1,6 +1,6 @@
 {
   "stage": "ETAPA_12_1",
-  "status": "UPER_CODEC_IMPLEMENTED_V3_SERVICES_PENDING",
+  "status": "UPER_CODEC_AND_V3_SIGNER_IMPLEMENTED_VERIFIER_PENDING",
   "messageId": 9,
   "protocolVersion": 2,
   "itsAid": 140,
@@ -9,7 +9,7 @@
   "asn1LocalHash": "652bc65ced1c42c62d5c93d3959557b5457271c0c36419fcd78327d3b0081abf",
   "asn1V231PublishedHash": "8381a329ed5259679bacc1919b8de16976d057828217d04a10a3b6946aa59596",
   "normativeGate": "OPEN_UNTIL_V231_ASN1_UPER_AND_HASH_ARE_VALIDATED",
-  "implementationNote": "Runtime codec now uses the installed Vanetza SREM ASN.1 module (UPER) with round-trip evidence; dedicated V3 sign/verify services and the SSEM counterpart remain outstanding.",
+  "implementationNote": "UPER codec and per-AID V3 signing authorization for AID 140 are implemented; a dedicated SREM verifier profile and the SSEM counterpart remain outstanding.",
   "transport": "SHB",
   "confidentiality": false,
   "sequenceMinimum": 0,

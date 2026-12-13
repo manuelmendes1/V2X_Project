@@ -263,7 +263,7 @@ Durante a escrita deste plano surgiram, por outro processo, dois ficheiros não 
 2. gestão de `requestId`/sequência: implementada em `srem/lifecycle/srem_request_manager.cc`;
 3. codec de aplicação: `wrappers/vanetza/srem/vanetza_srem_codec.cc` usa agora `vanetza::asn1::Srem` (módulo ASN.1 instalado), com validação antes de codificar e depois de descodificar; round-trip semântico e rejeição de truncamento em `test_srem_uper_codec.py`;
 4. `PayloadType::SREM`, handler 2007 e perfil de transporte: implementados;
-5. signer/verifier V3 dedicados para AID 140: **pendentes** (o perfil genérico classifica AID 140);
+5. assinatura V3: `DenmV3SignService` autoriza AID 140 por ticket (`m_sremAuthorized`); verificador dedicado continua **pendente** e falha fechado no perfil genérico;
 6. validação SSP: implementada em `srem/security/srem_ssp_validator.cc`;
 7. replay/freshness: implementado em `srem/replay/srem_replay_protection.cc`;
 8. fonte sintética: implementada em `srem/source/srem_synthetic_source.cc`;
