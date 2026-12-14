@@ -15,8 +15,12 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 - SREM baseline: request manager, replay, RX pipeline, SSP validation,
   synthetic source, BTP port 2007 / AID 140, Vanetza ASN.1 UPER codec and
   analyzer metrics, per-AID V3 signing authorization and a dedicated AID 140
-  verifier profile. SSEM and SREM↔SSEM runtime correlation remain open; the
-  state is recorded in `scratch/docs/SREM/`.
+  verifier profile. SREM↔SSEM correlation, role/sequence/lane checks and
+  SPATEM consistency are implemented; the state is recorded in
+  `scratch/docs/SREM/`.
+- SSEM baseline: ASN.1 UPER codec, BTP 2008 / AID 637 transport policy and
+  analyzer metrics, with the approved V2.1.1/26.02 baseline deviation
+  recorded in `scratch/docs/SSEM/ETAPA_12_2_NORMATIVE_BASELINE_DECISION.md`.
 - Shared checked ITS clock, absolute TX timestamps and RX freshness before
   replay/delivery.
 - Domain-scoped Vehicle, SPATEM, CPM, VAM and SREM V3 security profiles with
@@ -33,13 +37,15 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 
 ## Current gate evidence
 
-- Suites on this branch: Red **415**, Green **85**, All **500**, 0 failures,
-  0 errors (evidence: `runtime-20261213-srem-verify-final/`).
-- Analyzer: **19/19** tests, including VAM and SREM metrics.
+- Suites on this branch: Red **420**, Green **90**, All **510**, 0 failures,
+  0 errors (evidence: `runtime-20261214-ssem-correlation/`).
+- Analyzer: **27/27** tests, including VAM, SREM and SSEM metrics.
 - SREM UPER round-trip harness: 20 semantic checks plus truncated-payload
   rejection (`test_srem_uper_codec.py`); V3 signer authorization is covered
   by `test_srem_v3_signer_contract.py`.
-- Build: `ns3.47-v2x_sumo-default` SHA-256 `8841d474...`; `ninja -n` clean.
+- SSEM UPER round-trip harness: semantic fields plus truncated-payload
+  rejection (`test_ssem_uper_codec.py`).
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `05ac8a4b...`; `ninja -n` clean.
 - SUMO ingress: datagrams are accepted only from the configured peer address
   and oversized datagrams are detected with `MSG_TRUNC` and rejected.
 - VAM E2E with explicit generation context: 4 TX, 2 RX, 2 deliveries,
@@ -51,10 +57,11 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 ## Not yet demonstrated
 
 - External ETSI/ITS-G5 interoperability or certification.
-- The SSEM counterpart and SREM↔SSEM runtime correlation; SREM UPER,
-  signing authorization and the AID 140 verifier are implemented.
-- SSEM and the nine other Release-2 protocol plans listed as PROPOSED with
-  open normative gates: MAPEM, IVIM, RTCMEM, POIM, IMZM, MIM, MVM and PIM.
+- Full SSEM runtime E2E with an SSEM producer/consumer over BTP 2008; the
+  codec/transport/analyzer baseline is implemented but no ns-3 scenario
+  exercises it end-to-end yet.
+- Eight other Release-2 protocol plans listed as PROPOSED with open
+  normative gates: MAPEM, IVIM, RTCMEM, POIM, IMZM, MIM, MVM and PIM.
 - VAM pseudonym rotation with multiple tickets, digest-only signer
   identifiers, peer-observation/LDM inputs to generation, and a wall-clock
   measurement of `T_AssembleVAM`.
