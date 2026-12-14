@@ -38,7 +38,10 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 ## Current gate evidence
 
 - Suites on this branch: Red **427**, Green **90**, All **517**, 0 failures,
-  0 errors (evidence: `runtime-20261214-srem-lifecycle/`).
+  0 errors (evidence: `runtime-20261214-srem-lifecycle/`); focused contract
+  for explicit VRU count passes.
+- Congestion sweep: 2 VRUs → 6 VAM TX / 2 RX; 4 VRUs → 12 VAM TX / 12 RX,
+  payload 34–42 B, analyzer PASS in both (`runtime-20261214-vam-congestion/`).
 - Analyzer: **27/27** tests, including VAM, SREM and SSEM metrics.
 - SREM UPER round-trip harness: 20 semantic checks plus truncated-payload
   rejection (`test_srem_uper_codec.py`); V3 signer authorization is covered
@@ -47,7 +50,7 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
   rejection (`test_ssem_uper_codec.py`).
 - SREM lifecycle: asynchronous completion, cancellation hold, retry and
   terminal TX-failure paths are covered by the new Red tests.
-- Build: `ns3.47-v2x_sumo-default` SHA-256 `e4d0b245...`; `ninja -n` clean.
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `086990d2...`; `ninja -n` clean.
 - SUMO ingress: datagrams are accepted only from the configured peer address
   and oversized datagrams are detected with `MSG_TRUNC` and rejected.
 - VAM E2E with explicit generation context: 4 TX, 2 RX, 2 deliveries,
