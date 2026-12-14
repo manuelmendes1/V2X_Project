@@ -1,11 +1,16 @@
 #include "vanetza_integration/srem/service/srem_service.h"
 #include "vanetza_integration/srem/transport/srem_transport_policy.h"
 #include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
+#include "vanetza_integration/context/tx_bridge/tx_completion.h"
 
 #include <cstdint>
+#include <concepts>
+#include <functional>
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <string>
+#include <type_traits>
 #include <vector>
 
 namespace
@@ -60,6 +65,311 @@ std::shared_ptr<ns3::PacketContext> MakeContext()
     context->timestamp = 123456;
     return context;
 }
+
+
+template <typename Gateway>
+concept HasAsyncGatewayCallback =
+    std::is_constructible_v<
+        Gateway,
+        std::function<bool(
+            ns3::PacketContext&,
+            const ns3::BtpTxRequest&,
+            const std::vector<std::uint8_t>&,
+            std::shared_ptr<ns3::TxCompletion>)>>;
+
+template <typename Gateway>
+concept HasAsyncGatewaySubmit = requires(
+    const Gateway& gateway,
+    ns3::PacketContext& context,
+    const std::vector<std::uint8_t>& payload,
+    std::shared_ptr<ns3::TxCompletion> completion)
+{
+    { gateway.Submit(context, payload, completion) } -> std::same_as<bool>;
+};
+
+template <typename Service, typename Gateway>
+concept HasCompletionServiceSend = requires(
+    const std::shared_ptr<ns3::PacketContext>& context,
+    const ns3::SremMessage& message,
+    const Gateway& gateway,
+    std::shared_ptr<ns3::TxCompletion> completion)
+{
+    {
+        Service::Send(
+            context,
+            message,
+            gateway,
+            std::string{},
+            completion)
+    } -> std::same_as<bool>;
+};
+
+template <typename Gateway, typename Service>
+bool RunAsyncCompletionContract(const ns3::SremMessage& message)
+{
+    using namespace ns3;
+
+    bool passed = true;
+
+    constexpr bool hasCallback =
+        HasAsyncGatewayCallback<Gateway>;
+    constexpr bool hasSubmit =
+        HasAsyncGatewaySubmit<Gateway>;
+    constexpr bool hasServiceSend =
+        HasCompletionServiceSend<Service, Gateway>;
+
+    passed &= Check(
+        hasCallback,
+        "SREM_ASYNC_GATEWAY_CALLBACK_API");
+    passed &= Check(
+        hasSubmit,
+        "SREM_ASYNC_GATEWAY_SUBMIT_API");
+    passed &= Check(
+        hasServiceSend,
+        "SREM_SERVICE_COMPLETION_API");
+
+    if constexpr (!(hasCallback && hasSubmit && hasServiceSend))
+    {
+        TxBridgeContext::Pop();
+        return false;
+    }
+    else
+    {
+        using AsyncSendFunction = std::function<bool(
+            PacketContext&,
+            const BtpTxRequest&,
+            const std::vector<std::uint8_t>&,
+            std::shared_ptr<TxCompletion>)>;
+
+        //------------------------------------------------------------------
+        // Successful asynchronous submission.
+        //------------------------------------------------------------------
+
+        TxBridgeContext::Pop();
+
+        auto context = MakeContext();
+        unsigned completionCalls = 0;
+        TxCompletionResult terminalResult{};
+
+        auto completion = std::make_shared<TxCompletion>(
+            [&](const TxCompletionResult& result)
+            {
+                ++completionCalls;
+                terminalResult = result;
+            });
+
+        bool callbackContextMatches = false;
+        bool callbackCompletionMatches = false;
+        bool callbackBridgeMatches = false;
+        bool callbackMetadataValid = false;
+
+        Gateway asyncGateway(AsyncSendFunction{
+            [&](PacketContext& receivedContext,
+                const BtpTxRequest& request,
+                const std::vector<std::uint8_t>& payload,
+                std::shared_ptr<TxCompletion> receivedCompletion)
+            {
+                callbackContextMatches =
+                    &receivedContext == context.get();
+                callbackCompletionMatches =
+                    receivedCompletion == completion;
+
+                const TxBridgeBinding binding =
+                    TxBridgeContext::CurrentBinding();
+
+                callbackBridgeMatches =
+                    binding.context == context &&
+                    binding.completion == completion;
+
+                callbackMetadataValid =
+                    !payload.empty() &&
+                    receivedContext.hasTxBtpMetadata &&
+                    receivedContext.txBtpDestinationPort == 2007 &&
+                    receivedContext.txItsAid == 140 &&
+                    request.destinationPort == 2007 &&
+                    request.itsAid == 140;
+
+                return true;
+            }});
+
+        const bool accepted = Service::Send(
+            context,
+            message,
+            asyncGateway,
+            std::string{},
+            completion);
+
+        passed &= Check(
+            accepted,
+            "ASYNC_SUBMISSION_ACCEPTED");
+        passed &= Check(
+            callbackContextMatches && callbackCompletionMatches,
+            "ASYNC_CALLBACK_RECEIVES_TRANSACTION");
+        passed &= Check(
+            callbackBridgeMatches,
+            "ASYNC_BRIDGE_HAS_CONTEXT_AND_COMPLETION");
+        passed &= Check(
+            callbackMetadataValid,
+            "ASYNC_BTP_METADATA_VALID");
+        passed &= Check(
+            !completion->IsCompleted(),
+            "ASYNC_COMPLETION_PENDING_AFTER_ACCEPTANCE");
+
+        const TxBridgeBinding pending =
+            TxBridgeContext::CurrentBinding();
+
+        passed &= Check(
+            pending.context == context &&
+                pending.completion == completion,
+            "ASYNC_BINDING_RETAINED_FOR_DCC");
+
+        // Simulate the DCC handoff and subsequent Access completion.
+        const TxBridgeBinding transferred =
+            TxBridgeContext::Take();
+
+        passed &= Check(
+            transferred.context == context &&
+                transferred.completion == completion &&
+                !TxBridgeContext::CurrentBinding().context &&
+                !TxBridgeContext::CurrentBinding().completion,
+            "ASYNC_BINDING_TRANSFERRED_ONCE");
+
+        const bool firstCompletion = completion->Complete({
+            TxCompletionStatus::Success,
+            123,
+            "TX_COMPLETE"
+        });
+
+        const bool duplicateCompletion = completion->Complete({
+            TxCompletionStatus::Failure,
+            124,
+            "duplicate_result"
+        });
+
+        passed &= Check(
+            firstCompletion &&
+                !duplicateCompletion &&
+                completionCalls == 1 &&
+                terminalResult.status == TxCompletionStatus::Success &&
+                terminalResult.reason == "TX_COMPLETE",
+            "ASYNC_COMPLETION_SUCCESS_EXACTLY_ONCE");
+
+        //------------------------------------------------------------------
+        // Synchronous rejection of asynchronous submission.
+        //------------------------------------------------------------------
+
+        TxBridgeContext::Pop();
+
+        auto rejectedContext = MakeContext();
+        unsigned rejectedCompletionCalls = 0;
+        TxCompletionResult rejectedResult{};
+
+        auto rejectedCompletion = std::make_shared<TxCompletion>(
+            [&](const TxCompletionResult& result)
+            {
+                ++rejectedCompletionCalls;
+                rejectedResult = result;
+            });
+
+        Gateway rejectingGateway(AsyncSendFunction{
+            [](PacketContext&,
+               const BtpTxRequest&,
+               const std::vector<std::uint8_t>&,
+               std::shared_ptr<TxCompletion>)
+            {
+                return false;
+            }});
+
+        const bool rejected = Service::Send(
+            rejectedContext,
+            message,
+            rejectingGateway,
+            std::string{},
+            rejectedCompletion);
+
+        passed &= Check(
+            !rejected &&
+                rejectedContext->pipelineResult == PipelineResult::FAIL,
+            "ASYNC_SUBMISSION_REJECTION_PROPAGATED");
+        passed &= Check(
+            rejectedCompletion->IsCompleted() &&
+                rejectedCompletionCalls == 1 &&
+                rejectedResult.status == TxCompletionStatus::Failure,
+            "ASYNC_SUBMISSION_REJECTION_COMPLETES_FAILURE");
+
+        const TxBridgeBinding afterRejection =
+            TxBridgeContext::CurrentBinding();
+
+        passed &= Check(
+            !afterRejection.context && !afterRejection.completion,
+            "ASYNC_REJECTION_RELEASES_BRIDGE");
+
+        //------------------------------------------------------------------
+        // Encoding failure must resolve a supplied completion.
+        //------------------------------------------------------------------
+
+        TxBridgeContext::Pop();
+
+        auto invalidMessage = message;
+        invalidMessage.requests =
+            std::vector<SremRequestPackage>{};
+
+        auto invalidContext = MakeContext();
+        unsigned invalidGatewayCalls = 0;
+        unsigned invalidCompletionCalls = 0;
+        TxCompletionResult invalidResult{};
+
+        auto invalidCompletion = std::make_shared<TxCompletion>(
+            [&](const TxCompletionResult& result)
+            {
+                ++invalidCompletionCalls;
+                invalidResult = result;
+            });
+
+        Gateway countingGateway(AsyncSendFunction{
+            [&](PacketContext&,
+                const BtpTxRequest&,
+                const std::vector<std::uint8_t>&,
+                std::shared_ptr<TxCompletion>)
+            {
+                ++invalidGatewayCalls;
+                return true;
+            }});
+
+        const bool invalidAccepted = Service::Send(
+            invalidContext,
+            invalidMessage,
+            countingGateway,
+            std::string{},
+            invalidCompletion);
+
+        passed &= Check(
+            !invalidAccepted &&
+                invalidContext->pipelineResult == PipelineResult::FAIL,
+            "ASYNC_ENCODE_FAILURE_PROPAGATED");
+        passed &= Check(
+            invalidCompletion->IsCompleted() &&
+                invalidCompletionCalls == 1 &&
+                invalidResult.status == TxCompletionStatus::Failure,
+            "ASYNC_ENCODE_FAILURE_COMPLETES_FAILURE");
+        passed &= Check(
+            invalidGatewayCalls == 0,
+            "ASYNC_ENCODE_FAILURE_NOT_DISPATCHED");
+
+        const TxBridgeBinding afterEncodeFailure =
+            TxBridgeContext::CurrentBinding();
+
+        passed &= Check(
+            !afterEncodeFailure.context &&
+                !afterEncodeFailure.completion,
+            "ASYNC_ENCODE_FAILURE_NO_BRIDGE_LEAK");
+
+        TxBridgeContext::Pop();
+    }
+
+    return passed;
+}
+
 
 } // namespace
 
@@ -249,6 +559,12 @@ int main()
     passed &= Check(
         !nullSend && callbackCalls == callsBeforeNull,
         "NULL_CONTEXT_REJECTED");
+
+    TxBridgeContext::Pop();
+
+    passed &= RunAsyncCompletionContract<
+        SremTransportGateway,
+        SremService>(message);
 
     TxBridgeContext::Pop();
 

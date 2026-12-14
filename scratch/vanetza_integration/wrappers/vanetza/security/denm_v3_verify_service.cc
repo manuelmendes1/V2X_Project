@@ -448,23 +448,36 @@ DenmV3VerifyService::verify(
 
         if (ctx)
         {
-            if (confirm.certificate_id)
+            const bool verified =
+                confirm.report ==
+                vanetza::security::VerificationReport::Success;
+
+            // Publish certificate identity only after a successful
+            // cryptographic verification.
+            if (verified && confirm.certificate_id)
             {
                 ctx->verifiedCertificateIdHex =
                     V2xV3CertificateId::ToHex(*confirm.certificate_id);
             }
 
             ctx->verificationPerformed = true;
-            ctx->verificationSucceeded =
-                confirm.report ==
-                vanetza::security::VerificationReport::Success;
+            ctx->verificationSucceeded = verified;
             ctx->verificationReport =
                 static_cast<std::uint32_t>(confirm.report);
             ctx->verifiedItsAid =
-                static_cast<std::uint32_t>(aid);
-            ctx->verifiedSsp.assign(
-                confirm.permissions.begin(),
-                confirm.permissions.end());
+                verified
+                    ? static_cast<std::uint32_t>(confirm.its_aid)
+                    : static_cast<std::uint32_t>(aid);
+
+            // Only the SREM profile publishes its authenticated SSP.
+            if (verified &&
+                isSrem &&
+                confirm.its_aid == static_cast<vanetza::ItsAid>(140))
+            {
+                ctx->verifiedSsp.assign(
+                    confirm.permissions.begin(),
+                    confirm.permissions.end());
+            }
         }
         else
         {
@@ -514,20 +527,24 @@ DenmV3VerifyService::verify(
 
         if (ctx)
         {
-            if (confirm.certificate_id)
+            const bool verified =
+                confirm.report ==
+                vanetza::security::VerificationReport::Success;
+
+            if (verified && confirm.certificate_id)
             {
                 ctx->verifiedCertificateIdHex =
                     V2xV3CertificateId::ToHex(*confirm.certificate_id);
             }
 
             ctx->verificationPerformed = true;
-            ctx->verificationSucceeded =
-                confirm.report ==
-                vanetza::security::VerificationReport::Success;
+            ctx->verificationSucceeded = verified;
             ctx->verificationReport =
                 static_cast<std::uint32_t>(confirm.report);
             ctx->verifiedItsAid =
-                static_cast<std::uint32_t>(aid);
+                verified
+                    ? static_cast<std::uint32_t>(confirm.its_aid)
+                    : static_cast<std::uint32_t>(aid);
         }
         else
         {

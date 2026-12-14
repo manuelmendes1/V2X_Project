@@ -284,7 +284,19 @@ const bool tamperedRejected =
     tamperedContext.verifiedSsp.empty();
 
 
-        const bool passed =
+                const bool successCertificateIdPublished =
+            confirm.certificate_id.has_value() &&
+            !context.verifiedCertificateIdHex.empty();
+
+        const bool wrongTrustFailureEvidenceCleared =
+            wrongTrustContext.verifiedCertificateIdHex.empty() &&
+            wrongTrustContext.verifiedSsp.empty();
+
+        const bool tamperedFailureEvidenceCleared =
+            tamperedContext.verifiedCertificateIdHex.empty() &&
+            tamperedContext.verifiedSsp.empty();
+
+const bool passed =
     camRejected &&
     vehicleRejectsSremAid &&
     correctTrustAccepted &&
@@ -292,7 +304,10 @@ const bool tamperedRejected =
     confirmAidCorrect &&
     confirmPermissionsCorrect &&
     packetSspTransferred &&
-    tamperedRejected;
+    tamperedRejected &&
+            successCertificateIdPublished &&
+            wrongTrustFailureEvidenceCleared &&
+            tamperedFailureEvidenceCleared;
 
         std::cout
             << "SREM_V3_VERIFY_REPORT="
@@ -335,6 +350,23 @@ const bool tamperedRejected =
             << (packetSspTransferred ? "PASS" : "FAIL") << '\n'
             << "SREM_TAMPER_REJECTED="
             << (tamperedRejected ? "PASS" : "FAIL") << '\n';
+
+
+        std::cout
+            << "SREM_SUCCESS_CERTIFICATE_ID_PUBLISHED="
+            << (successCertificateIdPublished ? "PASS" : "FAIL") << '\n'
+            << "SREM_WRONG_TRUST_FAILURE_EVIDENCE_CLEARED="
+            << (wrongTrustFailureEvidenceCleared ? "PASS" : "FAIL") << '\n'
+            << "SREM_TAMPER_FAILURE_EVIDENCE_CLEARED="
+            << (tamperedFailureEvidenceCleared ? "PASS" : "FAIL") << '\n'
+            << "SREM_WRONG_TRUST_CONFIRM_CERTIFICATE_ID_PRESENT="
+            << (wrongTrustConfirm.certificate_id.has_value() ? 1 : 0) << '\n'
+            << "SREM_WRONG_TRUST_CONFIRM_PERMISSIONS_SIZE="
+            << wrongTrustConfirm.permissions.size() << '\n'
+            << "SREM_TAMPER_CONFIRM_CERTIFICATE_ID_PRESENT="
+            << (tamperedConfirm.certificate_id.has_value() ? 1 : 0) << '\n'
+            << "SREM_TAMPER_CONFIRM_PERMISSIONS_SIZE="
+            << tamperedConfirm.permissions.size() << '\n';
 
         return passed ? 0 : 1;
     }

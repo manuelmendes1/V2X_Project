@@ -82,6 +82,7 @@ struct SremTimingPolicy
     std::chrono::milliseconds contentTtl{0};
     std::chrono::milliseconds responseTimeout{0};
     std::chrono::milliseconds cancelHold{0};
+    std::chrono::milliseconds txFailureHold{0};
     std::uint32_t maximumAgeMs{0};
     std::uint32_t maximumFutureSkewMs{0};
     std::uint32_t replayWindowMs{0};

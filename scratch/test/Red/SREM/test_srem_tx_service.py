@@ -72,6 +72,7 @@ class TestSremService(unittest.TestCase):
             root / "scratch/vanetza_integration/context/packet/packet_payload.cc",
             root / "scratch/vanetza_integration/context/packet/packet_types.cc",
             root / "scratch/vanetza_integration/context/tx_bridge/tx_bridge_context.cc",
+            root / "scratch/vanetza_integration/context/tx_bridge/tx_completion.cc",
             root / "scratch/vanetza_integration/core/v2x_log.cc",
         ]
 

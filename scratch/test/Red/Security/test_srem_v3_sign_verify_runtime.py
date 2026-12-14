@@ -330,6 +330,9 @@ class TestSremV3SignVerifyRuntime(unittest.TestCase):
         self.assertIn("SREM_VERIFY_CONFIRM_PERMISSIONS=PASS", output)
         self.assertIn("SREM_PACKET_CONTEXT_SSP_TRANSFER=PASS", output)
         self.assertIn("SREM_TAMPER_REJECTED=PASS", output)
+        self.assertIn("SREM_SUCCESS_CERTIFICATE_ID_PUBLISHED=PASS", output)
+        self.assertIn("SREM_WRONG_TRUST_FAILURE_EVIDENCE_CLEARED=PASS", output)
+        self.assertIn("SREM_TAMPER_FAILURE_EVIDENCE_CLEARED=PASS", output)
 
 
 if __name__ == "__main__":

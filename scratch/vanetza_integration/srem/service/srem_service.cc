@@ -2,6 +2,10 @@
 
 #include <cstddef>
 
+#include <ns3/simulator.h>
+
+#include "vanetza_integration/context/tx_bridge/tx_completion.h"
+
 #include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/wrappers/vanetza/btp/btp_tx_metadata.h"
@@ -53,6 +57,29 @@ CountRequests(const SremMessage& message)
     return counts;
 }
 
+void
+CompleteFailureIfRequested(
+    const std::shared_ptr<TxCompletion>& completion,
+    const PacketContext* context,
+    const std::string& fallbackReason)
+{
+    if (!completion)
+    {
+        return;
+    }
+
+    const std::string failureReason =
+        context != nullptr && !context->reason.empty()
+            ? context->reason
+            : fallbackReason;
+
+    completion->Complete({
+        TxCompletionStatus::Failure,
+        Simulator::Now().GetMicroSeconds(),
+        failureReason
+    });
+}
+
 } // namespace
 
 bool
@@ -60,10 +87,15 @@ SremService::Send(
     const std::shared_ptr<PacketContext>& context,
     const SremMessage& message,
     const SremTransportGateway& gateway,
-    const std::string& reason)
+    const std::string& reason,
+    std::shared_ptr<TxCompletion> completion)
 {
     if (!context)
     {
+        CompleteFailureIfRequested(
+            completion,
+            nullptr,
+            "srem_null_packet_context");
         return false;
     }
 
@@ -87,6 +119,11 @@ SremService::Send(
     {
         ctx.reason = "srem_sender_station_id_mismatch";
         ctx.MarkFailure();
+
+        CompleteFailureIfRequested(
+            completion,
+            &ctx,
+            ctx.reason);
 
         V2XWriteLog(
             ctx,
@@ -122,6 +159,11 @@ SremService::Send(
             : encoded.error;
         ctx.MarkFailure();
         ctx.payload.Clear();
+
+        CompleteFailureIfRequested(
+            completion,
+            &ctx,
+            ctx.reason);
 
         V2XWriteLog(
             ctx,
@@ -159,31 +201,69 @@ SremService::Send(
         " aid=" + std::to_string(txRequest.itsAid) +
         " port=" + std::to_string(txRequest.destinationPort));
 
-    // The downstream Access path owns the successful asynchronous TX
-    // lifecycle. On synchronous failure, this scope releases the bridge.
-    TxBridgeScope txBridgeScope(context);
-
     ctx.AdvancePipeline(PipelineStage::BTP_TX);
 
-    const bool sent = gateway.Send(ctx, encoded.bytes);
-
-    if (!sent)
+    if (completion)
     {
-        ctx.MarkFailure();
-        ctx.reason = "srem_transport_send_failed";
+        // Publish the context and completion together. DCC consumes this
+        // binding and retains it while the packet is queued; Access resolves
+        // the terminal result after the actual socket operation.
+        TxBridgeScope txBridgeScope(context, completion);
 
-        V2XWriteLog(
+        const bool submitted = gateway.Submit(
             ctx,
-            V2XLogLevel::ERROR,
-            "SREM",
-            "SREM_TRANSPORT_FAIL",
-            ctx.reason);
+            encoded.bytes,
+            completion);
 
-        return false;
+        if (!submitted)
+        {
+            ctx.MarkFailure();
+            ctx.reason = "srem_transport_submit_failed";
+
+            CompleteFailureIfRequested(
+                completion,
+                &ctx,
+                ctx.reason);
+
+            V2XWriteLog(
+                ctx,
+                V2XLogLevel::ERROR,
+                "SREM",
+                "SREM_TRANSPORT_FAIL",
+                ctx.reason);
+
+            return false;
+        }
+
+        // Successful submission transfers ownership to DCC/Access.
+        // Do not complete here: Router acceptance is not TX completion.
+        txBridgeScope.Release();
+    }
+    else
+    {
+        // Keep the original synchronous API and its bridge contract.
+        TxBridgeScope txBridgeScope(context);
+
+        const bool sent = gateway.Send(ctx, encoded.bytes);
+
+        if (!sent)
+        {
+            ctx.MarkFailure();
+            ctx.reason = "srem_transport_send_failed";
+
+            V2XWriteLog(
+                ctx,
+                V2XLogLevel::ERROR,
+                "SREM",
+                "SREM_TRANSPORT_FAIL",
+                ctx.reason);
+
+            return false;
+        }
+
+        txBridgeScope.Release();
     }
 
-    txBridgeScope.Release();
     return true;
 }
-
 } // namespace ns3
