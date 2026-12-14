@@ -34,8 +34,8 @@ class TestSremV3SignerContract(unittest.TestCase):
         self.assertIn("request.its_aid != kSremItsAid", self.source)
 
     def test_srem_signer_does_not_fall_back_to_vam(self):
-        self.assertIn(': m_sremAuthorized;', self.source)
-        self.assertIn(': "SREM";', self.source)
+        self.assertIn(': m_ssemAuthorized;', self.source)
+        self.assertIn('? "SREM"', self.source)
 
 
 if __name__ == "__main__":
