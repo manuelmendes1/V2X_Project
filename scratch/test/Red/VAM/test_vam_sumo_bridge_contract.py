@@ -31,7 +31,7 @@ class TestVamScenarioModuleWiring(unittest.TestCase):
         source = SUBJECTS_CC.read_text()
 
         self.assertIn("vam-eval-ego-001", source)
-        self.assertIn("0x70000001U", source)
+        self.assertIn("0x70000000U", source)
         self.assertIn("VbsState::ActiveStandalone", source)
         self.assertIn("synthetic", source.lower())
 
@@ -39,10 +39,15 @@ class TestVamScenarioModuleWiring(unittest.TestCase):
         main = MAIN.read_text()
 
         self.assertIn("vam_scenario_subjects.h", main)
-        self.assertIn("MakeVamEvaluationScenarioSubjects()", main)
+        self.assertIn(
+            "MakeVamEvaluationScenarioSubjects(vamEvaluationVruCount)",
+            main,
+        )
 
         parse_position = main.find("cmd.Parse(argc, argv)")
-        factory_position = main.find("MakeVamEvaluationScenarioSubjects()")
+        factory_position = main.find(
+            "MakeVamEvaluationScenarioSubjects(vamEvaluationVruCount)"
+        )
 
         self.assertGreaterEqual(parse_position, 0)
         self.assertGreater(

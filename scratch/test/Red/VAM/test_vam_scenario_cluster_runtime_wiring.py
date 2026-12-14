@@ -102,7 +102,7 @@ class TestVamScenarioClusterRuntimeWiring(unittest.TestCase):
     def test_evaluator_factory_declares_nonzero_cluster_for_ego(self):
         block = braced_block_after(
             self.factory,
-            "MakeVamEvaluationScenarioSubjects()",
+            "MakeVamEvaluationScenarioSubjects(std::size_t count)",
         )
         self.assertIn("vam-eval-ego-001", block)
         self.assertIn("kEvaluationClusterId = 7U", self.factory)
