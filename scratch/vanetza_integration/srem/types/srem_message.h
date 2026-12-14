@@ -108,7 +108,10 @@ inline bool IsValidSremMessage(const SremMessage& message) noexcept
 
     for (const auto& request : *message.requests)
     {
-        if (request.requestType < SremRequestType::PriorityRequest || request.requestType > SremRequestType::PriorityCancellation)
+        // durationMs is uint16_t, so 65535 is its representable maximum;
+        // no additional range comparison is possible or needed.
+        if (request.requestType < SremRequestType::PriorityRequest ||
+            request.requestType > SremRequestType::PriorityCancellation)
         {
             return false;
         }

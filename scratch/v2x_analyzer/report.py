@@ -39,6 +39,7 @@ class FullReport:
     cpm: cpm.CpmMetrics
     vam: vam.VamMetrics
     srem: srem.SremMetrics
+    ssem: ssem.SsemMetrics
     err: errors.ErrorMetrics
     conn: connectivity.ConnectivityMetrics
     veh: vehicles.VehicleMetrics
@@ -66,6 +67,7 @@ def build_report(
     cpm_metrics = cpm.compute(entries)
     vam_metrics = vam.compute(entries)
     srem_metrics = srem.compute(entries)
+    ssem_metrics = ssem.compute(entries)
     err = errors.compute(entries)
     conn = connectivity.compute(
         entries,
@@ -87,6 +89,7 @@ def build_report(
         cpm=cpm_metrics,
         vam=vam_metrics,
         srem=srem_metrics,
+        ssem=ssem_metrics,
         err=err,
         conn=conn,
         veh=veh,
@@ -509,6 +512,25 @@ def render_text(r: FullReport) -> str:
         for name, count in sorted(r.srem.events.items())
     )
     w(f"  Eventos: {srem_events or 'none'}")
+
+    w("")
+    w("-" * 72)
+    w("SSEM")
+    w("-" * 72)
+    ssem_rows = [
+        ("Payload packets", r.ssem.payload_packets),
+        ("Messages", r.ssem.messages),
+        ("Statuses", r.ssem.statuses),
+        ("Granted", r.ssem.granted),
+        ("Rejected", r.ssem.rejected),
+    ]
+    for label, value in ssem_rows:
+        w(f"  {label:<24}{value:>7}")
+    ssem_events = ", ".join(
+        f"{name}:{count}"
+        for name, count in sorted(r.ssem.events.items())
+    )
+    w(f"  Eventos: {ssem_events or 'none'}")
 
     w("")
     w("-" * 72)

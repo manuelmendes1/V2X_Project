@@ -462,6 +462,9 @@ DenmV3VerifyService::verify(
                 static_cast<std::uint32_t>(confirm.report);
             ctx->verifiedItsAid =
                 static_cast<std::uint32_t>(aid);
+            ctx->verifiedSsp.assign(
+                confirm.permissions.begin(),
+                confirm.permissions.end());
         }
         else
         {

@@ -321,7 +321,7 @@ class TestSremV3SignVerifyRuntime(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, msg=output)
         self.assertIn("SREM_V3_SIGN_VERIFY=PASS", output)
-        self.assertIn("SREM_V3_CONTEXT_AID=638", output)
+        self.assertIn("SREM_V3_CONTEXT_AID=140", output)
         self.assertIn("SREM_ONLY_CAM_REJECTED=PASS", output)
         self.assertIn("VEHICLE_PROFILE_REJECTS_SREM_AID=PASS", output)
         self.assertIn("SREM_CORRECT_TRUST_ANCHOR_ACCEPTED=PASS", output)
