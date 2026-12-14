@@ -79,6 +79,7 @@ SremRequestManager::Submit(const SremRequestCommand& command)
 
         entry->second.sequence =
             static_cast<std::uint8_t>((entry->second.sequence + 1U) & 0x7FU);
+        entry->second.role = command.role;
         entry->second.package = package;
         entry->second.retries = 0;
         entry->second.lastSentUs = m_nowUs;
@@ -129,6 +130,7 @@ SremRequestManager::Submit(const SremRequestCommand& command)
         static_cast<std::uint8_t>((allocated + 1U) & 0xFFU);
 
     Entry entry;
+    entry.role = command.role;
     entry.package = package;
     entry.sequence = 0;
     entry.createdUs = m_nowUs;
@@ -161,44 +163,97 @@ SremRequestManager::Submit(const SremRequestCommand& command)
 SremCorrelationResult
 SremRequestManager::OnStatus(const SremStatusView& status)
 {
-    SremRequestKey key{
+    const SremRequestKey key{
         status.requesterStationId,
         status.region,
         status.intersectionId,
         status.requestId};
+
     const auto entry = m_entries.find(MakeEntryKey(key));
     if (entry == m_entries.end())
     {
         return {false, false, "unknown_request"};
     }
 
-    if (entry->second.sequence != status.requestSequence)
+    const Entry& request = entry->second;
+
+    // A sequência identifica a versão exata do pedido SREM.
+    if (request.sequence != status.requestSequence)
     {
         return {false, false, "sequence_mismatch"};
     }
 
-    if (status.status == 1)
+    // Role é obrigatório no perfil correlacionável.
+    if (!status.role.has_value())
     {
-        entry->second.state = SremRequestState::ActivePending;
-        return {true, false, "processing"};
+        return {false, false, "role_missing"};
     }
-    if (status.status == 2)
+    if (*status.role != request.role)
     {
-        entry->second.state = SremRequestState::ActiveAccepted;
-        return {true, false, "granted"};
-    }
-    if (status.status == 3)
-    {
-        entry->second.state = SremRequestState::TerminalRejected;
-        return {true, true, "rejected"};
-    }
-    if (status.status == 4)
-    {
-        entry->second.state = SremRequestState::TerminalCancelled;
-        return {true, true, "cancelled"};
+        return {false, false, "role_mismatch"};
     }
 
-    return {false, false, "unknown_status"};
+    if (status.inbound.lane != request.package.inbound.lane)
+    {
+        return {false, false, "inbound_lane_mismatch"};
+    }
+
+    const bool outboundPresenceMatches =
+        status.outbound.has_value() ==
+        request.package.outbound.has_value();
+
+    const bool outboundValueMatches =
+        !status.outbound.has_value() ||
+        status.outbound->lane == request.package.outbound->lane;
+
+    if (!outboundPresenceMatches || !outboundValueMatches)
+    {
+        return {false, false, "outbound_lane_mismatch"};
+    }
+
+    if (status.durationMs.has_value() &&
+        request.package.durationMs.has_value() &&
+        *status.durationMs > *request.package.durationMs)
+    {
+        return {false, false, "response_duration_exceeds_requested"};
+    }
+
+    switch (status.status)
+    {
+        case 1: // requested
+            entry->second.state = SremRequestState::ActivePending;
+            return {true, false, "requested"};
+
+        case 2: // processing
+            entry->second.state = SremRequestState::ActivePending;
+            return {true, false, "processing"};
+
+        case 3: // watchOtherTraffic
+            entry->second.state = SremRequestState::ActivePending;
+            return {true, false, "watch_other_traffic"};
+
+        case 4: // granted
+            entry->second.state = SremRequestState::ActiveAccepted;
+            return {true, false, "granted"};
+
+        case 5: // rejected
+            entry->second.state = SremRequestState::TerminalRejected;
+            return {true, true, "rejected"};
+
+        case 6: // maxPresence
+            entry->second.state = SremRequestState::TerminalRejected;
+            return {true, true, "max_presence"};
+
+        case 7: // reserviceLocked
+            entry->second.state = SremRequestState::TerminalRejected;
+            return {true, true, "reservice_locked"};
+
+        case 0:
+            return {false, false, "unknown_status"};
+
+        default:
+            return {false, false, "unsupported_ssem_status"};
+    }
 }
 
 bool

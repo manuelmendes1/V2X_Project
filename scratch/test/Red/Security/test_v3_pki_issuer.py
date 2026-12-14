@@ -105,6 +105,51 @@ class TestV3PkiIssuer(unittest.TestCase):
                 (output / "issued-tickets/vam-only/veh0-ticket-000.cert").is_file()
             )
 
+    def test_vehicle_srem_profile(self):
+        self.assert_profile(
+            "vehicle-srem", "vehicle-v3", "140", "140", "140"
+        )
+
+    def test_vehicle_srem_execute_issues_aid_140_with_normative_ssp(self):
+        with tempfile.TemporaryDirectory(prefix="v2x-issuer-srem-") as tmp:
+            output = Path(tmp) / "run"
+            result = self.run_issuer(
+                "--output", str(output),
+                "--profile", "vehicle-srem",
+                "--execute",
+            )
+            output_text = result.stdout + result.stderr
+
+            self.assertEqual(result.returncode, 0, output_text)
+            self.assertIn(
+                "SREM_ROOT_AID_140_SSP_RANGE="
+                "03C00000000000/FFFFFFFFFFFFFF",
+                output_text,
+            )
+            self.assertIn(
+                "SREM_AA_AID_140_SSP_RANGE="
+                "03C00000000000/FFFFFFFFFFFFFF",
+                output_text,
+            )
+            self.assertIn(
+                "SREM_AT_AID_140_BITMAP_SSP=03C00000000000",
+                output_text,
+            )
+            self.assertIn("ISSUANCE=PASS", output_text)
+
+            self.assertTrue(
+                (
+                    output
+                    / "issued-tickets/srem-only/veh0-ticket-000.cert"
+                ).is_file()
+            )
+            self.assertTrue(
+                (
+                    output
+                    / "issued-tickets/srem-only/veh0-ticket-000.pem"
+                ).is_file()
+            )
+
     def test_spatem_rsu_profile(self):
         self.assert_profile(
             "spatem-rsu", "rsu-spatem-v3", "137", "137", "137"

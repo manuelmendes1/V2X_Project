@@ -8,7 +8,7 @@ stage: "ETAPA 11"
 scope: "VAM — VRU Awareness Message / VRU Basic Service"
 baseline: "POST-CPM-CLOSEOUT"
 previous_stage: "ETAPA 10 — CPM / CLOSEOUT REQUIRED"
-next_stage: "VAM — PENDING PLAN APPROVAL"
+next_stage: "ETAPA 12.1 — SREM (gates normativo/ASN.1 e E2E abertos)"
 related_plan:
   - "[[ETAPA_8_DENM_PLANO]]"
   - "[[ETAPA_9_SPATEM_PLANO]]"
@@ -1633,5 +1633,6 @@ Nenhum código VAM deverá ser criado antes de confirmar a versão ASN.1/UPER, o
 
 ---
 
-**Estado do documento:** PROPOSED — sujeito a aprovação e ao gate de encerramento da Etapa 10
-**Próxima fase autorizada após aprovação e gate:** 11.0 — Freeze pós-CPM
+**Estado do documento:** EXECUTED_WITH_SCOPE_LIMITS — consultar o closeout `docs/etapa11-vam/ETAPA_11_VAM_CLOSEOUT_v2.md`.
+**Plano detalhado de referência:** `docs/etapa11-vam/ETAPA_11_VAM_PLANO_v2.md`.
+**Próxima etapa do projeto:** Etapa 12.1 — SREM; gates normativo/ASN.1, E2E e correlação SSEM/SPATEM ainda em aberto.

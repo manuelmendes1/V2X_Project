@@ -286,6 +286,7 @@ namespace ns3 {
         verificationReport = 0;
         verifiedItsAid = 0;
         verifiedCertificateIdHex.clear();
+        verifiedSsp.clear();
     }
 
 } // namespace ns3

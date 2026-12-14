@@ -1,11 +1,59 @@
 #include "vanetza_integration/srem/service/srem_service.h"
 
+#include <cstddef>
+
 #include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/wrappers/vanetza/btp/btp_tx_metadata.h"
 #include "vanetza_integration/wrappers/vanetza/srem/vanetza_srem_codec.h"
 
 namespace ns3
 {
+namespace
+{
+
+struct SremRequestCounts
+{
+    std::size_t total{0};
+    std::size_t newRequests{0};
+    std::size_t updates{0};
+    std::size_t cancellations{0};
+};
+
+SremRequestCounts
+CountRequests(const SremMessage& message)
+{
+    SremRequestCounts counts;
+
+    if (!message.requests)
+    {
+        return counts;
+    }
+
+    counts.total = message.requests->size();
+
+    for (const auto& request : *message.requests)
+    {
+        switch (request.requestType)
+        {
+        case SremRequestType::PriorityRequest:
+            ++counts.newRequests;
+            break;
+
+        case SremRequestType::PriorityRequestUpdate:
+            ++counts.updates;
+            break;
+
+        case SremRequestType::PriorityCancellation:
+            ++counts.cancellations;
+            break;
+        }
+    }
+
+    return counts;
+}
+
+} // namespace
 
 bool
 SremService::Send(
@@ -20,16 +68,70 @@ SremService::Send(
     }
 
     PacketContext& ctx = *context;
+
+    // The same fixed SREM policy defines the metadata exposed to the
+    // application and the request used by the transport gateway.
+    const BtpTxRequest txRequest = MakeSremBtpRequest();
+    SetPacketContextTxBtpMetadata(ctx, txRequest);
+
+    // A PacketContext may be reused. Never retain an earlier payload.
+    ctx.payload.Clear();
+
     ctx.AdvancePipeline(PipelineStage::GENERATE);
+
+    // The station identity in the SREM ASN.1 header must match the
+    // authenticated local sender identity represented by PacketContext.
+    if (message.requestor.stationId == 0 ||
+        ctx.senderStationId == 0 ||
+        message.requestor.stationId != ctx.senderStationId)
+    {
+        ctx.reason = "srem_sender_station_id_mismatch";
+        ctx.MarkFailure();
+
+        V2XWriteLog(
+            ctx,
+            V2XLogLevel::ERROR,
+            "SREM",
+            "SREM_GENERATE_FAIL",
+            ctx.reason +
+                " message_station=" +
+                std::to_string(message.requestor.stationId) +
+                " context_station=" +
+                std::to_string(ctx.senderStationId));
+
+        return false;
+    }
+
+    ctx.MarkSuccess();
+
+    V2XWriteLog(
+        ctx,
+        V2XLogLevel::DEBUG,
+        "SREM",
+        "SREM_GENERATE_OK",
+        "station=" + std::to_string(message.requestor.stationId));
+
     ctx.AdvancePipeline(PipelineStage::ENCODE);
 
     const auto encoded = VanetzaSremCodec::Encode(message);
-    if (!encoded.success)
+
+    if (!encoded.success || encoded.bytes.empty())
     {
         ctx.reason = encoded.error.empty()
             ? "srem_encode_failed"
             : encoded.error;
         ctx.MarkFailure();
+        ctx.payload.Clear();
+
+        V2XWriteLog(
+            ctx,
+            V2XLogLevel::ERROR,
+            "SREM",
+            "SREM_ENCODE_FAIL",
+            ctx.reason +
+                " encoded_bytes=" +
+                std::to_string(encoded.bytes.size()));
+
         return false;
     }
 
@@ -42,21 +144,41 @@ SremService::Send(
         ctx.reason = reason;
     }
 
+    const SremRequestCounts counts = CountRequests(message);
+
     V2XWriteLog(
         ctx,
         V2XLogLevel::DEBUG,
         "SREM",
         "SREM_ENCODE_OK",
-        "bytes=" + std::to_string(encoded.bytes.size()) +
-        " aid=" + std::to_string(kSremItsAid) +
-        " port=" + std::to_string(kSremBtpPort));
+        "encoded_bytes=" + std::to_string(encoded.bytes.size()) +
+        " request_count=" + std::to_string(counts.total) +
+        " new_request_count=" + std::to_string(counts.newRequests) +
+        " update_count=" + std::to_string(counts.updates) +
+        " cancellation_count=" + std::to_string(counts.cancellations) +
+        " aid=" + std::to_string(txRequest.itsAid) +
+        " port=" + std::to_string(txRequest.destinationPort));
 
+    // The downstream Access path owns the successful asynchronous TX
+    // lifecycle. On synchronous failure, this scope releases the bridge.
     TxBridgeScope txBridgeScope(context);
+
+    ctx.AdvancePipeline(PipelineStage::BTP_TX);
+
     const bool sent = gateway.Send(ctx, encoded.bytes);
+
     if (!sent)
     {
         ctx.MarkFailure();
         ctx.reason = "srem_transport_send_failed";
+
+        V2XWriteLog(
+            ctx,
+            V2XLogLevel::ERROR,
+            "SREM",
+            "SREM_TRANSPORT_FAIL",
+            ctx.reason);
+
         return false;
     }
 

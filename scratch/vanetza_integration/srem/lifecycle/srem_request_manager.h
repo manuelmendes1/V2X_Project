@@ -101,6 +101,7 @@ private:
     struct Entry
     {
         SremRequestState state{SremRequestState::ActivePending};
+        std::uint16_t role{0};
         SremRequestPackage package;
         std::uint8_t sequence{0};
         std::uint32_t retries{0};

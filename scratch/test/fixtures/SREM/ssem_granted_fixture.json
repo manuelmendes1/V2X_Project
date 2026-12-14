@@ -1,0 +1,17 @@
+{
+  "fixture_version": 1,
+  "message_type": "SSEM",
+  "intersection": {"region": 1, "id": 42},
+  "requester": {
+    "station_id": 4711,
+    "request_id": 7,
+    "request_sequence": 5,
+    "role": 10
+  },
+  "inbound": {"lane": 2},
+  "outbound": {"lane": 10},
+  "status": {"name": "granted", "value": 4},
+  "timestamp": {"minute_of_year": 10000, "d_second": 30000},
+  "duration_ms": 5000,
+  "status_sequence": 2
+}

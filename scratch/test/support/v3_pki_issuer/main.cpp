@@ -109,6 +109,7 @@ constexpr unsigned kDefaultVehicles = 1;
 constexpr ItsAid kSpatemAid = static_cast<ItsAid>(137);
 constexpr ItsAid kCpmAid = static_cast<ItsAid>(639);
 constexpr ItsAid kVamAid = static_cast<ItsAid>(638);
+constexpr ItsAid kSremAid = static_cast<ItsAid>(140);
 constexpr ItsAid kCrlAid = static_cast<ItsAid>(622);
 constexpr unsigned kDefaultCrlValiditySeconds = 24U * 60U * 60U;
 
@@ -149,7 +150,7 @@ void usage(std::ostream& out)
         "  standard-v3-issuer [options]\n\n"
         "Options:\n"
         "  --profile NAME           vehicle-cam-only, vehicle-denm-only,\n"
-        "                           vehicle-dual-aid, vehicle-vam,\n"
+        "                           vehicle-dual-aid, vehicle-vam, vehicle-srem,\n"
         "                           spatem-rsu or cpm-rsu\n"
         "  --output PATH            Immutable issuance run directory\n"
         "  --vehicles N             Number of ATs to issue (default: 1)\n"
@@ -256,11 +257,13 @@ Options parse_options(int argc, char** argv)
         options.profile != "vehicle-denm-only" &&
         options.profile != "vehicle-dual-aid" &&
         options.profile != "vehicle-vam" &&
+        options.profile != "vehicle-srem" &&
         options.profile != "spatem-rsu" &&
         options.profile != "cpm-rsu") {
         throw std::invalid_argument(
             "--profile must be vehicle-cam-only, vehicle-denm-only, "
-            "vehicle-dual-aid, vehicle-vam, spatem-rsu or cpm-rsu");
+            "vehicle-dual-aid, vehicle-vam, vehicle-srem, "
+            "spatem-rsu or cpm-rsu");
     }
 
     const bool rsu = options.profile == "spatem-rsu" ||
@@ -307,8 +310,12 @@ std::vector<ItsAid> profile_application_ids(const std::string& profile)
     if (profile == "vehicle-denm-only") return {aid::DEN};
     if (profile == "vehicle-dual-aid") return {aid::CA, aid::DEN};
     if (profile == "vehicle-vam") return {kVamAid};
+    if (profile == "vehicle-srem") return {kSremAid};
     if (profile == "spatem-rsu") return {kSpatemAid};
-    return {kCpmAid};
+    if (profile == "cpm-rsu") return {kCpmAid};
+
+    throw std::invalid_argument(
+        "no application AID mapping for profile " + profile);
 }
 
 std::string profile_domain(const std::string& profile)
@@ -334,7 +341,14 @@ ByteBuffer expected_application_ssp(const std::string& profile, ItsAid aid_value
     if (aid_value == aid::DEN) return ByteBuffer{0x01, 0x00, 0x00, 0x00};
     if (aid_value == kSpatemAid) return ByteBuffer{0x01, 0x80};
     if (aid_value == kVamAid) return ByteBuffer{0x01};
-    return ByteBuffer{0x01};
+    if (aid_value == kSremAid) {
+        return ByteBuffer{0x03, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00};
+    }
+    if (aid_value == kCpmAid) return ByteBuffer{0x01};
+
+    throw std::invalid_argument(
+        "no expected application SSP for AID " +
+        std::to_string(aid_value));
 }
 
 std::string utc_stamp()
@@ -615,6 +629,22 @@ void add_vam_issue_permissions(Certificate& certificate)
     certificate.add_cert_issue_permission(group);
 }
 
+void add_srem_issue_permissions(Certificate& certificate)
+{
+    auto* group = vanetza::asn1::allocate<v3::asn1::PsidGroupPermissions>();
+    group->subjectPermissions.present =
+        Vanetza_Security_SubjectPermissions_PR_explicit;
+
+    // SREM AID 140: delegate exactly the seven-octet SSP
+    // 03 C0 00 00 00 00 00. An all-FF mask prevents broader delegation.
+    v3::add_psid_group_permission(
+        group,
+        kSremAid,
+        ByteBuffer{0x03, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00},
+        ByteBuffer{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF});
+    certificate.add_cert_issue_permission(group);
+}
+
 void add_spatem_issue_permissions(Certificate& certificate)
 {
     auto* group = vanetza::asn1::allocate<v3::asn1::PsidGroupPermissions>();
@@ -636,6 +666,8 @@ void add_issue_permissions(Certificate& certificate, const std::string& profile)
         add_denm_issue_permissions(certificate);
     } else if (profile == "vehicle-vam") {
         add_vam_issue_permissions(certificate);
+    } else if (profile == "vehicle-srem") {
+        add_srem_issue_permissions(certificate);
     } else if (profile == "spatem-rsu") {
         add_spatem_issue_permissions(certificate);
     } else if (profile == "cpm-rsu") {
@@ -675,6 +707,13 @@ void add_vam_application_permissions(Certificate& certificate)
     certificate.add_app_permission(kVamAid, ByteBuffer{0x01});
 }
 
+void add_srem_application_permissions(Certificate& certificate)
+{
+    certificate.add_app_permission(
+        kSremAid,
+        ByteBuffer{0x03, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00});
+}
+
 void add_application_permissions(Certificate& certificate, const std::string& profile)
 {
     if (profile == "vehicle-cam-only") {
@@ -685,6 +724,8 @@ void add_application_permissions(Certificate& certificate, const std::string& pr
         add_dual_application_permissions(certificate);
     } else if (profile == "vehicle-vam") {
         add_vam_application_permissions(certificate);
+    } else if (profile == "vehicle-srem") {
+        add_srem_application_permissions(certificate);
     } else if (profile == "spatem-rsu") {
         add_spatem_application_permissions(certificate);
     } else if (profile == "cpm-rsu") {
@@ -1203,6 +1244,109 @@ require_vam_application_bitmap_ssp(const Certificate& certificate,
     return bitmap;
 }
 
+const Vanetza_Security_BitmapSspRange_t&
+require_srem_issue_ssp_range(
+    const Certificate& certificate,
+    const std::string& certificate_name)
+{
+    const auto* content = certificate.content();
+    if (!content) {
+        throw std::runtime_error(
+            certificate_name + " has no ASN.1 certificate content");
+    }
+
+    const auto* groups = content->toBeSigned.certIssuePermissions;
+    if (!groups || groups->list.count != 1 || !groups->list.array ||
+        !groups->list.array[0]) {
+        throw std::runtime_error(
+            certificate_name +
+            " SREM certIssuePermissions must contain exactly one group");
+    }
+
+    const auto* group = groups->list.array[0];
+    if (group->subjectPermissions.present !=
+        Vanetza_Security_SubjectPermissions_PR_explicit) {
+        throw std::runtime_error(
+            certificate_name +
+            " SREM subjectPermissions must use the explicit choice");
+    }
+
+    const auto& ranges = group->subjectPermissions.choice.Explicit.list;
+    if (ranges.count != 1 || !ranges.array || !ranges.array[0]) {
+        throw std::runtime_error(
+            certificate_name +
+            " SREM subjectPermissions must contain exactly one PSID range");
+    }
+
+    const auto* permission = ranges.array[0];
+    if (permission->psid !=
+            static_cast<decltype(permission->psid)>(kSremAid) ||
+        !permission->sspRange ||
+        permission->sspRange->present !=
+            Vanetza_Security_SspRange_PR_bitmapSspRange) {
+        throw std::runtime_error(
+            certificate_name +
+            " AID 140 must use the bitmapSspRange choice");
+    }
+
+    const auto& bitmap = permission->sspRange->choice.bitmapSspRange;
+    if (!octet_string_equals(
+            bitmap.sspValue,
+            ByteBuffer{0x03, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00}) ||
+        !octet_string_equals(
+            bitmap.sspBitmask,
+            ByteBuffer{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF})) {
+        throw std::runtime_error(
+            certificate_name +
+            " AID 140 BitmapSspRange must be exact "
+            "value=03C00000000000 mask=FFFFFFFFFFFFFF");
+    }
+
+    return bitmap;
+}
+
+const OCTET_STRING_t&
+require_srem_application_bitmap_ssp(
+    const Certificate& certificate,
+    const std::string& certificate_name)
+{
+    const auto* content = certificate.content();
+    if (!content) {
+        throw std::runtime_error(
+            certificate_name + " has no ASN.1 certificate content");
+    }
+
+    const auto* permissions = content->toBeSigned.appPermissions;
+    if (!permissions || permissions->list.count != 1 ||
+        !permissions->list.array || !permissions->list.array[0]) {
+        throw std::runtime_error(
+            certificate_name +
+            " SREM appPermissions must contain exactly one entry");
+    }
+
+    const auto* permission = permissions->list.array[0];
+    if (permission->psid !=
+            static_cast<decltype(permission->psid)>(kSremAid) ||
+        !permission->ssp ||
+        permission->ssp->present !=
+            Vanetza_Security_ServiceSpecificPermissions_PR_bitmapSsp) {
+        throw std::runtime_error(
+            certificate_name +
+            " AID 140 must contain the bitmapSsp choice");
+    }
+
+    const auto& bitmap = permission->ssp->choice.bitmapSsp;
+    if (!octet_string_equals(
+            bitmap,
+            ByteBuffer{0x03, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00})) {
+        throw std::runtime_error(
+            certificate_name +
+            " AID 140 BitmapSsp must contain exactly 03C00000000000");
+    }
+
+    return bitmap;
+}
+
 void validate_chain(const Certificate& root, const Certificate& aa,
                     const std::vector<TicketArtifact>& tickets,
                     Backend& backend, Clock::time_point now,
@@ -1216,7 +1360,7 @@ void validate_chain(const Certificate& root, const Certificate& aa,
     }
     const std::vector<ItsAid> application_ids = profile_application_ids(profile);
     const std::vector<ItsAid> known_ids{
-        aid::CA, aid::DEN, kVamAid, kSpatemAid, kCpmAid};
+        aid::CA, aid::DEN, kVamAid, kSremAid, kSpatemAid, kCpmAid};
 
     for (const ItsAid known_id : known_ids) {
         const bool expected = std::find(
@@ -1232,6 +1376,9 @@ void validate_chain(const Certificate& root, const Certificate& aa,
     if (profile == "vehicle-vam") {
         require_vam_issue_ssp_range(root, "Root");
         require_vam_issue_ssp_range(aa, "AA");
+    } else if (profile == "vehicle-srem") {
+        require_srem_issue_ssp_range(root, "Root");
+        require_srem_issue_ssp_range(aa, "AA");
     }
 
     if (!root.valid_at_timepoint(now) || !aa.valid_at_timepoint(now)) {
@@ -1268,6 +1415,9 @@ void validate_chain(const Certificate& root, const Certificate& aa,
         if (profile == "vehicle-vam") {
             require_vam_application_bitmap_ssp(
                 at, ticket.vehicle_id + " AT");
+        } else if (profile == "vehicle-srem") {
+            require_srem_application_bitmap_ssp(
+                at, ticket.vehicle_id + " AT");
         }
 
         if (!verify_primary_certificate(at, &aa, backend)) {
@@ -1290,7 +1440,8 @@ void write_generation(const fs::path& stage, const KeyPair& root_key,
         options.profile == "vehicle-dual-aid" ? "dual-aid" :
         options.profile == "vehicle-cam-only" ? "cam-only" :
         options.profile == "vehicle-denm-only" ? "denm-only" :
-        options.profile == "vehicle-vam" ? "vam-only" : "rsu";
+        options.profile == "vehicle-vam" ? "vam-only" :
+        options.profile == "vehicle-srem" ? "srem-only" : "rsu";
     const fs::path root_dir = stage / "authorities" / "root";
     const fs::path aa_dir = stage / "authorities" / "aa";
     const fs::path ticket_dir = stage / "issued-tickets" / ticket_group;
@@ -1518,6 +1669,27 @@ void run(const Options& options)
             vam_at_bitmap_ssp = octet_string_hex(at_bitmap);
         }
 
+        std::string srem_root_ssp_range;
+        std::string srem_aa_ssp_range;
+        std::string srem_at_bitmap_ssp;
+        if (options.profile == "vehicle-srem") {
+            const auto& root_bitmap =
+                require_srem_issue_ssp_range(root, "Root");
+            const auto& aa_bitmap =
+                require_srem_issue_ssp_range(aa, "AA");
+            const auto& at_bitmap =
+                require_srem_application_bitmap_ssp(
+                    tickets.front().certificate, "AT");
+
+            srem_root_ssp_range =
+                octet_string_hex(root_bitmap.sspValue) + "/" +
+                octet_string_hex(root_bitmap.sspBitmask);
+            srem_aa_ssp_range =
+                octet_string_hex(aa_bitmap.sspValue) + "/" +
+                octet_string_hex(aa_bitmap.sspBitmask);
+            srem_at_bitmap_ssp = octet_string_hex(at_bitmap);
+        }
+
         const CrlArtifact crl = build_crl(
             *backend, root_key, root, aa, options, now);
         write_generation(stage, root_key, root, aa_key, aa, tickets, crl,
@@ -1535,6 +1707,16 @@ void run(const Options& options)
                 << vam_aa_ssp_range << '\n'
                 << "VAM_AT_AID_638_BITMAP_SSP="
                 << vam_at_bitmap_ssp << '\n';
+        }
+
+        if (options.profile == "vehicle-srem") {
+            std::cout
+                << "SREM_ROOT_AID_140_SSP_RANGE="
+                << srem_root_ssp_range << '\n'
+                << "SREM_AA_AID_140_SSP_RANGE="
+                << srem_aa_ssp_range << '\n'
+                << "SREM_AT_AID_140_BITMAP_SSP="
+                << srem_at_bitmap_ssp << '\n';
         }
 
         std::cout << "ROOT_SELF_SIGNATURE=PASS\n"

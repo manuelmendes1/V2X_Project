@@ -1,0 +1,263 @@
+#include "vanetza_integration/srem/service/srem_service.h"
+#include "vanetza_integration/srem/transport/srem_transport_policy.h"
+#include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
+
+#include <cstdint>
+#include <iostream>
+#include <memory>
+#include <optional>
+#include <vector>
+
+namespace
+{
+
+bool Check(bool condition, const char* name)
+{
+    std::cout << (condition ? "PASS " : "FAIL ")
+              << name << '\n';
+    return condition;
+}
+
+ns3::SremMessage MakeValidMessage()
+{
+    ns3::SremMessage message;
+    message.timestamp.minuteOfYear = 12345;
+    message.timestamp.dSecond = 678;
+    message.sequenceNumber = static_cast<std::uint8_t>(7);
+
+    message.requestor.stationId = 0x70000001U;
+    message.requestor.role = 2;
+    message.requestor.vehicleType = 5;
+    message.requestor.name = "pedestrian-1";
+    message.requestor.routeName = "crossing-route";
+
+    ns3::SremRequestPackage request;
+    request.intersection.id = 321;
+    request.requestId = 42;
+    request.requestType =
+        ns3::SremRequestType::PriorityRequest;
+    request.inbound.lane = 3;
+    request.outbound = ns3::SremLaneAccess{7};
+
+    ns3::SremUtcTime arrival;
+    arrival.minuteOfYear = 12346;
+    arrival.dSecond = 12;
+    request.estimatedArrival = arrival;
+    request.durationMs = 1500;
+
+    message.requests =
+        std::vector<ns3::SremRequestPackage>{request};
+
+    return message;
+}
+
+std::shared_ptr<ns3::PacketContext> MakeContext()
+{
+    auto context = std::make_shared<ns3::PacketContext>();
+    context->packetId = 81;
+    context->senderNodeId = 7;
+    context->senderStationId = 0x70000001U;
+    context->timestamp = 123456;
+    return context;
+}
+
+} // namespace
+
+int main()
+{
+    using namespace ns3;
+
+    bool passed = true;
+
+    TxBridgeContext::Pop();
+
+    unsigned callbackCalls = 0;
+    bool sameContext = false;
+    bool metadataAvailableAtGateway = false;
+    bool bridgeAvailableAtGateway = false;
+
+    std::optional<BtpTxRequest> capturedRequest;
+    std::vector<std::uint8_t> capturedPayload;
+
+    const auto message = MakeValidMessage();
+    const auto context = MakeContext();
+
+    SremTransportGateway gateway(
+        [&](PacketContext& receivedContext,
+            const BtpTxRequest& request,
+            const std::vector<std::uint8_t>& payload)
+        {
+            ++callbackCalls;
+
+            sameContext = &receivedContext == context.get();
+
+            metadataAvailableAtGateway =
+                receivedContext.hasTxBtpMetadata &&
+                receivedContext.txBtpDestinationPort == 2007 &&
+                receivedContext.txItsAid == 140 &&
+                receivedContext.txGnUpperProtocol == "BTP_B" &&
+                receivedContext.txGnTransportType == "SHB";
+
+            bridgeAvailableAtGateway =
+                TxBridgeContext::Current() == context;
+
+            capturedRequest = request;
+            capturedPayload = payload;
+
+            return true;
+        });
+
+    const bool sent =
+        SremService::Send(context, message, gateway);
+
+    passed &= Check(sent, "VALID_SREM_SEND_ACCEPTED");
+    passed &= Check(callbackCalls == 1, "GATEWAY_CALLED_ONCE");
+    passed &= Check(sameContext, "PACKET_CONTEXT_PRESERVED");
+
+    passed &= Check(
+        metadataAvailableAtGateway,
+        "TX_BTP_METADATA_AVAILABLE_AT_GATEWAY");
+
+    passed &= Check(
+        bridgeAvailableAtGateway,
+        "TX_BRIDGE_PUBLISHED_BEFORE_GATEWAY");
+
+    passed &= Check(
+        !capturedPayload.empty(),
+        "SREM_UPER_PAYLOAD_PRODUCED");
+
+    passed &= Check(
+        context->payload.bytes == capturedPayload,
+        "PACKET_CONTEXT_CONTAINS_TRANSMITTED_BYTES");
+
+    passed &= Check(
+        context->payload.type == PayloadType::SREM,
+        "PACKET_PAYLOAD_TYPE_IS_SREM");
+
+    passed &= Check(
+        capturedRequest.has_value() &&
+            capturedRequest->destinationPort == 2007 &&
+            capturedRequest->destinationPortInfo == 0 &&
+            capturedRequest->itsAid == 140 &&
+            capturedRequest->transport == BtpTransportType::SHB &&
+            capturedRequest->communicationProfile ==
+                BtpCommunicationProfile::ITS_G5 &&
+            capturedRequest->trafficClass == 0 &&
+            !capturedRequest->destinationArea.has_value(),
+        "SREM_TRANSPORT_POLICY_USED");
+
+    passed &= Check(
+        TxBridgeContext::Current() == context,
+        "SUCCESSFUL_TX_CONTEXT_RETAINED");
+
+    // The downstream Access path owns the terminal bridge cleanup.
+    TxBridgeContext::Pop();
+
+    // Reject a message whose ASN.1 station identity differs from
+    // the PacketContext sender identity.
+    auto mismatchedContext = MakeContext();
+    mismatchedContext->senderStationId = 9002;
+
+    const unsigned callsBeforeMismatch = callbackCalls;
+
+    const bool mismatchSent =
+        SremService::Send(
+            mismatchedContext,
+            message,
+            gateway);
+
+    passed &= Check(
+        !mismatchSent &&
+            mismatchedContext->pipelineResult == PipelineResult::FAIL,
+        "SENDER_STATION_ID_MISMATCH_REJECTED");
+
+    passed &= Check(
+        callbackCalls == callsBeforeMismatch &&
+            TxBridgeContext::Current() == nullptr,
+        "IDENTITY_MISMATCH_NOT_DISPATCHED");
+
+    if (TxBridgeContext::Current())
+    {
+        TxBridgeContext::Pop();
+    }
+
+    // Invalid ASN.1 model must fail before transport and must not
+    // leave a stale payload in PacketContext.
+    auto invalidMessage = message;
+    invalidMessage.requests =
+        std::vector<SremRequestPackage>{};
+
+    auto invalidContext = MakeContext();
+    invalidContext->payload.type = PayloadType::SREM;
+    invalidContext->payload.bytes = {0xAA, 0xBB};
+
+    const unsigned callsBeforeInvalid = callbackCalls;
+
+    const bool invalidSent =
+        SremService::Send(
+            invalidContext,
+            invalidMessage,
+            gateway);
+
+    passed &= Check(
+        !invalidSent &&
+            invalidContext->pipelineResult == PipelineResult::FAIL,
+        "INVALID_SREM_REJECTED_BY_CODEC");
+
+    passed &= Check(
+        callbackCalls == callsBeforeInvalid &&
+            invalidContext->payload.bytes.empty() &&
+            invalidContext->payload.type == PayloadType::NONE &&
+            TxBridgeContext::Current() == nullptr,
+        "ENCODE_FAILURE_CLEARS_PAYLOAD_AND_NOT_DISPATCHED");
+
+    // Gateway rejection must propagate failure and release the bridge.
+    auto failedTransportContext = MakeContext();
+
+    SremTransportGateway failedGateway(
+        [](PacketContext&,
+           const BtpTxRequest&,
+           const std::vector<std::uint8_t>&)
+        {
+            return false;
+        });
+
+    const bool failedSend =
+        SremService::Send(
+            failedTransportContext,
+            message,
+            failedGateway);
+
+    passed &= Check(
+        !failedSend &&
+            failedTransportContext->pipelineResult ==
+                PipelineResult::FAIL,
+        "TRANSPORT_FAILURE_PROPAGATED");
+
+    passed &= Check(
+        TxBridgeContext::Current() == nullptr,
+        "FAILED_TX_CONTEXT_RELEASED");
+
+    const unsigned callsBeforeNull = callbackCalls;
+
+    const bool nullSend =
+        SremService::Send(
+            nullptr,
+            message,
+            gateway);
+
+    passed &= Check(
+        !nullSend && callbackCalls == callsBeforeNull,
+        "NULL_CONTEXT_REJECTED");
+
+    TxBridgeContext::Pop();
+
+    if (!passed)
+    {
+        std::cout << "SREM_SERVICE=FAIL\n";
+        return 1;
+    }
+
+    std::cout << "SREM_SERVICE=PASS\n";
+    return 0;
+}

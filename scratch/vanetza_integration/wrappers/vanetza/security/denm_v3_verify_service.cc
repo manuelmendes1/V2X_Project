@@ -360,6 +360,18 @@ vanetza::security::VerifyConfirm
 DenmV3VerifyService::verify(
     const vanetza::security::VerifyRequest& request)
 {
+    // A PacketContext may be reused. Never retain security evidence
+    // from a previous packet or verification attempt.
+    if (PacketContext* ctx = RxBridgeContext::Current())
+    {
+        ctx->verificationPerformed = false;
+        ctx->verificationSucceeded = false;
+        ctx->verificationReport = 0;
+        ctx->verifiedItsAid = 0;
+        ctx->verifiedCertificateIdHex.clear();
+        ctx->verifiedSsp.clear();
+    }
+
     const vanetza::ItsAid aid =
         vanetza::security::get_its_aid(
             request.secured_message);

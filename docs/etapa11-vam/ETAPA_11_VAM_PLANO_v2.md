@@ -1,6 +1,6 @@
 ---
 title: "Etapa 11 — VAM — Plano de Implementação e Validação"
-status: "PROPOSED"
+status: "DONE_WITH_SCOPE_LIMITS"
 type: "FUNCTIONAL DEVELOPMENT AND VALIDATION PLAN"
 date: 2026-11-03
 project: "ns-3.47 + Vanetza + SUMO V2X Integration"
@@ -8,7 +8,7 @@ stage: "ETAPA 11"
 scope: "VAM — VRU Awareness Message / VRU Basic Service"
 baseline: "POST-CPM-CLOSEOUT"
 previous_stage: "ETAPA 10 — CPM / CLOSEOUT REQUIRED"
-next_stage: "VAM — PENDING PLAN APPROVAL"
+next_stage: "ETAPA 12.1 — SREM (gates normativo/ASN.1 e E2E abertos)"
 related_plan:
   - "[[ETAPA_8_DENM_PLANO]]"
   - "[[ETAPA_9_SPATEM_PLANO]]"
@@ -1318,48 +1318,50 @@ Não declarar interoperabilidade OTA nem conformidade ETSI apenas com base em te
 
 | ID | Critério | Evidência esperada | Estado inicial |
 |---|---|---|---|
-| VAM-01 | Gate Etapa 10 | closeout CPM formal | BLOCKED |
-| VAM-02 | Baseline pós-CPM | HEAD, worktree, build e regressões registados | TBD |
-| VAM-03 | Perfil normativo | TS 103 300-3/2 e revisão draft documentadas | TBD |
-| VAM-04 | API Vanetza | headers/símbolos e origem local identificados | TBD |
-| VAM-05 | ASN.1 / CDD | módulo, OID, hash e dependências compatíveis | TBD |
-| VAM-06 | ITS-AID / BTP | AID 638 / port 2018 / Type B confirmados | TBD |
-| VAM-07 | GN profile | SHB, SECURED, traffic class e lifetime validados | TBD |
-| VAM-08 | Use case | UC-B2 / Profile 1 formalizados | TBD |
-| VAM-09 | VRU role | ROLE_ON/OFF testados | TBD |
-| VAM-10 | VBS states | individual / leader / passive modelados | TBD |
-| VAM-11 | Neutral model | VamInput/VamMessage independentes de ASN.1 | TBD |
-| VAM-12 | Identity | stationId/GN_ADDR/MAC/packetId/pseudonym separados | TBD |
-| VAM-13 | PoTi / coordinates | SUMO/local/WGS84 e limites testados | TBD |
-| VAM-14 | Time | reference timestamp / generationDeltaTime / freshness testados | TBD |
-| VAM-15 | Generation management | timers, LF container e T_AssembleVAM | TBD |
-| VAM-16 | Trigger policy | position/speed/orientation/timeout triggers | TBD |
-| VAM-17 | Redundancy / DCC | suppression e clamp demonstrados | TBD |
-| VAM-18 | Codec | UPER round-trip e fixtures válidas | TBD |
-| VAM-19 | Negative decode | malformed / truncated / invalid fields rejeitados | TBD |
-| VAM-20 | PKI folder | `certificates/VAM/` e manifest criados | TBD |
-| VAM-21 | Security TX | assinatura VAM com AID 638 / SSP | TBD |
-| VAM-22 | Security RX | certificate chain / signature / permissions validados | TBD |
-| VAM-23 | Certificate policy | política de anexação/digest individual e cluster validada contra a edição aprovada e testada | TBD |
-| VAM-24 | Privacy | rotação de pseudónimo e privacidade testadas; transição de stationId conforme regra normativa confirmada | TBD |
-| VAM-25 | VAM TX | TX production path completo | TBD |
-| VAM-26 | VAM RX | verify/decode/plausibility/relevance/LDM | TBD |
-| VAM-27 | Replay/freshness | replay, stale e out-of-order demonstrados | TBD |
-| VAM-28 | PacketContext/logging | correlação e taxonomia preservadas | TBD |
-| VAM-29 | Analyzer | métricas VAM sem regressões | TBD |
-| VAM-30 | Synthetic E2E | VRU A -> ns-3 -> ITS-S B | TBD |
-| VAM-31 | SUMO | UC-B2 pedestrian E2E | TBD |
-| VAM-32 | Cluster | join/leave/leader/breakup/cardinality | TBD |
-| VAM-33 | Robustness | matriz Red/Green e razões de rejeição | TBD |
-| VAM-34 | Congestion | frequência, overhead e impacto medidos | TBD |
-| VAM-35 | CAM regression | baseline CAM preservado | TBD |
-| VAM-36 | DENM regression | baseline DENM preservado | TBD |
-| VAM-37 | SPATEM regression | baseline SPATEM preservado | TBD |
-| VAM-38 | CPM regression | baseline CPM preservado | TBD |
-| VAM-39 | Production build | target de produção PASS | TBD |
-| VAM-40 | Runtime evidence | logs, contagens e resultados reproduzíveis | TBD |
-| VAM-41 | Documentation | plano, estado, comandos e evidência atualizados | TBD |
-| VAM-42 | Closeout | todos os gates obrigatórios aceites | TBD |
+| VAM-01 | Gate Etapa 10 | closeout CPM formal | PASS |
+| VAM-02 | Baseline pós-CPM | HEAD, worktree, build e regressões registados | PASS |
+| VAM-03 | Perfil normativo | TS 103 300-3/2 e revisão draft documentadas | PASS |
+| VAM-04 | API Vanetza | headers/símbolos e origem local identificados | PASS |
+| VAM-05 | ASN.1 / CDD | módulo, OID, hash e dependências compatíveis | PASS |
+| VAM-06 | ITS-AID / BTP | AID 638 / port 2018 / Type B confirmados | PASS |
+| VAM-07 | GN profile | SHB, SECURED, traffic class e lifetime validados | PASS |
+| VAM-08 | Use case | UC-B2 / Profile 1 formalizados | PASS |
+| VAM-09 | VRU role | ROLE_ON/OFF testados | PASS |
+| VAM-10 | VBS states | individual / leader / passive modelados | PASS |
+| VAM-11 | Neutral model | VamInput/VamMessage independentes de ASN.1 | PASS |
+| VAM-12 | Identity | stationId/GN_ADDR/MAC/packetId/pseudonym separados | PASS |
+| VAM-13 | PoTi / coordinates | SUMO/local/WGS84 e limites testados | PASS |
+| VAM-14 | Time | reference timestamp / generationDeltaTime / freshness testados | PASS |
+| VAM-15 | Generation management | timers, LF container e T_AssembleVAM | SCOPE |
+| VAM-16 | Trigger policy | position/speed/orientation/timeout triggers | PASS |
+| VAM-17 | Redundancy / DCC | suppression e clamp demonstrados | SCOPE |
+| VAM-18 | Codec | UPER round-trip e fixtures válidas | PASS |
+| VAM-19 | Negative decode | malformed / truncated / invalid fields rejeitados | PASS |
+| VAM-20 | PKI folder | `certificates/VAM/` e manifest criados | PASS |
+| VAM-21 | Security TX | assinatura VAM com AID 638 / SSP | PASS |
+| VAM-22 | Security RX | certificate chain / signature / permissions validados | PASS |
+| VAM-23 | Certificate policy | política de anexação/digest individual e cluster validada contra a edição aprovada e testada | PARCIAL |
+| VAM-24 | Privacy | rotação de pseudónimo e privacidade testadas; transição de stationId conforme regra normativa confirmada | PARCIAL |
+| VAM-25 | VAM TX | TX production path completo | PASS |
+| VAM-26 | VAM RX | verify/decode/plausibility/relevance/LDM | PASS |
+| VAM-27 | Replay/freshness | replay, stale e out-of-order demonstrados | PASS |
+| VAM-28 | PacketContext/logging | correlação e taxonomia preservadas | PASS |
+| VAM-29 | Analyzer | métricas VAM sem regressões | PASS |
+| VAM-30 | Synthetic E2E | VRU A -> ns-3 -> ITS-S B | PASS |
+| VAM-31 | SUMO | UC-B2 pedestrian E2E | PASS |
+| VAM-32 | Cluster | join/leave/leader/breakup/cardinality | PASS |
+| VAM-33 | Robustness | matriz Red/Green e razões de rejeição | PASS |
+| VAM-34 | Congestion | frequência, overhead e impacto medidos | SCOPE |
+| VAM-35 | CAM regression | baseline CAM preservado | PASS |
+| VAM-36 | DENM regression | baseline DENM preservado | PASS |
+| VAM-37 | SPATEM regression | baseline SPATEM preservado | PASS |
+| VAM-38 | CPM regression | baseline CPM preservado | PASS |
+| VAM-39 | Production build | target de produção PASS | PASS |
+| VAM-40 | Runtime evidence | logs, contagens e resultados reproduzíveis | PASS |
+| VAM-41 | Documentation | plano, estado, comandos e evidência atualizados | PASS |
+| VAM-42 | Closeout | todos os gates obrigatórios aceites | SCOPE |
+
+> **Nota de âmbito WCOMP:** VAM-18/VAM-19 ficam `PASS` para o codec VAM e as fixtures/negative-decode cobertas pelo closeout. Isto não declara concluída a recuperação WCOMP global: o checkpoint mantém em aberto a matriz runtime owner-a-owner das 26 ocorrências/14 owners e a interoperabilidade ETSI. Ver `docs/etapa11-vam/wcomp-recovery-20261211/ASN1C-CHECKPOINT.txt`.
 
 ## 28. Evidência mínima por fase
 
@@ -1604,12 +1606,13 @@ evidence and documentation complete
 
 O estado `DONE` não implica, por si só, interoperabilidade com equipamentos externos nem certificação ETSI. Esses resultados exigem validação própria, com stacks/equipamentos independentes e critérios específicos.
 
-## 34. Próximo passo após aprovação
+## 34. Transição de fase após o closeout
 
-Depois da aprovação deste plano, o próximo passo é **11.0 — Gate e freeze pós-CPM**. Só depois de confirmar `Etapa 10 = CLOSED / VALIDATED` se deverá avançar para **11.1 — Auditoria ETSI, Vanetza, ASN.1 e CDD**.
+A Etapa 11 — VAM foi encerrada em `DONE_WITH_SCOPE_LIMITS`, conforme `docs/etapa11-vam/ETAPA_11_VAM_CLOSEOUT_v2.md` (2026-12-12, baseline `101f98a`). Não reabrir a sequência 11.0–11.19 como trabalho por iniciar.
 
-Nenhum código VAM deverá ser criado antes de confirmar a versão ASN.1/UPER, o perfil VRU, o BTP port, o AID/SSP e a disponibilidade das APIs Vanetza.
+A próxima linha de trabalho registada é a **Etapa 12.1 — SREM**, cujo plano permanece `PROPOSED` enquanto os gates normativo ASN.1 V2.3.1/UPER, E2E e correlação SSEM/SPATEM não estiverem fechados. A presença de ficheiros SSEM locais ainda não commitados não constitui evidência de build, runtime ou aceitação da Etapa 12.2.
 
+A recuperação WCOMP deve continuar acompanhada pelo seu checkpoint próprio: o subconjunto aceite não equivale à conclusão da matriz runtime de todos os owners nem a interoperabilidade ETSI.
 ## 35. Referências técnicas
 
 ### Normativas ETSI
@@ -1633,5 +1636,5 @@ Nenhum código VAM deverá ser criado antes de confirmar a versão ASN.1/UPER, o
 
 ---
 
-**Estado do documento:** PROPOSED — sujeito a aprovação e ao gate de encerramento da Etapa 10
-**Próxima fase autorizada após aprovação e gate:** 11.0 — Freeze pós-CPM
+**Estado do documento:** DONE_WITH_SCOPE_LIMITS — closeout v2 registado em 2026-12-12 (baseline `101f98a`).
+**Próxima linha de trabalho:** Etapa 12.1 — SREM. O plano SREM permanece PROPOSED; os gates normativo ASN.1 V2.3.1/UPER, E2E e correlação SSEM/SPATEM continuam abertos. Não declarar a Etapa 12.1 concluída nem avançar formalmente para 12.2 sem evidência.
