@@ -95,7 +95,7 @@ class TestSpatemReplayProtection(unittest.TestCase):
             msg=f"STDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}",
         )
         self.assertIn("SPATEM_REPLAY_TESTS=PASS", result.stdout)
-        self.assertIn("SPATEM_REPLAY_PASSED=6", result.stdout)
+        self.assertIn("SPATEM_REPLAY_PASSED=7", result.stdout)
 
 
 if __name__ == "__main__":

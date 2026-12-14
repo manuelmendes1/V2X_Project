@@ -164,6 +164,48 @@ bool TestActivationTransitionTriggersImmediately()
     return idleBlocked && immediateAfterActivation;
 }
 
+bool TestReactivationWaitsForMinimumIntervalWithoutLosingTransition()
+{
+    VamGenerationManager manager;
+    auto input = PedestrianInput();
+    VamGenerationResult result{};
+    std::string error;
+
+    bool ok = Evaluate(manager, 0, input, {}, result, error) &&
+              Confirm(manager, result, 0, error);
+
+    input.vruRole.role = VruRoleStatus::Off;
+    input.vruRole.vbs = VbsState::Idle;
+    error.clear();
+    ok = Evaluate(
+             manager, 50, input, {}, result, error, TxBlocked()) &&
+         ok;
+    const bool deactivationBlocked =
+        result.outcome == VamGenerationOutcome::BlockedByPolicy;
+
+    input.vruRole.role = VruRoleStatus::On;
+    input.vruRole.vbs = VbsState::ActiveStandalone;
+    error.clear();
+    ok = Evaluate(manager, 99, input, {}, result, error) && ok;
+    const bool minimumIntervalStillApplies =
+        result.outcome == VamGenerationOutcome::NotDue;
+
+    error.clear();
+    ok = Evaluate(manager, 100, input, {}, result, error) && ok;
+    const bool activationTransitionRemainsPending =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.reason == VamGenerationReason::InitialActivation &&
+        result.includeLowFrequencyContainer;
+
+    const bool passed =
+        ok && deactivationBlocked && minimumIntervalStillApplies &&
+        activationTransitionRemainsPending;
+    Check(
+        passed,
+        "REACTIVATION_TRANSITION_SURVIVES_MINIMUM_INTERVAL_GATE");
+    return passed;
+}
+
 bool TestPositionThresholdIsStrict()
 {
     VamGenerationManager manager;
@@ -259,6 +301,39 @@ bool TestPositionThresholdAtHighLatitude()
     return passed;
 }
 
+bool TestUnavailablePositionDoesNotReplaceConfirmedPosition()
+{
+    VamGenerationManager manager;
+    auto input = PedestrianInput();
+    VamGenerationResult result{};
+    std::string error;
+
+    bool ok = Evaluate(manager, 0, input, {}, result, error) &&
+              Confirm(manager, result, 0, error);
+
+    input.referencePosition.latitudeDeg.reset();
+    input.referencePosition.longitudeDeg.reset();
+    error.clear();
+    ok = Evaluate(manager, 100, input, {}, result, error) && ok;
+    const bool unavailablePositionDoesNotTrigger =
+        result.outcome == VamGenerationOutcome::NoTrigger;
+
+    SetEastOffsetMeters(input, 5.0);
+    error.clear();
+    ok = Evaluate(manager, 200, input, {}, result, error) && ok;
+    const bool movementFromConfirmedPositionTriggers =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.reason == VamGenerationReason::PositionChanged;
+
+    const bool passed =
+        ok && unavailablePositionDoesNotTrigger &&
+        movementFromConfirmedPositionTriggers;
+    Check(
+        passed,
+        "UNAVAILABLE_POSITION_PRESERVES_CONFIRMED_POSITION_BASELINE");
+    return passed;
+}
+
 bool TestSpeedThresholdIsStrict()
 {
     VamGenerationManager manager;
@@ -313,6 +388,39 @@ bool TestOrientationWrapAndStrictThreshold()
         "ORIENTATION_TRIGGER_USES_CIRCULAR_DIFFERENCE_AND_STRICT_4_DEGREES");
     return ok && boundaryDoesNotTrigger &&
            result.outcome == VamGenerationOutcome::GenerationCandidate;
+}
+
+bool TestEquivalentZeroAnd360DegreeHeadings()
+{
+    VamGenerationManager manager;
+    auto input = PedestrianInput();
+    input.highFrequencyState.headingDeg = 360.0;
+    VamGenerationResult result{};
+    std::string error;
+
+    bool ok = Evaluate(manager, 0, input, {}, result, error) &&
+              Confirm(manager, result, 0, error);
+
+    input.highFrequencyState.headingDeg = 0.0;
+    error.clear();
+    ok = Evaluate(manager, 100, input, {}, result, error) && ok;
+    const bool equivalentHeadingsDoNotTrigger =
+        result.outcome == VamGenerationOutcome::NoTrigger;
+
+    input.highFrequencyState.headingDeg = 4.01;
+    error.clear();
+    ok = Evaluate(manager, 200, input, {}, result, error) && ok;
+    const bool actualChangeTriggers =
+        result.outcome == VamGenerationOutcome::GenerationCandidate &&
+        result.reason ==
+            VamGenerationReason::GroundVelocityOrientationChanged;
+
+    const bool passed =
+        ok && equivalentHeadingsDoNotTrigger && actualChangeTriggers;
+    Check(
+        passed,
+        "HEADING_ZERO_AND_360_ARE_EQUIVALENT_FOR_CHANGE_DETECTION");
+    return passed;
 }
 
 bool TestMaximumGenerationIntervalIsStrict()
@@ -1404,6 +1512,70 @@ bool TestTransactionsAreAtomicAndSingleUse()
            repeatedConfirmRejected;
 }
 
+bool TestIncompletePositionRejectsWithoutMutatingManager()
+{
+    VamGenerationManager manager;
+    const auto validInput = PedestrianInput();
+    VamGenerationResult initial{};
+    std::string error;
+    const bool initialConfirmed =
+        Evaluate(manager, 0, validInput, {}, initial, error) &&
+        Confirm(manager, initial, 0, error);
+
+    const auto rejectsWithoutMutation =
+        [&](VamInput invalidInput) {
+            VamGenerationResult output{};
+            output.outcome = VamGenerationOutcome::BlockedByPolicy;
+            output.shouldGenerate = true;
+            output.reason =
+                VamGenerationReason::TrajectoryInterceptionProbabilityChanged;
+            output.includeLowFrequencyContainer = true;
+            output.effectiveTGenVamMs = 777;
+            output.transactionId = 999;
+
+            error.clear();
+            const bool rejected =
+                !Evaluate(manager, 100, invalidInput, {}, output, error) &&
+                !error.empty();
+            const bool outputPreserved =
+                output.outcome == VamGenerationOutcome::BlockedByPolicy &&
+                output.shouldGenerate &&
+                output.reason ==
+                    VamGenerationReason::TrajectoryInterceptionProbabilityChanged &&
+                output.includeLowFrequencyContainer &&
+                output.effectiveTGenVamMs == 777 &&
+                output.transactionId == 999;
+            return rejected && outputPreserved;
+        };
+
+    auto latitudeOnly = validInput;
+    latitudeOnly.referencePosition.longitudeDeg.reset();
+    const bool latitudeOnlyRejected =
+        rejectsWithoutMutation(latitudeOnly);
+
+    auto longitudeOnly = validInput;
+    longitudeOnly.referencePosition.latitudeDeg.reset();
+    const bool longitudeOnlyRejected =
+        rejectsWithoutMutation(longitudeOnly);
+
+    VamGenerationResult recovery{};
+    error.clear();
+    const bool recoveryAccepted =
+        Evaluate(manager, 99, validInput, {}, recovery, error);
+    const bool managerStatePreserved =
+        recoveryAccepted && error.empty() &&
+        recovery.outcome == VamGenerationOutcome::NotDue &&
+        !recovery.shouldGenerate;
+
+    const bool passed =
+        initialConfirmed && latitudeOnlyRejected &&
+        longitudeOnlyRejected && managerStatePreserved;
+    Check(
+        passed,
+        "INCOMPLETE_POSITION_REJECTS_WITHOUT_MUTATING_MANAGER_OR_OUTPUT");
+    return passed;
+}
+
 bool TestInvalidTimeAndConfigPreserveOutput()
 {
     VamGenerationManager manager;
@@ -1439,11 +1611,14 @@ int main()
 {
     TestInitialGenerationAndMinimumInterval();
     TestActivationTransitionTriggersImmediately();
+    TestReactivationWaitsForMinimumIntervalWithoutLosingTransition();
     TestPositionThresholdIsStrict();
     TestPositionThresholdAcrossAntimeridian();
     TestPositionThresholdAtHighLatitude();
+    TestUnavailablePositionDoesNotReplaceConfirmedPosition();
     TestSpeedThresholdIsStrict();
     TestOrientationWrapAndStrictThreshold();
+    TestEquivalentZeroAnd360DegreeHeadings();
     TestMaximumGenerationIntervalIsStrict();
     TestTrajectoryProbabilityUsesPercentagePoints();
     TestLowFrequencyContainerPeriodicity();
@@ -1464,6 +1639,7 @@ int main()
     TestInvalidSafeProximityObservationsPreserveManagerState();
     TestInvalidClusterOperationsPreserveManagerState();
     TestTransactionsAreAtomicAndSingleUse();
+    TestIncompletePositionRejectsWithoutMutatingManager();
     TestInvalidTimeAndConfigPreserveOutput();
 
     if (failures != 0)

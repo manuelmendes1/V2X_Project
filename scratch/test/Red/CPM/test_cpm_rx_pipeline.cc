@@ -361,6 +361,27 @@ int main()
         "APPLICATION_QUEUE_CONTAINS_DELIVERED_CPM",
         receptionQueue.Size() == 1);
 
+    auto maximumAgeInput = MakeValidInput();
+    maximumAgeInput.referenceTimeItsMs = 122456;
+    const auto maximumAgeEncoded = CpmUperEncoder::Encode(maximumAgeInput);
+    PacketContext maximumAgeContext = MakeVerifiedContext();
+    CpmReplayContext maximumAgeReplay{};
+    CpmReceptionQueue maximumAgeQueue{};
+    CpmMessage maximumAgeMessage{};
+    const bool maximumAgeResult = CpmRxPipeline::Process(
+        maximumAgeContext,
+        maximumAgeEncoded.bytes,
+        maximumAgeMessage,
+        987654321,
+        maximumAgeReplay,
+        maximumAgeQueue);
+    Check(
+        "CPM_EXACT_MAXIMUM_AGE_ACCEPTED",
+        maximumAgeEncoded.success && maximumAgeResult &&
+            maximumAgeContext.pipelineStage == PipelineStage::DELIVER &&
+            maximumAgeContext.reason.empty() &&
+            maximumAgeQueue.Size() == 1);
+
     auto staleInput = MakeValidInput();
     staleInput.referenceTimeItsMs = 122455;
     const auto staleEncoded = CpmUperEncoder::Encode(staleInput);

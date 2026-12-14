@@ -247,6 +247,32 @@ bool CheckFreshnessRejectedBeforeReplay(
     return passed;
 }
 
+bool CheckMaximumAgeBoundaryAccepted()
+{
+    std::vector<uint8_t> payload;
+    if (!BuildPayload(0, payload, 100, 0))
+    {
+        return false;
+    }
+
+    auto context = MakeContext(507);
+    SpatemMessage message{};
+    ns3::SpatemReplayContext replay;
+    const bool processed = ns3::SpatemRxPipeline::Process(
+        context, payload, message, replay);
+
+    const bool passed =
+        processed &&
+        context.pipelineStage == ns3::PipelineStage::DELIVER &&
+        context.reason.empty() &&
+        message.intersections.size() == 1 &&
+        !replay.database.empty();
+    std::cout << (passed ? "[PASS] " : "[FAIL] ")
+              << "freshness_maximum_age_boundary_accepted"
+              << " reason=\"" << context.reason << "\"\n";
+    return passed;
+}
+
 } // namespace
 
 int main()
@@ -281,6 +307,11 @@ int main()
     {
         result ? ++passed : ++failed;
     }
+
+    if (CheckMaximumAgeBoundaryAccepted())
+        ++passed;
+    else
+        ++failed;
 
     if (CheckFreshnessRejectedBeforeReplay(
             99, 58999, 505, "spatem_stale", "stale_reference_rejected"))

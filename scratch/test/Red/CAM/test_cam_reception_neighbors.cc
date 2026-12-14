@@ -1,8 +1,10 @@
 #include "vanetza_integration/cam/reception/cam_reception.h"
+#include "vanetza_integration/context/neighbor/neighbor_manager.h"
 #include "vanetza_integration/context/vehicle_state.h"
 
 #include <cstdint>
 #include <iostream>
+#include <map>
 
 namespace
 {
@@ -126,6 +128,25 @@ int main()
             updatedA != receiver.neighbors.end() &&
             updatedA->second.speed == 11.0 &&
             updatedA->second.lastUpdateStep == 8);
+
+    std::map<std::uint32_t, ns3::NeighborInfo> expiryTable;
+    ns3::NeighborInfo expiringNeighbor{};
+    expiringNeighbor.stationID = 1003;
+    expiringNeighbor.lastUpdateStep = 8;
+    expiryTable.emplace(expiringNeighbor.stationID, expiringNeighbor);
+
+    ns3::NeighborManager::PurgeOld(expiryTable, 18, 10);
+    const bool retainedAtAgeLimit = expiryTable.contains(1003);
+
+    ns3::NeighborManager::PurgeOld(expiryTable, 19, 10);
+    const bool purgedPastAgeLimit = !expiryTable.contains(1003);
+
+    ok &= Check(
+        "CAM_RX_NEIGHBOR_RETAINED_AT_MAX_AGE",
+        retainedAtAgeLimit);
+    ok &= Check(
+        "CAM_RX_NEIGHBOR_PURGED_AFTER_MAX_AGE",
+        purgedPastAgeLimit);
 
     std::cout << "CAM_RX_NEIGHBORS_PASSED=" << passed << '\n';
     std::cout << "CAM_RX_NEIGHBORS_FAILED=" << failed << '\n';
