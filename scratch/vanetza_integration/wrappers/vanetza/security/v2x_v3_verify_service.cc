@@ -121,6 +121,17 @@ V2xV3VerifyService::V2xV3VerifyService(
                 DenmV3VerifyProfile::Srem);
     }
 
+    if (!vehiclePkiRunDirectory.empty())
+    {
+        m_ssemVerifier =
+            std::make_unique<DenmV3VerifyService>(
+                runtime,
+                position,
+                vehiclePkiRunDirectory,
+                vehicleRevocationDirectory,
+                DenmV3VerifyProfile::Ssem);
+    }
+
     if (!vamPkiDirectory.empty())
     {
         m_vamVerifier =
@@ -219,6 +230,13 @@ V2xV3VerifyService::verify(
         if (m_sremVerifier)
         {
             return m_sremVerifier->verify(request);
+        }
+        break;
+
+    case V2xV3SecurityProfile::SsemVehicle:
+        if (m_ssemVerifier)
+        {
+            return m_ssemVerifier->verify(request);
         }
         break;
 

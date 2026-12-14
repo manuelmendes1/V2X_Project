@@ -110,6 +110,24 @@ class TestV3PkiIssuer(unittest.TestCase):
             "vehicle-srem", "vehicle-v3", "140", "140", "140"
         )
 
+    def test_vehicle_ssem_profile(self):
+        self.assert_profile(
+            "vehicle-ssem", "vehicle-v3", "637", "637", "637"
+        )
+
+    def test_vehicle_ssem_execute_issues_aid_637_with_ssp_01(self):
+        with tempfile.TemporaryDirectory(prefix="v2x-issuer-ssem-") as tmp:
+            output = Path(tmp) / "run"
+            result = self.run_issuer(
+                "--output", str(output),
+                "--profile", "vehicle-ssem",
+                "--execute",
+            )
+            output_text = result.stdout + result.stderr
+            self.assertEqual(result.returncode, 0, output_text)
+            self.assertIn("SSEM_AT_AID_637_BITMAP_SSP=01", output_text)
+            self.assertIn("ISSUANCE=PASS", output_text)
+
     def test_vehicle_srem_execute_issues_aid_140_with_normative_ssp(self):
         with tempfile.TemporaryDirectory(prefix="v2x-issuer-srem-") as tmp:
             output = Path(tmp) / "run"

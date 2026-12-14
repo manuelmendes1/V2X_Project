@@ -76,6 +76,7 @@ private:
     bool m_denmAuthorized = false;
     bool m_vamAuthorized = false;
     bool m_sremAuthorized = false;
+    bool m_ssemAuthorized = false;
 
     vanetza::ManualRuntime& m_runtime;
     vanetza::PositionProvider& m_position;

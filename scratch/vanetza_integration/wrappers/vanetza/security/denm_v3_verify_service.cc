@@ -140,14 +140,17 @@ struct DenmV3VerifyService::Impl
         profileName(
             profile == DenmV3VerifyProfile::Vam ? "VAM"
             : profile == DenmV3VerifyProfile::Srem ? "SREM"
+            : profile == DenmV3VerifyProfile::Ssem ? "SSEM"
                                                    : "Vehicle"),
         pkiOwner(
             profile == DenmV3VerifyProfile::Vam ? "VAM VRU"
             : profile == DenmV3VerifyProfile::Srem ? "SREM vehicle"
+            : profile == DenmV3VerifyProfile::Ssem ? "SSEM vehicle"
                                                    : "DENM vehicle"),
         diagnosticPrefix(
             profile == DenmV3VerifyProfile::Vam ? "VAM_V3"
             : profile == DenmV3VerifyProfile::Srem ? "SREM_V3"
+            : profile == DenmV3VerifyProfile::Ssem ? "SSEM_V3"
                                                    : "DENM_V3")
     {
         if (pkiRunDirectory.empty() && !revocationDirectory.empty())
@@ -388,11 +391,13 @@ DenmV3VerifyService::verify(
         m_impl->profile == DenmV3VerifyProfile::Vam && aid == 638;
     const bool isSrem =
         m_impl->profile == DenmV3VerifyProfile::Srem && aid == 140;
+    const bool isSsem =
+        m_impl->profile == DenmV3VerifyProfile::Ssem && aid == 637;
 
     // DENM, VAM and SREM share verification mechanics, never trust
     // configuration. The profile gate is evaluated before CRL or
     // cryptographic verification.
-    if ((isVehicleDenm || isVam || isSrem) && m_impl->pkiConfigured)
+    if ((isVehicleDenm || isVam || isSrem || isSsem) && m_impl->pkiConfigured)
     {
         if (auto failure = m_impl->EnsureCrlValid(aid))
         {
@@ -469,10 +474,10 @@ DenmV3VerifyService::verify(
                     ? static_cast<std::uint32_t>(confirm.its_aid)
                     : static_cast<std::uint32_t>(aid);
 
-            // Only the SREM profile publishes its authenticated SSP.
+            // Only the protocol-specific profiles publish their SSP.
             if (verified &&
-                isSrem &&
-                confirm.its_aid == static_cast<vanetza::ItsAid>(140))
+                ((isSrem && confirm.its_aid == static_cast<vanetza::ItsAid>(140)) ||
+                 (isSsem && confirm.its_aid == static_cast<vanetza::ItsAid>(637))))
             {
                 ctx->verifiedSsp.assign(
                     confirm.permissions.begin(),
@@ -593,6 +598,10 @@ DenmV3VerifyService::verify(
     else if (m_impl->profile == DenmV3VerifyProfile::Srem && aid == 140)
     {
         rejectionReason = "srem_pki_not_configured";
+    }
+    else if (m_impl->profile == DenmV3VerifyProfile::Ssem && aid == 637)
+    {
+        rejectionReason = "ssem_pki_not_configured";
     }
 
     PacketContext* ctx = RxBridgeContext::Current();
