@@ -1,3 +1,4 @@
+#include "vanetza_integration/context/its_time/its_start_time_parser.h"
 #include "vanetza_integration/context/packet/packet_context.h"
 #include "vanetza_integration/context/rx_bridge/rx_bridge_context.h"
 #include "vanetza_integration/context/vehicle_security/active_credential_provider.h"
@@ -102,11 +103,25 @@ vanetza::Clock::time_point CurrentItsTime()
         boost::posix_time::microsec_clock::universal_time());
 }
 
-ns3::SremMessage MakeSremMessage()
+ns3::SremMessage MakeSremMessage(
+    const vanetza::Clock::time_point& generationTime)
 {
+    ItsUtcTimeReference utcTimestamp{};
+    std::string timestampError;
+
+    if (!ItsStartTimeParser::ConvertToUtc(
+            generationTime,
+            utcTimestamp,
+            timestampError))
+    {
+        throw std::runtime_error(
+            "Unable to convert SREM generation time: " +
+            timestampError);
+    }
+
     ns3::SremMessage message{};
-    message.timestamp.minuteOfYear = 12345;
-    message.timestamp.dSecond = 678;
+    message.timestamp.minuteOfYear = utcTimestamp.minuteOfYear;
+    message.timestamp.dSecond = utcTimestamp.dSecond;
     message.sequenceNumber = 7;
     message.requestor.stationId = kRequestorStationId;
     message.requestor.role = 1;
@@ -123,13 +138,19 @@ ns3::SremMessage MakeSremMessage()
     return message;
 }
 
-ns3::PacketContext MakeTransportContext()
+ns3::PacketContext MakeTransportContext(
+    const vanetza::Clock::time_point& receptionTime)
 {
     ns3::PacketContext context{};
 
     // Transport and simulation metadata only.
     // Security evidence must be produced by the real V3 verifier.
     context.timestamp = 123456;
+
+    // ITS time in milliseconds; timestamp remains simulation microseconds.
+    context.itsTimestampMs =
+        receptionTime.time_since_epoch().count() / 1000;
+
     context.senderNodeId = kSenderNodeId;
     context.senderStationId = kRequestorStationId;
     context.receiverNodeId = 8;
@@ -239,7 +260,7 @@ int main(int argc, char** argv)
         // 1. Generate a real SREM message and encode it in UPER.
         // ------------------------------------------------------------
 
-        const auto sourceMessage = MakeSremMessage();
+        const auto sourceMessage = MakeSremMessage(now);
         const auto encoded = ns3::VanetzaSremCodec::Encode(sourceMessage);
 
         Require(
@@ -283,7 +304,7 @@ int main(int argc, char** argv)
         // 3. First reception: verify, extract, decode and deliver.
         // ------------------------------------------------------------
 
-        ns3::PacketContext firstContext = MakeTransportContext();
+        ns3::PacketContext firstContext = MakeTransportContext(now);
 
         Require(
             !firstContext.verificationPerformed &&
@@ -367,7 +388,7 @@ int main(int argc, char** argv)
         //    but the same replay database.
         // ------------------------------------------------------------
 
-        ns3::PacketContext duplicateContext = MakeTransportContext();
+        ns3::PacketContext duplicateContext = MakeTransportContext(now);
 
         const auto duplicateVerify =
             VerifyEnvelope(verifier, envelope, duplicateContext);
@@ -445,7 +466,7 @@ int main(int argc, char** argv)
 
         tamperedV3->set_payload(alteredPayload);
 
-        ns3::PacketContext tamperedContext = MakeTransportContext();
+        ns3::PacketContext tamperedContext = MakeTransportContext(now);
 
         const auto tamperedVerify =
             VerifyEnvelope(verifier, tamperedEnvelope, tamperedContext);
