@@ -29,6 +29,7 @@ constexpr vanetza::ItsAid kCamItsAid = 36;
 constexpr vanetza::ItsAid kDenmItsAid = 37;
 constexpr vanetza::ItsAid kVamItsAid = 638;
 constexpr vanetza::ItsAid kSremItsAid = 140;
+constexpr vanetza::ItsAid kSsemItsAid = 637;
 
 bool
 SameCertificateEncoding(
@@ -191,11 +192,13 @@ SameCertificateEncoding(
         const bool denmAuthorized = validFor(kDenmItsAid);
         const bool vamAuthorized = validFor(kVamItsAid);
         const bool sremAuthorized = validFor(kSremItsAid);
+        const bool ssemAuthorized = validFor(kSsemItsAid);
 
         if (!camAuthorized &&
             !denmAuthorized &&
             !vamAuthorized &&
-            !sremAuthorized)
+            !sremAuthorized &&
+            !ssemAuthorized)
         {
             return false;
         }
@@ -258,6 +261,7 @@ SameCertificateEncoding(
             m_denmAuthorized = denmAuthorized;
             m_vamAuthorized = vamAuthorized;
             m_sremAuthorized = sremAuthorized;
+            m_ssemAuthorized = ssemAuthorized;
 
             return true;
         }
@@ -275,7 +279,8 @@ SameCertificateEncoding(
         if (request.its_aid != kCamItsAid &&
             request.its_aid != kDenmItsAid &&
             request.its_aid != kVamItsAid &&
-            request.its_aid != kSremItsAid)
+            request.its_aid != kSremItsAid &&
+            request.its_aid != kSsemItsAid)
         {
             return vanetza::security::SignConfirm::failure(
                 vanetza::security::SignConfirmError::No_Certificate);
@@ -288,7 +293,9 @@ SameCertificateEncoding(
                     ? m_denmAuthorized
                     : request.its_aid == kVamItsAid
                         ? m_vamAuthorized
-                        : m_sremAuthorized;
+                        : request.its_aid == kSremItsAid
+                            ? m_sremAuthorized
+                            : m_ssemAuthorized;
 
         if (!authorized || !m_denmSigner)
         {
@@ -303,7 +310,9 @@ SameCertificateEncoding(
                     ? "DENM"
                     : request.its_aid == kVamItsAid
                         ? "VAM"
-                        : "SREM";
+                        : request.its_aid == kSremItsAid
+                            ? "SREM"
+                            : "SSEM";
 
         auto txContext = TxBridgeContext::Current();
 

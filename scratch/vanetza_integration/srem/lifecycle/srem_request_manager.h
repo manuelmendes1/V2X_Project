@@ -72,9 +72,11 @@ enum class SremRequestState : std::uint8_t
     Idle,
     ActivePending,
     ActiveAccepted,
+    CancellationPending,
     TerminalRejected,
     TerminalCancelled,
-    TerminalExpired
+    TerminalExpired,
+    TerminalTxFailed
 };
 
 struct SremGenerationDecision
@@ -85,6 +87,24 @@ struct SremGenerationDecision
     std::string reason;
 };
 
+struct SremTransmissionAction
+{
+    enum class Kind : std::uint8_t
+    {
+        Initial,
+        Update,
+        Retry,
+        Cancellation
+    };
+
+    SremGenerationDecision::Action action{
+        SremGenerationDecision::Action::Suppress};
+    Kind kind{Kind::Initial};
+    std::optional<SremMessage> message;
+    SremRequestKey key;
+    std::uint32_t retryNumber{0};
+};
+
 using SremTimestamp = std::chrono::microseconds;
 
 class SremRequestManager
@@ -93,6 +113,31 @@ public:
     explicit SremRequestManager(SremTimingPolicy policy = {});
 
     SremGenerationDecision Submit(const SremRequestCommand& command);
+
+    // Start an asynchronous protocol-level PriorityCancellation.
+    SremTransmissionAction RequestCancellation(
+        const SremRequestKey& key,
+        SremUtcTime utcNow);
+
+    // Advance lifecycle timers and produce due retry transmissions.
+    std::vector<SremTransmissionAction> Advance(
+        SremTimestamp now,
+        SremUtcTime utcNow);
+
+    // Returns true when a pending transmission completion was consumed.
+    // The success argument indicates the terminal TX result.
+    bool OnTransmissionComplete(
+        const SremRequestKey& key,
+        bool success,
+        SremTimestamp completedAt);
+
+    // Confirms the exact protocol transmission reservation.
+    // The sequence is the SREM sequence, not PacketContext::sequenceId.
+    bool HasPendingTransmission(
+        const SremRequestKey& key,
+        SremTransmissionAction::Kind kind,
+        std::uint8_t sequence) const;
+
     SremCorrelationResult OnStatus(const SremStatusView& status);
     bool Cancel(const SremRequestKey& key);
     void Tick(const SremTimestamp& now);
@@ -100,12 +145,41 @@ public:
 private:
     struct Entry
     {
+        struct PendingUpdate
+        {
+            SremRequestPackage package;
+            std::uint8_t sequence{0};
+            std::uint16_t role{0};
+            std::optional<std::uint16_t> vehicleType;
+            std::optional<SremServiceProvider> serviceProvider;
+            std::uint64_t createdUs{0};
+        };
+
         SremRequestState state{SremRequestState::ActivePending};
+        SremRequestKey key;
+        std::uint16_t role{0};
+        std::optional<std::uint16_t> vehicleType;
+        std::optional<SremServiceProvider> serviceProvider;
         SremRequestPackage package;
         std::uint8_t sequence{0};
         std::uint32_t retries{0};
         std::uint64_t createdUs{0};
         std::uint64_t lastSentUs{0};
+        std::uint64_t firstTxCompletedUs{0};
+        std::uint64_t cancelledAtUs{0};
+        std::uint64_t txFailedAtUs{0};
+        bool transmissionPending{false};
+        bool initialTransmissionCompleted{false};
+
+        SremTransmissionAction::Kind pendingTransmissionKind{
+            SremTransmissionAction::Kind::Initial};
+
+        SremRequestState stateBeforeCancellation{
+            SremRequestState::ActivePending};
+
+        std::optional<SremRequestPackage> pendingCancellationPackage;
+        std::uint8_t pendingCancellationSequence{0};
+        std::optional<PendingUpdate> pendingUpdate;
     };
 
     SremTimingPolicy m_policy;

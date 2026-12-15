@@ -82,6 +82,7 @@ struct SremTimingPolicy
     std::chrono::milliseconds contentTtl{0};
     std::chrono::milliseconds responseTimeout{0};
     std::chrono::milliseconds cancelHold{0};
+    std::chrono::milliseconds txFailureHold{0};
     std::uint32_t maximumAgeMs{0};
     std::uint32_t maximumFutureSkewMs{0};
     std::uint32_t replayWindowMs{0};
@@ -108,9 +109,10 @@ inline bool IsValidSremMessage(const SremMessage& message) noexcept
 
     for (const auto& request : *message.requests)
     {
+        // durationMs is uint16_t, so 65535 is its representable maximum;
+        // no additional range comparison is possible or needed.
         if (request.requestType < SremRequestType::PriorityRequest ||
-            request.requestType > SremRequestType::PriorityCancellation ||
-            (request.durationMs && *request.durationMs > 65535))
+            request.requestType > SremRequestType::PriorityCancellation)
         {
             return false;
         }

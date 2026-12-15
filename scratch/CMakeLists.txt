@@ -286,6 +286,7 @@ target_link_libraries(vanetza_denm_obj
 
 add_library(vanetza_srem_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/lifecycle/srem_request_manager.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/runtime/srem_runtime.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/source/srem_synthetic_source.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/consistency/srem_spatem_consistency.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/security/srem_ssp_validator.cc
@@ -303,6 +304,21 @@ target_include_directories(vanetza_srem_obj PUBLIC
 )
 
 target_link_libraries(vanetza_srem_obj
+    ${VANETZA_LIBS}
+)
+
+add_library(vanetza_ssem_obj OBJECT
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/ssem/vanetza_ssem_codec.cc
+)
+
+target_include_directories(vanetza_ssem_obj PUBLIC
+    ${CMAKE_SOURCE_DIR}/scratch
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration
+    ${V2X_VANETZA_ROOT}/include
+    ${V2X_VANETZA_ROOT}/include/vanetza
+)
+
+target_link_libraries(vanetza_ssem_obj
     ${VANETZA_LIBS}
 )
 
@@ -483,6 +499,7 @@ function(create_scratch source_files)
             $<TARGET_OBJECTS:vanetza_its_station_obj>
             $<TARGET_OBJECTS:vanetza_vam_obj>
             $<TARGET_OBJECTS:vanetza_srem_obj>
+            $<TARGET_OBJECTS:vanetza_ssem_obj>
         EXECUTABLE_DIRECTORY_PATH ${CMAKE_OUTPUT_DIRECTORY}/scratch
         IGNORE_PCH
     )

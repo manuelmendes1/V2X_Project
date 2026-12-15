@@ -32,6 +32,8 @@ namespace ns3 {
 
     class WifiPhy;
 
+    struct AccessAdapterLifetimeState;
+
     class Ns3AccessAdapter final : public vanetza::access::Interface {
         public:
 
@@ -43,7 +45,9 @@ namespace ns3 {
 
             Ns3AccessAdapter(ItsStationState& station, const vanetza::geonet::MIB& mib, vanetza::geonet::Router& router);
 
-            ~Ns3AccessAdapter() override = default;
+            ~Ns3AccessAdapter() override;
+
+            void Shutdown();
 
             void request(const vanetza::access::DataRequest& request, std::unique_ptr<vanetza::ChunkPacket> packet) override;
 
@@ -66,6 +70,8 @@ namespace ns3 {
             const vanetza::geonet::MIB& m_mib;
 
             vanetza::geonet::Router& m_router;
+
+            std::shared_ptr<AccessAdapterLifetimeState> m_lifetime;
     };
 
 

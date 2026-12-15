@@ -32,7 +32,8 @@ enum class DenmV3VerifyProfile
 {
     Vehicle,
     Vam,
-    Srem
+    Srem,
+    Ssem
 };
 
 class DenmV3VerifyService final :

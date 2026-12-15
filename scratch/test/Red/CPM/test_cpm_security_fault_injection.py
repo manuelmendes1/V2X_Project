@@ -79,7 +79,7 @@ class TestCpmSecurityFaultInjection(unittest.TestCase):
             "securedTxAid == 639",
             "[CPM_V3_DUPLICATE]",
             "ns3Packet->Copy()",
-            "MicroSeconds(2000)",
+            "2000,",
             "socket->SendTo(",
         )
         for token in required:

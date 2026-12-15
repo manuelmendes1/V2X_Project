@@ -2,6 +2,8 @@
 
 #include "vanetza_integration/context/vehicle_state.h"
 #include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
+#include "vanetza_integration/context/packet/packet_context.h"
+#include "vanetza_integration/context/tx_bridge/tx_completion.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/core/packet_id_tag/packet_id_tag.h"
 #include "vanetza_integration/transport/geo_net_link.h"
@@ -9,6 +11,7 @@
 #include "ns3/ipv4-address.h"
 #include "ns3/log.h"
 #include "ns3/packet.h"
+#include "ns3/event-id.h"
 #include "ns3/simulator.h"
 #include "ns3/wifi-net-device.h"
 #include "ns3/wifi-phy.h"
@@ -46,18 +49,105 @@
 #include <cstdlib>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <iomanip>
 #include <limits>
 #include <memory>
 #include <sstream>
 #include <string>
 #include <type_traits>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
 
 namespace ns3 {
 
+
+struct AccessAdapterLifetimeState
+{
+    struct PendingEvent
+    {
+        EventId event;
+        std::shared_ptr<PacketContext> context;
+        std::shared_ptr<TxCompletion> completion;
+    };
+
+    bool closed{false};
+    std::uint64_t nextEventId{1};
+    std::unordered_map<std::uint64_t, PendingEvent> pending;
+};
+
 namespace {
+
+void
+ScheduleTrackedAccessEvent(
+    const std::shared_ptr<AccessAdapterLifetimeState>& state,
+    std::int64_t delayUs,
+    std::function<void()> callback,
+    std::shared_ptr<PacketContext> context = {},
+    std::shared_ptr<TxCompletion> completion = {})
+{
+    if (!state || state->closed)
+    {
+        const auto nowUs = Simulator::Now().GetMicroSeconds();
+
+        if (context)
+        {
+            context->MarkFailure();
+            context->reason = "access_adapter_shutdown";
+        }
+
+        if (completion)
+        {
+            completion->Complete({
+                TxCompletionStatus::Failure,
+                nowUs,
+                "access_adapter_shutdown"
+            });
+        }
+
+        return;
+    }
+
+    const std::uint64_t eventId = state->nextEventId++;
+    const std::weak_ptr<AccessAdapterLifetimeState> weakState = state;
+
+    const EventId event = Simulator::Schedule(
+        MicroSeconds(delayUs),
+        [weakState, eventId, callback = std::move(callback)]() mutable
+        {
+            const auto activeState = weakState.lock();
+            if (!activeState || activeState->closed)
+            {
+                return;
+            }
+
+            const auto pending = activeState->pending.find(eventId);
+            if (pending == activeState->pending.end())
+            {
+                return;
+            }
+
+            // Remove the event before running user/transport code.
+            // This makes reentrant Shutdown() safe.
+            activeState->pending.erase(pending);
+
+            if (callback)
+            {
+                callback();
+            }
+        });
+
+    state->pending.emplace(
+        eventId,
+        AccessAdapterLifetimeState::PendingEvent{
+            event,
+            std::move(context),
+            std::move(completion)
+        });
+}
+
 
     const char* LayerName(vanetza::OsiLayer layer)
     {
@@ -1106,7 +1196,8 @@ Ns3AccessAdapter::Ns3AccessAdapter(
     m_node(node),
     m_socket(socket),
     m_mib(mib),
-    m_router(router)
+    m_router(router),
+    m_lifetime(std::make_shared<AccessAdapterLifetimeState>())
 {
 }
 
@@ -1126,6 +1217,67 @@ Ns3AccessAdapter::Ns3AccessAdapter(
 {
 }
 
+
+Ns3AccessAdapter::~Ns3AccessAdapter()
+{
+    Shutdown();
+}
+
+void
+Ns3AccessAdapter::Shutdown()
+{
+    const auto state = m_lifetime;
+    if (!state || state->closed)
+    {
+        return;
+    }
+
+    // Close first. Any callback that races with cancellation observes
+    // the closed state and is forbidden from calling SendTo().
+    state->closed = true;
+
+    std::vector<AccessAdapterLifetimeState::PendingEvent> cancelled;
+    cancelled.reserve(state->pending.size());
+
+    for (auto& entry : state->pending)
+    {
+        entry.second.event.Cancel();
+        cancelled.emplace_back(std::move(entry.second));
+    }
+
+    // Clear the registry before invoking completion callbacks.
+    // Completion callbacks may re-enter Shutdown().
+    state->pending.clear();
+
+    const auto completedAtSimUs =
+        Simulator::Now().GetMicroSeconds();
+
+    for (auto& pendingEvent : cancelled)
+    {
+        if (pendingEvent.context)
+        {
+            pendingEvent.context->MarkFailure();
+            pendingEvent.context->reason =
+                "access_adapter_shutdown";
+
+            V2XWriteLog(
+                *pendingEvent.context,
+                V2XLogLevel::ERROR,
+                "ACCESS",
+                "ACCESS_TX_FAIL",
+                "Access adapter shutdown before deferred transmission");
+        }
+
+        if (pendingEvent.completion)
+        {
+            pendingEvent.completion->Complete({
+                TxCompletionStatus::Failure,
+                completedAtSimUs,
+                "access_adapter_shutdown"
+            });
+        }
+    }
+}
 
 std::vector<uint8_t>
 Ns3AccessAdapter::SerializePacket(
@@ -1240,6 +1392,26 @@ Ns3AccessAdapter::request(
                 });
             }
         };
+
+    if (m_lifetime->closed)
+    {
+        if (ctx)
+        {
+            ctx->AdvancePipeline(PipelineStage::ACCESS_TX);
+            ctx->MarkFailure();
+            ctx->reason = "access_adapter_shutdown";
+
+            V2XWriteLog(
+                *ctx,
+                V2XLogLevel::ERROR,
+                "ACCESS",
+                "ACCESS_TX_FAIL",
+                "Request rejected after Access adapter shutdown");
+        }
+
+        completeFailure("access_adapter_shutdown");
+        return;
+    }
 
     //----------------------------------------------------------------------
     // Validation
@@ -1745,9 +1917,14 @@ Ns3AccessAdapter::request(
     const PacketSocketAddress linkBroadcast =
         MakeGeoNetBroadcastAddress(m_node);
 
-    Simulator::ScheduleNow(
+    const std::weak_ptr<AccessAdapterLifetimeState> weakLifetime =
+        m_lifetime;
+
+    ScheduleTrackedAccessEvent(
+        m_lifetime,
+        0,
         [ctx, completion, socket, linkBroadcast, ns3Packet,
-         duplicateDenm, duplicateSpatem, duplicateCpm]()
+         duplicateDenm, duplicateSpatem, duplicateCpm, weakLifetime]()
         {
 
             //--------------------------------------------------------------
@@ -1775,6 +1952,12 @@ Ns3AccessAdapter::request(
                 return;
             }
 
+            const auto lifetime = weakLifetime.lock();
+            if (!lifetime || lifetime->closed)
+            {
+                return;
+            }
+
             //------------------------------------------------------------------
 #if defined(V2X_ENABLE_SECURITY_TEST_HOOKS)
 
@@ -1790,8 +1973,9 @@ Ns3AccessAdapter::request(
                 Ptr<Packet> duplicatePacket =
                     ns3Packet->Copy();
 
-                Simulator::Schedule(
-                    MicroSeconds(100),
+                ScheduleTrackedAccessEvent(
+                    lifetime,
+                    100,
                     [socket, linkBroadcast, duplicatePacket]()
                     {
                         const int duplicateSent =
@@ -1825,8 +2009,9 @@ Ns3AccessAdapter::request(
                 const uint64_t duplicatePacketId =
                     ctx->packetId;
 
-                Simulator::Schedule(
-                    MicroSeconds(100),
+                ScheduleTrackedAccessEvent(
+                    lifetime,
+                    100,
                     [socket, linkBroadcast, duplicatePacket,
                      duplicatePacketId]()
                     {
@@ -1863,8 +2048,9 @@ Ns3AccessAdapter::request(
                 const uint64_t duplicatePacketId =
                     ctx->packetId;
 
-                Simulator::Schedule(
-                    MicroSeconds(2000),
+                ScheduleTrackedAccessEvent(
+                    lifetime,
+                    2000,
                     [socket, linkBroadcast, duplicatePacket,
                      duplicatePacketId]()
                     {
@@ -1975,7 +2161,9 @@ Ns3AccessAdapter::request(
                     "TX_COMPLETE"
                 });
             }
-        });
+        },
+        ctx,
+        completion);
 }
 
 } // namespace ns3

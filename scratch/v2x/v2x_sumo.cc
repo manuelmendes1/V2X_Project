@@ -72,6 +72,7 @@ int main(int argc, char* argv[]) {
 
     bool enableVamGeneration = false;
     bool enableVamEvaluationScenario = false;
+    uint32_t vamEvaluationVruCount = 2;
     uint32_t vamTCheckVamGenMs = 100;
     uint32_t vamTGenVamMinMs = 100;
     uint32_t vamTGenVamMaxMs = 5000;
@@ -266,6 +267,11 @@ int main(int argc, char* argv[]) {
         enableVamEvaluationScenario);
 
     cmd.AddValue(
+        "vamEvaluationVruCount",
+        "Número de VRUs sintéticos do cenário de avaliação (1..8)",
+        vamEvaluationVruCount);
+
+    cmd.AddValue(
         "vamTCheckVamGenMs",
         "Cadência lógica de avaliação VAM em milissegundos",
         vamTCheckVamGenMs);
@@ -438,6 +444,14 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
+    if (vamEvaluationVruCount == 0 || vamEvaluationVruCount > 8)
+    {
+        std::cerr
+            << "[VAM_SCENARIO] --vamEvaluationVruCount must be within "
+               "[1,8]\n";
+        return 2;
+    }
+
     if (vamDccTGenVamMs != 0 &&
         (vamDccTGenVamMs < vamTGenVamMinMs ||
          vamDccTGenVamMs > vamTGenVamMaxMs))
@@ -461,7 +475,8 @@ int main(int argc, char* argv[]) {
 
     if (enableVamGeneration && enableVamEvaluationScenario)
     {
-        vamScenarioSubjects = MakeVamEvaluationScenarioSubjects();
+        vamScenarioSubjects =
+            MakeVamEvaluationScenarioSubjects(vamEvaluationVruCount);
     }
 
     if (enableVamGeneration && vamPkiDir.empty())

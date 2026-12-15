@@ -64,7 +64,7 @@ documentada; **PARCIAL** quando falta evidência de escala/rotação.
 | VAM-31 | SUMO pedestrian | PASS | `vam_persons.sumocfg`, bridge SUMO→ns-3 |
 | VAM-32 | Cluster | PASS | `create_cluster` aplicado, cluster 7, 3 TX/1 RX de cluster |
 | VAM-33 | Robustez Red/Green | PASS | suítes `red` 402, `green` 81, `all` 483 sem falhas |
-| VAM-34 | Congestionamento | SCOPE | varredura de cadência 25/50/100 ms com 4 TX e 2 entregas em todos os casos; sem varredura de VRUs |
+| VAM-34 | Congestionamento | SCOPE | varredura de cadência 25/50/100 ms e de VRUs 2→4 (6→12 TX, 2→12 RX, payload 34–42 B), analyzer verde em todos os casos; escala superior por demonstrar |
 | VAM-35..38 | CAM/DENM/SPATEM/CPM | PASS | mesmas suítes completas e analyzer sem regressões |
 | VAM-39 | Build de produção | PASS | target up-to-date, hash `9145bffc...` |
 | VAM-40 | Evidência runtime | PASS | logs, contagens, hashes e manifests arquivados |
@@ -80,8 +80,9 @@ documentada; **PARCIAL** quando falta evidência de escala/rotação.
    mensagens com `SignerIdentifier` do tipo digest para medir a política.
 3. **Rotação de pseudónimo (VAM-24)** — identidades sintéticas e estáveis
    por curto run; separação de identidades provada, rotação não exercitada.
-4. **Congestionamento (VAM-34)** — sem varredura crescente de VRUs; a taxa
-   observada e o overhead são registados mas não estabelecem escalabilidade.
+4. **Congestionamento (VAM-34)** — a varredura cobre 2 e 4 VRUs com
+   `--vamEvaluationVruCount`; a taxa dobra (6→12 VAM em 8 s) e todas as
+   receções são entregues, mas a escala acima de 4 VRUs não foi medida.
 5. **Versão normativa (VAM-03/05)** — o relatório 11.1 fixou V2.3.1 e a
    recuperação WCOMP usa inputs oficiais V2.4.1 com hashes guardados; não
    existe ensaio de interoperabilidade entre as duas edições. O perfil

@@ -1,6 +1,9 @@
 #include "vanetza_integration/vam/scenario/vam_scenario_subjects.h"
 
 #include <cstdint>
+#include <iomanip>
+#include <sstream>
+#include <string>
 #include <vector>
 
 namespace ns3
@@ -31,30 +34,52 @@ VamClusterInformation MakeEvaluationClusterInformation()
 } // namespace
 
 std::vector<VamVruScenarioSubjectConfig>
-MakeVamEvaluationScenarioSubjects()
+MakeVamEvaluationScenarioSubjects(std::size_t count)
 {
-    // Synthetic evaluation fixture only; this is not a real-world
-    // station identity assignment. The ego subject is explicitly declared
-    // as a cluster leader; creation still goes through the lifecycle API
-    // when the SUMO person is activated at runtime.
-    return {
-        VamVruScenarioSubjectConfig{
-            "vam-eval-ego-001",
-            0x70000001U,
-            true,
-            VamVruScenarioSubjectConfig::VbsState::ActiveStandalone,
-            VamVruScenarioSubjectClusterConfig{
-                VamClusterId{kEvaluationClusterId},
-                MakeEvaluationClusterInformation()
-            }
-        },
-        VamVruScenarioSubjectConfig{
-            "vam-eval-peer-001",
-            0x70000002U,
+    // Synthetic evaluation fixture only; these are test identities, not
+    // real-world assignments. The first subject is the cluster leader;
+    // creation still goes through the lifecycle API at runtime.
+    std::vector<VamVruScenarioSubjectConfig> subjects;
+    subjects.reserve(count);
+
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        const std::uint32_t stationId =
+            0x70000000U + static_cast<std::uint32_t>(i + 1U);
+
+        if (i == 0)
+        {
+            subjects.push_back(VamVruScenarioSubjectConfig{
+                "vam-eval-ego-001",
+                stationId,
+                true,
+                VamVruScenarioSubjectConfig::VbsState::ActiveStandalone,
+                VamVruScenarioSubjectClusterConfig{
+                    VamClusterId{kEvaluationClusterId},
+                    MakeEvaluationClusterInformation()
+                }
+            });
+            continue;
+        }
+
+        std::ostringstream personId;
+        personId << "vam-eval-peer-" << std::setw(3) << std::setfill('0')
+                 << i;
+        subjects.push_back(VamVruScenarioSubjectConfig{
+            personId.str(),
+            stationId,
             true,
             VamVruScenarioSubjectConfig::VbsState::ActiveStandalone
-        }
-    };
+        });
+    }
+
+    return subjects;
+}
+
+std::vector<VamVruScenarioSubjectConfig>
+MakeVamEvaluationScenarioSubjects()
+{
+    return MakeVamEvaluationScenarioSubjects(2);
 }
 
 } // namespace ns3

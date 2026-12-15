@@ -19,6 +19,7 @@ SremRxPipeline::Process(
     ISremRequestConsumer& consumer)
 {
     context.payload.type = PayloadType::SREM;
+    context.payload.bytes = payload;
     context.AdvancePipeline(PipelineStage::VERIFY);
 
     if (context.btpDestinationPort != kSremBtpPort)
@@ -27,7 +28,8 @@ SremRxPipeline::Process(
         context.MarkFailure();
         return false;
     }
-    if (context.geonet.itsAid != kSremItsAid)
+    if (!context.geonet.hasItsAid ||
+        context.geonet.itsAid != kSremItsAid)
     {
         context.reason = "wrong_srem_its_aid";
         context.MarkFailure();
@@ -44,6 +46,23 @@ SremRxPipeline::Process(
             "SREM",
             "SREM_SECURITY_VERIFY_FAIL",
             "aid=" + std::to_string(kSremItsAid));
+        return false;
+    }
+
+    if (context.verifiedItsAid != kSremItsAid)
+    {
+        context.reason = "srem_verified_its_aid_mismatch";
+        context.MarkFailure();
+
+        V2XWriteLog(
+            context,
+            V2XLogLevel::ERROR,
+            "SREM",
+            "SREM_SECURITY_VERIFY_FAIL",
+            "verified_aid=" +
+                std::to_string(context.verifiedItsAid) +
+                " expected_aid=" +
+                std::to_string(kSremItsAid));
         return false;
     }
 
@@ -82,6 +101,7 @@ SremRxPipeline::Process(
     }
     metadata.receivedAtSimUs = context.timestamp;
     metadata.senderStationId = message.requestor.stationId;
+    metadata.senderNodeId = context.senderNodeId;
 
     context.AdvancePipeline(PipelineStage::REPLAY);
     const auto replayDecision =

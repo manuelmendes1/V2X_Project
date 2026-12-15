@@ -76,6 +76,59 @@ CheckUnavailableProfile(
     return success;
 }
 
+
+bool
+CheckStaleVerificationStateCleared(
+    ns3::DenmV3VerifyService& verifier,
+    vanetza::ItsAid aid,
+    const char* label)
+{
+    using namespace vanetza::security;
+
+    auto message = v3::SecuredMessage::with_signed_data();
+    message.set_its_aid(aid);
+
+    SecuredMessage envelope{std::move(message)};
+    SecuredMessageView view{envelope};
+    VerifyRequest request{view};
+
+    ns3::PacketContext context{};
+    context.verificationPerformed = true;
+    context.verificationSucceeded = true;
+    context.verificationReport = 0;
+    context.verifiedItsAid = 140;
+    context.verifiedCertificateIdHex = "aaaaaaaaaaaaaaaa";
+    context.verifiedSsp = {3, 0xC0, 0, 0, 0, 0, 0};
+
+    const auto confirm = [&]() {
+        ns3::RxBridgeContext::Scope scope(&context);
+        return verifier.verify(request);
+    }();
+
+    const bool failureReported =
+        confirm.report == VerificationReport::Configuration_Problem &&
+        confirm.its_aid == aid &&
+        context.verificationPerformed &&
+        !context.verificationSucceeded;
+
+    const bool sspCleared = context.verifiedSsp.empty();
+    const bool certificateCleared =
+        context.verifiedCertificateIdHex.empty();
+
+    const std::string prefix{label};
+
+    const auto report = [](const std::string& name, bool passed) {
+        std::cout << (passed ? "PASS " : "FAIL ")
+                  << name << '\n';
+    };
+
+    report(prefix + "_FAILURE_REPORTED", failureReported);
+    report(prefix + "_STALE_SSP_CLEARED", sspCleared);
+    report(prefix + "_STALE_CERTIFICATE_CLEARED", certificateCleared);
+
+    return failureReported && sspCleared && certificateCleared;
+}
+
 } // namespace
 
 int
@@ -103,5 +156,28 @@ main()
     }
 
     std::cout << "DENM_V3_VERIFY_NO_PKI=PASS\n";
+
+    // SREM must not retain authenticated permissions or certificate
+    // identity from an earlier packet when the current verification fails.
+    ns3::DenmV3VerifyService sremVerifier(
+        runtime,
+        position,
+        "",
+        "",
+        ns3::DenmV3VerifyProfile::Srem);
+
+    const bool sremNoPki = CheckStaleVerificationStateCleared(
+        sremVerifier, 140, "SREM_NO_PKI");
+
+    const bool sremWrongAid = CheckStaleVerificationStateCleared(
+        sremVerifier, 37, "SREM_WRONG_AID");
+
+    if (!sremNoPki || !sremWrongAid)
+    {
+        std::cout << "SREM_V3_VERIFY_CONTEXT_RESET=FAIL\n";
+        return 1;
+    }
+
+    std::cout << "SREM_V3_VERIFY_CONTEXT_RESET=PASS\n";
     return 0;
 }

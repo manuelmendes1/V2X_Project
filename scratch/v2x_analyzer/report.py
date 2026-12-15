@@ -19,6 +19,7 @@ from .metrics import (
     exit_criteria,
     rx_pipeline,
     srem,
+    ssem,
     timing,
     trigger_reasons,
     tx_pipeline,
@@ -38,6 +39,7 @@ class FullReport:
     cpm: cpm.CpmMetrics
     vam: vam.VamMetrics
     srem: srem.SremMetrics
+    ssem: ssem.SsemMetrics
     err: errors.ErrorMetrics
     conn: connectivity.ConnectivityMetrics
     veh: vehicles.VehicleMetrics
@@ -65,6 +67,7 @@ def build_report(
     cpm_metrics = cpm.compute(entries)
     vam_metrics = vam.compute(entries)
     srem_metrics = srem.compute(entries)
+    ssem_metrics = ssem.compute(entries)
     err = errors.compute(entries)
     conn = connectivity.compute(
         entries,
@@ -86,6 +89,7 @@ def build_report(
         cpm=cpm_metrics,
         vam=vam_metrics,
         srem=srem_metrics,
+        ssem=ssem_metrics,
         err=err,
         conn=conn,
         veh=veh,
@@ -476,6 +480,30 @@ def render_text(r: FullReport) -> str:
         ("Requests", r.srem.requests),
         ("Delivered", r.srem.delivered),
         ("Rejected", r.srem.rejected),
+        ("TX packets", r.srem.tx_packets),
+        ("TX messages", r.srem.tx_messages),
+        ("TX requests", r.srem.tx_requests),
+        ("TX new requests", r.srem.tx_new_requests),
+        ("TX updates", r.srem.tx_updates),
+        ("TX cancellations", r.srem.tx_cancellations),
+        ("TX UPER bytes", r.srem.tx_encoded_bytes_total),
+        ("TX UPER size samples", r.srem.tx_encoded_size_samples),
+        ("RX dispatches", r.srem.rx_dispatches),
+        ("RX unique packet IDs", r.srem.rx_unique_packet_ids),
+        ("RX messages", r.srem.rx_messages),
+        ("RX requests", r.srem.rx_requests),
+        ("Verify OK", r.srem.verify_ok),
+        ("Verify fail", r.srem.verify_fail),
+        ("SSP denied", r.srem.ssp_denied),
+        ("Decode OK", r.srem.decode_ok),
+        ("Decode fail", r.srem.decode_fail),
+        ("Semantic validation fail", r.srem.semantic_validation_fail),
+        ("Replay OK", r.srem.replay_ok),
+        ("Replay drop", r.srem.replay_drop),
+        ("Replay duplicate", r.srem.replay_duplicate),
+        ("Replay out of order", r.srem.replay_out_of_order),
+        ("Replay conflict", r.srem.replay_conflict),
+        ("Consumer rejected", r.srem.consumer_rejected),
     ]
     for label, value in srem_rows:
         w(f"  {label:<24}{value:>7}")
@@ -484,6 +512,25 @@ def render_text(r: FullReport) -> str:
         for name, count in sorted(r.srem.events.items())
     )
     w(f"  Eventos: {srem_events or 'none'}")
+
+    w("")
+    w("-" * 72)
+    w("SSEM")
+    w("-" * 72)
+    ssem_rows = [
+        ("Payload packets", r.ssem.payload_packets),
+        ("Messages", r.ssem.messages),
+        ("Statuses", r.ssem.statuses),
+        ("Granted", r.ssem.granted),
+        ("Rejected", r.ssem.rejected),
+    ]
+    for label, value in ssem_rows:
+        w(f"  {label:<24}{value:>7}")
+    ssem_events = ", ".join(
+        f"{name}:{count}"
+        for name, count in sorted(r.ssem.events.items())
+    )
+    w(f"  Eventos: {ssem_events or 'none'}")
 
     w("")
     w("-" * 72)
