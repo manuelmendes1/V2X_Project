@@ -37,8 +37,8 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 
 ## Current gate evidence
 
-- Suites on this branch: Red **434**, Green **90**, All **524**, 0 failures,
-  0 errors (evidence: `runtime-20261214-ssem-security-final/`); focused
+- Suites on this branch: Red **436**, Green **90**, All **526**, 0 failures,
+  0 errors (evidence: `runtime-20261215-ssem-runtime-final/`); focused
   contract for explicit VRU count passes.
 - Congestion sweep: 2 VRUs → 6 VAM TX / 2 RX; 4 VRUs → 12 VAM TX / 12 RX,
   payload 34–42 B, analyzer PASS in both (`runtime-20261214-vam-congestion/`).
