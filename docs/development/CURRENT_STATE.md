@@ -52,7 +52,11 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
   terminal TX-failure paths are covered by the new Red tests.
 - AID 637 V3 security: `vehicle-ssem` issuer profile, signing authorization
   and a dedicated verifier profile with SSP publication after verification.
-- Build: `ns3.47-v2x_sumo-default` SHA-256 `23a1f673...`; `ninja -n` clean.
+- SSEM signed runtime harness: AID 637 V3 sign/verify, SSP `0x01`, UPER
+  decode and correlation to the originating SREM request (`granted`).
+- SREM local TX retry runtime with completion and Access adapter shutdown
+  before release.
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `15316bfa...`; `ninja -n` clean.
 - SUMO ingress: datagrams are accepted only from the configured peer address
   and oversized datagrams are detected with `MSG_TRUNC` and rejected.
 - VAM E2E with explicit generation context: 4 TX, 2 RX, 2 deliveries,
@@ -64,9 +68,9 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 ## Not yet demonstrated
 
 - External ETSI/ITS-G5 interoperability or certification.
-- Full SSEM runtime E2E with an SSEM producer/consumer over BTP 2008; the
-  codec/transport/analyzer baseline is implemented but no ns-3 scenario
-  exercises it end-to-end yet.
+- A production ns-3 scenario that originates and consumes SSEM over the
+ 802.11p channel; the signed runtime harness proves codec, security,
+  decode and correlation, but it is not a full ns-3 network E2E.
 - Eight other Release-2 protocol plans listed as PROPOSED with open
   normative gates: MAPEM, IVIM, RTCMEM, POIM, IMZM, MIM, MVM and PIM.
 - VAM pseudonym rotation with multiple tickets, digest-only signer
