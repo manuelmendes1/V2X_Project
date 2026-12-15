@@ -36,8 +36,8 @@ class SpatemPhysicalDuplicateHookTest(unittest.TestCase):
     def test_duplicate_copies_the_serialized_packet_and_is_deferred(self):
         self.assertRegex(
             self.source,
-            r"Simulator::ScheduleNow\(\s*\[ctx,\s*completion,\s*socket,\s*linkBroadcast,\s*ns3Packet,\s*"
-            r"duplicateDenm,\s*duplicateSpatem,\s*duplicateCpm\]\(\)",
+            r"ScheduleTrackedAccessEvent\(\s*m_lifetime,\s*0,\s*\[ctx,\s*completion,\s*socket,\s*linkBroadcast,\s*ns3Packet,\s*"
+            r"duplicateDenm,\s*duplicateSpatem,\s*duplicateCpm,\s*weakLifetime\]\(\)",
         )
         self.assertRegex(
             self.source,
@@ -47,7 +47,7 @@ class SpatemPhysicalDuplicateHookTest(unittest.TestCase):
         self.assertRegex(
             self.source,
             r"if\s*\(duplicateSpatem\)\s*\{[\s\S]{0,700}"
-            r"Simulator::Schedule\(\s*MicroSeconds\(100\)",
+            r"ScheduleTrackedAccessEvent\(\s*lifetime,\s*100,",
         )
         self.assertIn("[SPATEM_PHYSICAL_DUPLICATE]", self.source)
         self.assertIn("duplicatePacketId", self.source)

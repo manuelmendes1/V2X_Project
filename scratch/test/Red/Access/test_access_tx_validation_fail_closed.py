@@ -159,7 +159,7 @@ class TestAccessTxValidationFailClosed(unittest.TestCase):
         )
 
     def test_all_socket_sends_are_deferred_after_validation_guards(self):
-        schedule_at = self.request.find("Simulator::ScheduleNow(")
+        schedule_at = self.request.find("ScheduleTrackedAccessEvent(")
         send_at = self.request.find("socket->SendTo(")
         self.assertGreaterEqual(
             schedule_at, 0, "ACCESS_TX_DEFERRED_SEND_NOT_FOUND"

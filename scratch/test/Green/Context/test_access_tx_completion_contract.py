@@ -78,7 +78,7 @@ class TestAccessTxCompletionContract(unittest.TestCase):
 
     def test_duplicate_test_hooks_do_not_complete_primary_binding(self):
         marker = "#if defined(V2X_ENABLE_SECURITY_TEST_HOOKS)"
-        start = self.function.index(marker, self.function.index("Simulator::ScheduleNow"))
+        start = self.function.index(marker, self.function.index("ScheduleTrackedAccessEvent"))
         end = self.function.index("#endif // V2X_ENABLE_SECURITY_TEST_HOOKS", start)
         hooks = self.function[start:end]
 
