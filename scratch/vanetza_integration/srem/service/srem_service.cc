@@ -237,6 +237,29 @@ SremService::Send(
 
         // Successful submission transfers ownership to DCC/Access.
         // Do not complete here: Router acceptance is not TX completion.
+        TxBridgeBinding orphanedBinding =
+            TxBridgeContext::TakeIfMatches(context, completion);
+
+        if (orphanedBinding.context || orphanedBinding.completion)
+        {
+            ctx.MarkFailure();
+            ctx.reason = "router_accepted_without_dcc_handoff";
+
+            CompleteFailureIfRequested(
+                orphanedBinding.completion,
+                &ctx,
+                ctx.reason);
+
+            V2XWriteLog(
+                ctx,
+                V2XLogLevel::ERROR,
+                "SREM",
+                "SREM_TRANSPORT_FAIL",
+                ctx.reason);
+
+            return false;
+        }
+
         txBridgeScope.Release();
     }
     else

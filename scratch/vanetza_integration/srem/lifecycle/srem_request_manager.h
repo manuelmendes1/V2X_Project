@@ -131,6 +131,13 @@ public:
         bool success,
         SremTimestamp completedAt);
 
+    // Confirms the exact protocol transmission reservation.
+    // The sequence is the SREM sequence, not PacketContext::sequenceId.
+    bool HasPendingTransmission(
+        const SremRequestKey& key,
+        SremTransmissionAction::Kind kind,
+        std::uint8_t sequence) const;
+
     SremCorrelationResult OnStatus(const SremStatusView& status);
     bool Cancel(const SremRequestKey& key);
     void Tick(const SremTimestamp& now);

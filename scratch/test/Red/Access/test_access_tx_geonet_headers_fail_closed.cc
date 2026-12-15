@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -136,6 +137,11 @@ struct ScenarioObservation
     TxCompletionResult completionResult{};
     bool bridgeEmptyAfterRequest{false};
     bool securedEnvelopeRoundTrip{true};
+    bool accessDestroyedBeforeRun{false};
+    bool accessTxPendingAtShutdown{false};
+    bool completionPendingAtShutdown{false};
+    bool primaryTxCompletedBeforeShutdown{false};
+    bool accessDestroyedAfterPrimaryTx{false};
     std::shared_ptr<PacketContext> context;
     std::shared_ptr<TxCompletion> completion;
 };
@@ -578,7 +584,10 @@ BuiltPacket BuildAccessPacket(
     return BuiltPacket{std::move(packet), envelopeRoundTrip};
 }
 
-ScenarioObservation RunScenario(const ScenarioSpec& scenario)
+ScenarioObservation RunScenario(
+    const ScenarioSpec& scenario,
+    bool destroyAccessBeforeRun = false,
+    bool shutdownAccessAfterPrimaryBeforeDuplicate = false)
 {
     ScenarioObservation observation{};
     TxBridgeContext::Pop();
@@ -645,7 +654,7 @@ ScenarioObservation RunScenario(const ScenarioSpec& scenario)
             router.set_address(mib.itsGnLocalGnAddr);
             ConfigurePosition(router, runtime);
 
-            Ns3AccessAdapter access(
+            auto access = std::make_unique<Ns3AccessAdapter>(
                 sender.node, sender.socket, mib, router);
 
             observation.context =
@@ -671,12 +680,60 @@ ScenarioObservation RunScenario(const ScenarioSpec& scenario)
             vanetza::access::DataRequest accessRequest{};
             TxBridgeContext::Push(
                 observation.context, observation.completion);
-            access.request(accessRequest, std::move(built.packet));
+            access->request(accessRequest, std::move(built.packet));
 
             const TxBridgeBinding afterRequest =
                 TxBridgeContext::CurrentBinding();
             observation.bridgeEmptyAfterRequest =
                 !afterRequest.context && !afterRequest.completion;
+
+            if (destroyAccessBeforeRun)
+            {
+                observation.accessTxPendingAtShutdown =
+                    observation.context &&
+                    observation.context->pipelineStage ==
+                        PipelineStage::ACCESS_TX &&
+                    observation.context->pipelineResult ==
+                        PipelineResult::OK;
+
+                observation.completionPendingAtShutdown =
+                    observation.completion &&
+                    !observation.completion->IsCompleted();
+
+                // Destroy Access while its ScheduleNow() event is pending.
+                access.reset();
+                observation.accessDestroyedBeforeRun = !access;
+            }
+
+            if (shutdownAccessAfterPrimaryBeforeDuplicate)
+            {
+                // The primary ScheduleNow() event runs at t=0.
+                // The DENM duplicate is scheduled at t=100 us.
+                // Shutdown at t=50 us must cancel that duplicate.
+                Simulator::Schedule(
+                    MicroSeconds(50),
+                    [&access, &observation]()
+                    {
+                        observation.primaryTxCompletedBeforeShutdown =
+                            observation.context &&
+                            observation.context->pipelineStage ==
+                                PipelineStage::TX_COMPLETE &&
+                            observation.context->pipelineResult ==
+                                PipelineResult::OK &&
+                            observation.context->reason == "SendTo OK" &&
+                            observation.completion &&
+                            observation.completion->IsCompleted() &&
+                            observation.completionCalls == 1 &&
+                            observation.completionResult.status ==
+                                TxCompletionStatus::Success &&
+                            observation.completionResult.reason ==
+                                "TX_COMPLETE";
+
+                        access.reset();
+                        observation.accessDestroyedAfterPrimaryTx =
+                            !access;
+                    });
+            }
 
             Simulator::Stop(Seconds(1.0));
             Simulator::Run();
@@ -789,6 +846,148 @@ bool CheckAcceptedScenario(
               << " COMPLETION_REASON="
               << observation.completionResult.reason
               << '\n';
+    return passed;
+}
+
+bool CheckShutdownScenario(
+    const ScenarioObservation& observation)
+{
+    bool passed = true;
+
+    passed &= Check(
+        observation.accessDestroyedBeforeRun,
+        "SHUTDOWN_ACCESS_DESTROYED_BEFORE_SIMULATOR_RUN");
+
+    passed &= Check(
+        observation.accessTxPendingAtShutdown,
+        "SHUTDOWN_ACCESS_TX_WAS_PENDING");
+
+    passed &= Check(
+        observation.completionPendingAtShutdown,
+        "SHUTDOWN_TX_COMPLETION_WAS_PENDING");
+
+    passed &= Check(
+        observation.bridgeEmptyAfterRequest,
+        "SHUTDOWN_TX_BRIDGE_CONSUMED");
+
+    passed &= Check(
+        observation.udpDatagramsReceived == 0,
+        "SHUTDOWN_NO_UDP_DATAGRAM_AFTER_ACCESS_DESTRUCTION");
+
+    passed &= Check(
+        observation.context &&
+            observation.context->pipelineStage ==
+                PipelineStage::ACCESS_TX &&
+            observation.context->pipelineResult ==
+                PipelineResult::FAIL &&
+            observation.context->reason ==
+                "access_adapter_shutdown",
+        "SHUTDOWN_PACKET_CONTEXT_FAIL_CLOSED");
+
+    passed &= Check(
+        observation.completion &&
+            observation.completion->IsCompleted() &&
+            observation.completionCalls == 1 &&
+            observation.completionResult.status ==
+                TxCompletionStatus::Failure &&
+            observation.completionResult.reason ==
+                "access_adapter_shutdown",
+        "SHUTDOWN_COMPLETION_FAILURE_EXACTLY_ONCE");
+
+    std::cout
+        << "SHUTDOWN OBSERVED_UDP_RX="
+        << observation.udpDatagramsReceived
+        << " COMPLETION_CALLS="
+        << observation.completionCalls
+        << " COMPLETION_REASON="
+        << observation.completionResult.reason
+        << " CONTEXT_REASON="
+        << (observation.context
+                ? observation.context->reason
+                : "NO_CONTEXT")
+        << '\n';
+
+    return passed;
+}
+
+bool CheckDenmDuplicateControlScenario(
+    const ScenarioObservation& observation)
+{
+    bool passed = true;
+
+    passed &= Check(
+        observation.udpDatagramsReceived == 2,
+        "DENM_DUPLICATE_CONTROL_EXACTLY_TWO_UDP_DATAGRAMS");
+
+    passed &= Check(
+        observation.bridgeEmptyAfterRequest,
+        "DENM_DUPLICATE_CONTROL_TX_BRIDGE_CONSUMED");
+
+    passed &= Check(
+        observation.context &&
+            observation.context->pipelineStage == PipelineStage::TX_COMPLETE &&
+            observation.context->pipelineResult == PipelineResult::OK,
+        "DENM_DUPLICATE_CONTROL_PRIMARY_TX_COMPLETE");
+
+    passed &= Check(
+        observation.completion &&
+            observation.completion->IsCompleted() &&
+            observation.completionCalls == 1 &&
+            observation.completionResult.status ==
+                TxCompletionStatus::Success &&
+            observation.completionResult.reason == "TX_COMPLETE",
+        "DENM_DUPLICATE_CONTROL_COMPLETION_EXACTLY_ONCE");
+
+    std::cout
+        << "DENM_DUPLICATE_CONTROL UDP_RX="
+        << observation.udpDatagramsReceived
+        << " COMPLETION_CALLS="
+        << observation.completionCalls
+        << std::endl;
+
+    return passed;
+}
+
+bool CheckDenmDuplicateCancellationScenario(
+    const ScenarioObservation& observation)
+{
+    bool passed = true;
+
+    passed &= Check(
+        observation.primaryTxCompletedBeforeShutdown,
+        "DENM_DUPLICATE_PRIMARY_COMPLETED_BEFORE_SHUTDOWN");
+
+    passed &= Check(
+        observation.accessDestroyedAfterPrimaryTx,
+        "DENM_DUPLICATE_ACCESS_DESTROYED_AT_50US");
+
+    passed &= Check(
+        observation.udpDatagramsReceived == 1,
+        "DENM_DUPLICATE_CANCELLED_NO_SECOND_UDP_DATAGRAM");
+
+    passed &= Check(
+        observation.context &&
+            observation.context->pipelineStage == PipelineStage::TX_COMPLETE &&
+            observation.context->pipelineResult == PipelineResult::OK &&
+            observation.context->reason == "SendTo OK",
+        "DENM_DUPLICATE_CANCELLED_PRIMARY_CONTEXT_REMAINS_SUCCESS");
+
+    passed &= Check(
+        observation.completion &&
+            observation.completion->IsCompleted() &&
+            observation.completionCalls == 1 &&
+            observation.completionResult.status ==
+                TxCompletionStatus::Success &&
+            observation.completionResult.reason == "TX_COMPLETE",
+        "DENM_DUPLICATE_CANCELLED_COMPLETION_EXACTLY_ONCE");
+
+    std::cout
+        << "DENM_DUPLICATE_CANCELLED UDP_RX="
+        << observation.udpDatagramsReceived
+        << " COMPLETION_CALLS="
+        << observation.completionCalls
+        << std::endl;
+
     return passed;
 }
 
@@ -907,6 +1106,90 @@ int main()
         passed &= scenario.expectValid
             ? CheckAcceptedScenario(scenario, observation)
             : CheckRejectedScenario(scenario, observation);
+    }
+
+    std::cout
+        << "\\n===== CASE SHUTDOWN_BEFORE_SIMULATOR_RUN =====\\n";
+
+    const ScenarioSpec shutdownScenario{
+        "SHUTDOWN_BEFORE_SIMULATOR_RUN",
+        PacketKind::Shb,
+        false,
+        Mutation::None,
+        0x00,
+        1,
+        1,
+        true,
+        "",
+        971007
+    };
+
+    const ScenarioObservation shutdownObservation =
+        RunScenario(shutdownScenario, true);
+
+    passed &= CheckShutdownScenario(shutdownObservation);
+
+    const char* runDuplicateLifecycleTests =
+        std::getenv("V2X_RUN_DUPLICATE_LIFECYCLE_TESTS");
+
+    if (runDuplicateLifecycleTests != nullptr &&
+        runDuplicateLifecycleTests[0] == '1' &&
+        runDuplicateLifecycleTests[1] == '\0')
+    {
+        std::cout
+            << "\n===== DENM DUPLICATE HOOK CONTROL =====\n";
+
+        const ScenarioSpec denmDuplicateScenario{
+            "DENM_DUPLICATE_HOOK_CONTROL",
+            PacketKind::Shb,
+            true,
+            Mutation::None,
+            0x00,
+            1,
+            1,
+            true,
+            "",
+            971008
+        };
+
+        if (::setenv("V2X_DENM_DUPLICATE", "1", 1) != 0)
+        {
+            std::cout << "FAIL DENM_DUPLICATE_ENV_SETUP\n";
+            passed = false;
+        }
+        else
+        {
+            const ScenarioObservation duplicateControl =
+                RunScenario(denmDuplicateScenario);
+
+            passed &= CheckDenmDuplicateControlScenario(
+                duplicateControl);
+
+            std::cout
+                << "\n===== DENM DUPLICATE CANCEL AT 50 US =====\n";
+
+            const ScenarioObservation duplicateCancellation =
+                RunScenario(
+                    denmDuplicateScenario,
+                    false,
+                    true);
+
+            passed &= CheckDenmDuplicateCancellationScenario(
+                duplicateCancellation);
+
+            if (::unsetenv("V2X_DENM_DUPLICATE") != 0)
+            {
+                std::cout << "FAIL DENM_DUPLICATE_ENV_CLEANUP\n";
+                passed = false;
+            }
+        }
+    }
+    else
+    {
+        std::cout
+            << "DENM_DUPLICATE_LIFECYCLE_TESTS=SKIPPED "
+            << "(set V2X_RUN_DUPLICATE_LIFECYCLE_TESTS=1 "
+            << "to enable)\n";
     }
 
     if (!passed)

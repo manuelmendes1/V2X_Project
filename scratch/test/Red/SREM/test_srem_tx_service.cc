@@ -162,6 +162,8 @@ bool RunAsyncCompletionContract(const ns3::SremMessage& message)
         bool callbackCompletionMatches = false;
         bool callbackBridgeMatches = false;
         bool callbackMetadataValid = false;
+        bool callbackDccHandoffMatches = false;
+        TxBridgeBinding dccTransferredBinding{};
 
         Gateway asyncGateway(AsyncSendFunction{
             [&](PacketContext& receivedContext,
@@ -189,6 +191,12 @@ bool RunAsyncCompletionContract(const ns3::SremMessage& message)
                     request.destinationPort == 2007 &&
                     request.itsAid == 140;
 
+                // Router -> DCC handoff occurs synchronously within Submit.
+                dccTransferredBinding = TxBridgeContext::Take();
+                callbackDccHandoffMatches =
+                    dccTransferredBinding.context == context &&
+                    dccTransferredBinding.completion == completion;
+
                 return true;
             }});
 
@@ -215,24 +223,21 @@ bool RunAsyncCompletionContract(const ns3::SremMessage& message)
             !completion->IsCompleted(),
             "ASYNC_COMPLETION_PENDING_AFTER_ACCEPTANCE");
 
-        const TxBridgeBinding pending =
+        const TxBridgeBinding afterHandoff =
             TxBridgeContext::CurrentBinding();
 
         passed &= Check(
-            pending.context == context &&
-                pending.completion == completion,
-            "ASYNC_BINDING_RETAINED_FOR_DCC");
-
-        // Simulate the DCC handoff and subsequent Access completion.
-        const TxBridgeBinding transferred =
-            TxBridgeContext::Take();
+            callbackDccHandoffMatches,
+            "ASYNC_DCC_HANDOFF_OCCURRED_DURING_SUBMISSION");
 
         passed &= Check(
-            transferred.context == context &&
-                transferred.completion == completion &&
-                !TxBridgeContext::CurrentBinding().context &&
-                !TxBridgeContext::CurrentBinding().completion,
-            "ASYNC_BINDING_TRANSFERRED_ONCE");
+            dccTransferredBinding.context == context &&
+                dccTransferredBinding.completion == completion,
+            "ASYNC_DCC_RECEIVES_ORIGINAL_TRANSACTION");
+
+        passed &= Check(
+            !afterHandoff.context && !afterHandoff.completion,
+            "ASYNC_BINDING_CONSUMED_BEFORE_SUBMIT_RETURNS");
 
         const bool firstCompletion = completion->Complete({
             TxCompletionStatus::Success,
@@ -253,6 +258,63 @@ bool RunAsyncCompletionContract(const ns3::SremMessage& message)
                 terminalResult.status == TxCompletionStatus::Success &&
                 terminalResult.reason == "TX_COMPLETE",
             "ASYNC_COMPLETION_SUCCESS_EXACTLY_ONCE");
+
+        //------------------------------------------------------------------
+        // Router reports acceptance but does not hand the binding to DCC.
+        //------------------------------------------------------------------
+
+        TxBridgeContext::Pop();
+
+        auto orphanContext = MakeContext();
+        unsigned orphanCompletionCalls = 0;
+        TxCompletionResult orphanResult{};
+
+        auto orphanCompletion = std::make_shared<TxCompletion>(
+            [&](const TxCompletionResult& result)
+            {
+                ++orphanCompletionCalls;
+                orphanResult = result;
+            });
+
+        Gateway orphanGateway(AsyncSendFunction{
+            [](PacketContext&,
+               const BtpTxRequest&,
+               const std::vector<std::uint8_t>&,
+               std::shared_ptr<TxCompletion>)
+            {
+                // Deliberately return acceptance without consuming the
+                // TxBridgeContext binding.
+                return true;
+            }});
+
+        const bool orphanAccepted = Service::Send(
+            orphanContext,
+            message,
+            orphanGateway,
+            std::string{},
+            orphanCompletion);
+
+        passed &= Check(
+            !orphanAccepted &&
+                orphanContext->pipelineResult == PipelineResult::FAIL &&
+                orphanContext->reason ==
+                    "router_accepted_without_dcc_handoff",
+            "ASYNC_ACCEPT_WITHOUT_DCC_HANDOFF_REJECTED");
+
+        passed &= Check(
+            orphanCompletion->IsCompleted() &&
+                orphanCompletionCalls == 1 &&
+                orphanResult.status == TxCompletionStatus::Failure &&
+                orphanResult.reason ==
+                    "router_accepted_without_dcc_handoff",
+            "ASYNC_ORPHANED_HANDOFF_COMPLETES_FAILURE_ONCE");
+
+        const TxBridgeBinding afterOrphan =
+            TxBridgeContext::CurrentBinding();
+
+        passed &= Check(
+            !afterOrphan.context && !afterOrphan.completion,
+            "ASYNC_ORPHANED_HANDOFF_CLEARS_BRIDGE");
 
         //------------------------------------------------------------------
         // Synchronous rejection of asynchronous submission.

@@ -286,6 +286,7 @@ target_link_libraries(vanetza_denm_obj
 
 add_library(vanetza_srem_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/lifecycle/srem_request_manager.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/runtime/srem_runtime.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/source/srem_synthetic_source.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/consistency/srem_spatem_consistency.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/srem/security/srem_ssp_validator.cc

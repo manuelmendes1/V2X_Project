@@ -371,6 +371,12 @@ namespace ns3 {
         // Preserve the existing destruction dependency order.
         m_impl->btpAdapter.reset();
         m_impl->dccAdapter.reset();
+
+        // Cancel pending Access TX events before releasing the adapter.
+        if (m_impl->access)
+        {
+            m_impl->access->Shutdown();
+        }
         m_impl->access.reset();
         m_impl->router.reset();
         m_impl->securityEntity.reset();

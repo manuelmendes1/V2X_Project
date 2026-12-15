@@ -602,6 +602,41 @@ SremRequestManager::OnTransmissionComplete(
     return true;
 }
 
+bool
+SremRequestManager::HasPendingTransmission(
+    const SremRequestKey& key,
+    SremTransmissionAction::Kind kind,
+    std::uint8_t sequence) const
+{
+    const auto entry = m_entries.find(MakeEntryKey(key));
+
+    if (entry == m_entries.end() ||
+        !entry->second.transmissionPending ||
+        entry->second.pendingTransmissionKind != kind)
+    {
+        return false;
+    }
+
+    const Entry& request = entry->second;
+
+    switch (kind)
+    {
+    case SremTransmissionAction::Kind::Initial:
+    case SremTransmissionAction::Kind::Retry:
+        return request.sequence == sequence;
+
+    case SremTransmissionAction::Kind::Update:
+        return request.pendingUpdate.has_value() &&
+               request.pendingUpdate->sequence == sequence;
+
+    case SremTransmissionAction::Kind::Cancellation:
+        return request.pendingCancellationPackage.has_value() &&
+               request.pendingCancellationSequence == sequence;
+    }
+
+    return false;
+}
+
 
 SremCorrelationResult
 SremRequestManager::OnStatus(const SremStatusView& status)
