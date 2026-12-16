@@ -59,6 +59,9 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 - SSEM production RX boundary on BTP port 2008 with fail-closed decode and
   a status consumer; codec linked into the production object library.
 - Build: `ns3.47-v2x_sumo-default` SHA-256 `79deeaab...`; `ninja -n` clean.
+- SREM RX freshness (`kSremFreshnessPolicy{5000,1000}`), hardened replay
+  keys/fingerprints and runtime shutdown without late physical TX.
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `54cda1d5...`; `ninja -n` clean.
 - SUMO ingress: datagrams are accepted only from the configured peer address
   and oversized datagrams are detected with `MSG_TRUNC` and rejected.
 - VAM E2E with explicit generation context: 4 TX, 2 RX, 2 deliveries,

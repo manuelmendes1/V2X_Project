@@ -100,6 +100,8 @@ class TestSremV3RxE2ERuntime(unittest.TestCase):
             source_root / "context/packet/packet_context.cc",
             source_root / "context/packet/packet_payload.cc",
             source_root / "context/packet/packet_types.cc",
+            source_root / "context/its_time/its_time_converter.cc",
+            source_root / "context/its_time/its_start_time_parser.cc",
             source_root / "context/vehicle_security/file_credential_material_resolver.cc",
             source_root / "context/its_station_identity/v2x_v3_identity_registry.cc",
             source_root / "core/v2x_log.cc",
