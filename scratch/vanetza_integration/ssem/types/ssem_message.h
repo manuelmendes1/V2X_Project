@@ -74,6 +74,24 @@ inline bool IsValidSsemUtc(const SsemUtcTime& time) noexcept
     return time.minuteOfYear <= 527039U && time.dSecond <= 59999U;
 }
 
+struct SsemReceiveMetadata
+{
+    std::uint64_t receivedAtSimUs{0};
+    std::uint32_t senderStationId{0};
+    std::uint32_t senderNodeId{0};
+    std::uint16_t itsAid{637};
+    std::uint16_t btpDestinationPort{2008};
+};
+
+class ISsemStatusConsumer
+{
+public:
+    virtual ~ISsemStatusConsumer() = default;
+    virtual bool OnSsem(
+        const SsemMessage& message,
+        const SsemReceiveMetadata& metadata) = 0;
+};
+
 inline bool IsValidSsemMessage(const SsemMessage& message) noexcept
 {
     if (!IsValidSsemUtc(message.timestamp) ||

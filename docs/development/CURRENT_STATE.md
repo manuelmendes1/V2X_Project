@@ -37,8 +37,8 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 
 ## Current gate evidence
 
-- Suites on this branch: Red **438**, Green **90**, All **528**, 0 failures,
-  0 errors (evidence: `runtime-20261215-srem-freshness/`); focused contract
+- Suites on this branch: Red **439**, Green **90**, All **529**, 0 failures,
+  0 errors (evidence: `runtime-20261216-ssem-rx-final/`); focused contract
   for explicit VRU count passes.
 - Congestion sweep: 2 VRUs → 6 VAM TX / 2 RX; 4 VRUs → 12 VAM TX / 12 RX,
   payload 34–42 B, analyzer PASS in both (`runtime-20261214-vam-congestion/`).
@@ -56,6 +56,9 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
   decode and correlation to the originating SREM request (`granted`).
 - SREM local TX retry runtime with completion and Access adapter shutdown
   before release.
+- SSEM production RX boundary on BTP port 2008 with fail-closed decode and
+  a status consumer; codec linked into the production object library.
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `79deeaab...`; `ninja -n` clean.
 - SREM RX freshness (`kSremFreshnessPolicy{5000,1000}`), hardened replay
   keys/fingerprints and runtime shutdown without late physical TX.
 - Build: `ns3.47-v2x_sumo-default` SHA-256 `54cda1d5...`; `ninja -n` clean.
@@ -70,9 +73,10 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 ## Not yet demonstrated
 
 - External ETSI/ITS-G5 interoperability or certification.
-- A production ns-3 scenario that originates and consumes SSEM over the
- 802.11p channel; the signed runtime harness proves codec, security,
-  decode and correlation, but it is not a full ns-3 network E2E.
+- A production ns-3 scenario that originates SSEM; the BTP 2008 receive
+  boundary now exists in `VanetzaRuntime` (decode + consumer delivery),
+  and the signed runtime harness proves security, decode and correlation,
+  but no production station emits SSEM over the channel yet.
 - Eight other Release-2 protocol plans listed as PROPOSED with open
   normative gates: MAPEM, IVIM, RTCMEM, POIM, IMZM, MIM, MVM and PIM.
 - VAM pseudonym rotation with multiple tickets, digest-only signer

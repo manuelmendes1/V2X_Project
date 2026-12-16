@@ -10,6 +10,9 @@
 #include "vanetza_integration/vam/types/vam_message.h"
 #include "vanetza_integration/srem/transport/srem_transport_policy.h"
 #include "vanetza_integration/srem/rx/srem_rx_pipeline.h"
+#include "vanetza_integration/ssem/transport/ssem_transport_policy.h"
+#include "vanetza_integration/ssem/types/ssem_message.h"
+#include "vanetza_integration/wrappers/vanetza/ssem/vanetza_ssem_codec.h"
 #include "vanetza_integration/vam/time/vam_logical_clock.h"
 #include "vanetza_integration/context/its_time/its_time_converter.h"
 #include "vanetza_integration/context/simulation_context/simulation_context.h"
@@ -60,6 +63,23 @@ public:
             << " senderNode=" << metadata.senderNodeId
             << " requests="
             << (message.requests ? message.requests->size() : 0));
+        return true;
+    }
+};
+
+class SsemRuntimeConsumer final : public ISsemStatusConsumer
+{
+public:
+    bool OnSsem(const SsemMessage& message,
+                const SsemReceiveMetadata& metadata) override
+    {
+        NS_LOG_UNCOND(
+            "[SSEM_RX] delivered"
+            << " station=" << message.stationId
+            << " senderNode=" << metadata.senderNodeId
+            << " statuses=" << message.statuses.size()
+            << " aid=" << metadata.itsAid
+            << " port=" << metadata.btpDestinationPort);
         return true;
     }
 };
@@ -740,6 +760,69 @@ VanetzaRuntime::Initialize()
                 metadata,
                 m_vehicle.sremReplay,
                 consumer);
+        });
+
+    //=========================================================================
+    // SSEM BTP RX boundary — Etapa 12.2
+    //
+    // SSEM uses the direct SHB profile on BTP destination port 2008.
+    // Security envelope verification happens before this boundary; the
+    // handler decodes the payload and publishes it to the status consumer.
+    //=========================================================================
+    m_geonet->SetBtpRxHandler(
+        kSsemBtpPort,
+        [this](const VanetzaGeoNetAdapter::BtpRxData& rx)
+        {
+            PacketContext* ctx = RxBridgeContext::Current();
+            if (!ctx)
+            {
+                NS_LOG_UNCOND("[SSEM_RX] ERROR: RxBridgeContext is null");
+                return;
+            }
+
+            ctx->btpDestinationPort = rx.destinationPort;
+            ctx->geonet.upperProtocol = rx.upperProtocol;
+            ctx->geonet.transportType = rx.transportType;
+            CopyReceivedGeoNetPermissions(*ctx, rx);
+            ctx->geonet.hasItsAid = rx.hasItsAid;
+            if (rx.hasItsAid)
+            {
+                ctx->geonet.itsAid = rx.itsAid;
+            }
+            ctx->geonet.hasSenderMid = rx.hasSourceMid;
+            if (rx.hasSourceMid)
+            {
+                ctx->geonet.senderMid = rx.sourceMid;
+            }
+
+            V2XWriteLog(
+                *ctx,
+                V2XLogLevel::INFO,
+                "SSEM",
+                "SSEM_RX_DISPATCH",
+                "port=" + std::to_string(rx.destinationPort) +
+                " payload=" + std::to_string(rx.payload.size()) +
+                " aid=" + std::to_string(rx.hasItsAid ? rx.itsAid : 0));
+
+            const auto decoded = VanetzaSsemCodec::Decode(rx.payload);
+            if (!decoded.success || !decoded.message.has_value())
+            {
+                ctx->MarkFailure();
+                ctx->reason = decoded.error.empty()
+                    ? "ssem_decode_failed" : decoded.error;
+                NS_LOG_UNCOND("[SSEM_RX] ERROR decode=" << ctx->reason);
+                return;
+            }
+
+            SsemReceiveMetadata metadata;
+            metadata.receivedAtSimUs = ctx->timestamp;
+            metadata.senderNodeId = ctx->senderNodeId;
+            metadata.senderStationId = ctx->senderStationId;
+            metadata.itsAid = kSsemItsAid;
+            metadata.btpDestinationPort = kSsemBtpPort;
+
+            static SsemRuntimeConsumer consumer;
+            consumer.OnSsem(*decoded.message, metadata);
         });
 
     //=========================================================================
