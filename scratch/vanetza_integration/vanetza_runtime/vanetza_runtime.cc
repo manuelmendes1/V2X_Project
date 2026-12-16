@@ -249,6 +249,8 @@ VanetzaRuntime::Initialize()
     }
 
     m_txEnabled = !SimulationContext::vehicleRxOnly;
+    SetSsemResponderEnabled(
+        SimulationContext::sremSsemResponderEnabled);
 
     //=========================================================================
     // Identity preconditions

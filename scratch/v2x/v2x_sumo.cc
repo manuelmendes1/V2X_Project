@@ -34,6 +34,7 @@ int main(int argc, char* argv[]) {
 
     bool enableCam = true;
     bool vehicleRxOnly = false;
+    bool enableSremSsemResponder = false;
     bool enableDenm = false;
     bool enableSpatem = false;
     uint32_t spatemStationId = 0;
@@ -123,6 +124,11 @@ int main(int argc, char* argv[]) {
         "vehicleRxOnly",
         "Inicializa endpoints de veículo apenas para receção V2X",
         vehicleRxOnly);
+
+    cmd.AddValue(
+        "enableSremSsemResponder",
+        "Responde a pedidos SREM válidos com SSEM correlacionado (BTP 2008/AID 637)",
+        enableSremSsemResponder);
 
     cmd.AddValue(
         "enableDenm",
@@ -661,6 +667,8 @@ int main(int argc, char* argv[]) {
     }
 
     SimulationContext::vehicleRxOnly = vehicleRxOnly;
+    SimulationContext::sremSsemResponderEnabled =
+        enableSremSsemResponder;
 
     const bool temporalServiceEnabled =
         enableCam || enableDenm || enableSpatem || enableCpm ||
