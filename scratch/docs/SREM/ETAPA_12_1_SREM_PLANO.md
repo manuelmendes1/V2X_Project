@@ -273,6 +273,25 @@ Durante a escrita deste plano surgiram, por outro processo, dois ficheiros não 
 O plano mantém-se PROPOSED quanto ao gate normativo; a lista anterior
 descrevia o estado de 2026-11 e não reflecte o código atual.
 
+### 3.4 Actualização 2026-12-16 — produtor/responder SSEM
+
+Desde a actualização acima, o par SREM↔SSEM avançou na branch atual:
+
+11. produtor SSEM implementado em `ssem/correlation/srem_ssem_status_builder.cc`
+    (chave de correlação preservada, estados `Granted`/`Processing`/`Rejected`,
+    construção transacional), `ssem/transport/ssem_transport_gateway.h`
+    (BTP 2008 / AID 637) e `ssem/service/ssem_service.cc` (encode → metadata →
+    submissão com `TxCompletion`); `PayloadType::SSEM` classificado;
+12. respondedor ligado ao limite RX SREM em `VanetzaRuntime`, com consumidor
+    local (não estático) para correção em cenários multi-nó;
+13. configuração opt-in `--enableSremSsemResponder` via
+    `SimulationContext::sremSsemResponderEnabled`, desligada por omissão.
+
+Evidência local: contratos RED e testes GREEN do construtor de estado,
+build de produção PASS e 25 ficheiros de teste SREM/SSEM PASS. **Ainda em
+aberto:** prova observável E2E (tarefa 12.1.14) com SREM assinado AID 140 →
+ns-3 → RX → SSEM assinado AID 637 → correlação, incluindo PKI de resposta.
+
 ---
 
 ## 4. Arquitetura SREM
