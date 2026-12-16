@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <vector>
 #include "vanetza_integration/wrappers/vanetza/btp/btp_tx_request.h"
@@ -25,6 +26,7 @@ class VehicleState;
 class VanetzaGeoNetAdapter;
 
 struct PacketContext;
+struct SremMessage;
 
 /**
  * @brief Runtime integration layer between ns-3 and the Vanetza wrapper.
@@ -100,12 +102,24 @@ public:
         uint16_t destinationPort,
         const std::vector<uint8_t>& payload);
 
+    // Opt-in SSEM responder: a delivered SREM request is answered with a
+    // correlated SSEM status over BTP 2008 / AID 637. Disabled by default
+    // so existing scenarios keep their previous behaviour.
+    void SetSsemResponderEnabled(bool enabled);
+    bool SsemResponderEnabled() const;
+
 private:
+
+    bool RespondWithSsem(const SremMessage& request);
 
     VehicleState& m_vehicle;
 
     // Vehicle-originated TX policy; RX is independent.
     bool m_txEnabled = true;
+
+    // SSEM responder policy and its local status sequence.
+    bool m_ssemResponderEnabled = false;
+    std::uint16_t m_ssemStatusSequence = 0;
 
     bool m_initialized = false;
 
