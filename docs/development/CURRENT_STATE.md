@@ -37,9 +37,9 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 
 ## Current gate evidence
 
-- Suites on this branch: Red **436**, Green **90**, All **526**, 0 failures,
-  0 errors (evidence: `runtime-20261215-ssem-runtime-final/`); focused
-  contract for explicit VRU count passes.
+- Suites on this branch: Red **438**, Green **90**, All **528**, 0 failures,
+  0 errors (evidence: `runtime-20261215-srem-freshness/`); focused contract
+  for explicit VRU count passes.
 - Congestion sweep: 2 VRUs → 6 VAM TX / 2 RX; 4 VRUs → 12 VAM TX / 12 RX,
   payload 34–42 B, analyzer PASS in both (`runtime-20261214-vam-congestion/`).
 - Analyzer: **27/27** tests, including VAM, SREM and SSEM metrics.
@@ -56,7 +56,9 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
   decode and correlation to the originating SREM request (`granted`).
 - SREM local TX retry runtime with completion and Access adapter shutdown
   before release.
-- Build: `ns3.47-v2x_sumo-default` SHA-256 `15316bfa...`; `ninja -n` clean.
+- SREM RX freshness (`kSremFreshnessPolicy{5000,1000}`), hardened replay
+  keys/fingerprints and runtime shutdown without late physical TX.
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `54cda1d5...`; `ninja -n` clean.
 - SUMO ingress: datagrams are accepted only from the configured peer address
   and oversized datagrams are detected with `MSG_TRUNC` and rejected.
 - VAM E2E with explicit generation context: 4 TX, 2 RX, 2 deliveries,

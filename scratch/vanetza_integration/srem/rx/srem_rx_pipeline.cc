@@ -1,6 +1,8 @@
 #include "vanetza_integration/srem/rx/srem_rx_pipeline.h"
 
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/context/its_time/its_freshness_policy.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
 #include "vanetza_integration/srem/replay/srem_replay_protection.h"
 #include "vanetza_integration/srem/security/srem_ssp_validator.h"
 #include "vanetza_integration/srem/transport/srem_transport_policy.h"
@@ -99,6 +101,51 @@ SremRxPipeline::Process(
             sspVerdict.reason);
         return false;
     }
+    // SREM generation time must be checked against the RX ITS clock.
+    // PacketContext::timestamp is simulation time in microseconds and
+    // must not be used for this UTC freshness calculation.
+    if (context.itsTimestampMs < 0)
+    {
+        context.reason = "srem_receive_its_timestamp_unavailable";
+        context.MarkDrop();
+        return false;
+    }
+
+    const ItsUtcTimeReference sremTimestamp{
+        message.timestamp.minuteOfYear,
+        message.timestamp.dSecond,
+        0};
+
+    std::string freshnessError;
+    if (!ItsTimeConverter::ValidateUtcFreshness(
+            sremTimestamp,
+            context.itsTimestampMs,
+            kSremFreshnessPolicy,
+            freshnessError))
+    {
+        if (freshnessError.find("stale") != std::string::npos)
+        {
+            context.reason = "srem_message_stale";
+        }
+        else if (freshnessError.find("future") != std::string::npos)
+        {
+            context.reason = "srem_message_future";
+        }
+        else
+        {
+            context.reason = "srem_freshness_invalid";
+        }
+
+        context.MarkDrop();
+        V2XWriteLog(
+            context,
+            V2XLogLevel::WARN,
+            "SREM",
+            "SREM_FRESHNESS_REJECTED",
+            context.reason + " detail=" + freshnessError);
+        return false;
+    }
+
     metadata.receivedAtSimUs = context.timestamp;
     metadata.senderStationId = message.requestor.stationId;
     metadata.senderNodeId = context.senderNodeId;

@@ -51,6 +51,8 @@ class TestSremRxPipeline(unittest.TestCase):
         sources = [
             root / "scratch/test/Red/SREM/test_srem_rx_pipeline.cc",
             base / "srem/rx/srem_rx_pipeline.cc",
+            base / "context/its_time/its_time_converter.cc",
+            base / "context/its_time/its_start_time_parser.cc",
             base / "srem/security/srem_ssp_validator.cc",
             base / "srem/replay/srem_replay_protection.cc",
             base / "srem/lifecycle/srem_request_manager.cc",
@@ -116,6 +118,7 @@ class TestSremRxPipeline(unittest.TestCase):
                 "-lvanetza_asn1_its_r2",
                 "-lvanetza_asn1",
                 "-lvanetza_asn1_support",
+                "-lvanetza_common",
                 "-Wl,--end-group",
                 "-o",
                 str(binary),

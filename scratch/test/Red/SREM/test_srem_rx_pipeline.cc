@@ -1,3 +1,4 @@
+#include "vanetza_integration/context/its_time/its_start_time_parser.h"
 #include "vanetza_integration/srem/rx/srem_rx_pipeline.h"
 #include "vanetza_integration/srem/security/srem_ssp_validator.h"
 #include "vanetza_integration/srem/transport/srem_transport_policy.h"
@@ -5,6 +6,8 @@
 
 #include <cstdint>
 #include <iostream>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 namespace
@@ -12,6 +15,9 @@ namespace
 
 unsigned passed = 0;
 unsigned failed = 0;
+
+constexpr std::int64_t kSremTestMaximumAgeMs = 5000;
+constexpr std::int64_t kSremTestMaximumFutureSkewMs = 1000;
 
 bool Check(const char* name, bool condition)
 {
@@ -25,6 +31,20 @@ bool Check(const char* name, bool condition)
     }
 
     return condition;
+}
+
+std::int64_t ItsMilliseconds(const char* utc)
+{
+    vanetza::Clock::time_point instant{};
+    std::string error;
+
+    if (!ItsStartTimeParser::ParseUtc(utc, instant, error))
+    {
+        throw std::runtime_error(
+            "Unable to parse test ITS time: " + error);
+    }
+
+    return instant.time_since_epoch().count() / 1000;
 }
 
 ns3::SremMessage MakeMessage()
@@ -59,6 +79,8 @@ ns3::PacketContext MakeVerifiedContext()
 {
     ns3::PacketContext context{};
     context.timestamp = 123456;
+    context.itsTimestampMs =
+        ItsMilliseconds("2026-01-09T13:45:01");
     context.senderNodeId = 7;
     context.senderStationId = 9001;
     context.receiverNodeId = 8;
@@ -203,6 +225,156 @@ int main()
 
     Check("RX_SIMULATION_TIMESTAMP_PRESERVED",
         result && consumer.receivedMetadata.receivedAtSimUs == 123456);
+
+    // ------------------------------------------------------------
+    // RED: stale SREM must be rejected before replay and delivery.
+    //
+    // Source: 2026-01-09 13:45:00.678 UTC
+    // Reception: source + 5001 ms
+    // Test maximum age: 5000 ms
+    // ------------------------------------------------------------
+
+    PacketContext staleContext = MakeVerifiedContext();
+    const std::int64_t generationItsMs =
+        ItsMilliseconds("2026-01-09T13:45:00") + 678;
+
+    staleContext.itsTimestampMs =
+        generationItsMs + kSremTestMaximumAgeMs + 1;
+
+    SremReplayContext staleReplay{};
+    SremReceiveMetadata staleMetadata{};
+    SremMessage staleMessage{};
+    CaptureConsumer staleConsumer{};
+
+    const bool staleResult = SremRxPipeline::Process(
+        staleContext,
+        encoded.bytes,
+        staleMessage,
+        staleMetadata,
+        staleReplay,
+        staleConsumer);
+
+    Check("STALE_SREM_REJECTED", !staleResult);
+
+    Check("STALE_SREM_REASON_PRESERVED",
+        staleContext.reason == "srem_message_stale");
+
+    Check("STALE_SREM_STOPS_AT_DECODE",
+        staleContext.pipelineStage == PipelineStage::DECODE &&
+        staleContext.pipelineResult == PipelineResult::DROP);
+
+    Check("STALE_SREM_NOT_REPLAYED_OR_DELIVERED",
+        staleReplay.database.empty() &&
+        staleConsumer.calls == 0);
+
+    // ------------------------------------------------------------
+    // Freshness boundary: exactly maximum age must be accepted.
+    // ------------------------------------------------------------
+
+    PacketContext maximumAgeContext = MakeVerifiedContext();
+    maximumAgeContext.itsTimestampMs =
+        generationItsMs + kSremTestMaximumAgeMs;
+
+    SremReplayContext maximumAgeReplay{};
+    SremReceiveMetadata maximumAgeMetadata{};
+    SremMessage maximumAgeMessage{};
+    CaptureConsumer maximumAgeConsumer{};
+
+    const bool maximumAgeResult = SremRxPipeline::Process(
+        maximumAgeContext,
+        encoded.bytes,
+        maximumAgeMessage,
+        maximumAgeMetadata,
+        maximumAgeReplay,
+        maximumAgeConsumer);
+
+    Check("SREM_AT_MAXIMUM_AGE_ACCEPTED", maximumAgeResult);
+    Check("SREM_AT_MAXIMUM_AGE_DELIVERED_ONCE",
+        maximumAgeConsumer.calls == 1);
+
+    // ------------------------------------------------------------
+    // Future boundary: exactly maximum future skew is accepted.
+    // ------------------------------------------------------------
+
+    PacketContext futureBoundaryContext = MakeVerifiedContext();
+    futureBoundaryContext.itsTimestampMs =
+        generationItsMs - kSremTestMaximumFutureSkewMs;
+
+    SremReplayContext futureBoundaryReplay{};
+    SremReceiveMetadata futureBoundaryMetadata{};
+    SremMessage futureBoundaryMessage{};
+    CaptureConsumer futureBoundaryConsumer{};
+
+    const bool futureBoundaryResult = SremRxPipeline::Process(
+        futureBoundaryContext,
+        encoded.bytes,
+        futureBoundaryMessage,
+        futureBoundaryMetadata,
+        futureBoundaryReplay,
+        futureBoundaryConsumer);
+
+    Check("SREM_AT_MAXIMUM_FUTURE_SKEW_ACCEPTED",
+        futureBoundaryResult);
+
+    // ------------------------------------------------------------
+    // RED: a message 1001 ms in the future must be rejected.
+    // ------------------------------------------------------------
+
+    PacketContext futureContext = MakeVerifiedContext();
+    futureContext.itsTimestampMs =
+        generationItsMs - kSremTestMaximumFutureSkewMs - 1;
+
+    SremReplayContext futureReplay{};
+    SremReceiveMetadata futureMetadata{};
+    SremMessage futureMessage{};
+    CaptureConsumer futureConsumer{};
+
+    const bool futureResult = SremRxPipeline::Process(
+        futureContext,
+        encoded.bytes,
+        futureMessage,
+        futureMetadata,
+        futureReplay,
+        futureConsumer);
+
+    Check("FUTURE_SREM_REJECTED", !futureResult);
+    Check("FUTURE_SREM_REASON_PRESERVED",
+        futureContext.reason == "srem_message_future");
+    Check("FUTURE_SREM_STOPS_AT_DECODE",
+        futureContext.pipelineStage == PipelineStage::DECODE &&
+        futureContext.pipelineResult == PipelineResult::DROP);
+    Check("FUTURE_SREM_NOT_REPLAYED_OR_DELIVERED",
+        futureReplay.database.empty() &&
+        futureConsumer.calls == 0);
+
+    // ------------------------------------------------------------
+    // RED: reception without an ITS timestamp must fail closed.
+    // ------------------------------------------------------------
+
+    PacketContext missingItsTimeContext = MakeVerifiedContext();
+    missingItsTimeContext.itsTimestampMs = -1;
+
+    SremReplayContext missingItsTimeReplay{};
+    SremReceiveMetadata missingItsTimeMetadata{};
+    SremMessage missingItsTimeMessage{};
+    CaptureConsumer missingItsTimeConsumer{};
+
+    const bool missingItsTimeResult = SremRxPipeline::Process(
+        missingItsTimeContext,
+        encoded.bytes,
+        missingItsTimeMessage,
+        missingItsTimeMetadata,
+        missingItsTimeReplay,
+        missingItsTimeConsumer);
+
+    Check("MISSING_RX_ITS_TIMESTAMP_REJECTED",
+        !missingItsTimeResult);
+    Check("MISSING_RX_ITS_TIMESTAMP_REASON",
+        missingItsTimeContext.reason ==
+            "srem_receive_its_timestamp_unavailable");
+    Check("MISSING_RX_ITS_TIMESTAMP_NOT_REPLAYED_OR_DELIVERED",
+        missingItsTimeReplay.database.empty() &&
+        missingItsTimeConsumer.calls == 0);
 
     // ------------------------------------------------------------
     // The GeoNetworking AID is correct, but the verified AID is not.
