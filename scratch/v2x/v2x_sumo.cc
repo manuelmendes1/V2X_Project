@@ -33,6 +33,7 @@ int main(int argc, char* argv[]) {
     double simDurationSec = 60.0;
 
     bool enableCam = true;
+    bool vehicleRxOnly = false;
     bool enableDenm = false;
     bool enableSpatem = false;
     uint32_t spatemStationId = 0;
@@ -117,6 +118,11 @@ int main(int argc, char* argv[]) {
         "enableCam",
         "Ativa o scheduler de transmissão CAM",
         enableCam);
+
+    cmd.AddValue(
+        "vehicleRxOnly",
+        "Inicializa endpoints de veículo apenas para receção V2X",
+        vehicleRxOnly);
 
     cmd.AddValue(
         "enableDenm",
@@ -338,12 +344,69 @@ int main(int argc, char* argv[]) {
 
     cmd.Parse(argc, argv);
 
+    // RX-only is an explicit vehicle policy. Application TX schedulers
+    // must be disabled independently and explicitly.
+    if (vehicleRxOnly && (enableCam || enableDenm))
+    {
+        std::cerr
+            << "[VEHICLE_RX_ONLY] RX_ONLY_TX_FLAGS_CONFLICT: "
+               "--enableCam=false and --enableDenm=false are required\n";
+        return 2;
+    }
+
+    if (vehicleRxOnly && spatemPkiDir.empty())
+    {
+        std::cerr
+            << "[SPATEM_SECURITY] SPATEM_PKIDIR_REQUIRED: "
+               "--spatemPkiDir is mandatory in vehicle RX-only mode\n";
+        return 2;
+    }
+
+    if (vehicleRxOnly && spatemRevocationDir.empty())
+    {
+        std::cerr
+            << "[SPATEM_CRL] SPATEM_CRL_REQUIRED: "
+               "--spatemRevocationDir is mandatory in vehicle RX-only mode\n";
+        return 2;
+    }
+
+    if (vehicleRxOnly && itsStartTime.empty())
+    {
+        std::cerr
+            << "[VEHICLE_RX_ONLY] ITS_START_TIME_REQUIRED: "
+               "--itsStartTime is mandatory for V3 certificate validation\n";
+        return 2;
+    }
+
+
     // The explicit vehicle PKI configuration is an atomic pair.
+    // In normal mode the pair enables signing credentials. RX-only
+    // uses the run directory as trust material without a credential map.
+    // separate configuration concerns. RX-only requires the former,
+    // but must never activate the latter.
     const bool hasVehiclePkiRunDir = !vehiclePkiRunDir.empty();
     const bool hasVehicleCredentialMap =
         !vehicleCredentialMapFile.empty();
 
-    if (hasVehiclePkiRunDir != hasVehicleCredentialMap)
+    if (vehicleRxOnly && !hasVehiclePkiRunDir)
+    {
+        std::cerr
+            << "[VEHICLE_PKI] VEHICLE_TRUST_PKI_REQUIRED: "
+               "--vehiclePkiRunDir is mandatory in vehicle RX-only mode\n";
+        return 2;
+    }
+
+    if (vehicleRxOnly && hasVehicleCredentialMap)
+    {
+        std::cerr
+            << "[VEHICLE_RX_ONLY] RX_ONLY_CREDENTIAL_MAP_FORBIDDEN: "
+               "--vehicleCredentialMapFile must be omitted in RX-only mode\n";
+        return 2;
+    }
+
+    // Normal transmission-capable vehicles retain the atomic PKI/map pair.
+    if (!vehicleRxOnly &&
+        (hasVehiclePkiRunDir != hasVehicleCredentialMap))
     {
         std::cerr
             << "[VEHICLE_PKI] both --vehiclePkiRunDir and "
@@ -351,8 +414,11 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
+    const bool vehicleTrustConfigured = hasVehiclePkiRunDir;
     const bool vehiclePkiConfigured =
-        hasVehiclePkiRunDir && hasVehicleCredentialMap;
+        !vehicleRxOnly &&
+        hasVehiclePkiRunDir &&
+        hasVehicleCredentialMap;
 
     // Do not allow the legacy DENM directory and the new shared vehicle
     // PKI configuration to compete as credential sources.
@@ -364,28 +430,38 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
-    if (vehiclePkiConfigured && vehicleRevocationDir.empty())
+    if (vehicleTrustConfigured && vehicleRevocationDir.empty())
     {
         std::cerr
             << "[VEHICLE_CRL] VEHICLE_CRL_REQUIRED: "
-               "--vehicleRevocationDir is mandatory with strict vehicle PKI\n";
+               "--vehicleRevocationDir is mandatory with Vehicle trust PKI\n";
         return 2;
     }
 
-    if (!vehiclePkiConfigured && !vehicleRevocationDir.empty())
+    if (!vehicleTrustConfigured && !vehicleRevocationDir.empty())
     {
         std::cerr
             << "[VEHICLE_CRL] VEHICLE_CRL_WITHOUT_PKI: "
-               "--vehicleRevocationDir requires explicit vehicle PKI\n";
+               "--vehicleRevocationDir requires explicit Vehicle trust PKI\n";
         return 2;
     }
 
     std::string vehiclePkiConfigurationError;
 
-    if (!SimulationController::ConfigureVehiclePki(
-            vehiclePkiRunDir,
-            vehicleCredentialMapFile,
-            vehiclePkiConfigurationError))
+    // RX-only explicitly clears any active signing credential configuration.
+    // The trust directory is published separately to SimulationContext below.
+    const bool vehiclePkiConfigurationAccepted =
+        vehicleRxOnly
+            ? SimulationController::ConfigureVehiclePki(
+                "",
+                "",
+                vehiclePkiConfigurationError)
+            : SimulationController::ConfigureVehiclePki(
+                vehiclePkiRunDir,
+                vehicleCredentialMapFile,
+                vehiclePkiConfigurationError);
+
+    if (!vehiclePkiConfigurationAccepted)
     {
         std::cerr
             << "[VEHICLE_PKI] invalid configuration; startup aborted: "
@@ -399,6 +475,15 @@ int main(int argc, char* argv[]) {
             << "[VEHICLE_PKI] strict vehicle credential mode configured"
             << " run_dir=" << vehiclePkiRunDir
             << " mapping_file=" << vehicleCredentialMapFile
+            << '\n';
+    }
+
+    if (vehicleRxOnly)
+    {
+        std::cout
+            << "[VEHICLE_PKI] vehicle trust-only mode configured"
+            << " run_dir=" << vehiclePkiRunDir
+            << " credentials=DISABLED"
             << '\n';
     }
 
@@ -575,9 +660,12 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
+    SimulationContext::vehicleRxOnly = vehicleRxOnly;
+
     const bool temporalServiceEnabled =
         enableCam || enableDenm || enableSpatem || enableCpm ||
-        enableVamGeneration || enableVamEvaluationScenario;
+        enableVamGeneration || enableVamEvaluationScenario ||
+        vehicleRxOnly;
     if (temporalServiceEnabled && !SimulationContext::itsEpoch.has_value())
     {
         std::cerr << "[ITS_TIME] --itsStartTime is required for temporal services\n";

@@ -1,6 +1,7 @@
 #include "vehicle_security_initializer.h"
 
 #include "vanetza_integration/security/vehicle_crypto/vehicle_crypto.h"
+#include "vanetza_integration/context/simulation_context/simulation_context.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -780,6 +781,17 @@ VehicleSecurityInitializer::Initialize(
     state.security.keyFile.clear();
     state.security.certLoaded = false;
     state.security.vehiclePkiRunDirectory.clear();
+
+    // RX-only vehicles consume authenticated V2X traffic but never
+    // provision credentials for originating signed messages.
+    // The common cleanup above has already released prior key/certificate
+    // material and cleared all credential paths and the active inventory.
+    if (SimulationContext::vehicleRxOnly)
+    {
+        // Keep this invariant explicit at the RX-only policy boundary.
+        state.security.credentialPool.SetCredentials({});
+        return true;
+    }
 
     // ----------------------------------------------------------------------
     // Explicit vehicle PKI mode.

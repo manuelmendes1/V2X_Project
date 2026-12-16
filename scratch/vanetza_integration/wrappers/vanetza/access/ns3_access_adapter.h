@@ -41,7 +41,11 @@ namespace ns3 {
                              const vanetza::geonet::MIB& mib,
                              vanetza::geonet::Router& router);
 
-            Ns3AccessAdapter(VehicleState& vehicle, const vanetza::geonet::MIB& mib, vanetza::geonet::Router& router);
+            Ns3AccessAdapter(
+                VehicleState& vehicle,
+                const vanetza::geonet::MIB& mib,
+                vanetza::geonet::Router& router,
+                bool txEnabled = true);
 
             Ns3AccessAdapter(ItsStationState& station, const vanetza::geonet::MIB& mib, vanetza::geonet::Router& router);
 
@@ -70,6 +74,10 @@ namespace ns3 {
             const vanetza::geonet::MIB& m_mib;
 
             vanetza::geonet::Router& m_router;
+
+            // Access TX is enabled by default; only vehicle construction
+            // may explicitly disable it.
+            bool m_txEnabled = true;
 
             std::shared_ptr<AccessAdapterLifetimeState> m_lifetime;
     };
