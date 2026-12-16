@@ -20,6 +20,7 @@
 #include "vanetza_integration/context/packet/packet_id_manager.h"
 #include "vanetza_integration/spatem/emitter/spatem_rsu_runtime.h"
 #include "vanetza_integration/sumo_adapter/sumo_traffic_light_spatem_intersection_builder.h"
+#include "vanetza_integration/sumo_adapter/sumo_traffic_light_batch_accumulator.h"
 #include "vanetza_integration/sumo_adapter/sumo_traffic_light_timing_mapper.h"
 #include <limits>
 #include <memory>
@@ -395,7 +396,10 @@ double SimulationController::m_spatemNs3X = 0.0;
 double SimulationController::m_spatemNs3Y = 0.0;
 std::unique_ptr<SpatemEmitterEndpoint> SimulationController::m_spatemEmitter;
 std::unique_ptr<SpatemRsuRuntime> SimulationController::m_spatemRuntime;
-std::unique_ptr<SumoTrafficLightSpatemIntersectionBuilder> SimulationController::m_spatemIntersectionBuilder;
+std::unique_ptr<SumoTrafficLightSpatemIntersectionBuilder>
+    SimulationController::m_spatemIntersectionBuilder;
+std::unique_ptr<SumoTrafficLightBatchAccumulator>
+    SimulationController::m_spatemBatchAccumulator;
 
 bool SimulationController::m_cpmEnabled = false;
 uint32_t SimulationController::m_cpmStationId = 0;
@@ -427,6 +431,13 @@ SimulationController::Start(Time stepLength)
     m_sumoPersonRegistry.Clear();
     m_sumoVruSubjectRegistry.Clear();
     SumoVehicleLifecycleRegistry::Instance().Clear();
+
+    if (m_spatemBatchAccumulator)
+    {
+        m_spatemBatchAccumulator->Reset();
+    }
+    m_spatemDirty = false;
+
 
     // Polling SUMO mantém a sua cadência original.
     Simulator::ScheduleNow(
@@ -532,12 +543,19 @@ SimulationController::ShutdownSpatemEmitter()
     const bool hadSpatemResources =
         static_cast<bool>(m_spatemRuntime) ||
         static_cast<bool>(m_spatemIntersectionBuilder) ||
-        static_cast<bool>(m_spatemEmitter);
+        static_cast<bool>(m_spatemEmitter) ||
+        static_cast<bool>(m_spatemBatchAccumulator);
 
     // The runtime references the endpoint: destroy it first.
     m_spatemRuntime.reset();
     m_spatemIntersectionBuilder.reset();
     m_spatemEmitter.reset();
+
+    if (m_spatemBatchAccumulator)
+    {
+        m_spatemBatchAccumulator->Reset();
+    }
+
     m_spatemDirty = false;
 
     if (hadSpatemResources)
@@ -1673,6 +1691,15 @@ SimulationController::ConfigureSpatemEmitter(
     m_spatemIntersectionBuilder.reset();
     m_spatemEmitter.reset();
 
+    m_spatemBatchAccumulator.reset();
+    if (m_spatemEnabled)
+    {
+        m_spatemBatchAccumulator =
+            std::make_unique<SumoTrafficLightBatchAccumulator>(
+                m_spatemTrafficLightId);
+    }
+    m_spatemDirty = false;
+
     NS_LOG_UNCOND(
         "[SPATEM_RSU] configuration enabled="
         << m_spatemEnabled
@@ -1705,6 +1732,9 @@ SimulationController::ConfigureSumoAdapterCallbacks()
 
     SumoAdapter::SetTrafficLightUpdateCallback(
         &SimulationController::HandleTrafficLightUpdateFromSumo);
+
+    SumoAdapter::SetTrafficLightStepCompleteCallback(
+        &SimulationController::HandleTrafficLightStepCompleteFromSumo);
 
     SumoAdapter::SetStepCompleteCallback(
         &SimulationController::HandleSumoStepComplete);
@@ -1793,66 +1823,152 @@ SimulationController::HandleTrafficLightUpdateFromSumo(
             << " traffic_light=" << m_spatemEmitter->TrafficLightId());
     }
 
+
     if (!m_spatemRuntime ||
+        !m_spatemRuntime->IsInitialized() ||
+        !m_spatemIntersectionBuilder ||
+        !m_spatemBatchAccumulator)
+    {
+        return;
+    }
+
+    std::string error;
+    if (!m_spatemBatchAccumulator->AddState(state, error))
+    {
+        NS_LOG_UNCOND(
+            "[SPATEM_RSU] TLS_BATCH_STATE_REJECTED"
+            << " traffic_light=" << state.trafficLightId
+            << " link_index=" << state.linkIndex
+            << " reason=" << error);
+    }
+}
+
+
+void
+SimulationController::HandleTrafficLightStepCompleteFromSumo(
+    const SumoTrafficLightStepComplete& marker)
+{
+    if (!m_spatemEnabled ||
+        marker.trafficLightId != m_spatemTrafficLightId ||
+        !m_spatemBatchAccumulator ||
+        !m_spatemEmitter ||
+        !m_spatemRuntime ||
         !m_spatemRuntime->IsInitialized() ||
         !m_spatemIntersectionBuilder)
     {
         return;
     }
 
-    if (!std::isfinite(state.simulationTime) ||
-        state.simulationTime < 0.0)
-    {
-        NS_LOG_UNCOND(
-            "[SPATEM_RSU] ERROR: invalid SUMO simulation time"
-            << " traffic_light=" << state.trafficLightId
-            << " time_s=" << state.simulationTime);
-        return;
-    }
-
-    const long double elapsedUsExact =
-        static_cast<long double>(state.simulationTime) * 1000000.0L;
-
-    if (elapsedUsExact >= static_cast<long double>(
-            std::numeric_limits<int64_t>::max()))
-    {
-        NS_LOG_UNCOND(
-            "[SPATEM_RSU] ERROR: SUMO simulation time exceeds ITS clock range");
-        return;
-    }
-
-    const int64_t elapsedUs =
-        static_cast<int64_t>(std::llround(elapsedUsExact));
-
-    SumoSpatemTimeReference reference;
+    SumoTrafficLightBatch batch;
     std::string error;
 
-    if (!SumoTrafficLightTimingMapper::BuildReference(
-            SimulationContext::itsStartTime,
-            elapsedUs,
-            reference,
-            error))
+    if (!m_spatemBatchAccumulator->Complete(marker, batch, error))
     {
         NS_LOG_UNCOND(
-            "[SPATEM_RSU] ERROR: time reference rejected: " << error);
-        return;
-    }
-
-    if (!m_spatemIntersectionBuilder->Update(state, reference, error))
-    {
-        NS_LOG_UNCOND(
-            "[SPATEM_RSU] ERROR: SUMO-to-SPATEM mapping failed"
-            << " traffic_light=" << state.trafficLightId
-            << " link_index=" << state.linkIndex
-            << " raw_state=" << state.rawState
+            "[SPATEM_RSU] TLS_BATCH_REJECTED"
+            << " traffic_light=" << marker.trafficLightId
+            << " timestamp_us=" << marker.timestampUs
+            << " expected_links=" << marker.expectedLinkCount
             << " reason=" << error);
         return;
     }
 
-    // The poll loop sends one snapshot after all available UDP records
-    // have updated the accumulated intersection state.
+    if (batch.timestampUs >
+        static_cast<uint64_t>(std::numeric_limits<int64_t>::max()))
+    {
+        m_spatemBatchAccumulator->Abort();
+        NS_LOG_UNCOND(
+            "[SPATEM_RSU] TLS_BATCH_REJECTED"
+            << " reason=timestamp_exceeds_its_clock_range"
+            << " timestamp_us=" << batch.timestampUs);
+        return;
+    }
+
+    SumoSpatemTimeReference reference;
+    if (!SumoTrafficLightTimingMapper::BuildReference(
+            SimulationContext::itsStartTime,
+            static_cast<int64_t>(batch.timestampUs),
+            reference,
+            error))
+    {
+        m_spatemBatchAccumulator->Abort();
+        NS_LOG_UNCOND(
+            "[SPATEM_RSU] TLS_BATCH_REJECTED"
+            << " timestamp_us=" << batch.timestampUs
+            << " reason=time_reference_rejected"
+            << " detail=" << error);
+        return;
+    }
+
+    SumoSpatemIntersectionConfig intersectionConfig;
+    intersectionConfig.trafficLightId =
+        m_spatemEmitter->TrafficLightId();
+    intersectionConfig.intersectionId =
+        m_spatemEmitter->IntersectionId();
+    intersectionConfig.revision =
+        m_spatemEmitter->Revision();
+    intersectionConfig.statusBits =
+        m_spatemEmitter->StatusBits();
+    intersectionConfig.region =
+        m_spatemEmitter->Region();
+
+    auto candidateBuilder =
+        std::make_unique<SumoTrafficLightSpatemIntersectionBuilder>(
+            intersectionConfig);
+
+    for (const auto& state : batch.states)
+    {
+        if (!candidateBuilder->Update(state, reference, error))
+        {
+            m_spatemBatchAccumulator->Abort();
+            NS_LOG_UNCOND(
+                "[SPATEM_RSU] TLS_BATCH_REJECTED"
+                << " timestamp_us=" << batch.timestampUs
+                << " link_index=" << state.linkIndex
+                << " reason=spatem_candidate_mapping_failed"
+                << " detail=" << error);
+            return;
+        }
+    }
+
+    const auto candidateMovementCount =
+        candidateBuilder->GetIntersection().movements.size();
+
+    if (candidateMovementCount != batch.states.size())
+    {
+        m_spatemBatchAccumulator->Abort();
+        NS_LOG_UNCOND(
+            "[SPATEM_RSU] TLS_BATCH_REJECTED"
+            << " timestamp_us=" << batch.timestampUs
+            << " expected_movements=" << batch.states.size()
+            << " actual_movements=" << candidateMovementCount
+            << " reason=candidate_movement_count_mismatch");
+        return;
+    }
+
+    // Only a completely constructed candidate may consume the timestamp.
+    if (!m_spatemBatchAccumulator->Commit(batch.timestampUs, error))
+    {
+        m_spatemBatchAccumulator->Abort();
+        NS_LOG_UNCOND(
+            "[SPATEM_RSU] TLS_BATCH_REJECTED"
+            << " timestamp_us=" << batch.timestampUs
+            << " reason=commit_failed"
+            << " detail=" << error);
+        return;
+    }
+
+    m_spatemIntersectionBuilder = std::move(candidateBuilder);
     m_spatemDirty = true;
+
+    NS_LOG_UNCOND(
+        "[SPATEM_RSU] TLS_BATCH_COMMITTED"
+        << " traffic_light=" << marker.trafficLightId
+        << " timestamp_us=" << batch.timestampUs
+        << " link_count=" << batch.states.size()
+        << " movement_count=" << candidateMovementCount);
 }
+
 
 void
 SimulationController::SendSpatemSnapshot()

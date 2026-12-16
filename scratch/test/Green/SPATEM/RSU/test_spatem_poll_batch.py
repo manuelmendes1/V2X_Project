@@ -69,23 +69,71 @@ class TestSpatemPollBatch(unittest.TestCase):
         self.assertLess(poll_position, send_position)
         self.assertEqual(body.count("SendSpatemSnapshot();"), 1)
 
-    def test_tls_callback_updates_builder_without_sending_each_record(self):
+    def test_tls_callback_only_stages_records(self):
         body = function_body(
             self.source,
             "SimulationController::HandleTrafficLightUpdateFromSumo(",
         )
 
-        self.assertIn("m_spatemIntersectionBuilder->Update(", body)
-        self.assertIn(
-            "m_spatemDirty = true;",
-            body,
-            "Each valid TLS update must mark the accumulated snapshot dirty",
+        self.assertIn("m_spatemBatchAccumulator->AddState(", body)
+        self.assertNotIn("m_spatemIntersectionBuilder->Update(", body)
+        self.assertNotIn("m_spatemDirty = true;", body)
+        self.assertNotIn("m_spatemRuntime->Send(", body)
+
+    def test_complete_tls_batch_commits_candidate_atomically(self):
+        body = function_body(
+            self.source,
+            "SimulationController::HandleTrafficLightStepCompleteFromSumo(",
         )
-        self.assertNotIn(
-            "m_spatemRuntime->Send(",
-            body,
-            "The per-link callback must not transmit immediately",
+
+        complete_position = body.find(
+            "m_spatemBatchAccumulator->Complete("
         )
+        update_position = body.find("candidateBuilder->Update(")
+        commit_position = body.find(
+            "m_spatemBatchAccumulator->Commit("
+        )
+        replace_position = body.find(
+            "m_spatemIntersectionBuilder = std::move(candidateBuilder);"
+        )
+        dirty_position = body.find("m_spatemDirty = true;")
+
+        positions = (
+            complete_position,
+            update_position,
+            commit_position,
+            replace_position,
+            dirty_position,
+        )
+        for position in positions:
+            self.assertGreaterEqual(position, 0)
+
+        self.assertEqual(
+            positions,
+            tuple(sorted(positions)),
+            "Snapshot commit must follow complete, build and accumulator commit",
+        )
+
+    def test_new_tls_step_callback_is_registered_separately(self):
+        body = function_body(
+            self.source,
+            "SimulationController::ConfigureSumoAdapterCallbacks()",
+        )
+        self.assertIn("SetTrafficLightStepCompleteCallback", body)
+        self.assertIn("SetStepCompleteCallback", body)
+
+    def test_batch_accumulator_is_reset_at_lifecycle_boundaries(self):
+        start_body = function_body(
+            self.source,
+            "SimulationController::Start(Time stepLength)",
+        )
+        shutdown_body = function_body(
+            self.source,
+            "SimulationController::ShutdownSpatemEmitter()",
+        )
+
+        self.assertIn("m_spatemBatchAccumulator->Reset()", start_body)
+        self.assertIn("m_spatemBatchAccumulator->Reset()", shutdown_body)
 
     def test_snapshot_sender_transmits_accumulated_intersection(self):
         self.assertIn(

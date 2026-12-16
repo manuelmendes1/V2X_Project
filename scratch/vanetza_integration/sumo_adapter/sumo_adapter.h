@@ -22,6 +22,8 @@ public:
     using DenmEventCallback = std::function<void(const ns3::DenmScenarioEvent&)>;
     using TrafficLightUpdateCallback =
         std::function<void(const ns3::SumoTrafficLightState&)>;
+    using TrafficLightStepCompleteCallback =
+        std::function<void(const ns3::SumoTrafficLightStepComplete&)>;
     using StepCompleteCallback = std::function<void(std::uint64_t)>;
 
     // =====================================================
@@ -46,6 +48,8 @@ public:
     static void SetDenmEventCallback(DenmEventCallback callback);
     static void SetTrafficLightUpdateCallback(
         TrafficLightUpdateCallback callback);
+    static void SetTrafficLightStepCompleteCallback(
+        TrafficLightStepCompleteCallback callback);
     static void SetStepCompleteCallback(StepCompleteCallback callback);
 
 private:
@@ -65,6 +69,7 @@ private:
     static PersonUpdateCallback m_personCallback;
     static DenmEventCallback m_denmEventCallback;
     static TrafficLightUpdateCallback m_trafficLightCallback;
+    static TrafficLightStepCompleteCallback m_trafficLightStepCompleteCallback;
     static StepCompleteCallback m_stepCompleteCallback;
 
 

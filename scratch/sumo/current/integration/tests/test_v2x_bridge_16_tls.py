@@ -55,7 +55,6 @@ class TestV2XBridge16TrafficLights(unittest.TestCase):
             bridge.resolve_traffic_light_id([], None)
         )
 
-    @patch.object(bridge.traci.simulation, "getTime", return_value=1.5)
     @patch.object(
         bridge.traci.trafficlight,
         "getRedYellowGreenState",
@@ -81,30 +80,51 @@ class TestV2XBridge16TrafficLights(unittest.TestCase):
         "getProgram",
         return_value="0",
     )
-    def test_publishes_one_record_per_controlled_link(
+    def test_publishes_one_record_and_completion_marker_per_batch(
         self,
         _program,
         _phase,
         _duration,
         _next_switch,
         _state,
-        _time,
     ):
         sock = Mock()
         controlled_links = [
             (("incoming", "outgoing", "via"),),
         ]
 
-        count = bridge.publish_traffic_light_updates(
-            sock,
-            "0",
-            controlled_links,
-        )
+        # TLS time must come from the integer SUMO step timestamp, not
+        # from a second TraCI clock read.
+        with patch.object(
+            bridge.traci.simulation,
+            "getTime",
+            side_effect=AssertionError(
+                "TLS publisher must not read TraCI simulation time"
+            ),
+        ) as simulation_time:
+            count = bridge.publish_traffic_light_updates(
+                sock,
+                "0",
+                controlled_links,
+                1_500_000,
+            )
 
+        simulation_time.assert_not_called()
         self.assertEqual(count, 1)
-        sock.sendto.assert_called_once_with(
-            b"SUMO_TLS,0,0,G,2,8.000000,6.000000,0,1.500000",
-            ("127.0.0.1", 7400),
+
+        destination = ("127.0.0.1", 7400)
+        self.assertEqual(
+            [call.args for call in sock.sendto.call_args_list],
+            [
+                (
+                    b"SUMO_TLS,0,0,G,2,8.000000,6.000000,0,1.500000",
+                    destination,
+                ),
+                (
+                    b"SUMO_TLS_STEP_END,0,1500000,1",
+                    destination,
+                ),
+            ],
         )
 
 

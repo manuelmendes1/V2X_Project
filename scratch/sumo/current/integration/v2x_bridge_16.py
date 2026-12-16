@@ -41,6 +41,82 @@ def log(msg):
     print(f"[{now}] {msg}")
 
 
+
+def _validate_tls_id(tls_id):
+    if (
+        not isinstance(tls_id, str)
+        or not tls_id.strip()
+        or any(char in tls_id for char in (",", "\r", "\n", "\x00"))
+    ):
+        raise ValueError(f"Invalid TLS identifier: {tls_id!r}")
+    return tls_id
+
+
+def _validate_tls_timestamp_us(timestamp_us):
+    if isinstance(timestamp_us, bool) or not isinstance(timestamp_us, int):
+        raise ValueError("TLS timestamp must be an integer number of microseconds")
+    if timestamp_us < 0 or timestamp_us > (1 << 64) - 1:
+        raise ValueError("TLS timestamp is outside uint64 range")
+    return timestamp_us
+
+
+def _format_tls_simulation_time_us(timestamp_us):
+    timestamp_us = _validate_tls_timestamp_us(timestamp_us)
+    seconds, microseconds = divmod(timestamp_us, 1_000_000)
+    return f"{seconds}.{microseconds:06d}"
+
+
+def _format_tls_simulation_time(value):
+    # Preserve an already exact six-decimal representation. This is important
+    # for timestamps constructed from integer microseconds.
+    if isinstance(value, str):
+        parts = value.split(".")
+        if (
+            len(parts) == 2
+            and parts[0].isdigit()
+            and len(parts[1]) == 6
+            and parts[1].isdigit()
+        ):
+            timestamp_us = int(parts[0]) * 1_000_000 + int(parts[1])
+            _validate_tls_timestamp_us(timestamp_us)
+            return value
+
+    if isinstance(value, bool):
+        raise ValueError("TLS simulation time cannot be boolean")
+
+    try:
+        numeric_time = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("Invalid TLS simulation time") from exc
+
+    if not (numeric_time >= 0 and numeric_time < float("inf")):
+        raise ValueError("TLS simulation time must be finite and non-negative")
+
+    scaled = numeric_time * 1_000_000
+    if scaled > (1 << 64) - 1:
+        raise ValueError("TLS simulation time is outside uint64 range")
+
+    timestamp_us = int(round(scaled))
+    _validate_tls_timestamp_us(timestamp_us)
+    return _format_tls_simulation_time_us(timestamp_us)
+
+
+def serialize_tls_step_complete(tls_id, timestamp_us, expected_link_count):
+    _validate_tls_id(tls_id)
+    timestamp_us = _validate_tls_timestamp_us(timestamp_us)
+
+    if (
+        isinstance(expected_link_count, bool)
+        or not isinstance(expected_link_count, int)
+        or not 1 <= expected_link_count <= 256
+    ):
+        raise ValueError("TLS expected link count must be an integer in [1, 256]")
+
+    return (
+        f"SUMO_TLS_STEP_END,{tls_id},"
+        f"{timestamp_us},{expected_link_count}"
+    )
+
 def serialize_tls_message(
     tls_id,
     link_index,
@@ -77,7 +153,7 @@ def serialize_tls_message(
         f"{float(phase_duration):.6f},"
         f"{float(next_switch):.6f},"
         f"{int(program_id)},"
-        f"{float(simulation_time):.6f}"
+        f"{_format_tls_simulation_time(simulation_time)}"
     )
 
 
@@ -135,10 +211,30 @@ def resolve_traffic_light_id(traffic_light_ids, configured_tls_id):
     )
 
 
-def publish_traffic_light_updates(sock, tls_id, controlled_links):
-    """Publish one SUMO_TLS UDP record per controlled-link index."""
+def publish_traffic_light_updates(
+    sock, tls_id, controlled_links, simulation_time_us
+):
+    """Publish one complete, timestamp-consistent SUMO TLS batch."""
+    _validate_tls_id(tls_id)
+    timestamp_us = _validate_tls_timestamp_us(simulation_time_us)
+
     if not controlled_links:
         raise ValueError(f"TLS {tls_id!r} has no controlled links")
+
+    expected_link_count = len(controlled_links)
+    if expected_link_count > 256:
+        raise ValueError(
+            f"TLS {tls_id!r}: controlled-link count "
+            f"{expected_link_count} exceeds 256"
+        )
+
+    # Validate the complete link structure before querying or sending.
+    for link_index, links in enumerate(controlled_links):
+        if not links:
+            raise ValueError(
+                f"TLS {tls_id!r}: linkIndex {link_index} has no "
+                "controlled links"
+            )
 
     program_id = int(traci.trafficlight.getProgram(tls_id))
     phase_index = int(traci.trafficlight.getPhase(tls_id))
@@ -147,23 +243,34 @@ def publish_traffic_light_updates(sock, tls_id, controlled_links):
     )
     next_switch = float(traci.trafficlight.getNextSwitch(tls_id))
     ryg = traci.trafficlight.getRedYellowGreenState(tls_id)
-    simulation_time = float(traci.simulation.getTime())
 
-    if len(ryg) < len(controlled_links):
+    if program_id < 0 or phase_index < 0:
+        raise ValueError(f"TLS {tls_id!r}: negative program or phase index")
+
+    if not (
+        phase_duration >= 0
+        and phase_duration < float("inf")
+        and next_switch >= 0
+        and next_switch < float("inf")
+    ):
         raise ValueError(
-            f"TLS {tls_id!r}: RYG length {len(ryg)} is shorter than "
-            f"controlled-link count {len(controlled_links)}"
+            f"TLS {tls_id!r}: invalid phase duration or next-switch time"
         )
 
-    records_sent = 0
+    if not isinstance(ryg, str):
+        raise ValueError(f"TLS {tls_id!r}: RYG state is not a string")
 
-    for link_index, links in enumerate(controlled_links):
-        if not links:
-            raise ValueError(
-                f"TLS {tls_id!r}: linkIndex {link_index} has no "
-                "controlled links"
-            )
+    if len(ryg) < expected_link_count:
+        raise ValueError(
+            f"TLS {tls_id!r}: RYG length {len(ryg)} is shorter than "
+            f"controlled-link count {expected_link_count}"
+        )
 
+    simulation_time_text = _format_tls_simulation_time_us(timestamp_us)
+
+    # Construct and validate every record before the first UDP send.
+    records = []
+    for link_index in range(expected_link_count):
         raw_state = ryg[link_index]
 
         message = serialize_tls_message(
@@ -174,25 +281,43 @@ def publish_traffic_light_updates(sock, tls_id, controlled_links):
             phase_duration=phase_duration,
             next_switch=next_switch,
             program_id=program_id,
-            simulation_time=simulation_time,
+            simulation_time=simulation_time_text,
         )
 
+        records.append((link_index, raw_state, message))
+
+    # Construct the completion marker before sending any part of the batch.
+    completion_message = serialize_tls_step_complete(
+        tls_id,
+        timestamp_us,
+        expected_link_count,
+    )
+
+    # Send all state records first. The receiver only commits after the
+    # completion marker arrives with the expected count and timestamp.
+    for link_index, raw_state, message in records:
         sock.sendto(
             message.encode("utf-8"),
             (NS3_UDP_IP, NS3_UDP_PORT),
         )
-        records_sent += 1
 
         log(
             f"[SUMO_TLS_PUBLISH] tls_id={tls_id}"
             f" link_index={link_index}"
             f" phase={phase_index}"
             f" state={raw_state}"
-            f" sim_time={simulation_time:.3f}"
+            f" sim_time={simulation_time_text}"
         )
         log(f"SUMO -> NS3 | {message}")
 
-    return records_sent
+    sock.sendto(
+        completion_message.encode("utf-8"),
+        (NS3_UDP_IP, NS3_UDP_PORT),
+    )
+    log(f"SUMO -> NS3 | {completion_message}")
+
+    return len(records)
+
 
 _WGS84_CONVERSION_WARNING_EMITTED = False
 
@@ -936,6 +1061,7 @@ def main():
                     sock,
                     selected_tls,
                     controlled_links,
+                    sim_time_us,
                 )
 
             # Delimit the complete batch for this logical SUMO step.

@@ -25,11 +25,21 @@ struct SumoTrafficLightState
     double simulationTime = 0.0;
 };
 
+struct SumoTrafficLightStepComplete
+{
+    std::string trafficLightId;
+    uint64_t timestampUs = 0;
+    uint32_t expectedLinkCount = 0;
+};
+
 class SumoTrafficLightParser
 {
 public:
     static std::unique_ptr<SumoTrafficLightState>
     Parse(const std::string& message);
+
+    static std::unique_ptr<SumoTrafficLightStepComplete>
+    ParseStepComplete(const std::string& message);
 };
 
 } // namespace ns3

@@ -1,5 +1,15 @@
 #include "sumo_traffic_light_parser.h"
 
+#include <system_error>
+
+#include <string_view>
+
+#include <charconv>
+
+#include <array>
+
+#include <algorithm>
+
 #include <cmath>
 #include <cctype>
 #include <cerrno>
@@ -200,6 +210,78 @@ SumoTrafficLightParser::Parse(const std::string& message)
     }
 
     return state;
+}
+
+
+std::unique_ptr<SumoTrafficLightStepComplete>
+SumoTrafficLightParser::ParseStepComplete(
+    const std::string& message)
+{
+    // The marker has exactly four CSV fields. Counting delimiters also
+    // rejects trailing commas and extra fields.
+    if (std::count(message.begin(), message.end(), ',') != 3)
+    {
+        return nullptr;
+    }
+
+    std::array<std::string_view, 4> fields{};
+    std::size_t offset = 0;
+
+    for (std::size_t index = 0; index < 3; ++index)
+    {
+        const auto comma = message.find(',', offset);
+        if (comma == std::string::npos)
+        {
+            return nullptr;
+        }
+
+        fields[index] = std::string_view(message).substr(
+            offset, comma - offset);
+        offset = comma + 1;
+    }
+
+    fields[3] = std::string_view(message).substr(offset);
+
+    if (fields[0] != "SUMO_TLS_STEP_END" ||
+        fields[1].empty() ||
+        fields[2].empty() ||
+        fields[3].empty())
+    {
+        return nullptr;
+    }
+
+    std::uint64_t timestampUs = 0;
+    const auto timestampResult = std::from_chars(
+        fields[2].data(),
+        fields[2].data() + fields[2].size(),
+        timestampUs);
+
+    if (timestampResult.ec != std::errc{} ||
+        timestampResult.ptr != fields[2].data() + fields[2].size())
+    {
+        return nullptr;
+    }
+
+    std::uint32_t expectedLinkCount = 0;
+    const auto countResult = std::from_chars(
+        fields[3].data(),
+        fields[3].data() + fields[3].size(),
+        expectedLinkCount);
+
+    if (countResult.ec != std::errc{} ||
+        countResult.ptr != fields[3].data() + fields[3].size() ||
+        expectedLinkCount == 0 ||
+        expectedLinkCount > 256)
+    {
+        return nullptr;
+    }
+
+    auto result = std::make_unique<SumoTrafficLightStepComplete>();
+    result->trafficLightId = std::string(fields[1]);
+    result->timestampUs = timestampUs;
+    result->expectedLinkCount = expectedLinkCount;
+
+    return result;
 }
 
 } // namespace ns3

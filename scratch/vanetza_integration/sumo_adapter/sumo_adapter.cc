@@ -41,7 +41,12 @@ SumoAdapter::m_denmEventCallback = nullptr;
 
 SumoAdapter::TrafficLightUpdateCallback
 SumoAdapter::m_trafficLightCallback = nullptr;
-SumoAdapter::StepCompleteCallback SumoAdapter::m_stepCompleteCallback;
+
+SumoAdapter::TrafficLightStepCompleteCallback
+SumoAdapter::m_trafficLightStepCompleteCallback = nullptr;
+
+SumoAdapter::StepCompleteCallback
+SumoAdapter::m_stepCompleteCallback;
 
 
 // ============================================================================
@@ -153,6 +158,19 @@ SumoAdapter::Poll()
             if (m_stepCompleteCallback)
             {
                 m_stepCompleteCallback(timestampUs);
+            }
+
+            continue;
+        }
+
+        if (message.rfind("SUMO_TLS_STEP_END,", 0) == 0)
+        {
+            const auto marker =
+                ns3::SumoTrafficLightParser::ParseStepComplete(message);
+
+            if (marker && m_trafficLightStepCompleteCallback)
+            {
+                m_trafficLightStepCompleteCallback(*marker);
             }
 
             continue;
@@ -352,6 +370,13 @@ SumoAdapter::SetTrafficLightUpdateCallback(
 {
     m_trafficLightCallback =
         std::move(callback);
+}
+
+void
+SumoAdapter::SetTrafficLightStepCompleteCallback(
+    TrafficLightStepCompleteCallback callback)
+{
+    m_trafficLightStepCompleteCallback = std::move(callback);
 }
 
 void
