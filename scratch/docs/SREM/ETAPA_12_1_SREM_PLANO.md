@@ -288,9 +288,33 @@ Desde a actualização acima, o par SREM↔SSEM avançou na branch atual:
     `SimulationContext::sremSsemResponderEnabled`, desligada por omissão.
 
 Evidência local: contratos RED e testes GREEN do construtor de estado,
-build de produção PASS e 25 ficheiros de teste SREM/SSEM PASS. **Ainda em
-aberto:** prova observável E2E (tarefa 12.1.14) com SREM assinado AID 140 →
-ns-3 → RX → SSEM assinado AID 637 → correlação, incluindo PKI de resposta.
+build de produção PASS e 25 ficheiros de teste SREM/SSEM PASS.
+
+### 3.5 Actualização 2026-12-16 — E2E sintético fechado
+
+A tarefa 12.1.14 passou a ter prova observável em
+`scratch/test/Red/SREM/test_srem_ssem_e2e_runtime.{cc,py}`. O harness
+constrói duas estações ns-3 802.11p com PKIs distintas (`vehicle-srem` e
+`vehicle-ssem`) e demonstra, num único percurso:
+
+```text
+SREM UPER -> V3 AID 140 -> BTP 2007/SHB -> ns-3
+  -> verificação criptográfica (`report=SUCCESS`)
+  -> decode UPER -> SremSsemStatusBuilder -> SSEM UPER
+  -> V3 AID 637 -> BTP 2008/SHB -> ns-3
+  -> verificação criptográfica (`report=SUCCESS`)
+  -> decode UPER -> SremRequestManager::OnStatus -> granted
+```
+
+Marcadores observados: `SREM_SIGNED_AID_140`, `SREM_VERIFIED_AID_140`,
+`SREM_DECODED_OVER_CHANNEL`, `SSEM_BUILT_CORRELATED`, `SSEM_SIGNED_AID_637`,
+`SSEM_VERIFIED_AID_637`, `SSEM_DECODED_OVER_CHANNEL`,
+`SSEM_CORRELATED_TO_SREM` e `SREM_SSEM_E2E=PASS`.
+
+**Ainda em aberto:** conversão desta prova em cenário de produção com
+PKI configurada para o respondedor (a flag `--enableSremSsemResponder` já
+existe), além das tarefas 12.1.15 (fonte SUMO controlada) e 12.1.16
+(robustez/closeout).
 
 ---
 
