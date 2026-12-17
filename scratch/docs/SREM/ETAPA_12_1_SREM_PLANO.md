@@ -313,8 +313,38 @@ Marcadores observados: `SREM_SIGNED_AID_140`, `SREM_VERIFIED_AID_140`,
 
 **Ainda em aberto:** conversão desta prova em cenário de produção com
 PKI configurada para o respondedor (a flag `--enableSremSsemResponder` já
-existe), além das tarefas 12.1.15 (fonte SUMO controlada) e 12.1.16
-(robustez/closeout).
+existe), além da tarefa 12.1.16 (robustez/closeout).
+
+### 3.6 Actualização 2026-12-17 — Fonte SUMO controlada
+
+A tarefa 12.1.15 ficou coberta por contrato RED/GREEN em
+`scratch/test/Red/SREM/test_srem_sumo_source.{cc,py}`. A fonte SUMO é
+composta por:
+
+- `sumo_srem_request_mapper.py`: valida intenção explícita contra o perfil
+  (`tls_id`, `link_index`, `inbound_lane`/`outbound_lane`, `role`,
+  `request_type`, ETA e duração) e valida a tabela de links controlados do
+  TraCI; rejeita TLS desconhecido, link sem mapa, role inválido e relógio
+  inconsistente sem emitir datagrama.
+- `sumo_srem_request_publisher.py`: publica `SUMO_SREM_REQUEST` via UDP
+  usando o relógio de simulação do TraCI; nenhum identificador TraCI de
+  veículo entra no registo.
+- `sumo_srem_request_parser.{h,cc}`: parser neutro do registo, sem
+  dependências ASN.1/Vanetza/SUMO.
+- `sumo_srem_request_source.{h,cc}`: converte datagramas validados em
+  `SremRequestCommand`, preservando `stationId` atribuído pela autoridade
+  ITS (`4711` nos testes), recusando inputs não mapeados, timestamps não
+  monotónicos e `requestType` inválido, e convertendo o timestamp em
+  `SremUtcTime` (minuto do ano + `dSecond` em milissegundos).
+- `srem_sumo_profile.json` e `scratch/test/fixtures/SREM/sumo_srem_scenario.json`:
+  perfil TLS/link/lane e cenário determinístico (`bus_1`, `tls_1`, link 2,
+  lanes 2/10, interseção 42, role 10, ETA e duração explícitos).
+
+Marcadores observados: `SREM_SUMO_SOURCE_CASES=8`,
+`SREM_SUMO_SOURCE_PASSED=8`, `SREM_SUMO_SOURCE_FAILED=0`,
+`SREM_SUMO_SOURCE_TESTS=PASS` e `SREM_SUMO_SOURCE=PASS`; regressão focada
+SREM/SSEM e analyzer 27/27 PASS. **Continua em aberto:** tarefa 12.1.16
+(matriz de robustez/closeout) e o wiring de produção do respondedor.
 
 ---
 
