@@ -873,6 +873,186 @@ class TestVehicleCredentialDiscovery(unittest.TestCase):
                 flush=True,
             )
 
+
+    def test_real_vehicle_denm_v3_receive_with_rx_only_receiver(self):
+        run_dir = self.enterContext(
+            temporary_pki("vehicle-dual-aid", vehicles=2)
+        )
+
+        for vehicle_id in ("0", "1"):
+            certificate = (
+                run_dir
+                / "issued-tickets/dual-aid"
+                / f"veh{vehicle_id}-ticket-000.cert"
+            )
+            private_key = (
+                run_dir
+                / "issued-tickets/dual-aid"
+                / f"veh{vehicle_id}-ticket-000.pem"
+            )
+            self.assertTrue(certificate.is_file(), str(certificate))
+            self.assertTrue(private_key.is_file(), str(private_key))
+            self.assertEqual(private_key.stat().st_mode & 0o777, 0o600)
+
+        mapping_directory = Path(
+            self.enterContext(
+                tempfile.TemporaryDirectory(prefix="real-denm-rx-only-map-")
+            )
+        )
+        mapping_file = mapping_directory / "vehicle-credentials.tsv"
+        mapping_file.write_bytes(
+            (
+                "0\tissued-tickets/dual-aid\tveh0-ticket\n"
+                "1\tissued-tickets/dual-aid\tveh1-ticket\n"
+            ).encode("utf-8")
+        )
+
+        def run_rx_only_case(case_run, label):
+            result = subprocess.run(
+                [
+                    str(self.binary),
+                    "--real-denm-rx-only",
+                    str(case_run),
+                    str(mapping_file),
+                    str(case_run / "revocation"),
+                ],
+                cwd=self.root,
+                env=self.env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            output = result.stdout + result.stderr
+            print(f"===== RX-ONLY DENM CASE: {label} =====", flush=True)
+            print(output, end="", flush=True)
+
+            self.assertEqual(result.returncode, 0, msg=output)
+
+            required_markers = (
+                "REAL_DENM_RX_PKI_CONFIG=PASS",
+                "REAL_DENM_RX_ITS_TIME=PASS",
+                "REAL_DENM_RX_VEHICLE_TRUST_CONTEXT=PASS",
+                "REAL_DENM_RX_ONLY_CONFIGURATION=PASS",
+                "REAL_DENM_RX_TWO_VEHICLES=PASS",
+                "REAL_DENM_RX_CREDENTIALS=PASS",
+                "REAL_DENM_RX_ONLY_NO_CREDENTIALS=PASS",
+                "REAL_DENM_RX_ONLY_TX_POLICY=PASS",
+                "REAL_DENM_RX_MOBILITY=PASS",
+                "REAL_DENM_RX_LIFECYCLE=PASS",
+                "REAL_DENM_RX_ACTION_ID=PASS",
+                "REAL_DENM_RX_GENERATION=PASS",
+                "REAL_DENM_RX_UPER_PAYLOAD=PASS",
+                "REAL_DENM_RX_ROUTER_ACCEPTED=PASS",
+                "REAL_DENM_RX_SIGNER_CREDENTIAL_ID=PASS",
+                "REAL_DENM_RX_TX_COMPLETE=PASS",
+                "REAL_DENM_RX_HARNESS_CONTRACT=PASS",
+            )
+            for marker in required_markers:
+                self.assertIn(marker, output, f"{label}: missing {marker}")
+
+            self.assertIn(
+                "[SECURITY] vehicle RX-only: signing service disabled",
+                output,
+                "RX_ONLY_REJECTING_SIGN_SERVICE_NOT_OBSERVED",
+            )
+            self.assertEqual(
+                len(re.findall(r"(?m)^\[DENM_V3_SIGN\]", output)),
+                1,
+                "RX_ONLY_SCENARIO_MUST_HAVE_ONLY_THE_SENDER_SIGN",
+            )
+            return output
+
+        valid_output = run_rx_only_case(run_dir, "valid-crl")
+
+        self.assertRegex(
+            valid_output,
+            r"\[DENM_V3_VERIFY\]\s+"
+            r"protocol_version=3\s+profile=Vehicle\s+aid=37\s+"
+            r"report=SUCCESS\s+cryptographic=PASS\s+context=BOUND",
+            "RX_ONLY_VALID_DENM_CRYPTOGRAPHIC_SUCCESS_NOT_OBSERVED",
+        )
+        self.assertRegex(
+            valid_output,
+            r"\[VEH=1\].*"
+            r"\[VERIFY_PERFORMED=1\]\[VERIFY_OK=1\].*"
+            r"\[VERIFY_AID=37\].*\[EV=VERIFY_OK\]",
+            "RX_ONLY_RECEIVER_VERIFY_OK_NOT_OBSERVED",
+        )
+        self.assertRegex(
+            valid_output,
+            r"\[VEH=1\].*\[EV=DENM_REPLAY_OK\]",
+            "RX_ONLY_RECEIVER_REPLAY_ACCEPTANCE_NOT_OBSERVED",
+        )
+        self.assertRegex(
+            valid_output,
+            r"\[VEH=1\].*\[EV=DENM_RECEPTION_OK\] "
+            r"sender=0 receiver=1\b",
+            "RX_ONLY_RECEIVER_RECEPTION_NOT_OBSERVED",
+        )
+
+        valid_deliveries = re.findall(
+            r"(?m)^\[SIM_STEP=.*\[VEH=1\].*"
+            r"\[EV=DENM_DELIVER_OK\] sender=0 .*receiver=1\b.*$",
+            valid_output,
+        )
+        self.assertEqual(
+            len(valid_deliveries),
+            1,
+            "RX_ONLY_VALID_DENM_MUST_BE_DELIVERED_EXACTLY_ONCE",
+        )
+        print("REAL_DENM_RX_ONLY_VALID_DELIVERY=PASS", flush=True)
+
+        revoked_run = self.enterContext(
+            temporary_pki(
+                "vehicle-dual-aid",
+                vehicles=2,
+                revoke_aa=True,
+            )
+        )
+        revoked_output = run_rx_only_case(revoked_run, "revoked-aa")
+
+        revoked_verify = list(
+            re.finditer(
+                r"\[DENM_V3_VERIFY\]\s+"
+                r"protocol_version=3\s+profile=Vehicle\s+aid=37\s+"
+                r"report=INVALID_CERTIFICATE\s+"
+                r"cryptographic=FAIL\s+context=BOUND",
+                revoked_output,
+            )
+        )
+        self.assertEqual(
+            len(revoked_verify),
+            1,
+            "RX_ONLY_REVOKED_AA_REJECTION_NOT_OBSERVED",
+        )
+
+        strict_drops = list(
+            re.finditer(r"\[ROUTER_DROP\]\s+reason=6\b", revoked_output)
+        )
+        self.assertEqual(
+            len(strict_drops),
+            1,
+            "RX_ONLY_REVOKED_AA_STRICT_DROP_NOT_OBSERVED",
+        )
+        self.assertLess(
+            revoked_verify[0].start(),
+            strict_drops[0].start(),
+            "RX_ONLY_REVOKED_AA_DROP_MUST_FOLLOW_VERIFICATION",
+        )
+
+        revoked_deliveries = re.findall(
+            r"(?m)^\[SIM_STEP=.*\[VEH=1\].*"
+            r"\[EV=DENM_DELIVER_OK\] sender=0 .*receiver=1\b.*$",
+            revoked_output,
+        )
+        self.assertEqual(
+            len(revoked_deliveries),
+            0,
+            "RX_ONLY_REVOKED_DENM_MUST_NOT_BE_DELIVERED",
+        )
+        print("REAL_DENM_RX_ONLY_REVOKED_AA_REJECTION=PASS", flush=True)
+
     def test_denm_v3_trust_chain_configuration(self):
         new_run = self.enterContext(temporary_pki("vehicle-dual-aid"))
         old_run = self.enterContext(temporary_pki("vehicle-dual-aid"))

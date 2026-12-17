@@ -37,8 +37,8 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 
 ## Current gate evidence
 
-- Suites on this branch: Red **439**, Green **90**, All **529**, 0 failures,
-  0 errors (evidence: `runtime-20261216-ssem-rx-final/`); focused contract
+- Suites on this branch: Red **455**, Green **90**, All **545**, 0 failures,
+  0 errors (evidence: `runtime-20261216-vehicle-rx-only/`); focused contract
   for explicit VRU count passes.
 - Congestion sweep: 2 VRUs → 6 VAM TX / 2 RX; 4 VRUs → 12 VAM TX / 12 RX,
   payload 34–42 B, analyzer PASS in both (`runtime-20261214-vam-congestion/`).
@@ -61,7 +61,10 @@ Protocol inventory: `scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.
 - Build: `ns3.47-v2x_sumo-default` SHA-256 `79deeaab...`; `ninja -n` clean.
 - SREM RX freshness (`kSremFreshnessPolicy{5000,1000}`), hardened replay
   keys/fingerprints and runtime shutdown without late physical TX.
-- Build: `ns3.47-v2x_sumo-default` SHA-256 `54cda1d5...`; `ninja -n` clean.
+- Vehicle RX-only policy: `--vehicleRxOnly` disables all vehicle-originated
+  TX (signer replaced by a rejecting service, beaconing off, Application
+  TX gates closed) while RX and verification remain available.
+- Build: `ns3.47-v2x_sumo-default` SHA-256 `558d47cb...`; `ninja -n` clean.
 - SUMO ingress: datagrams are accepted only from the configured peer address
   and oversized datagrams are detected with `MSG_TRUNC` and rejected.
 - VAM E2E with explicit generation context: 4 TX, 2 RX, 2 deliveries,

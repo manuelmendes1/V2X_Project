@@ -366,6 +366,9 @@ int main(int argc, char** argv)
         const std::string mappingFile = argv[3];
         const std::string revocationDirectory = argv[4];
 
+        const std::string canonicalRunDirectory =
+            std::filesystem::canonical(runDirectory).string();
+
         std::string configurationError;
 
         const bool configured =
@@ -390,6 +393,9 @@ int main(int argc, char** argv)
         const std::string startTimeUtc = CurrentUtcItsStartTime();
 
         SimulationContext::simulationStep = 0;
+        SimulationContext::vehiclePkiRunDirectory =
+            canonicalRunDirectory;
+        SimulationContext::vehicleRxOnly = false;
         std::string timeParseError;
         const bool timeParsed = SimulationContext::ConfigureItsTime(
             startTimeUtc, timeParseError);
@@ -415,6 +421,18 @@ int main(int argc, char** argv)
                 << timeParseError << '\n';
             return 11;
         }
+
+        const bool vehicleTrustContextReady =
+            SimulationContext::vehiclePkiRunDirectory ==
+                canonicalRunDirectory &&
+            SimulationContext::vehicleRevocationDirectory ==
+                revocationDirectory &&
+            !SimulationContext::vehicleRxOnly;
+
+        std::cout
+            << "REAL_DENM_RX_VEHICLE_TRUST_CONTEXT="
+            << (vehicleTrustContextReady ? "PASS" : "FAIL")
+            << '\n';
 
         // Shared production 802.11p channel and advancing IPv4 allocator.
         YansWifiChannelHelper channelHelper;
@@ -464,8 +482,6 @@ int main(int argc, char** argv)
                 ? receiverState->security.credentialPool.GetActiveCredential()
                 : nullptr;
 
-        const std::string canonicalRunDirectory =
-            std::filesystem::canonical(runDirectory).string();
 
         const auto* senderEndpoint =
             senderState != nullptr
@@ -756,8 +772,557 @@ int main(int argc, char** argv)
         const bool harnessContract =
             configured &&
             itsTimeReady &&
+            vehicleTrustContextReady &&
             twoVehiclesReady &&
             credentialsCorrect &&
+            mobilityReady &&
+            lifecycleAccepted &&
+            actionIdCorrect &&
+            generationBuilt &&
+            payloadGenerated &&
+            routerAccepted &&
+            signerCredentialIdObserved &&
+            txComplete;
+
+        std::cout
+            << "REAL_DENM_RX_HARNESS_CONTRACT="
+            << (harnessContract ? "PASS" : "FAIL") << '\n';
+
+        // Cleanup: release protocol runtimes before their VehicleStates.
+        if (lifecycleAccepted)
+        {
+            lifecycle.Abort(
+                trigger.vehicleId,
+                trigger.eventId);
+        }
+
+        if (generation.packetContext != nullptr &&
+            TxBridgeContext::Current() == generation.packetContext)
+        {
+            TxBridgeContext::Pop();
+        }
+
+        if (senderState != nullptr && senderState->runtime)
+        {
+            senderState->runtime->Shutdown();
+            senderState->runtime.reset();
+        }
+
+        if (receiverState != nullptr && receiverState->runtime)
+        {
+            receiverState->runtime->Shutdown();
+            receiverState->runtime.reset();
+        }
+
+        if (senderState != nullptr && senderState->socket)
+        {
+            senderState->socket->Close();
+        }
+
+        if (receiverState != nullptr && receiverState->socket)
+        {
+            receiverState->socket->Close();
+        }
+
+        // VehicleRegistry::Clear() does not clear this independent registry.
+        StationEndpointRegistry::Instance().Clear();
+        VehicleRegistry::Instance().Clear();
+
+        senderNode = nullptr;
+        receiverNode = nullptr;
+        channel = nullptr;
+
+        Simulator::Destroy();
+
+        return harnessContract ? 0 : 1;
+    }
+
+    if (argc == 5 && std::string(argv[1]) == "--real-denm-rx-only")
+    {
+        using namespace ns3;
+
+        const std::string runDirectory = argv[2];
+        const std::string mappingFile = argv[3];
+        const std::string revocationDirectory = argv[4];
+
+        const std::string canonicalRunDirectory =
+            std::filesystem::canonical(runDirectory).string();
+
+        std::string configurationError;
+
+        const bool configured =
+            VehicleSecurityInitializer::ConfigureVehiclePki(
+                runDirectory,
+                mappingFile,
+                configurationError);
+
+        std::cout
+            << "REAL_DENM_RX_PKI_CONFIG="
+            << (configured ? "PASS" : "FAIL") << '\n';
+
+        if (!configured)
+        {
+            std::cerr
+                << "REAL_DENM_RX_PKI_CONFIG_ERROR="
+                << configurationError << '\n';
+            return 10;
+        }
+
+        // Use the same UTC origin for both Vanetza runtimes and DENM.
+        const std::string startTimeUtc = CurrentUtcItsStartTime();
+
+        SimulationContext::simulationStep = 0;
+        SimulationContext::vehiclePkiRunDirectory =
+            canonicalRunDirectory;
+        SimulationContext::vehicleRxOnly = false;
+        std::string timeParseError;
+        const bool timeParsed = SimulationContext::ConfigureItsTime(
+            startTimeUtc, timeParseError);
+        const vanetza::Clock::time_point itsStartTime =
+            timeParsed ? *SimulationContext::itsEpoch
+                       : vanetza::Clock::time_point{};
+        const auto triggerTimestampUs =
+            ns3::Simulator::Now().GetMicroSeconds();
+        SimulationContext::cpmPkiDirectory.clear();
+        SimulationContext::vehicleRevocationDirectory =
+            revocationDirectory;
+
+        const bool itsTimeReady = timeParsed;
+
+        std::cout
+            << "REAL_DENM_RX_ITS_TIME="
+            << (itsTimeReady ? "PASS" : "FAIL") << '\n';
+
+        if (!itsTimeReady)
+        {
+            std::cerr
+                << "REAL_DENM_RX_ITS_TIME_ERROR="
+                << timeParseError << '\n';
+            return 11;
+        }
+
+        const bool vehicleTrustContextReady =
+            SimulationContext::vehiclePkiRunDirectory ==
+                canonicalRunDirectory &&
+            SimulationContext::vehicleRevocationDirectory ==
+                revocationDirectory;
+
+        std::cout
+            << "REAL_DENM_RX_VEHICLE_TRUST_CONTEXT="
+            << (vehicleTrustContextReady ? "PASS" : "FAIL")
+            << '\n';
+
+        // Shared production 802.11p channel and advancing IPv4 allocator.
+        YansWifiChannelHelper channelHelper;
+
+        channelHelper.SetPropagationDelay(
+            "ns3::ConstantSpeedPropagationDelayModel");
+
+        channelHelper.AddPropagationLoss(
+            "ns3::LogDistancePropagationLossModel",
+            "Exponent",
+            DoubleValue(2.7),
+            "ReferenceDistance",
+            DoubleValue(1.0));
+
+        Ptr<YansWifiChannel> channel = channelHelper.Create();
+
+        Ipv4AddressHelper ipv4;
+        ipv4.SetBase("10.0.0.0", "255.255.255.0");
+
+        ConfigureVehicleTestGeodeticOrigin();
+
+        VehicleFactory::Initialize(
+            channel,
+            ipv4,
+            MakeCallback(&RxCallback::Receive));
+
+        // Initialize the sender while normal Vehicle signing is enabled.
+        Ptr<Node> senderNode =
+            VehicleFactory::CreateVehicle("0");
+
+        // Existing sender credentials are owned by its VehicleState and
+        // signer. Clearing this global configuration must not erase them.
+        std::string disableCredentialConfigurationError;
+        const bool credentialConfigurationCleared =
+            VehicleSecurityInitializer::ConfigureVehiclePki(
+                "", "", disableCredentialConfigurationError);
+
+        // Only subsequently created vehicles inherit RX-only policy.
+        SimulationContext::vehicleRxOnly = true;
+
+        Ptr<Node> receiverNode =
+            VehicleFactory::CreateVehicle("1");
+
+        VehicleState* senderState =
+            VehicleRegistry::Instance().GetByVehId("0");
+
+        VehicleState* receiverState =
+            VehicleRegistry::Instance().GetByVehId("1");
+
+        const bool rxOnlyConfigurationReady =
+            credentialConfigurationCleared &&
+            disableCredentialConfigurationError.empty() &&
+            SimulationContext::vehicleRxOnly &&
+            SimulationContext::vehiclePkiRunDirectory ==
+                canonicalRunDirectory &&
+            SimulationContext::vehicleRevocationDirectory ==
+                revocationDirectory;
+
+        std::cout
+            << "REAL_DENM_RX_ONLY_CONFIGURATION="
+            << (rxOnlyConfigurationReady ? "PASS" : "FAIL")
+            << '\n';
+
+        const VehicleCredential* senderCredential =
+            senderState != nullptr
+                ? senderState->security.credentialPool.GetActiveCredential()
+                : nullptr;
+
+        const VehicleCredential* receiverCredential =
+            receiverState != nullptr
+                ? receiverState->security.credentialPool.GetActiveCredential()
+                : nullptr;
+
+
+        const auto* senderEndpoint =
+            senderState != nullptr
+                ? StationEndpointRegistry::Instance().GetByIpv4(
+                      senderState->ipv4Address)
+                : nullptr;
+
+        const auto* receiverEndpoint =
+            receiverState != nullptr
+                ? StationEndpointRegistry::Instance().GetByIpv4(
+                      receiverState->ipv4Address)
+                : nullptr;
+
+        const bool senderReady =
+            senderNode != nullptr &&
+            senderState != nullptr &&
+            senderState->node == senderNode &&
+            senderState->identity.vehId == "0" &&
+            senderState->identity.nodeId == senderNode->GetId() &&
+            senderState->identity.stationId != 0 &&
+            senderState->runtime != nullptr &&
+            senderState->runtime->IsInitialized() &&
+            senderState->socket != nullptr &&
+            senderState->linkMacInitialized &&
+            senderState->ipv4Initialized;
+
+        const bool receiverReady =
+            receiverNode != nullptr &&
+            receiverState != nullptr &&
+            receiverState->node == receiverNode &&
+            receiverState->identity.vehId == "1" &&
+            receiverState->identity.nodeId == receiverNode->GetId() &&
+            receiverState->identity.stationId != 0 &&
+            receiverState->runtime != nullptr &&
+            receiverState->runtime->IsInitialized() &&
+            receiverState->socket != nullptr &&
+            receiverState->linkMacInitialized &&
+            receiverState->ipv4Initialized;
+
+        const bool endpointIndexesCorrect =
+            senderEndpoint != nullptr &&
+            receiverEndpoint != nullptr &&
+            senderEndpoint->vehicleId == "0" &&
+            receiverEndpoint->vehicleId == "1" &&
+            senderEndpoint->stationId == senderState->identity.stationId &&
+            receiverEndpoint->stationId == receiverState->identity.stationId &&
+            senderEndpoint->nodeId == senderNode->GetId() &&
+            receiverEndpoint->nodeId == receiverNode->GetId();
+
+        const bool twoVehiclesReady =
+            senderReady &&
+            receiverReady &&
+            endpointIndexesCorrect &&
+            senderState->identity.stationId !=
+                receiverState->identity.stationId &&
+            senderState->identity.nodeId !=
+                receiverState->identity.nodeId &&
+            senderState->ipv4Address !=
+                receiverState->ipv4Address &&
+            senderState->linkMac != receiverState->linkMac &&
+            senderState->runtime.get() != receiverState->runtime.get() &&
+            VehicleRegistry::Instance().Size() == 2;
+
+        std::cout
+            << "REAL_DENM_RX_TWO_VEHICLES="
+            << (twoVehiclesReady ? "PASS" : "FAIL") << '\n';
+
+        const bool receiverHasNoCredentials =
+            receiverState != nullptr &&
+            receiverCredential == nullptr &&
+            receiverState->security.credentialPool.Empty() &&
+            receiverState->security.privateKey == nullptr &&
+            receiverState->security.certificate == nullptr &&
+            receiverState->security.certFile.empty() &&
+            receiverState->security.keyFile.empty() &&
+            receiverState->security.vehiclePkiRunDirectory.empty();
+
+        std::cout
+            << "REAL_DENM_RX_ONLY_NO_CREDENTIALS="
+            << (receiverHasNoCredentials ? "PASS" : "FAIL")
+            << '\n';
+
+        const bool credentialsCorrect =
+            senderState != nullptr &&
+            receiverState != nullptr &&
+            senderCredential != nullptr &&
+            receiverCredential == nullptr &&
+            senderState->security.credentialPool.Size() == 1 &&
+            receiverState->security.credentialPool.Empty() &&
+            senderCredential->credentialId == "veh0-ticket-000" &&
+            senderCredential->vehicleId == "0" &&
+            senderCredential->certFile.ends_with(
+                "/issued-tickets/dual-aid/veh0-ticket-000.cert") &&
+            senderCredential->keyFile.ends_with(
+                "/issued-tickets/dual-aid/veh0-ticket-000.pem") &&
+            senderState->security.vehiclePkiRunDirectory ==
+                canonicalRunDirectory &&
+            senderState->security.privateKey != nullptr &&
+            senderState->security.certificate != nullptr &&
+            receiverHasNoCredentials;
+
+        std::cout
+            << "REAL_DENM_RX_CREDENTIALS="
+            << (credentialsCorrect ? "PASS" : "FAIL") << '\n';
+
+        PacketContext rejectedTxContext{};
+        const std::vector<std::uint8_t> txProbePayload{0xA5};
+
+        const bool senderTxStillEnabled =
+            senderState != nullptr &&
+            senderState->runtime != nullptr &&
+            senderState->runtime->PrepareTx();
+
+        const bool receiverPrepareTxRejected =
+            receiverState != nullptr &&
+            receiverState->runtime != nullptr &&
+            !receiverState->runtime->PrepareTx();
+
+        const bool receiverBtpTxRejected =
+            receiverState != nullptr &&
+            receiverState->runtime != nullptr &&
+            !receiverState->runtime->SendBtpB(
+                rejectedTxContext,
+                static_cast<std::uint16_t>(2002),
+                txProbePayload);
+
+        const bool rxOnlyTxPolicy =
+            senderTxStillEnabled &&
+            receiverPrepareTxRejected &&
+            receiverBtpTxRejected;
+
+        std::cout
+            << "REAL_DENM_RX_ONLY_TX_POLICY="
+            << (rxOnlyTxPolicy ? "PASS" : "FAIL")
+            << '\n';
+
+        // Put both radio endpoints at the same simulation position.
+        Ptr<ConstantVelocityMobilityModel> senderMobility;
+        Ptr<ConstantVelocityMobilityModel> receiverMobility;
+
+        if (senderNode != nullptr)
+        {
+            senderMobility =
+                senderNode->GetObject<ConstantVelocityMobilityModel>();
+        }
+
+        if (receiverNode != nullptr)
+        {
+            receiverMobility =
+                receiverNode->GetObject<ConstantVelocityMobilityModel>();
+        }
+
+        if (senderMobility != nullptr)
+        {
+            senderMobility->SetPosition(Vector(0.0, 0.0, 0.0));
+            senderMobility->SetVelocity(Vector(0.0, 0.0, 0.0));
+        }
+
+        if (receiverMobility != nullptr)
+        {
+            receiverMobility->SetPosition(Vector(0.0, 0.0, 0.0));
+            receiverMobility->SetVelocity(Vector(0.0, 0.0, 0.0));
+        }
+
+        const bool mobilityReady =
+            senderMobility != nullptr &&
+            receiverMobility != nullptr &&
+            senderMobility->GetPosition().x == 0.0 &&
+            senderMobility->GetPosition().y == 0.0 &&
+            receiverMobility->GetPosition().x == 0.0 &&
+            receiverMobility->GetPosition().y == 0.0;
+
+        std::cout
+            << "REAL_DENM_RX_MOBILITY="
+            << (mobilityReady ? "PASS" : "FAIL") << '\n';
+
+        DenmLifecycleManager lifecycle;
+        DenmLifecycleResult lifecycleResult{};
+
+        DenmTriggerRequest trigger{};
+        trigger.source = DenmTriggerSource::TEST;
+        trigger.eventType = DenmTriggerEventType::HAZARD_DETECTED;
+        trigger.vehicleId = "0";
+        trigger.eventId = "real-pki-denm-v3-rx";
+        trigger.x = 0.0;
+        trigger.y = 0.0;
+        trigger.causeCode = 2;
+        trigger.relevanceDistanceMeters = 100.0;
+        trigger.validityDurationMs = 5000;
+        trigger.triggerTimestampUs =
+            static_cast<std::uint64_t>(triggerTimestampUs);
+        trigger.reason = "REAL_PKI_DENM_V3_RX_TEST";
+
+        const bool lifecycleAccepted =
+            twoVehiclesReady &&
+            credentialsCorrect &&
+            mobilityReady &&
+            lifecycle.Process(
+                *senderState,
+                trigger,
+                lifecycleResult);
+
+        std::cout
+            << "REAL_DENM_RX_LIFECYCLE="
+            << (lifecycleAccepted ? "PASS" : "FAIL") << '\n';
+
+        const bool actionIdCorrect =
+            lifecycleAccepted &&
+            lifecycleResult.action == DenmManagementAction::NEW &&
+            lifecycleResult.actionId.originatingStationId ==
+                senderState->identity.stationId &&
+            lifecycleResult.actionId.sequenceNumber != 0;
+
+        std::cout
+            << "REAL_DENM_RX_ACTION_ID="
+            << (actionIdCorrect ? "PASS" : "FAIL") << '\n';
+
+        DenmGenerationContext generation{};
+
+        if (actionIdCorrect)
+        {
+            generation =
+                DenmBuilder::Build(
+                    *senderState,
+                    trigger,
+                    lifecycleResult);
+        }
+
+        const auto epochMs =
+            itsStartTime.time_since_epoch().count() / 1000;
+        const auto expectedDetectionMs =
+            epochMs + triggerTimestampUs / 1000;
+        const auto expectedReferenceMs =
+            epochMs + ns3::Simulator::Now().GetMicroSeconds() / 1000;
+
+        const bool generationBuilt =
+            actionIdCorrect &&
+            generation.packetContext != nullptr &&
+            generation.denmInput.action == DenmManagementAction::NEW &&
+            generation.denmInput.actionId.originatingStationId ==
+                senderState->identity.stationId &&
+            generation.denmInput.actionId.sequenceNumber != 0 &&
+            generation.denmInput.detectionTimeItsMs == expectedDetectionMs &&
+            generation.denmInput.referenceTimeItsMs == expectedReferenceMs &&
+            generation.denmInput.eventType.causeCode == 2 &&
+            generation.denmInput.validityDurationMs == 5000 &&
+            !generation.denmInput.transmissionIntervalMs.has_value();
+
+        std::cout
+            << "REAL_DENM_RX_GENERATION="
+            << (generationBuilt ? "PASS" : "FAIL") << '\n';
+
+        std::vector<std::uint8_t> rawPayload;
+
+        if (generationBuilt)
+        {
+            rawPayload =
+                DenmService::GenerateRawPayload(
+                    generation,
+                    trigger.reason);
+        }
+
+        const bool payloadGenerated = !rawPayload.empty();
+
+        std::cout
+            << "REAL_DENM_RX_UPER_PAYLOAD="
+            << (payloadGenerated ? "PASS" : "FAIL") << '\n'
+            << "REAL_DENM_RX_UPER_PAYLOAD_BYTES="
+            << rawPayload.size() << '\n';
+
+        bool routerAccepted = false;
+
+        if (payloadGenerated)
+        {
+            routerAccepted =
+                DenmSender::SendRaw(
+                    generation.packetContext,
+                    *senderState,
+                    generation.denmInput,
+                    rawPayload,
+                    trigger.relevanceDistanceMeters,
+                    trigger.reason);
+        }
+
+        std::cout
+            << "REAL_DENM_RX_ROUTER_ACCEPTED="
+            << (routerAccepted ? "PASS" : "FAIL") << '\n';
+
+        const bool signerCredentialIdObserved =
+            routerAccepted &&
+            generation.packetContext != nullptr &&
+            generation.packetContext->signerCertificateIdHex.size() == 16;
+
+        std::cout
+            << "REAL_DENM_RX_SIGNER_CREDENTIAL_ID="
+            << (signerCredentialIdObserved ? "PASS" : "FAIL") << '\n';
+
+        if (routerAccepted)
+        {
+            // The DCC scheduler deferred the previous single-vehicle test
+            // by about 3.7 seconds. Leave adequate time for TX and RX.
+            Simulator::Stop(Seconds(8.0));
+            Simulator::Run();
+        }
+
+        const bool txComplete =
+            routerAccepted &&
+            generation.packetContext != nullptr &&
+            generation.packetContext->pipelineStage ==
+                PipelineStage::TX_COMPLETE &&
+            generation.packetContext->pipelineResult ==
+                PipelineResult::OK;
+
+        std::cout
+            << "REAL_DENM_RX_TX_COMPLETE="
+            << (txComplete ? "PASS" : "FAIL") << '\n';
+
+        if (generation.packetContext != nullptr)
+        {
+            std::cout
+                << "REAL_DENM_RX_FINAL_PIPELINE_STAGE="
+                << static_cast<unsigned>(
+                       generation.packetContext->pipelineStage)
+                << '\n'
+                << "REAL_DENM_RX_FINAL_PIPELINE_RESULT="
+                << static_cast<unsigned>(
+                       generation.packetContext->pipelineResult)
+                << '\n';
+        }
+
+        const bool harnessContract =
+            configured &&
+            itsTimeReady &&
+            vehicleTrustContextReady &&
+            rxOnlyConfigurationReady &&
+            twoVehiclesReady &&
+            credentialsCorrect &&
+            receiverHasNoCredentials &&
+            rxOnlyTxPolicy &&
             mobilityReady &&
             lifecycleAccepted &&
             actionIdCorrect &&

@@ -1204,9 +1204,11 @@ Ns3AccessAdapter::Ns3AccessAdapter(
 Ns3AccessAdapter::Ns3AccessAdapter(
     VehicleState& vehicle,
     const vanetza::geonet::MIB& mib,
-    vanetza::geonet::Router& router)
+    vanetza::geonet::Router& router,
+    bool txEnabled)
     : Ns3AccessAdapter(vehicle.node, vehicle.socket, mib, router)
 {
+    m_txEnabled = txEnabled;
 }
 
 Ns3AccessAdapter::Ns3AccessAdapter(
@@ -1410,6 +1412,28 @@ Ns3AccessAdapter::request(
         }
 
         completeFailure("access_adapter_shutdown");
+        return;
+    }
+
+    // RX-only is a vehicle-originated TX policy. Reject before packet
+    // serialization, validation, or any socket operation.
+    if (!m_txEnabled)
+    {
+        if (ctx)
+        {
+            ctx->AdvancePipeline(PipelineStage::ACCESS_TX);
+            ctx->MarkFailure();
+            ctx->reason = "vehicle_rx_only";
+
+            V2XWriteLog(
+                *ctx,
+                V2XLogLevel::ERROR,
+                "ACCESS",
+                "ACCESS_TX_FAIL",
+                "Vehicle-originated TX rejected by RX-only policy");
+        }
+
+        completeFailure("vehicle_rx_only");
         return;
     }
 

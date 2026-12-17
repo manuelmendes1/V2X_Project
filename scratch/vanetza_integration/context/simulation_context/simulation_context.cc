@@ -12,6 +12,7 @@ namespace SimulationContext
     uint64_t packetCounter = 0;
 
     std::string itsStartTime;
+    bool vehicleRxOnly = false;
     std::optional<vanetza::Clock::time_point> itsEpoch;
     std::string vehiclePkiRunDirectory;
     std::string cpmPkiDirectory;

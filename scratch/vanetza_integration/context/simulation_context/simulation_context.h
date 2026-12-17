@@ -16,6 +16,8 @@ namespace SimulationContext
     // Configured ITS absolute start time for the simulation.
     // Empty means no explicit ITS time has been configured.
     extern std::string itsStartTime;
+    // Explicit vehicle receive-only policy; disabled by default.
+    extern bool vehicleRxOnly;
     extern std::optional<vanetza::Clock::time_point> itsEpoch;
 
     bool ConfigureItsTime(const std::string& utc, std::string& error);

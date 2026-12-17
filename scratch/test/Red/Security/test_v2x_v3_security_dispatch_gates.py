@@ -171,7 +171,7 @@ class TestV2xV3SecurityDispatchGates(unittest.TestCase):
             self.vehicle_runtime,
             (
                 "V2xV3VerifyService",
-                "m_impl->vehicle.security.vehiclePkiRunDirectory",
+                "SimulationContext::vehiclePkiRunDirectory",
                 "SimulationContext::spatemPkiDirectory",
                 "SimulationContext::cpmPkiDirectory",
                 "SimulationContext::vamPkiDirectory",

@@ -104,6 +104,9 @@ private:
 
     VehicleState& m_vehicle;
 
+    // Vehicle-originated TX policy; RX is independent.
+    bool m_txEnabled = true;
+
     bool m_initialized = false;
 
     std::unique_ptr<VanetzaGeoNetAdapter>
