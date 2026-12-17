@@ -343,8 +343,42 @@ composta por:
 Marcadores observados: `SREM_SUMO_SOURCE_CASES=8`,
 `SREM_SUMO_SOURCE_PASSED=8`, `SREM_SUMO_SOURCE_FAILED=0`,
 `SREM_SUMO_SOURCE_TESTS=PASS` e `SREM_SUMO_SOURCE=PASS`; regressão focada
-SREM/SSEM e analyzer 27/27 PASS. **Continua em aberto:** tarefa 12.1.16
-(matriz de robustez/closeout) e o wiring de produção do respondedor.
+SREM/SSEM e analyzer 27/27 PASS.
+
+### 3.7 Actualização 2026-12-17 — Robustez, regressão e closeout
+
+A tarefa 12.1.16 foi executada após o build de produção limpo:
+
+- matriz negativa em `scratch/test/Red/SREM/test_srem_robustness_matrix.py`:
+  14 categorias (`header`, `cardinality`, `ids`, `lanes`, `time`,
+  `duration`, `ssp`, `certificate`, `signature`, `crl`, `replay`, `stale`,
+  `cancel`, `concurrency`) e casos diretos C++ para validação do modelo,
+  SSP, replay atómico, correlação de lanes/duração e cancelamento;
+  marcadores `SREM_ROBUSTNESS_CATEGORIES=14`,
+  `SREM_ROBUSTNESS_MATRIX=PASS` e `SREM_ROBUSTNESS_DIRECT=PASS`;
+- build de produção limpo
+  (`cmake --build cmake-cache --clean-first --target ns3.47-v2x_sumo-default -j2`):
+  PASS, 1167/1167 passos, 1126 s, após rebuild de `v2x_test_pki_issuer`;
+- suite completa (`python3 scratch/test/run_tests.py --suite all`): PASS,
+  634 executados, 0 falhas, 0 erros, 1034 s;
+- analyzer com pytest (`PYTHONPATH=scratch`, venv `v2x-analyzer-venv`):
+  27 passed;
+- foco runtime: `SREM_SUMO_SOURCE=PASS` (8/8 casos) e
+  `SREM_SSEM_E2E=PASS` com verificação criptográfica AID 140/AID 637 e
+  correlação `SSEM_CORRELATED_TO_SREM`;
+- `git diff --check` limpo; alterações SUMO não relacionadas preservadas
+  sem staging.
+
+Evidência persistida em `scratch/test/Green/SREM/evidence/`:
+`build.log` (log completo do build limpo), `regression.log` (comandos,
+códigos de saída, durações e marcadores) e `SHA256SUMS.txt` (60 ficheiros
+de evidência, implementação e testes verificados com `sha256sum -c`).
+
+**Estado do plano:** o closeout técnico e de regressão da 12.1.16 está
+PASS; o plano mantém-se `PROPOSED` quanto ao gate normativo ASN.1
+V2.3.1 ↔ V2.1.1 (`G-12.1-NORM`/`SREM-02`) declarado aberto em
+`source.md`, e o wiring de PKI de resposta em cenário de produção continua
+fora do âmbito desta validação sintética.
 
 ---
 
