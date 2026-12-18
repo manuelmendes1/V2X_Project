@@ -714,6 +714,73 @@ VanetzaRuntime::Initialize()
 
             SpatemMessage message{};
 
+            // SPATEM intersection timestamps are generated in the SUMO
+            // logical time domain. Resolve RX time in that same domain
+            // before evaluating UTC freshness.
+            //
+            // Keep ctx->timestamp unchanged: it remains the authoritative
+            // ns-3 reception timestamp for audit and trace purposes.
+            std::uint64_t spatemLogicalSumoTimeUs = 0;
+            std::string spatemLogicalClockError;
+            ItsTimestamp spatemReceiverTimestamp{};
+            std::string spatemItsTimeError;
+
+            bool spatemItsTimeResolved =
+                SimulationContext::itsEpoch.has_value();
+
+            if (!spatemItsTimeResolved)
+            {
+                spatemItsTimeError = "ITS epoch is not configured";
+            }
+
+            if (spatemItsTimeResolved &&
+                !VamLogicalClock::Instance().ResolveSumoTimeUs(
+                    Simulator::Now().GetMicroSeconds(),
+                    spatemLogicalSumoTimeUs,
+                    spatemLogicalClockError))
+            {
+                spatemItsTimeResolved = false;
+                spatemItsTimeError =
+                    "logical SUMO clock unavailable: "
+                    + spatemLogicalClockError;
+            }
+
+            if (spatemItsTimeResolved &&
+                spatemLogicalSumoTimeUs > static_cast<std::uint64_t>(
+                    std::numeric_limits<std::int64_t>::max()))
+            {
+                spatemItsTimeResolved = false;
+                spatemItsTimeError =
+                    "logical SUMO time exceeds int64 range";
+            }
+
+            if (spatemItsTimeResolved &&
+                !ItsTimeConverter::Resolve(
+                    *SimulationContext::itsEpoch,
+                    static_cast<std::int64_t>(spatemLogicalSumoTimeUs),
+                    spatemReceiverTimestamp,
+                    spatemItsTimeError))
+            {
+                spatemItsTimeResolved = false;
+            }
+
+            if (spatemItsTimeResolved)
+            {
+                ctx->itsTimestampMs =
+                    spatemReceiverTimestamp.millisecondsIts;
+            }
+            else
+            {
+                // Fail closed: SPATEM freshness must reject an unavailable
+                // logical ITS timestamp.
+                ctx->itsTimestampMs = -1;
+
+                NS_LOG_UNCOND(
+                    "[SPATEM_RX] logical ITS time unavailable; "
+                    "freshness evaluation will fail closed: "
+                    << spatemItsTimeError);
+            }
+
             const bool processed =
                 SpatemRxPipeline::Process(
                     *ctx,
