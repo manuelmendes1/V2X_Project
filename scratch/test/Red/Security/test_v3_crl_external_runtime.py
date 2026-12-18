@@ -13,26 +13,45 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
 
+VEHICLE_RUN_VALUE = os.environ.get(
+    "V2X_TEST_VEHICLE_PKI_RUN_DIR", ""
+).strip()
+
+SPATEM_RUN_VALUE = os.environ.get(
+    "V2X_TEST_SPATEM_PKI_RUN_DIR", ""
+).strip()
+
 VEHICLE_RUN = (
-    ROOT.parent
-    / "v2x-pki-lab/pki/domains/vehicle-v3/issuance/runs/"
-    "vehicle-dual-aid-20261123T092433Z-11254-e75205d4"
+    Path(VEHICLE_RUN_VALUE).expanduser().resolve()
+    if VEHICLE_RUN_VALUE else None
 )
 
 SPATEM_RUN = (
-    ROOT.parent
-    / "v2x-pki-lab/pki/domains/rsu-spatem-v3/issuance/runs/"
-    "spatem-rsu-20261124T165937Z-71117-e22d5253/ns3-runtime"
+    Path(SPATEM_RUN_VALUE).expanduser().resolve()
+    if SPATEM_RUN_VALUE else None
 )
 
-CRL_ROOT = Path("/tmp/v2x-rx-only-crl-bootstrap-686p1l41")
+CRL_ROOT_VALUE = os.environ.get("V2X_TEST_CRL_ROOT", "").strip()
+CRL_ROOT = Path(CRL_ROOT_VALUE).expanduser() if CRL_ROOT_VALUE else Path()
 
-VEHICLE_ROOT = VEHICLE_RUN / "certificate-chain/root.cert"
-VEHICLE_AA = VEHICLE_RUN / "certificate-chain/aa.cert"
+VEHICLE_ROOT = (
+    VEHICLE_RUN / "certificate-chain/root.cert"
+    if VEHICLE_RUN is not None else None
+)
+VEHICLE_AA = (
+    VEHICLE_RUN / "certificate-chain/aa.cert"
+    if VEHICLE_RUN is not None else None
+)
 VEHICLE_CRL = CRL_ROOT / "vehicle/revocation"
 
-SPATEM_ROOT = SPATEM_RUN / "spatem-root.cert"
-SPATEM_AA = SPATEM_RUN / "spatem-aa.cert"
+SPATEM_ROOT = (
+    SPATEM_RUN / "ns3-runtime/spatem-root.cert"
+    if SPATEM_RUN is not None else None
+)
+SPATEM_AA = (
+    SPATEM_RUN / "ns3-runtime/spatem-aa.cert"
+    if SPATEM_RUN is not None else None
+)
 SPATEM_CRL = CRL_ROOT / "spatem/revocation"
 
 TEST_SOURCE = (
@@ -110,6 +129,35 @@ class TestV3CrlExternalRuntime(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        if not VEHICLE_RUN_VALUE:
+            raise RuntimeError(
+                "V2X_TEST_VEHICLE_PKI_RUN_DIR_REQUIRED: configure "
+                "the vehicle V3 PKI issuance run directory"
+            )
+
+        if VEHICLE_RUN is None or not VEHICLE_RUN.is_dir():
+            raise RuntimeError(
+                f"V2X_TEST_VEHICLE_PKI_RUN_DIR_INVALID={VEHICLE_RUN}"
+            )
+
+        if not SPATEM_RUN_VALUE:
+            raise RuntimeError(
+                "V2X_TEST_SPATEM_PKI_RUN_DIR_REQUIRED: configure "
+                "the SPATEM RSU V3 PKI issuance run directory"
+            )
+
+        if SPATEM_RUN is None or not SPATEM_RUN.is_dir():
+            raise RuntimeError(
+                f"V2X_TEST_SPATEM_PKI_RUN_DIR_INVALID={SPATEM_RUN}"
+            )
+
+        if not CRL_ROOT_VALUE:
+            raise RuntimeError(
+                "V2X_TEST_CRL_ROOT_REQUIRED: configure a directory "
+                "containing vehicle/revocation/crl.oer and "
+                "spatem/revocation/crl.oer"
+            )
+
         required = (
             TEST_SOURCE,
             LOADER_SOURCE,
