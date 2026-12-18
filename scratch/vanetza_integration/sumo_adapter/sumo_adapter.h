@@ -54,6 +54,54 @@ public:
 
 private:
 
+    struct IngressCounters
+    {
+        std::uint64_t datagramsReceived{0};
+        std::uint64_t zeroLengthDatagrams{0};
+
+        std::uint64_t wouldBlock{0};
+        std::uint64_t interrupted{0};
+        std::uint64_t receiveErrors{0};
+        int lastReceiveErrorNumber{0};
+
+        std::uint64_t truncatedDatagrams{0};
+        std::uint64_t controlTruncatedDatagrams{0};
+        std::uint64_t senderRejected{0};
+
+        std::uint64_t rxQueueOverflowSamples{0};
+        std::uint64_t kernelQueueDrops{0};
+
+        std::uint64_t sumoStepEndParsed{0};
+        std::uint64_t sumoStepEndRejected{0};
+
+        std::uint64_t tlsMarkerParsed{0};
+        std::uint64_t tlsMarkerRejected{0};
+
+        std::uint64_t tlsStateParsed{0};
+        std::uint64_t tlsStateRejected{0};
+
+        std::uint64_t denmParsed{0};
+        std::uint64_t denmRejected{0};
+
+        std::uint64_t personParsed{0};
+        std::uint64_t personRejected{0};
+
+        std::uint64_t vehicleRemovalParsed{0};
+        std::uint64_t vehicleRemovalRejected{0};
+
+        std::uint64_t vehicleParsed{0};
+        std::uint64_t vehicleRejected{0};
+    };
+
+    static IngressCounters m_ingressCounters;
+
+    static bool m_rxQueueOverflowEnabled;
+    static bool m_hasRxQueueOverflowCounter;
+    static bool m_ingressSummaryEmitted;
+
+    static std::uint32_t m_lastRxQueueOverflowCounter;
+
+
     // =====================================================
     // Callback
     // =====================================================

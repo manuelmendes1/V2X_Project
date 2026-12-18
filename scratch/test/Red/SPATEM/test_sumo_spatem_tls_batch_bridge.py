@@ -1,3 +1,4 @@
+import ast
 import importlib.util
 import sys
 import types
@@ -203,15 +204,43 @@ class TestSumoSpatemTlsBatchBridge(unittest.TestCase):
 
     def test_main_loop_supplies_integer_tls_timestamp(self):
         source = BRIDGE_PATH.read_text(encoding="utf-8")
+        tree = ast.parse(source)
 
-        self.assertIn(
-            """publish_traffic_light_updates(
-                    sock,
-                    selected_tls,
-                    controlled_links,
-                    sim_time_us,
-                )""",
-            source,
+        main_node = next(
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+            and node.name == "main"
+        )
+
+        calls = [
+            node for node in ast.walk(main_node)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "publish_traffic_light_updates"
+        ]
+
+        self.assertEqual(len(calls), 1)
+        call = calls[0]
+
+        self.assertEqual(
+            [ast.unparse(argument) for argument in call.args],
+            [
+                "sock",
+                "selected_tls",
+                "controlled_links",
+                "sim_time_us",
+            ],
+        )
+
+        keywords = {
+            keyword.arg: ast.unparse(keyword.value)
+            for keyword in call.keywords
+        }
+
+        self.assertEqual(keywords.get("timing_metrics"), "timing_metrics")
+        self.assertEqual(
+            keywords.get("metrics_timestamp_us"),
+            "timestamp_us",
         )
 
         self.assertIn(

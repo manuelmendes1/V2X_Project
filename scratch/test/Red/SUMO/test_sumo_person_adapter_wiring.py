@@ -50,7 +50,7 @@ class TestSumoPersonAdapterWiring(unittest.TestCase):
         self.assertIn("m_personCallback", person_block)
         self.assertRegex(
             person_block,
-            r"if\s*\(!person\)\s*\{\s*continue;\s*\}",
+            r"if\s*\(!person\)\s*\{\s*\+\+m_ingressCounters\.personRejected;\s*continue;\s*\}",
             "Datagrama SUMO_PERSON inválido tem de ser descartado, nunca "
             "encaminhado para o parser de veículos",
         )
