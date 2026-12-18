@@ -180,6 +180,7 @@ add_library(vanetza_cam_encoder_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/security/vehicle_crypto/vehicle_crypto.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/sumo_adapter/sumo_adapter.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/sumo_adapter/sumo_traffic_light_parser.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/sumo_adapter/sumo_traffic_light_batch_accumulator.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/sumo_adapter/sumo_traffic_light_mapper.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/sumo_adapter/sumo_traffic_light_timing_mapper.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/sumo_adapter/sumo_traffic_light_spatem_mapper.cc
@@ -307,8 +308,12 @@ target_link_libraries(vanetza_srem_obj
     ${VANETZA_LIBS}
 )
 
+# ssem/transport/ssem_transport_gateway.h is header-only and consumed by
+# the service and the production runtime.
 add_library(vanetza_ssem_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/ssem/vanetza_ssem_codec.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/correlation/srem_ssem_status_builder.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/service/ssem_service.cc
 )
 
 target_include_directories(vanetza_ssem_obj PUBLIC

@@ -28,6 +28,8 @@ class CpmRsuRuntime;
 class VamVruEmitterEndpoint;
 
 struct SumoTrafficLightState;
+struct SumoTrafficLightStepComplete;
+class SumoTrafficLightBatchAccumulator;
 class SpatemEmitterEndpoint;
 class SpatemRsuRuntime;
 class SumoTrafficLightSpatemIntersectionBuilder;
@@ -207,6 +209,8 @@ private:
     static void RunVamGeneration(std::uint64_t referenceTimeUs);
     static void PruneRetiredVamVruEndpoints();
     static void HandleSumoStepComplete(std::uint64_t referenceTimeUs);
+    static void HandleTrafficLightStepCompleteFromSumo(
+        const SumoTrafficLightStepComplete& marker);
     static void HandlePersonUpdateFromSumo(const SumoPersonDatagram& datagram);
     static bool ApplyVamVruScenarioSubjectConfiguration(
         const std::string& personId);
@@ -240,6 +244,8 @@ private:
     static std::unique_ptr<SpatemRsuRuntime> m_spatemRuntime;
     static std::unique_ptr<SumoTrafficLightSpatemIntersectionBuilder>
         m_spatemIntersectionBuilder;
+    static std::unique_ptr<SumoTrafficLightBatchAccumulator>
+        m_spatemBatchAccumulator;
 
     static bool m_spatemDirty;
 

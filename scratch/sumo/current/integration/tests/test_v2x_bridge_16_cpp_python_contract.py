@@ -4,8 +4,8 @@ from dataclasses import fields
 from pathlib import Path
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[4]
-INTEGRATION_DIR = PROJECT_ROOT / "sumo/current/integration"
+PROJECT_ROOT = Path(__file__).resolve().parents[5]
+INTEGRATION_DIR = PROJECT_ROOT / "scratch/sumo/current/integration"
 
 sys.path.insert(0, str(INTEGRATION_DIR))
 

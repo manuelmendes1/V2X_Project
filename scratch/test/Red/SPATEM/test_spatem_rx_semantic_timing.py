@@ -49,6 +49,7 @@ class TestSpatemRxSemanticTiming(unittest.TestCase):
             integration / "context/packet/packet_types.cc",
             integration / "context/its_time/its_start_time_parser.cc",
             integration / "context/its_time/its_time_converter.cc",
+            integration / "vam/time/vam_logical_clock.cc",
         ]
 
         libraries = [
@@ -125,6 +126,71 @@ class TestSpatemRxSemanticTiming(unittest.TestCase):
         self.assertEqual(result.returncode, 0, msg=output)
         self.assertIn("SPATEM_RX_SEMANTIC_TIMING_TESTS=PASS", output)
         self.assertIn("SPATEM_RX_SEMANTIC_TIMING_FAILED=0", output)
+
+
+    def test_spatem_rx_uses_sumo_logical_time_before_pipeline(self):
+        runtime = (
+            self.root
+            / "scratch/vanetza_integration/vanetza_runtime/"
+            "vanetza_runtime.cc"
+        )
+        source = runtime.read_text(encoding="utf-8")
+
+        start_marker = "// SPATEM BTP RX boundary"
+        end_marker = "// SREM BTP RX boundary"
+
+        self.assertIn(start_marker, source)
+        self.assertIn(end_marker, source)
+
+        start = source.index(start_marker)
+        end = source.index(end_marker, start)
+        block = source[start:end]
+
+        clock_resolve = block.find(
+            "VamLogicalClock::Instance().ResolveSumoTimeUs"
+        )
+        its_resolve = block.find("ItsTimeConverter::Resolve(")
+        timestamp_assignment = block.find("ctx->itsTimestampMs =")
+        fail_closed_assignment = block.find("ctx->itsTimestampMs = -1;")
+        pipeline_call = block.find("SpatemRxPipeline::Process")
+
+        self.assertGreaterEqual(
+            clock_resolve,
+            0,
+            "SPATEM RX não resolve o relógio lógico SUMO."
+        )
+        self.assertGreaterEqual(
+            its_resolve,
+            0,
+            "SPATEM RX não converte o tempo lógico para ITS."
+        )
+        self.assertGreaterEqual(
+            timestamp_assignment,
+            0,
+            "SPATEM RX não atualiza itsTimestampMs."
+        )
+        self.assertGreaterEqual(
+            fail_closed_assignment,
+            0,
+            "SPATEM RX não falha fechado quando o tempo lógico é inválido."
+        )
+        self.assertIn(
+            "SimulationContext::itsEpoch.has_value()",
+            block,
+            "SPATEM RX não valida a disponibilidade do ITS epoch."
+        )
+
+        self.assertGreater(pipeline_call, 0)
+        self.assertLess(clock_resolve, pipeline_call)
+        self.assertLess(its_resolve, pipeline_call)
+        self.assertLess(timestamp_assignment, pipeline_call)
+        self.assertLess(fail_closed_assignment, pipeline_call)
+
+        self.assertNotIn(
+            "ctx->timestamp =",
+            block,
+            "A correção não deve sobrescrever o timestamp ns-3 de auditoria."
+        )
 
 
 if __name__ == "__main__":

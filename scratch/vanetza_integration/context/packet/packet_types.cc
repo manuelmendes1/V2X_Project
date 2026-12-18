@@ -25,6 +25,7 @@ namespace ns3 {
             case PayloadType::CPM:            return "CPM";
             case PayloadType::VAM:            return "VAM";
             case PayloadType::SREM:           return "SREM";
+            case PayloadType::SSEM:           return "SSEM";
         }
 
         return "UNKNOWN";

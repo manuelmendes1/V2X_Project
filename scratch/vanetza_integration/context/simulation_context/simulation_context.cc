@@ -13,6 +13,7 @@ namespace SimulationContext
 
     std::string itsStartTime;
     bool vehicleRxOnly = false;
+    bool sremSsemResponderEnabled = false;
     std::optional<vanetza::Clock::time_point> itsEpoch;
     std::string vehiclePkiRunDirectory;
     std::string cpmPkiDirectory;

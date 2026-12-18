@@ -273,6 +273,113 @@ Durante a escrita deste plano surgiram, por outro processo, dois ficheiros não 
 O plano mantém-se PROPOSED quanto ao gate normativo; a lista anterior
 descrevia o estado de 2026-11 e não reflecte o código atual.
 
+### 3.4 Actualização 2026-12-16 — produtor/responder SSEM
+
+Desde a actualização acima, o par SREM↔SSEM avançou na branch atual:
+
+11. produtor SSEM implementado em `ssem/correlation/srem_ssem_status_builder.cc`
+    (chave de correlação preservada, estados `Granted`/`Processing`/`Rejected`,
+    construção transacional), `ssem/transport/ssem_transport_gateway.h`
+    (BTP 2008 / AID 637) e `ssem/service/ssem_service.cc` (encode → metadata →
+    submissão com `TxCompletion`); `PayloadType::SSEM` classificado;
+12. respondedor ligado ao limite RX SREM em `VanetzaRuntime`, com consumidor
+    local (não estático) para correção em cenários multi-nó;
+13. configuração opt-in `--enableSremSsemResponder` via
+    `SimulationContext::sremSsemResponderEnabled`, desligada por omissão.
+
+Evidência local: contratos RED e testes GREEN do construtor de estado,
+build de produção PASS e 25 ficheiros de teste SREM/SSEM PASS.
+
+### 3.5 Actualização 2026-12-16 — E2E sintético fechado
+
+A tarefa 12.1.14 passou a ter prova observável em
+`scratch/test/Red/SREM/test_srem_ssem_e2e_runtime.{cc,py}`. O harness
+constrói duas estações ns-3 802.11p com PKIs distintas (`vehicle-srem` e
+`vehicle-ssem`) e demonstra, num único percurso:
+
+```text
+SREM UPER -> V3 AID 140 -> BTP 2007/SHB -> ns-3
+  -> verificação criptográfica (`report=SUCCESS`)
+  -> decode UPER -> SremSsemStatusBuilder -> SSEM UPER
+  -> V3 AID 637 -> BTP 2008/SHB -> ns-3
+  -> verificação criptográfica (`report=SUCCESS`)
+  -> decode UPER -> SremRequestManager::OnStatus -> granted
+```
+
+Marcadores observados: `SREM_SIGNED_AID_140`, `SREM_VERIFIED_AID_140`,
+`SREM_DECODED_OVER_CHANNEL`, `SSEM_BUILT_CORRELATED`, `SSEM_SIGNED_AID_637`,
+`SSEM_VERIFIED_AID_637`, `SSEM_DECODED_OVER_CHANNEL`,
+`SSEM_CORRELATED_TO_SREM` e `SREM_SSEM_E2E=PASS`.
+
+**Ainda em aberto:** conversão desta prova em cenário de produção com
+PKI configurada para o respondedor (a flag `--enableSremSsemResponder` já
+existe), além da tarefa 12.1.16 (robustez/closeout).
+
+### 3.6 Actualização 2026-12-17 — Fonte SUMO controlada
+
+A tarefa 12.1.15 ficou coberta por contrato RED/GREEN em
+`scratch/test/Red/SREM/test_srem_sumo_source.{cc,py}`. A fonte SUMO é
+composta por:
+
+- `sumo_srem_request_mapper.py`: valida intenção explícita contra o perfil
+  (`tls_id`, `link_index`, `inbound_lane`/`outbound_lane`, `role`,
+  `request_type`, ETA e duração) e valida a tabela de links controlados do
+  TraCI; rejeita TLS desconhecido, link sem mapa, role inválido e relógio
+  inconsistente sem emitir datagrama.
+- `sumo_srem_request_publisher.py`: publica `SUMO_SREM_REQUEST` via UDP
+  usando o relógio de simulação do TraCI; nenhum identificador TraCI de
+  veículo entra no registo.
+- `sumo_srem_request_parser.{h,cc}`: parser neutro do registo, sem
+  dependências ASN.1/Vanetza/SUMO.
+- `sumo_srem_request_source.{h,cc}`: converte datagramas validados em
+  `SremRequestCommand`, preservando `stationId` atribuído pela autoridade
+  ITS (`4711` nos testes), recusando inputs não mapeados, timestamps não
+  monotónicos e `requestType` inválido, e convertendo o timestamp em
+  `SremUtcTime` (minuto do ano + `dSecond` em milissegundos).
+- `srem_sumo_profile.json` e `scratch/test/fixtures/SREM/sumo_srem_scenario.json`:
+  perfil TLS/link/lane e cenário determinístico (`bus_1`, `tls_1`, link 2,
+  lanes 2/10, interseção 42, role 10, ETA e duração explícitos).
+
+Marcadores observados: `SREM_SUMO_SOURCE_CASES=8`,
+`SREM_SUMO_SOURCE_PASSED=8`, `SREM_SUMO_SOURCE_FAILED=0`,
+`SREM_SUMO_SOURCE_TESTS=PASS` e `SREM_SUMO_SOURCE=PASS`; regressão focada
+SREM/SSEM e analyzer 27/27 PASS.
+
+### 3.7 Actualização 2026-12-17 — Robustez, regressão e closeout
+
+A tarefa 12.1.16 foi executada após o build de produção limpo:
+
+- matriz negativa em `scratch/test/Red/SREM/test_srem_robustness_matrix.py`:
+  14 categorias (`header`, `cardinality`, `ids`, `lanes`, `time`,
+  `duration`, `ssp`, `certificate`, `signature`, `crl`, `replay`, `stale`,
+  `cancel`, `concurrency`) e casos diretos C++ para validação do modelo,
+  SSP, replay atómico, correlação de lanes/duração e cancelamento;
+  marcadores `SREM_ROBUSTNESS_CATEGORIES=14`,
+  `SREM_ROBUSTNESS_MATRIX=PASS` e `SREM_ROBUSTNESS_DIRECT=PASS`;
+- build de produção limpo
+  (`cmake --build cmake-cache --clean-first --target ns3.47-v2x_sumo-default -j2`):
+  PASS, 1167/1167 passos, 1126 s, após rebuild de `v2x_test_pki_issuer`;
+- suite completa (`python3 scratch/test/run_tests.py --suite all`): PASS,
+  634 executados, 0 falhas, 0 erros, 1034 s;
+- analyzer com pytest (`PYTHONPATH=scratch`, venv `v2x-analyzer-venv`):
+  27 passed;
+- foco runtime: `SREM_SUMO_SOURCE=PASS` (8/8 casos) e
+  `SREM_SSEM_E2E=PASS` com verificação criptográfica AID 140/AID 637 e
+  correlação `SSEM_CORRELATED_TO_SREM`;
+- `git diff --check` limpo; alterações SUMO não relacionadas preservadas
+  sem staging.
+
+Evidência persistida em `scratch/test/Green/SREM/evidence/`:
+`build.log` (log completo do build limpo), `regression.log` (comandos,
+códigos de saída, durações e marcadores) e `SHA256SUMS.txt` (60 ficheiros
+de evidência, implementação e testes verificados com `sha256sum -c`).
+
+**Estado do plano:** o closeout técnico e de regressão da 12.1.16 está
+PASS; o plano mantém-se `PROPOSED` quanto ao gate normativo ASN.1
+V2.3.1 ↔ V2.1.1 (`G-12.1-NORM`/`SREM-02`) declarado aberto em
+`source.md`, e o wiring de PKI de resposta em cenário de produção continua
+fora do âmbito desta validação sintética.
+
 ---
 
 ## 4. Arquitetura SREM

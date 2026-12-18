@@ -11,6 +11,9 @@
 #include "vanetza_integration/srem/transport/srem_transport_policy.h"
 #include "vanetza_integration/srem/rx/srem_rx_pipeline.h"
 #include "vanetza_integration/ssem/transport/ssem_transport_policy.h"
+#include "vanetza_integration/ssem/transport/ssem_transport_gateway.h"
+#include "vanetza_integration/ssem/correlation/srem_ssem_status_builder.h"
+#include "vanetza_integration/ssem/service/ssem_service.h"
 #include "vanetza_integration/ssem/types/ssem_message.h"
 #include "vanetza_integration/wrappers/vanetza/ssem/vanetza_ssem_codec.h"
 #include "vanetza_integration/vam/time/vam_logical_clock.h"
@@ -38,6 +41,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <iomanip>
 #include <limits>
 #include <sstream>
@@ -54,6 +58,14 @@ namespace
 class SremRuntimeConsumer final : public ISremRequestConsumer
 {
 public:
+    using Responder =
+        std::function<bool(const SremMessage&)>;
+
+    explicit SremRuntimeConsumer(Responder responder = {})
+        : m_responder(std::move(responder))
+    {
+    }
+
     bool OnSrem(const SremMessage& message,
                 const SremReceiveMetadata& metadata) override
     {
@@ -63,8 +75,17 @@ public:
             << " senderNode=" << metadata.senderNodeId
             << " requests="
             << (message.requests ? message.requests->size() : 0));
+
+        if (m_responder)
+        {
+            return m_responder(message);
+        }
+
         return true;
     }
+
+private:
+    Responder m_responder;
 };
 
 class SsemRuntimeConsumer final : public ISsemStatusConsumer
@@ -228,6 +249,8 @@ VanetzaRuntime::Initialize()
     }
 
     m_txEnabled = !SimulationContext::vehicleRxOnly;
+    SetSsemResponderEnabled(
+        SimulationContext::sremSsemResponderEnabled);
 
     //=========================================================================
     // Identity preconditions
@@ -691,6 +714,73 @@ VanetzaRuntime::Initialize()
 
             SpatemMessage message{};
 
+            // SPATEM intersection timestamps are generated in the SUMO
+            // logical time domain. Resolve RX time in that same domain
+            // before evaluating UTC freshness.
+            //
+            // Keep ctx->timestamp unchanged: it remains the authoritative
+            // ns-3 reception timestamp for audit and trace purposes.
+            std::uint64_t spatemLogicalSumoTimeUs = 0;
+            std::string spatemLogicalClockError;
+            ItsTimestamp spatemReceiverTimestamp{};
+            std::string spatemItsTimeError;
+
+            bool spatemItsTimeResolved =
+                SimulationContext::itsEpoch.has_value();
+
+            if (!spatemItsTimeResolved)
+            {
+                spatemItsTimeError = "ITS epoch is not configured";
+            }
+
+            if (spatemItsTimeResolved &&
+                !VamLogicalClock::Instance().ResolveSumoTimeUs(
+                    Simulator::Now().GetMicroSeconds(),
+                    spatemLogicalSumoTimeUs,
+                    spatemLogicalClockError))
+            {
+                spatemItsTimeResolved = false;
+                spatemItsTimeError =
+                    "logical SUMO clock unavailable: "
+                    + spatemLogicalClockError;
+            }
+
+            if (spatemItsTimeResolved &&
+                spatemLogicalSumoTimeUs > static_cast<std::uint64_t>(
+                    std::numeric_limits<std::int64_t>::max()))
+            {
+                spatemItsTimeResolved = false;
+                spatemItsTimeError =
+                    "logical SUMO time exceeds int64 range";
+            }
+
+            if (spatemItsTimeResolved &&
+                !ItsTimeConverter::Resolve(
+                    *SimulationContext::itsEpoch,
+                    static_cast<std::int64_t>(spatemLogicalSumoTimeUs),
+                    spatemReceiverTimestamp,
+                    spatemItsTimeError))
+            {
+                spatemItsTimeResolved = false;
+            }
+
+            if (spatemItsTimeResolved)
+            {
+                ctx->itsTimestampMs =
+                    spatemReceiverTimestamp.millisecondsIts;
+            }
+            else
+            {
+                // Fail closed: SPATEM freshness must reject an unavailable
+                // logical ITS timestamp.
+                ctx->itsTimestampMs = -1;
+
+                NS_LOG_UNCOND(
+                    "[SPATEM_RX] logical ITS time unavailable; "
+                    "freshness evaluation will fail closed: "
+                    << spatemItsTimeError);
+            }
+
             const bool processed =
                 SpatemRxPipeline::Process(
                     *ctx,
@@ -754,7 +844,15 @@ VanetzaRuntime::Initialize()
 
             SremMessage message{};
             SremReceiveMetadata metadata{};
-            static SremRuntimeConsumer consumer;
+
+            // The responder captures this runtime, so the consumer must be
+            // local: a static instance would bind the first runtime in a
+            // multi-node scenario.
+            SremRuntimeConsumer consumer(
+                [this](const SremMessage& request)
+                {
+                    return RespondWithSsem(request);
+                });
             SremRxPipeline::Process(
                 *ctx,
                 rx.payload,
@@ -1145,6 +1243,91 @@ VanetzaRuntime::SendBtpB(
         context,
         destinationPort,
         payload);
+}
+
+
+//=============================================================================
+// SSEM responder (SREM -> SSEM)
+//=============================================================================
+
+void
+VanetzaRuntime::SetSsemResponderEnabled(bool enabled)
+{
+    m_ssemResponderEnabled = enabled;
+}
+
+bool
+VanetzaRuntime::SsemResponderEnabled() const
+{
+    return m_ssemResponderEnabled;
+}
+
+bool
+VanetzaRuntime::RespondWithSsem(const SremMessage& request)
+{
+    if (!m_ssemResponderEnabled)
+    {
+        return true;
+    }
+
+    if (!m_initialized || !m_geonet || !m_txEnabled)
+    {
+        NS_LOG_UNCOND(
+            "[SSEM_RESPONSE] rejected: runtime unavailable or RX-only");
+        return false;
+    }
+
+    if (m_vehicle.identity.stationId == 0)
+    {
+        NS_LOG_UNCOND("[SSEM_RESPONSE] rejected: responder station id zero");
+        return false;
+    }
+
+    const std::uint16_t statusSequence = m_ssemStatusSequence++;
+
+    SsemMessage answer;
+    std::string error;
+    if (!SremSsemStatusBuilder::BuildGranted(
+            request,
+            m_vehicle.identity.stationId,
+            statusSequence,
+            answer,
+            error))
+    {
+        NS_LOG_UNCOND(
+            "[SSEM_RESPONSE] build_failed reason=" << error);
+        return false;
+    }
+
+    auto context = std::make_shared<PacketContext>();
+    context->senderStationId = m_vehicle.identity.stationId;
+    context->senderVehId = m_vehicle.identity.vehId;
+    context->senderNodeId = m_vehicle.identity.nodeId;
+    context->receiverStationId = request.requestor.stationId;
+
+    SsemTransportGateway gateway(
+        [this](PacketContext& ctx,
+               const BtpTxRequest& txRequest,
+               const std::vector<uint8_t>& payload)
+        {
+            return SendBtpB(ctx, txRequest, payload);
+        });
+
+    const bool sent = SsemService::Send(
+        context,
+        answer,
+        gateway,
+        "ssem_response_to_srem");
+
+    NS_LOG_UNCOND(
+        "[SSEM_RESPONSE] "
+        << (sent ? "SENT" : "FAILED")
+        << " station=" << m_vehicle.identity.stationId
+        << " requester=" << request.requestor.stationId
+        << " status_sequence=" << statusSequence
+        << " statuses=" << answer.statuses.size());
+
+    return sent;
 }
 
 

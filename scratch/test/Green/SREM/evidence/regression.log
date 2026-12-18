@@ -1,0 +1,58 @@
+# ETAPA 12.1 SREM — regression evidence
+# date: 2026-12-17
+# branch: feat/vehicle-rx-only-20261216
+# implementation_head: f7ecb59d23c2acd2f1f755e487f4b044b81e3b24
+# production_build: cmake --build cmake-cache --clean-first --target ns3.47-v2x_sumo-default -j2
+# production_build_exit: 0
+# production_build_steps: 1167/1167
+# production_build_duration_seconds: 1126
+# pki_issuer_build: cmake --build cmake-cache --target v2x_test_pki_issuer -j2
+# pki_issuer_build_exit: 0
+
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite all
+# exit: 0
+# duration_seconds: 1034
+# result: 634 executado(s), 0 falha(s), 0 erro(s)
+SREM_ROBUSTNESS_CATEGORIES=14
+SREM_ROBUSTNESS_MATRIX=PASS
+SREM_SUMO_SOURCE=PASS
+SREM_RX_E2E=PASS
+SREM_V3_TX_E2E=PASS
+SREM_V3_SIGN_VERIFY=PASS
+SREM_SSEM_E2E=PASS
+
+# command: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scratch /home/mmendes/final/v2x-analyzer-venv/bin/python -m pytest scratch/v2x_analyzer/tests
+# exit: 0
+# result: 27 passed in 0.14s
+
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite red --test Red/SREM/test_srem_sumo_source.py
+# exit: 0
+# result: 4 executado(s), 0 falha(s), 0 erro(s)
+SREM_SUMO_SOURCE_CASES=8
+SREM_SUMO_SOURCE_FAILED=0
+SREM_SUMO_SOURCE_PASSED=8
+SREM_SUMO_SOURCE_TESTS=PASS
+SREM_SUMO_SOURCE=PASS
+
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite red --test Red/SREM/test_srem_ssem_e2e_runtime.py
+# exit: 0
+# result: 1 executado(s), 0 falha(s), 0 erro(s)
+SREM_SSEM_E2E_PRODUCTION_BUILD=PASS
+SREM_SSEM_E2E_COMPILE=PASS
+SREM_SSEM_E2E_LINK=PASS
+PASS SREM_SIGNED_AID_140
+PASS SREM_VERIFIED_AID_140
+PASS SREM_DECODED_OVER_CHANNEL
+PASS SSEM_BUILT_CORRELATED
+PASS SSEM_SIGNED_AID_637
+PASS SSEM_VERIFIED_AID_637
+PASS SSEM_DECODED_OVER_CHANNEL
+PASS SSEM_CORRELATED_TO_SREM
+SREM_SSEM_E2E_SREM=PASS
+SREM_SSEM_E2E_SSEM=PASS
+SREM_SSEM_E2E_CORRELATION=PASS
+SREM_SSEM_E2E=PASS
+
+# command: git diff --check
+# exit: 0
+# worktree: unrelated SUMO WIP changes preserved untouched

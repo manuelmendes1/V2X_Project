@@ -18,6 +18,9 @@ namespace SimulationContext
     extern std::string itsStartTime;
     // Explicit vehicle receive-only policy; disabled by default.
     extern bool vehicleRxOnly;
+    // Explicit SSEM responder policy for validated SREM requests;
+    // disabled by default.
+    extern bool sremSsemResponderEnabled;
     extern std::optional<vanetza::Clock::time_point> itsEpoch;
 
     bool ConfigureItsTime(const std::string& utc, std::string& error);

@@ -1,10 +1,15 @@
 #include <iostream>
+#include <chrono>
+#include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
 #include "vanetza_integration/context/packet/packet_context.h"
 #include "vanetza_integration/context/its_station_identity/v2x_v3_identity_registry.h"
 #include "vanetza_integration/context/its_time/its_start_time_parser.h"
+#include "vanetza_integration/context/its_time/its_time_converter.h"
+#include "vanetza_integration/vam/time/vam_logical_clock.h"
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/spatem/rx/spatem_rx_pipeline.h"
 #include "vanetza_integration/spatem/replay/spatem_replay_context.h"
@@ -273,6 +278,228 @@ bool CheckMaximumAgeBoundaryAccepted()
     return passed;
 }
 
+
+
+bool CheckLogicalClockOffsetAccepted()
+{
+    constexpr std::uint64_t sumoMessageTimeUs = 264'500'000;
+    constexpr std::int64_t ns3AnchorTimeUs = 271'800'000;
+    constexpr std::int64_t ns3ReceiveTimeUs = 271'800'998;
+    constexpr std::uint64_t expectedLogicalReceiveTimeUs = 264'500'998;
+
+    auto& logicalClock = ns3::VamLogicalClock::Instance();
+    logicalClock.Reset();
+
+    vanetza::Clock::time_point itsEpoch{};
+    std::string timeError;
+
+    if (!ItsStartTimeParser::ParseUtc(
+            "2007-01-01T00:00:00",
+            itsEpoch,
+            timeError))
+    {
+        std::cerr << "TEST_SETUP_FAILURE=logical_clock_epoch "
+                  << timeError << '\n';
+        return false;
+    }
+
+    const auto messageTime =
+        itsEpoch + std::chrono::microseconds{
+            static_cast<std::int64_t>(sumoMessageTimeUs)};
+
+    ItsUtcTimeReference messageReference{};
+
+    if (!ItsStartTimeParser::ConvertToUtc(
+            messageTime,
+            messageReference,
+            timeError))
+    {
+        std::cerr << "TEST_SETUP_FAILURE=logical_clock_message_utc "
+                  << timeError << '\n';
+        return false;
+    }
+
+    std::vector<uint8_t> payload;
+
+    if (!BuildPayload(
+            0,
+            payload,
+            messageReference.minuteOfYear,
+            messageReference.dSecond))
+    {
+        logicalClock.Reset();
+        return false;
+    }
+
+    std::string clockError;
+
+    if (!logicalClock.ObserveSumoStep(
+            sumoMessageTimeUs,
+            ns3AnchorTimeUs,
+            clockError))
+    {
+        std::cerr << "TEST_SETUP_FAILURE=logical_clock_anchor "
+                  << clockError << '\n';
+        logicalClock.Reset();
+        return false;
+    }
+
+    std::uint64_t logicalReceiveTimeUs = 0;
+
+    if (!logicalClock.ResolveSumoTimeUs(
+            ns3ReceiveTimeUs,
+            logicalReceiveTimeUs,
+            clockError))
+    {
+        std::cerr << "TEST_SETUP_FAILURE=logical_clock_resolve "
+                  << clockError << '\n';
+        logicalClock.Reset();
+        return false;
+    }
+
+    if (logicalReceiveTimeUs >
+        static_cast<std::uint64_t>(
+            std::numeric_limits<std::int64_t>::max()))
+    {
+        std::cerr << "TEST_SETUP_FAILURE=logical_clock_int64_overflow\n";
+        logicalClock.Reset();
+        return false;
+    }
+
+    ItsTimestamp receiverTimestamp{};
+
+    if (!ItsTimeConverter::Resolve(
+            itsEpoch,
+            static_cast<std::int64_t>(logicalReceiveTimeUs),
+            receiverTimestamp,
+            timeError))
+    {
+        std::cerr << "TEST_SETUP_FAILURE=logical_clock_its_conversion "
+                  << timeError << '\n';
+        logicalClock.Reset();
+        return false;
+    }
+
+    auto context = MakeContext(508);
+
+    // Keep the original ns-3 timestamp for audit.
+    // Only the ITS freshness timestamp uses the logical SUMO clock.
+    context.timestamp =
+        static_cast<std::uint64_t>(ns3ReceiveTimeUs);
+
+    context.itsTimestampMs =
+        receiverTimestamp.millisecondsIts;
+
+    SpatemMessage message{};
+    ns3::SpatemReplayContext replay;
+
+    const bool processed = ns3::SpatemRxPipeline::Process(
+        context,
+        payload,
+        message,
+        replay);
+
+    const bool ageValid =
+        logicalReceiveTimeUs >= sumoMessageTimeUs &&
+        logicalReceiveTimeUs - sumoMessageTimeUs == 998;
+
+    const bool passed =
+        logicalReceiveTimeUs == expectedLogicalReceiveTimeUs &&
+        ageValid &&
+        processed &&
+        context.pipelineStage == ns3::PipelineStage::DELIVER &&
+        context.reason.empty() &&
+        message.intersections.size() == 1 &&
+        !replay.database.empty();
+
+    std::cout
+        << (passed ? "[PASS] " : "[FAIL] ")
+        << "logical_clock_7_3s_offset_accepted"
+        << " logical_rx_us=" << logicalReceiveTimeUs
+        << " semantic_age_us="
+        << (logicalReceiveTimeUs >= sumoMessageTimeUs
+                ? logicalReceiveTimeUs - sumoMessageTimeUs
+                : 0)
+        << " its_rx_ms=" << receiverTimestamp.millisecondsIts
+        << " processed=" << processed
+        << " stage=" << ns3::ToString(context.pipelineStage)
+        << " reason=\"" << context.reason << "\""
+        << " replay_entries=" << replay.database.size()
+        << '\n';
+
+    logicalClock.Reset();
+    return passed;
+}
+
+bool CheckMissingLogicalClockAnchorFailsClosed()
+{
+    constexpr std::int64_t ns3ReceiveTimeUs = 271'800'998;
+
+    auto& logicalClock = ns3::VamLogicalClock::Instance();
+    logicalClock.Reset();
+
+    std::uint64_t logicalReceiveTimeUs = 0;
+    std::string clockError;
+
+    const bool resolved = logicalClock.ResolveSumoTimeUs(
+        ns3ReceiveTimeUs,
+        logicalReceiveTimeUs,
+        clockError);
+
+    std::vector<uint8_t> payload;
+
+    if (!BuildPayload(0, payload))
+    {
+        logicalClock.Reset();
+        return false;
+    }
+
+    if (resolved)
+    {
+        std::cerr
+            << "TEST_SETUP_FAILURE=clock_should_not_resolve_without_anchor\n";
+        logicalClock.Reset();
+        return false;
+    }
+
+    auto context = MakeContext(509);
+    context.timestamp =
+        static_cast<std::uint64_t>(ns3ReceiveTimeUs);
+
+    // This is the fail-closed value the runtime must assign.
+    context.itsTimestampMs = -1;
+
+    SpatemMessage message{};
+    ns3::SpatemReplayContext replay;
+
+    const bool processed = ns3::SpatemRxPipeline::Process(
+        context,
+        payload,
+        message,
+        replay);
+
+    const bool passed =
+        !processed &&
+        context.itsTimestampMs == -1 &&
+        !context.reason.empty() &&
+        context.pipelineStage == ns3::PipelineStage::DECODE &&
+        replay.database.empty();
+
+    std::cout
+        << (passed ? "[PASS] " : "[FAIL] ")
+        << "logical_clock_missing_anchor_fails_closed"
+        << " clock_resolved=" << resolved
+        << " clock_error=\"" << clockError << "\""
+        << " processed=" << processed
+        << " stage=" << ns3::ToString(context.pipelineStage)
+        << " reason=\"" << context.reason << "\""
+        << " replay_entries=" << replay.database.size()
+        << '\n';
+
+    logicalClock.Reset();
+    return passed;
+}
+
 } // namespace
 
 int main()
@@ -321,6 +548,16 @@ int main()
 
     if (CheckFreshnessRejectedBeforeReplay(
             100, 2001, 506, "spatem_future", "future_reference_rejected"))
+        ++passed;
+    else
+        ++failed;
+
+    if (CheckLogicalClockOffsetAccepted())
+        ++passed;
+    else
+        ++failed;
+
+    if (CheckMissingLogicalClockAnchorFailsClosed())
         ++passed;
     else
         ++failed;
