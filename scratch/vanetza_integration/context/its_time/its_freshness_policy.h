@@ -8,3 +8,4 @@ inline constexpr ItsFreshnessPolicy kSpatemFreshnessPolicy{1000, 1000};
 inline constexpr ItsFreshnessPolicy kCpmFreshnessPolicy{1000, 1000};
 inline constexpr ItsFreshnessPolicy kVamFreshnessPolicy{1000, 1000};
 inline constexpr ItsFreshnessPolicy kSremFreshnessPolicy{5000, 1000};
+inline constexpr ItsFreshnessPolicy kSsemFreshnessPolicy{5000, 1000};

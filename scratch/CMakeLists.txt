@@ -312,6 +312,9 @@ target_link_libraries(vanetza_srem_obj
 # the service and the production runtime.
 add_library(vanetza_ssem_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/wrappers/vanetza/ssem/vanetza_ssem_codec.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/security/ssem_ssp_validator.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/replay/ssem_replay_protection.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/rx/ssem_rx_pipeline.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/correlation/srem_ssem_status_builder.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/service/ssem_service.cc
 )

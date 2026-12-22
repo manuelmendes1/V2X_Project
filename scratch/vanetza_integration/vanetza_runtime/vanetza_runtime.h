@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 #include "vanetza_integration/wrappers/vanetza/btp/btp_tx_request.h"
+#include "vanetza_integration/ssem/replay/ssem_replay_context.h"
 
 #include <ns3/packet.h>
 #include <ns3/ptr.h>
@@ -120,6 +121,9 @@ private:
     // SSEM responder policy and its local status sequence.
     bool m_ssemResponderEnabled = false;
     std::uint16_t m_ssemStatusSequence = 0;
+
+    // Per-runtime SSEM replay state (message and intersection levels).
+    SsemReplayContext m_ssemReplay;
 
     bool m_initialized = false;
 

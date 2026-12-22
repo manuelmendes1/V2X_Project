@@ -14,6 +14,7 @@
 #include "vanetza_integration/ssem/transport/ssem_transport_gateway.h"
 #include "vanetza_integration/ssem/correlation/srem_ssem_status_builder.h"
 #include "vanetza_integration/ssem/service/ssem_service.h"
+#include "vanetza_integration/ssem/rx/ssem_rx_pipeline.h"
 #include "vanetza_integration/ssem/types/ssem_message.h"
 #include "vanetza_integration/wrappers/vanetza/ssem/vanetza_ssem_codec.h"
 #include "vanetza_integration/vam/time/vam_logical_clock.h"
@@ -904,25 +905,21 @@ VanetzaRuntime::Initialize()
                 " payload=" + std::to_string(rx.payload.size()) +
                 " aid=" + std::to_string(rx.hasItsAid ? rx.itsAid : 0));
 
-            const auto decoded = VanetzaSsemCodec::Decode(rx.payload);
-            if (!decoded.success || !decoded.message.has_value())
-            {
-                ctx->MarkFailure();
-                ctx->reason = decoded.error.empty()
-                    ? "ssem_decode_failed" : decoded.error;
-                NS_LOG_UNCOND("[SSEM_RX] ERROR decode=" << ctx->reason);
-                return;
-            }
-
-            SsemReceiveMetadata metadata;
-            metadata.receivedAtSimUs = ctx->timestamp;
-            metadata.senderNodeId = ctx->senderNodeId;
-            metadata.senderStationId = ctx->senderStationId;
-            metadata.itsAid = kSsemItsAid;
-            metadata.btpDestinationPort = kSsemBtpPort;
-
-            static SsemRuntimeConsumer consumer;
-            consumer.OnSsem(*decoded.message, metadata);
+            // Decode and validation are delegated to SsemRxPipeline, which
+            // runs VERIFY -> DECODE -> SSP -> semantic -> freshness ->
+            // replay -> DELIVER. The pipeline invokes
+            // VanetzaSsemCodec::Decode and preserves the ssem_decode_failed
+            // fallback when the codec reports an empty error.
+            SsemMessage message{};
+            SsemReceiveMetadata metadata{};
+            SsemRuntimeConsumer consumer;
+            SsemRxPipeline::Process(
+                *ctx,
+                rx.payload,
+                message,
+                metadata,
+                m_ssemReplay,
+                consumer);
         });
 
     //=========================================================================
