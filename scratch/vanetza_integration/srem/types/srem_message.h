@@ -73,6 +73,14 @@ struct SremReceiveMetadata
     std::uint64_t receivedAtSimUs{0};
     std::uint32_t senderStationId{0};
     std::uint32_t senderNodeId{0};
+
+    // Populated by the verified SREM RX boundary so the SSEM adapter can
+    // repeat security, AID, transport and certificate checks.
+    bool securityVerified{false};
+    std::uint16_t itsAid{0};
+    std::uint16_t btpDestinationPort{0};
+    std::vector<std::uint8_t> verifiedSsp;
+    std::string verifiedCertificateIdHex;
 };
 
 struct SremTimingPolicy
