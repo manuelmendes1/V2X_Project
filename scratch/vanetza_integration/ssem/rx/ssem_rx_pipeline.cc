@@ -5,6 +5,7 @@
 #include "vanetza_integration/context/its_time/its_freshness_policy.h"
 #include "vanetza_integration/context/its_time/its_time_converter.h"
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/ssem/logging/ssem_log_fields.h"
 #include "vanetza_integration/ssem/replay/ssem_replay_protection.h"
 #include "vanetza_integration/ssem/security/ssem_ssp_validator.h"
 #include "vanetza_integration/ssem/transport/ssem_transport_policy.h"
@@ -30,6 +31,12 @@ SsemRxPipeline::Process(
     {
         context.reason = "wrong_ssem_btp_port";
         context.MarkFailure();
+        V2XWriteLog(
+            context,
+            V2XLogLevel::ERROR,
+            "SSEM",
+            "SSEM_RX_REJECTED",
+            context.reason);
         return false;
     }
     if (!context.geonet.hasItsAid ||
@@ -37,6 +44,12 @@ SsemRxPipeline::Process(
     {
         context.reason = "wrong_ssem_its_aid";
         context.MarkFailure();
+        V2XWriteLog(
+            context,
+            V2XLogLevel::ERROR,
+            "SSEM",
+            "SSEM_RX_REJECTED",
+            context.reason);
         return false;
     }
     if (!context.verificationPerformed ||
@@ -68,6 +81,15 @@ SsemRxPipeline::Process(
         return false;
     }
 
+    V2XWriteLog(
+        context,
+        V2XLogLevel::DEBUG,
+        "SSEM",
+        "SSEM_SECURITY_VERIFY_OK",
+        "aid=" + std::to_string(kSsemItsAid) +
+            " verified_aid=" +
+            std::to_string(context.verifiedItsAid));
+
     context.AdvancePipeline(PipelineStage::DECODE);
     const auto decoded = VanetzaSsemCodec::Decode(payload);
     if (!decoded.success || !decoded.message)
@@ -76,10 +98,26 @@ SsemRxPipeline::Process(
             ? "ssem_decode_failed"
             : decoded.error;
         context.MarkFailure();
+        V2XWriteLog(
+            context,
+            V2XLogLevel::ERROR,
+            "SSEM",
+            "SSEM_DECODE_FAIL",
+            context.reason +
+                " payload_bytes=" +
+                std::to_string(payload.size()));
         return false;
     }
 
     message = *decoded.message;
+
+    V2XWriteLog(
+        context,
+        V2XLogLevel::DEBUG,
+        "SSEM",
+        "SSEM_DECODE_OK",
+        "payload_bytes=" + std::to_string(payload.size()) +
+            " " + SsemMessageLogFields(message));
 
     if (context.verifiedSsp.empty())
     {
@@ -130,6 +168,12 @@ SsemRxPipeline::Process(
     {
         context.reason = "ssem_receive_its_timestamp_unavailable";
         context.MarkDrop();
+        V2XWriteLog(
+            context,
+            V2XLogLevel::WARN,
+            "SSEM",
+            "SSEM_FRESHNESS_REJECTED",
+            context.reason);
         return false;
     }
 
@@ -201,15 +245,37 @@ SsemRxPipeline::Process(
         return false;
     }
 
+    V2XWriteLog(
+        context,
+        V2XLogLevel::DEBUG,
+        "SSEM",
+        "SSEM_REPLAY_OK",
+        "ssm_sequence=" +
+            std::to_string(message.sequenceNumber.value_or(0)));
+
     context.AdvancePipeline(PipelineStage::DELIVER);
     if (!consumer.OnSsem(message, metadata))
     {
         context.reason = "ssem_consumer_rejected";
         context.MarkFailure();
+        V2XWriteLog(
+            context,
+            V2XLogLevel::WARN,
+            "SSEM",
+            "SSEM_RX_DELIVER_FAIL",
+            context.reason);
         return false;
     }
 
     context.MarkSuccess();
+
+    V2XWriteLog(
+        context,
+        V2XLogLevel::INFO,
+        "SSEM",
+        "SSEM_RX_DELIVER_OK",
+        SsemMessageLogFields(message));
+
     return true;
 }
 

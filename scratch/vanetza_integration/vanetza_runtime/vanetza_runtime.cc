@@ -13,6 +13,7 @@
 #include "vanetza_integration/ssem/transport/ssem_transport_policy.h"
 #include "vanetza_integration/ssem/transport/ssem_transport_gateway.h"
 #include "vanetza_integration/ssem/correlation/srem_ssem_status_builder.h"
+#include "vanetza_integration/ssem/logging/ssem_log_fields.h"
 #include "vanetza_integration/ssem/service/ssem_service.h"
 #include "vanetza_integration/ssem/rx/ssem_rx_pipeline.h"
 #include "vanetza_integration/ssem/types/ssem_message.h"
@@ -896,6 +897,13 @@ VanetzaRuntime::Initialize()
                 ctx->geonet.senderMid = rx.sourceMid;
             }
 
+            // Publish the SSEM payload identity before the dispatch log so
+            // the structured PacketContext line reports PAYLOAD_TYPE=SSEM
+            // and the observed BTP payload size.
+            ctx->payload.Clear();
+            ctx->payload.type = PayloadType::SSEM;
+            ctx->payload.bytes = rx.payload;
+
             V2XWriteLog(
                 *ctx,
                 V2XLogLevel::INFO,
@@ -1316,13 +1324,27 @@ VanetzaRuntime::RespondWithSsem(const SremMessage& request)
         gateway,
         "ssem_response_to_srem");
 
+    const std::string responseFields =
+        "status_sequence=" + std::to_string(statusSequence) +
+        " requester=" +
+        std::to_string(request.requestor.stationId) +
+        " " + SsemMessageLogFields(answer);
+
+    V2XWriteLog(
+        *context,
+        sent ? V2XLogLevel::INFO : V2XLogLevel::WARN,
+        "SSEM",
+        sent ? "SSEM_RESPONSE_SENT" : "SSEM_RESPONSE_FAILED",
+        responseFields);
+
     NS_LOG_UNCOND(
         "[SSEM_RESPONSE] "
         << (sent ? "SENT" : "FAILED")
         << " station=" << m_vehicle.identity.stationId
         << " requester=" << request.requestor.stationId
         << " status_sequence=" << statusSequence
-        << " statuses=" << answer.statuses.size());
+        << " statuses=" << answer.statuses.size()
+        << " " << responseFields);
 
     return sent;
 }
