@@ -316,6 +316,7 @@ add_library(vanetza_ssem_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/replay/ssem_replay_protection.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/rx/ssem_rx_pipeline.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/correlation/srem_ssem_status_builder.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/consistency/ssem_spatem_consistency.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/service/ssem_service.cc
 )
 
