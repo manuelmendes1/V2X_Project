@@ -297,6 +297,27 @@ SsemRequestRegistry::Snapshot() const
     return m_records;
 }
 
+bool
+SsemRequestRegistry::ApplyStatus(
+    const SsemRequestKey& key,
+    SsemResponseStatus status)
+{
+    const auto found = std::find_if(
+        m_records.begin(),
+        m_records.end(),
+        [&key](const SsemRequestRecord& record) {
+            return record.command.key == key;
+        });
+
+    if (found == m_records.end())
+    {
+        return false;
+    }
+
+    found->status = status;
+    return true;
+}
+
 void
 SsemRequestRegistry::Tick(const std::chrono::microseconds& now)
 {

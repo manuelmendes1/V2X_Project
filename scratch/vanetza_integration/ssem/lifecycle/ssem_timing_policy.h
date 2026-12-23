@@ -23,4 +23,24 @@ struct SsemTimingPolicy
     std::uint8_t maximumResponsesPerIntersection{0};
 };
 
+// Explicit fixture policy for tests and the synthetic profile. Production
+// defaults remain a separate G-12.2-TIMING decision.
+inline SsemTimingPolicy
+MakeSsemFixtureTimingPolicy() noexcept
+{
+    SsemTimingPolicy policy;
+    policy.initialResponseDelay = std::chrono::milliseconds(50);
+    policy.repeatInterval = std::chrono::milliseconds(1000);
+    policy.requestTtl = std::chrono::milliseconds(10000);
+    policy.contentTtl = std::chrono::milliseconds(15000);
+    policy.decisionTimeout = std::chrono::milliseconds(200);
+    policy.grantDuration = std::chrono::milliseconds(8000);
+    policy.maximumAgeMs = 5000;
+    policy.maximumFutureSkewMs = 1000;
+    policy.replayWindowMs = 10000;
+    policy.maximumIntersections = 32;
+    policy.maximumResponsesPerIntersection = 32;
+    return policy;
+}
+
 } // namespace ns3

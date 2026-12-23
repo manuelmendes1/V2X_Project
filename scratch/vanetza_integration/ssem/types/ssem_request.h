@@ -93,6 +93,10 @@ struct SsemResponseDecision
     SsemResponseStatus status{SsemResponseStatus::Unknown};
     std::optional<std::uint16_t> durationMs;
     std::optional<SsemUtcTime> responseTime;
+    // Lower rank is served first when the active response set exceeds the
+    // configured profile limits. Ties are resolved by ETA, requestId and
+    // requesterStationId.
+    std::uint8_t priorityRank{0};
 };
 
 struct SsemMovementSnapshot
@@ -126,6 +130,7 @@ struct SsemGenerationDecision
     Action action{Action::Suppress};
     std::optional<SsemMessage> message;
     std::string reason;
+    std::uint32_t omittedResponses{0};
 };
 
 } // namespace ns3
