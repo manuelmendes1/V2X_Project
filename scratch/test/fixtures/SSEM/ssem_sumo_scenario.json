@@ -1,0 +1,94 @@
+{
+  "scenario_version": 1,
+  "profile_version": 1,
+  "profile_kind": "sumo_read_only",
+  "roles": [5, 10],
+  "service_window_ms": {"start": 0, "end": 8000},
+  "traffic_lights": {
+    "tls_1": {
+      "region": 1,
+      "intersection_id": 42,
+      "revision": 7,
+      "links": {
+        "2": {
+          "inbound_lane": 2,
+          "outbound_lane": 10
+        }
+      },
+      "lanes": {
+        "2": {
+          "signal_group": 17,
+          "movement": "inbound"
+        },
+        "10": {
+          "signal_group": 23,
+          "movement": "outbound"
+        }
+      }
+    }
+  },
+  "requests": [
+    {
+      "station_id": 4711,
+      "request_id": 7,
+      "sequence": 5,
+      "role": 10,
+      "tls_id": "tls_1",
+      "link_index": 2
+    }
+  ],
+  "events": [
+    {
+      "at_ms": 0,
+      "kind": "request",
+      "station_id": 4711,
+      "request_id": 7,
+      "sequence": 5,
+      "role": 10
+    },
+    {
+      "at_ms": 50,
+      "kind": "snapshot_fresh_permitted",
+      "tls_id": "tls_1",
+      "link_index": 2,
+      "revision": 7,
+      "movements": [
+        {"signal_group": 17, "movement_state": 6},
+        {"signal_group": 23, "movement_state": 6}
+      ]
+    },
+    {
+      "at_ms": 6000,
+      "kind": "snapshot_stale",
+      "tls_id": "tls_1",
+      "link_index": 2,
+      "revision": 7,
+      "age_ms": 6000
+    },
+    {
+      "at_ms": 7000,
+      "kind": "snapshot_revision_mismatch",
+      "tls_id": "tls_1",
+      "link_index": 2,
+      "revision": 8
+    },
+    {
+      "at_ms": 7500,
+      "kind": "snapshot_signal_stopped",
+      "tls_id": "tls_1",
+      "link_index": 2,
+      "revision": 7,
+      "movements": [
+        {"signal_group": 17, "movement_state": 3},
+        {"signal_group": 23, "movement_state": 6}
+      ]
+    },
+    {
+      "at_ms": 8000,
+      "kind": "reject_invalid_role",
+      "tls_id": "tls_1",
+      "link_index": 2,
+      "role": 99
+    }
+  ]
+}
