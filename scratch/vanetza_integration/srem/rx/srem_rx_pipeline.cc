@@ -1,5 +1,7 @@
 #include "vanetza_integration/srem/rx/srem_rx_pipeline.h"
 
+#include <string>
+
 #include "vanetza_integration/core/v2x_log.h"
 #include "vanetza_integration/context/its_time/its_freshness_policy.h"
 #include "vanetza_integration/context/its_time/its_time_converter.h"
@@ -180,6 +182,41 @@ SremRxPipeline::Process(
     }
 
     context.MarkSuccess();
+
+    const std::string sremSequence =
+        std::to_string(message.sequenceNumber.value_or(0));
+    if (message.requests)
+    {
+        for (const auto& request : *message.requests)
+        {
+            V2XWriteLog(
+                context,
+                V2XLogLevel::DEBUG,
+                "SREM",
+                "SREM_REQUEST_RECEIVED",
+                "requester_station=" +
+                    std::to_string(message.requestor.stationId) +
+                    " request_id=" +
+                    std::to_string(
+                        static_cast<unsigned>(request.requestId)) +
+                    " request_sequence=" + sremSequence +
+                    " intersection_id=" +
+                    std::to_string(request.intersection.id));
+        }
+    }
+
+    V2XWriteLog(
+        context,
+        V2XLogLevel::INFO,
+        "SREM",
+        "SREM_RX_DELIVER_OK",
+        "requester_station=" +
+            std::to_string(message.requestor.stationId) +
+            " request_count=" +
+            std::to_string(
+                message.requests ? message.requests->size() : 0) +
+            " srem_sequence=" + sremSequence);
+
     return true;
 }
 

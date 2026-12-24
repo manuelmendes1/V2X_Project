@@ -57,6 +57,7 @@ _MAP = {
 
     ("SPATEM", "SPATEM_GEONET_RX_OK"): "geonet_rx_ok",
     ("VAM", "VAM_GEONET_RX_OK"): "geonet_rx_ok",
+    ("SSEM", "SSEM_RX_DISPATCH"): "btp_rx_ok",
     ("BTP", "BTP_RX_BEGIN"): "btp_rx_begin",
     ("BTP", "BTP_RX_OK"): "btp_rx_ok",
     ("CPM", "CPM_BTP_RX_OK"): "btp_rx_ok",
@@ -68,6 +69,9 @@ _MAP = {
     ("SECURITY", "VERIFY_BEGIN"): "verify_begin",
     ("SECURITY", "VERIFY_OK"): "verify_ok",
     ("SPATEM", "SPATEM_VERIFY_OK"): "verify_ok",
+    ("SSEM", "SSEM_SECURITY_VERIFY_OK"): "verify_ok",
+    ("SSEM", "SSEM_SECURITY_VERIFY_FAIL"): "verify_fail",
+    ("SSEM", "SSEM_SSP_DENIED"): "profile_check_fail",
     ("SECURITY", "VERIFY_FAIL"): "verify_fail",
     ("CPM", "CPM_PROFILE_CHECK_OK"): "verify_ok",
     ("CPM", "CPM_CRYPTO_VERIFY_FAIL"): "verify_fail",
@@ -82,6 +86,12 @@ _MAP = {
     ("CAM", "DECODE_OK"): "decode_ok",
 
     ("SPATEM", "SPATEM_DECODE_OK"): "decode_ok",
+    ("SSEM", "SSEM_DECODE_OK"): "decode_ok",
+    ("SSEM", "SSEM_DECODE_FAIL"): "decode_fail",
+    ("SSEM", "SSEM_SEMANTIC_REJECTED"):
+        "semantic_validation_fail",
+    ("SSEM", "SSEM_SEMANTIC_VALIDATION_FAIL"):
+        "semantic_validation_fail",
     ("DENM", "DENM_DECODE_OK"): "decode_ok",
     ("CPM", "CPM_DECODE_OK"): "decode_ok",
     ("VAM", "VAM_DECODE_OK"): "decode_ok",
@@ -102,6 +112,9 @@ _MAP = {
     ("REPLAY", "REPLAY_OK"): "replay_ok",
 
     ("SPATEM", "SPATEM_REPLAY_OK"): "replay_ok",
+    ("SSEM", "SSEM_REPLAY_OK"): "replay_ok",
+    ("SSEM", "SSEM_REPLAY_REJECTED"): "replay_drop",
+    ("SSEM", "SSEM_REPLAY_DROP"): "replay_drop",
     ("DENM", "DENM_REPLAY_OK"): "replay_ok",
     ("CPM", "CPM_REPLAY_OK"): "replay_ok",
     ("VAM", "VAM_REPLAY_OK"): "replay_ok",
@@ -122,6 +135,7 @@ _MAP = {
     ("RX", "DELIVER_BEGIN"): "deliver_begin",
     ("RX", "DELIVER_OK"): "deliver_ok",
     ("SPATEM", "SPATEM_DELIVER_OK"): "deliver_ok",
+    ("SSEM", "SSEM_RX_DELIVER_OK"): "deliver_ok",
     ("DENM", "DENM_DELIVER_OK"): "deliver_ok",
     ("CPM", "CPM_DELIVER_OK"): "deliver_ok",
     ("VAM", "VAM_DELIVER_OK"): "deliver_ok",

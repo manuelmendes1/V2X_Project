@@ -520,12 +520,98 @@ def render_text(r: FullReport) -> str:
     ssem_rows = [
         ("Payload packets", r.ssem.payload_packets),
         ("Messages", r.ssem.messages),
+        ("Intersections", r.ssem.intersections),
+        ("Responses", r.ssem.responses),
         ("Statuses", r.ssem.statuses),
         ("Granted", r.ssem.granted),
+        ("Rejected statuses", r.ssem.rejected_statuses),
         ("Rejected", r.ssem.rejected),
+        ("TX packets", r.ssem.tx_packets),
+        ("TX messages", r.ssem.tx_messages),
+        ("TX intersections", r.ssem.tx_intersections),
+        ("TX responses", r.ssem.tx_responses),
+        ("TX UPER bytes", r.ssem.tx_encoded_bytes_total),
+        ("TX UPER size samples", r.ssem.tx_encoded_size_samples),
+        ("RX dispatches", r.ssem.rx_dispatches),
+        ("RX unique packet IDs", r.ssem.rx_unique_packet_ids),
+        ("RX messages", r.ssem.rx_messages),
+        ("RX intersections", r.ssem.rx_intersections),
+        ("RX responses", r.ssem.rx_responses),
+        ("RX payload bytes", r.ssem.rx_payload_bytes_total),
+        ("Verify OK", r.ssem.verify_ok),
+        ("Verify fail", r.ssem.verify_fail),
+        ("SSP denied", r.ssem.ssp_denied),
+        ("Decode OK", r.ssem.decode_ok),
+        ("Decode fail", r.ssem.decode_fail),
+        ("Semantic validation fail", r.ssem.semantic_validation_fail),
+        ("Freshness reject", r.ssem.freshness_reject),
+        ("Freshness stale", r.ssem.freshness_stale),
+        ("Freshness future", r.ssem.freshness_future),
+        ("Freshness invalid", r.ssem.freshness_invalid),
+        ("Replay OK", r.ssem.replay_ok),
+        ("Replay drop", r.ssem.replay_drop),
+        ("Replay duplicate", r.ssem.replay_duplicate),
+        ("Replay out of order", r.ssem.replay_out_of_order),
+        ("Replay conflict", r.ssem.replay_conflict),
+        ("Consumer rejected", r.ssem.consumer_rejected),
+        ("Updates", r.ssem.updates),
+        ("Repeats", r.ssem.repeats),
+        ("Omissions", r.ssem.omissions),
     ]
     for label, value in ssem_rows:
         w(f"  {label:<24}{value:>7}")
+    if r.ssem.tx_encoded_size_samples:
+        w(
+            "  TX UPER size (bytes): "
+            f"n={r.ssem.tx_encoded_size_samples} "
+            f"min={r.ssem.tx_encoded_size_min} "
+            f"mean={r.ssem.tx_encoded_size_mean:.2f} "
+            f"max={r.ssem.tx_encoded_size_max}"
+        )
+        sizes = ", ".join(
+            f"{size}B:{count}"
+            for size, count in sorted(
+                r.ssem.tx_encoded_size_distribution.items()
+            )
+        )
+        w(f"  TX UPER size distribution: {sizes}")
+    else:
+        w("  TX UPER size (bytes): sem amostras")
+    if r.ssem.rx_payload_size_samples:
+        w(
+            "  RX payload size (bytes): "
+            f"n={r.ssem.rx_payload_size_samples} "
+            f"min={r.ssem.rx_payload_size_min} "
+            f"mean={r.ssem.rx_payload_size_mean:.2f} "
+            f"max={r.ssem.rx_payload_size_max}"
+        )
+    else:
+        w("  RX payload size (bytes): sem amostras")
+    ssem_versions = ", ".join(
+        f"{name}:{count}"
+        for name, count in sorted(r.ssem.protocol_versions.items())
+    )
+    w(f"  Protocol versions: {ssem_versions or 'none'}")
+    ssem_histogram = ", ".join(
+        f"{name}:{count}"
+        for name, count in sorted(r.ssem.status_histogram.items())
+    )
+    w(f"  Status histogram: {ssem_histogram or 'none'}")
+    ssem_reasons = ", ".join(
+        f"{name}:{count}"
+        for name, count in sorted(r.ssem.rejection_reasons.items())
+    )
+    w(f"  Rejection reasons: {ssem_reasons or 'none'}")
+    if r.ssem.srem_response_latency_samples:
+        w(
+            "  SREM response latency (ms): "
+            f"n={r.ssem.srem_response_latency_samples} "
+            f"min={r.ssem.srem_response_latency_min_ms:.2f} "
+            f"mean={r.ssem.srem_response_latency_mean_ms:.2f} "
+            f"max={r.ssem.srem_response_latency_max_ms:.2f}"
+        )
+    else:
+        w("  SREM response latency (ms): sem amostras")
     ssem_events = ", ".join(
         f"{name}:{count}"
         for name, count in sorted(r.ssem.events.items())
