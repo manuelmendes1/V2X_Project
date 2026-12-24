@@ -4,6 +4,7 @@
 
 #include "vanetza_integration/context/tx_bridge/tx_bridge_context.h"
 #include "vanetza_integration/core/v2x_log.h"
+#include "vanetza_integration/ssem/logging/ssem_log_fields.h"
 #include "vanetza_integration/wrappers/vanetza/btp/btp_tx_metadata.h"
 #include "vanetza_integration/wrappers/vanetza/ssem/vanetza_ssem_codec.h"
 
@@ -94,6 +95,14 @@ SsemService::Send(
 
     ctx.MarkSuccess();
 
+    V2XWriteLog(
+        ctx,
+        V2XLogLevel::DEBUG,
+        "SSEM",
+        "SSEM_GENERATE_OK",
+        "station=" + std::to_string(message.stationId) +
+            " " + SsemMessageLogFields(message));
+
     ctx.AdvancePipeline(PipelineStage::ENCODE);
 
     const auto encoded = VanetzaSsemCodec::Encode(message);
@@ -133,7 +142,8 @@ SsemService::Send(
         "encoded_bytes=" + std::to_string(encoded.bytes.size()) +
             " statuses=" + std::to_string(message.statuses.size()) +
             " aid=" + std::to_string(txRequest.itsAid) +
-            " port=" + std::to_string(txRequest.destinationPort));
+            " port=" + std::to_string(txRequest.destinationPort) +
+            " " + SsemMessageLogFields(message));
 
     ctx.AdvancePipeline(PipelineStage::BTP_TX);
 

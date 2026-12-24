@@ -57,10 +57,14 @@ _MAP = {
     ("DENM", "GENERATE_OK"): "generate_ok",
     ("VAM", "VAM_GENERATE_OK"): "generate_ok",
     ("VAM", "VAM_GENERATE_FAIL"): "generate_fail",
+    ("SSEM", "SSEM_GENERATE_OK"): "generate_ok",
+    ("SSEM", "SSEM_GENERATE_FAIL"): "generate_fail",
 
     ("CAM", "ENCODE_BEGIN"): "encode_begin",
     ("CAM", "ENCODE_OK"): "encode_ok",
     ("SPATEM", "SPATEM_ENCODE_OK"): "encode_ok",
+    ("SSEM", "SSEM_ENCODE_OK"): "encode_ok",
+    ("SSEM", "SSEM_ENCODE_FAIL"): "encode_fail",
     ("DENM", "ENCODE_OK"): "encode_ok",
     ("CPM", "CPM_ENCODE_OK"): "encode_ok",
     ("CPM", "CPM_ENCODE_FAIL"): "encode_fail",
@@ -75,6 +79,8 @@ _MAP = {
     ("BTP", "BTP_TX_BEGIN"): "btp_tx_begin",
     ("BTP", "BTP_TX_OK"): "btp_tx_ok",
     ("CPM", "CPM_BTP_TX_FAIL"): "btp_tx_fail",
+    ("SSEM", "SSEM_TRANSPORT_FAIL"): "btp_tx_fail",
+    ("SSEM", "SSEM_BTP_TX_FAIL"): "btp_tx_fail",
 
     ("GEONET", "GEONET_TX_BEGIN"): "geonet_tx_begin",
     ("GEONET", "GEONET_TX_OK"): "geonet_tx_ok",

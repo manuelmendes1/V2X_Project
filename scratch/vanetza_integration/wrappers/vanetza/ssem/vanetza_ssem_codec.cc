@@ -43,7 +43,7 @@ ReadLane(const IntersectionAccessPoint_t& source, SsemLaneAccess& target)
 bool
 ToAsn1(const SsemMessage& source, vanetza::asn1::Ssem& target, std::string& error)
 {
-    if (!IsValidSsemMessage(source))
+    if (!IsValidSsemWireMessage(source))
     {
         error = "invalid_ssem_message";
         return false;
@@ -235,7 +235,7 @@ FromAsn1(const vanetza::asn1::Ssem& source, SsemMessage& target, std::string& er
         target.statuses.push_back(status);
     }
 
-    if (!IsValidSsemMessage(target))
+    if (!IsValidSsemWireMessage(target))
     {
         error = "decoded_ssem_failed_validation";
         return false;
