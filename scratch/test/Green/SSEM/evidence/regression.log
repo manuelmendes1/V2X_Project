@@ -1,0 +1,61 @@
+# ETAPA 12.2.17 SSEM - regression evidence
+# date: 2026-12-25
+# branch: feat/ssem-sequence-timing-20261223
+# implementation_head: d94674f5c54cc85fbe5f86536bd2cdbd7dc3d602
+# production_build: cmake --build cmake-cache --clean-first --target ns3.47-v2x_sumo-default -j2
+# production_build_exit: 0
+# production_build_steps: 1177/1177
+# production_build_duration_seconds: 55
+# pki_issuer_build: cmake --build cmake-cache --target v2x_test_pki_issuer -j2
+# pki_issuer_build_exit: 0
+# pki_issuer_build_duration_seconds: 1
+# external_crl_fixture:
+#   build/scratch/v2x_test_pki_issuer --profile vehicle-dual-aid --output <vehicle-run> --vehicles 1 --execute
+#   build/scratch/v2x_test_pki_issuer --profile spatem-rsu --output <spatem-run> --vehicles 1 --execute
+#   python3 scratch/test/Red/Security/generate_v3_crl_live.py --output-dir <crl-root> --vehicle-pki-run-dir <vehicle-run> --spatem-pki-run-dir <spatem-run>
+# external_crl_fixture_result: CRL_LIVE_GENERATOR=PASS (vehicle-v3 and rsu-spatem-v3)
+
+# command: V2X_TEST_VEHICLE_PKI_RUN_DIR=<vehicle-run> V2X_TEST_SPATEM_PKI_RUN_DIR=<spatem-run> V2X_TEST_CRL_ROOT=<crl-root> PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite all
+# exit: 0
+# duration_seconds: 855
+# result: 680 executado(s), 0 falha(s), 0 erro(s)
+SSEM_ROBUSTNESS_CATEGORIES=16
+SSEM_ROBUSTNESS_MATRIX=PASS
+SSEM_ROBUSTNESS_DIRECT=PASS
+SSEM_SUMO_E2E=PASS
+SSEM_SYNTHETIC_E2E=PASS
+EXTERNAL_CRL_RUNTIME_ACCEPTANCE=PASS
+
+# command: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scratch /home/mmendes/final/v2x-analyzer-venv/bin/python -m pytest scratch/v2x_analyzer/tests -q
+# exit: 0
+# duration_seconds: 1
+# result: 34 passed in 0.46s
+
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_synthetic_e2e.py
+# exit: 0
+# duration_seconds: 5
+# result: 1 executado(s), 0 falha(s), 0 erro(s)
+SSEM_SYNTHETIC_E2E_SEMANTICS=PASS
+SSEM_SYNTHETIC_E2E_SECURITY=PASS
+SSEM_SYNTHETIC_E2E=PASS
+
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_sumo_e2e.py
+# exit: 0
+# duration_seconds: 12
+# result: 3 executado(s), 0 falha(s), 0 erro(s)
+SSEM_SUMO_E2E_CASES=28
+SSEM_SUMO_E2E_PASSED=28
+SSEM_SUMO_E2E_FAILED=0
+SSEM_SUMO_E2E=PASS
+
+# command: V2X_TEST_VEHICLE_PKI_RUN_DIR=<vehicle-run> V2X_TEST_SPATEM_PKI_RUN_DIR=<spatem-run> V2X_TEST_CRL_ROOT=<crl-root> PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Security/test_v3_crl_external_runtime.py
+# exit: 0
+# duration_seconds: 23
+# result: 1 executado(s), 0 falha(s), 0 erro(s)
+VEHICLE_CRL_VALID_FOR_600_SECONDS=PASS
+SPATEM_CRL_VALID_FOR_600_SECONDS=PASS
+EXTERNAL_CRL_RUNTIME_ACCEPTANCE=PASS
+
+# command: git diff --check
+# exit: 0
+# worktree: no unrelated changes; 12.2.17 matrix, evidence and plan closeout only
