@@ -38,6 +38,12 @@ public:
 
     std::vector<SsemRequestRecord> Snapshot() const override;
 
+    // Updates the local lifecycle status without changing SREM arrival
+    // timestamps or request-sequence correlation fields.
+    bool ApplyStatus(
+        const SsemRequestKey& key,
+        SsemResponseStatus status);
+
     void Tick(const std::chrono::microseconds& now) override;
 
 private:
