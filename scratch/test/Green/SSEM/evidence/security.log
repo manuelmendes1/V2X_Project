@@ -1,0 +1,50 @@
+# ETAPA 12.2.15 SSEM - synthetic E2E security evidence
+# date: 2026-12-25T16:29:34Z
+# branch: feat/ssem-sequence-timing-20261223
+# implementation_head: 73e9d07bb507a99fb311c8624dffb224391fe762
+# command: python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_synthetic_e2e.py
+# exit: 0
+# result: SSEM_SYNTHETIC_E2E_SECURITY=PASS (AID 637, SSP 01, BTP 2008, SHB, crypto PASS)
+
+[SSEM_SYNTHETIC_E2E_TX] direction=SREM packet_id=140001 payload_fnv1a64=59d4cb4a8caf93e0 aid=140 port=2007 transport=SHB station=4711 intersection=42 request_id=7 sequence=5
+[SSEM_SYNTHETIC_E2E_SECURITY] direction=SREM packet_id=140001 payload_fnv1a64=bc1c644615d83de4 aid=140 ssp=03c00000000000 port=2007 transport=SHB cryptographic=PASS cert_id=1b5e59a08b9c8f98
+[SSEM_SYNTHETIC_E2E_TX] packet_id=637001 payload_fnv1a64=39b3b1def14fa51f aid=637 ssp=01 port=2008 transport=SHB status=processing station=1 intersection=42 request_id=7 requester=4711 sequence=5 inbound=2 outbound=10 duration=none
+[SSEM_SYNTHETIC_E2E_RX] packet_id=637001 payload_fnv1a64=39b3b1def14fa51f aid=637 ssp=01 port=2008 transport=SHB status=processing station=1 intersection=42 request_id=7 requester=4711 sequence=5 inbound=2 outbound=10 duration=none
+[SSEM_SYNTHETIC_E2E_SECURITY] direction=SSEM packet_id=637001 payload_fnv1a64=39b3b1def14fa51f aid=637 ssp=01 port=2008 transport=SHB cryptographic=PASS cert_id=ed389d3372f8a794
+[SSEM_SYNTHETIC_E2E_TX] packet_id=637002 payload_fnv1a64=fbfe77d1e84e5109 aid=637 ssp=01 port=2008 transport=SHB status=granted station=1 intersection=42 request_id=7 requester=4711 sequence=5 inbound=2 outbound=10 duration=8000
+[SSEM_SYNTHETIC_E2E_RX] packet_id=637002 payload_fnv1a64=fbfe77d1e84e5109 aid=637 ssp=01 port=2008 transport=SHB status=granted station=1 intersection=42 request_id=7 requester=4711 sequence=5 inbound=2 outbound=10 duration=8000
+[SSEM_SYNTHETIC_E2E_SECURITY] direction=SSEM packet_id=637002 payload_fnv1a64=fbfe77d1e84e5109 aid=637 ssp=01 port=2008 transport=SHB cryptographic=PASS cert_id=ed389d3372f8a794
+PASS SREM_SIGNED_AID_140_PORT_2007_SHB
+PASS SREM_RX_SECURITY_VERIFIED_AID_140
+PASS SREM_RX_SSP_AUTHORIZED
+PASS SREM_RX_TRANSPORT_BTP_2007_SHB
+PASS SREM_RX_PIPELINE_ADMITTED_TO_REGISTRY
+PASS SSEM_PROCESSING_SIGNED_AID_637
+PASS SSEM_PROCESSING_RX_SECURITY_VERIFIED_AID_637
+PASS SSEM_PROCESSING_RX_SSP_01
+PASS SSEM_PROCESSING_RX_TRANSPORT_BTP_2008_SHB
+PASS SSEM_GRANTED_SIGNED_AID_637
+PASS SSEM_GRANTED_RX_SECURITY_VERIFIED_AID_637
+PASS SSEM_GRANTED_RX_SSP_01
+PASS SSEM_GRANTED_RX_TRANSPORT_BTP_2008_SHB
+PASS SSEM_TX_RX_PACKET_ID_FINGERPRINT_CONTENT_PROCESSING
+PASS SSEM_TX_RX_PACKET_ID_FINGERPRINT_CONTENT_GRANTED
+SSEM_SYNTHETIC_E2E_SECURITY=PASS
+[SREM_V3_SIGNER_TX] contains_certificate=1 certificate_id=1
+[SREM_V3_SIGN] protocol_version=3 aid=140 signed=1
+[TX_PACKET_ID_TAG] packet_id=140001
+[SREM_V3_VERIFY_ENTRY] profile=SREM aid=140
+[SREM_V3_SIGNER] contains_certificate=1 certificate_id=1
+[SREM_V3_VERIFY] protocol_version=3 profile=SREM aid=140 report=SUCCESS cryptographic=PASS context=BOUND
+[SSEM_V3_SIGNER_TX] contains_certificate=1 certificate_id=1
+[SSEM_V3_SIGN] protocol_version=3 aid=637 signed=1
+[TX_PACKET_ID_TAG] packet_id=637001
+[SSEM_V3_VERIFY_ENTRY] profile=SSEM aid=637
+[SSEM_V3_SIGNER] contains_certificate=1 certificate_id=1
+[SSEM_V3_VERIFY] protocol_version=3 profile=SSEM aid=637 report=SUCCESS cryptographic=PASS context=BOUND
+[SSEM_V3_SIGNER_TX] contains_certificate=1 certificate_id=1
+[SSEM_V3_SIGN] protocol_version=3 aid=637 signed=1
+[TX_PACKET_ID_TAG] packet_id=637002
+[SSEM_V3_VERIFY_ENTRY] profile=SSEM aid=637
+[SSEM_V3_SIGNER] contains_certificate=1 certificate_id=1
+[SSEM_V3_VERIFY] protocol_version=3 profile=SSEM aid=637 report=SUCCESS cryptographic=PASS context=BOUND
