@@ -151,6 +151,15 @@ SremRxPipeline::Process(
     metadata.receivedAtSimUs = context.timestamp;
     metadata.senderStationId = message.requestor.stationId;
     metadata.senderNodeId = context.senderNodeId;
+    metadata.securityVerified =
+        context.verificationPerformed &&
+        context.verificationSucceeded;
+    metadata.itsAid =
+        static_cast<std::uint16_t>(context.verifiedItsAid);
+    metadata.btpDestinationPort = context.btpDestinationPort;
+    metadata.verifiedSsp = context.verifiedSsp;
+    metadata.verifiedCertificateIdHex =
+        context.verifiedCertificateIdHex;
 
     context.AdvancePipeline(PipelineStage::REPLAY);
     const auto replayDecision =

@@ -317,6 +317,9 @@ add_library(vanetza_ssem_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/rx/ssem_rx_pipeline.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/correlation/srem_ssem_status_builder.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/consistency/ssem_spatem_consistency.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/registry/ssem_request_registry.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/adapter/ssem_srem_adapter.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/controller/ssem_controller.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/service/ssem_service.cc
 )
 
