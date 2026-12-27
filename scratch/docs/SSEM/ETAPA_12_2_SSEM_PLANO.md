@@ -295,6 +295,60 @@ Todos os caminhos de projeto são relativos a `/home/mmendes/final/ns-3.47`; os 
 11. não existem métricas/analyzer SSEM;
 12. não existe E2E que demonstre o serviço, para além do codec upstream.
 
+### 3.4 Actualização 2026-12-25 — Robustez, regressão e closeout
+
+A tarefa 12.2.17 foi executada após o build de produção limpo:
+
+- matriz negativa em `scratch/test/Red/SSEM/test_ssem_robustness_matrix.py`:
+  16 categorias (`header`, `cardinality`, `ids`, `lanes`, `time`,
+  `duration`, `enum`, `ssp`, `certificate`, `signature`, `crl`, `replay`,
+  `stale`, `cancel`, `concurrency`, `multi_intersection_atomic`) e
+  verificações diretas C++ compiladas com `g++-11` para modelo, SSP,
+  replay atómico e consistência; marcadores
+  `SSEM_ROBUSTNESS_CATEGORIES=16`, `SSEM_ROBUSTNESS_MATRIX=PASS` e
+  `SSEM_ROBUSTNESS_DIRECT=PASS`;
+- build de produção limpo
+  (`cmake --build cmake-cache --clean-first --target ns3.47-v2x_sumo-default -j2`):
+  PASS, 1177/1177 passos, 55 s, após rebuild de `v2x_test_pki_issuer`
+  (exit 0, 1 s);
+- suite completa (`python3 scratch/test/run_tests.py --suite all`) com o
+  fixture externo V3 CRL provisionado localmente via `v2x_test_pki_issuer` e
+  `scratch/test/Red/Security/generate_v3_crl_live.py`: PASS, 680 executados,
+  0 falhas, 0 erros, 855 s, incluindo
+  `EXTERNAL_CRL_RUNTIME_ACCEPTANCE=PASS`;
+- analyzer com pytest (`PYTHONPATH=scratch`, venv `v2x-analyzer-venv`):
+  34 passed in 0.46 s;
+- focos runtime: `Red/SSEM/test_ssem_synthetic_e2e.py` PASS (1 executado;
+  `SSEM_SYNTHETIC_E2E=PASS`) e `Red/SSEM/test_ssem_sumo_e2e.py` PASS
+  (3 executados; `SSEM_SUMO_E2E_CASES=28`, `SSEM_SUMO_E2E_PASSED=28`,
+  `SSEM_SUMO_E2E_FAILED=0`, `SSEM_SUMO_E2E=PASS`);
+- `git diff --check` limpo; sem alterações não relacionadas no worktree.
+
+Evidência persistida em `scratch/test/Green/SSEM/evidence/`:
+`source.md` (âmbito, decisão normativa e limites), `build.log` (log completo
+do build limpo), `runtime.log` (consolidação dos runs 12.2.15 e 12.2.16),
+`security.log` (AID 637, SSP `01`, BTP 2008/SHB e verificação criptográfica),
+`regression.log` (comandos, códigos de saída, durações e marcadores) e
+`SHA256SUMS.txt` (109 ficheiros de evidência, implementação e testes
+verificados com `sha256sum -c`).
+
+**Matriz de aceitação — fecho 12.2.17:**
+
+| ID | Critério | Resultado | Evidência |
+|---|---|---|---|
+| SSEM-36 | Robustez | PASS | 16 categorias e verificações diretas C++; `SSEM_ROBUSTNESS_MATRIX=PASS`, `SSEM_ROBUSTNESS_DIRECT=PASS` |
+| SSEM-37 | Regressão | PASS | suite completa 680/680, 0 falhas, 0 erros; CAM/DENM/SPATEM/CPM/VAM/SREM/SSEM incluídos |
+| SSEM-38 | Build produção | PASS | `ns3.47-v2x_sumo-default` 1177/1177, exit 0, 55 s, `g++-11`, Vanetza 26.02 |
+| SSEM-39 | Evidência | PASS | source/build/runtime/security/regression + `SHA256SUMS.txt` validado |
+| SSEM-40 | DONE | PASS técnico | closeout 12.2.17 sob a baseline V2.1.1 documentada em `ETAPA_12_2_NORMATIVE_BASELINE_DECISION.md` |
+
+**Estado do plano:** o closeout técnico e de regressão da 12.2.17 está PASS,
+com E2E sintético e E2E SUMO controlado read-only aprovados. A validação
+permanece sintética/SUMO controlado, sem controlo real de semáforos,
+interoperabilidade OTA ou certificação ETSI; a decisão de baseline V2.1.1 é
+mantida e não constitui uma declaração de conformidade com TS 103 301
+V2.3.1.
+
 ---
 
 ## 4. Arquitetura SSEM
