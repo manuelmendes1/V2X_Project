@@ -1307,7 +1307,7 @@ TEST_MATRIX = {
         (
             "Green/SSEM/test_ssem_spatem_consistency.py",
             (
-                "LANE_ID_IS_NOT_USED_AS_SIGNAL_GROUP",
+                "SIGNAL_GROUP_MAY_EQUAL_LANE_NUMBER",
                 "INBOUND_LANE_WITHOUT_MAPPING_REJECTED",
                 "OUTBOUND_LANE_WITHOUT_MAPPING_REJECTED",
                 "MAPPED_SIGNAL_GROUP_MUST_EXIST_IN_SPATEM",
@@ -1317,7 +1317,7 @@ TEST_MATRIX = {
         (
             "Red/SSEM/test_ssem_sumo_e2e.py",
             (
-                "SUMO_EXPLICIT_MAP_LANES_2_10_TO_GROUPS_17_23",
+                "SUMO_SPATEM_LINK_INDEX_2_IS_SIGNAL_GROUP_2",
                 "SUMO_UNKNOWN_LANE_BLOCKS_GRANT",
                 "SUMO_UNKNOWN_LINK_DIAGNOSED",
                 "SSEM_SUMO_E2E=PASS",

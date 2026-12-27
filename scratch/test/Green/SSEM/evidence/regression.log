@@ -59,3 +59,35 @@ EXTERNAL_CRL_RUNTIME_ACCEPTANCE=PASS
 # command: git diff --check
 # exit: 0
 # worktree: no unrelated changes; 12.2.17 matrix, evidence and plan closeout only
+
+# ===== 2026-12-26 SUMO/SPATEM correction validation =====
+# commands:
+#   python3 scratch/test/run_tests.py --test Green/SSEM/test_ssem_sumo_controller.py
+#   python3 scratch/test/run_tests.py --test Green/SSEM/test_ssem_spatem_consistency.py
+#   python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_sumo_e2e.py
+#   python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_robustness_matrix.py
+# results: controller 47/47, consistency 22/22, E2E SUMO 28/28, 16 robustness categories and direct matrix PASS
+# profile schema v2 rejects v1 and obsolete lane.signal_group, and rejects duplicate lane pairs
+# clean full build and full repository suite: NOT RUN
+
+# ===== 2026-12-26 current global regression and external CRL setup =====
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite all
+# duration_seconds: 2190.070
+# result: 686 executado(s), 0 falha(s), 1 erro(s) de setUpClass
+# setup error: Red/Security/test_v3_crl_external_runtime.py required V2X_TEST_VEHICLE_PKI_RUN_DIR
+# follow-up: issued temporary vehicle-dual-aid and spatem-rsu PKI runs with build/scratch/v2x_test_pki_issuer
+# follow-up: generated live CRLs with scratch/test/Red/Security/generate_v3_crl_live.py
+# command: V2X_TEST_VEHICLE_PKI_RUN_DIR=<vehicle-run> V2X_TEST_SPATEM_PKI_RUN_DIR=<spatem-run> V2X_TEST_CRL_ROOT=<crl-root> PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Security/test_v3_crl_external_runtime.py
+# follow-up result: 1 executado(s), 0 falha(s), 0 erro(s)
+VEHICLE_CRL_VALID_FOR_600_SECONDS=PASS
+SPATEM_CRL_VALID_FOR_600_SECONDS=PASS
+EXTERNAL_CRL_RUNTIME_ACCEPTANCE=PASS
+# conclusion: all 686 discovered test cases passed across the full-suite run and isolated CRL rerun; full-suite invocation itself retains one environmental setup error
+
+# ===== 2026-12-27 first response timing assertion =====
+# command: python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_synthetic_e2e.py
+# result: 1 executed, 0 failures, 0 errors; production-build helper, compile and link PASS
+PASS SSEM_FIRST_RESPONSE_PROCESSING
+PASS SSEM_FIRST_RESPONSE_UNDER_100MS
+SSEM_FIRST_RESPONSE_LATENCY_US=50000
+SSEM_SYNTHETIC_E2E=PASS

@@ -61,7 +61,8 @@ unsigned failed = 0;
 
 bool Check(const char* name, bool condition)
 {
-    std::cout << (condition ? "PASS " : "FAIL ") << name << '\n';
+    std::cout << (condition ? "PASS " : "FAIL ") << name << '\n'
+              << std::flush;
     condition ? ++passed : ++failed;
     return condition;
 }
@@ -110,6 +111,7 @@ SsemUtcTime MakeUtc(const ClockTimePoint& point)
 struct ParsedTls
 {
     SumoTrafficLightState state;
+    std::uint8_t signalGroup{0};
     std::uint16_t movementState{0};
 };
 
@@ -132,14 +134,14 @@ bool ParseSumoTls(const std::string& line, ParsedTls& output)
 
     output.movementState =
         static_cast<std::uint16_t>(movement.events.front().phaseState);
+    output.signalGroup = movement.signalGroup;
     return true;
 }
 
 SsemTrafficSnapshot MakeSnapshot(
     const SsemUtcTime& observedAt,
     const SsemSumoLinkResolution& link,
-    std::uint16_t inboundState,
-    std::optional<std::uint16_t> outboundState = std::nullopt)
+    std::uint16_t inboundState)
 {
     SsemTrafficSnapshot snapshot{};
     snapshot.intersection =
@@ -148,12 +150,6 @@ SsemTrafficSnapshot MakeSnapshot(
     snapshot.observedAt = observedAt;
     snapshot.movements.push_back(
         SsemMovementSnapshot{link.inboundSignalGroup, inboundState});
-    if (link.outboundSignalGroup.has_value())
-    {
-        snapshot.movements.push_back(SsemMovementSnapshot{
-            *link.outboundSignalGroup,
-            outboundState.value_or(inboundState)});
-    }
     return snapshot;
 }
 
@@ -320,6 +316,7 @@ int main(int argc, char** argv)
             permitted.state.rawState == 'G' &&
             permitted.state.phaseIndex == 0 &&
             permitted.state.programId == 0 &&
+            permitted.signalGroup == 2 &&
             permitted.movementState == 6);
 
     ParsedTls stopped;
@@ -337,7 +334,7 @@ int main(int argc, char** argv)
     SsemSumoController policy(profile);
     SsemSumoLinkResolution resolved;
     Check(
-        "SUMO_EXPLICIT_MAP_LANES_2_10_TO_GROUPS_17_23",
+        "SUMO_SPATEM_LINK_INDEX_2_IS_SIGNAL_GROUP_2",
         policy.ResolveLink("tls_1", 2, resolved, error) &&
             error.empty() &&
             resolved.region.has_value() && *resolved.region == 1 &&
@@ -346,11 +343,9 @@ int main(int argc, char** argv)
             resolved.inboundLane == 2 &&
             resolved.outboundLane.has_value() &&
             *resolved.outboundLane == 10 &&
-            resolved.inboundSignalGroup == 17 &&
-            resolved.outboundSignalGroup.has_value() &&
-            *resolved.outboundSignalGroup == 23 &&
-            resolved.inboundLane != resolved.inboundSignalGroup &&
-            *resolved.outboundLane != *resolved.outboundSignalGroup);
+            resolved.inboundSignalGroup == 2 &&
+            resolved.inboundSignalGroup == resolved.linkIndex &&
+            resolved.inboundSignalGroup == permitted.signalGroup);
 
     Check(
         "SUMO_UNKNOWN_LINK_DIAGNOSED",
@@ -366,14 +361,15 @@ int main(int argc, char** argv)
 
     SsemMapProfile mapProfile;
     Check(
-        "SUMO_MAP_PROFILE_EXPLICIT_LANE_TO_SIGNAL_GROUP",
+        "SUMO_MAP_PROFILE_EXPLICIT_LANE_PAIR_TO_SIGNAL_GROUP",
         policy.BuildMapProfile("tls_1", mapProfile, error) &&
             mapProfile.region.has_value() && *mapProfile.region == 1 &&
             mapProfile.intersectionId == 42 &&
             mapProfile.revision.has_value() && *mapProfile.revision == 7 &&
-            mapProfile.laneToSignalGroup.size() == 2 &&
-            mapProfile.laneToSignalGroup[2] == 17 &&
-            mapProfile.laneToSignalGroup[10] == 23);
+            mapProfile.movements.size() == 1 &&
+            mapProfile.movements[0].inboundLane == 2 &&
+            mapProfile.movements[0].outboundLane == std::uint8_t{10} &&
+            mapProfile.movements[0].signalGroup == 2);
 
     const SsemTimingPolicy timing = MakeSsemFixtureTimingPolicy();
     const SsemRequestCommand command =
@@ -454,7 +450,7 @@ int main(int argc, char** argv)
 
     {
         const auto stoppedSnapshot = MakeSnapshot(
-            observedAt, resolved, stopped.movementState, 6);
+            observedAt, resolved, stopped.movementState);
         const auto decision =
             negativePolicy.Decide(stoppedSnapshot, records, timing);
         Check(
@@ -468,7 +464,7 @@ int main(int argc, char** argv)
     {
         auto missingMovement = freshSnapshot;
         missingMovement.movements.erase(
-            missingMovement.movements.begin() + 1);
+            missingMovement.movements.begin());
         const auto decision =
             negativePolicy.Decide(missingMovement, records, timing);
         Check(
@@ -696,7 +692,7 @@ class TestSsemSumoE2e(unittest.TestCase):
         map_fixture = json.loads(MAP_FIXTURE.read_text(encoding="utf-8"))
 
         self.assertEqual(scenario["scenario_version"], 1)
-        self.assertEqual(scenario["profile_version"], 1)
+        self.assertEqual(scenario["profile_version"], 2)
         self.assertEqual(scenario["profile_kind"], "sumo_read_only")
         self.assertEqual(scenario["roles"], [5, 10])
         self.assertEqual(
@@ -712,10 +708,8 @@ class TestSsemSumoE2e(unittest.TestCase):
             tls["links"]["2"],
             {"inbound_lane": 2, "outbound_lane": 10},
         )
-        self.assertEqual(tls["lanes"]["2"]["signal_group"], 17)
-        self.assertEqual(tls["lanes"]["10"]["signal_group"], 23)
-        self.assertNotEqual(2, 17)
-        self.assertNotEqual(10, 23)
+        self.assertEqual(tls["lanes"]["2"]["movement"], "inbound")
+        self.assertEqual(tls["lanes"]["10"]["movement"], "outbound")
 
         request = scenario["requests"][0]
         self.assertEqual(request["veh_id"], "bus_1")
@@ -750,8 +744,8 @@ class TestSsemSumoE2e(unittest.TestCase):
 
         self.assertEqual(map_fixture["map"]["revision"], 7)
         self.assertEqual(
-            map_fixture["map"]["lane_to_signal_group"],
-            {"2": 17, "10": 23},
+            map_fixture["map"]["movements"],
+            [{"inbound_lane": 2, "outbound_lane": 10, "signal_group": 2}],
         )
 
     def test_sumo_controller_and_profile_are_read_only(self):
@@ -786,7 +780,6 @@ class TestSsemSumoE2e(unittest.TestCase):
 
     def test_sumo_scene_change_to_upper_codec_without_traci_identity(self):
         self.assertTrue(MAIN_SOURCE.is_file(), MAIN_SOURCE)
-        self.assertTrue(MAIN_EXECUTABLE.is_file(), MAIN_EXECUTABLE)
         self.assertTrue(PROFILE.is_file(), PROFILE)
 
         run_checked(
@@ -796,6 +789,7 @@ class TestSsemSumoE2e(unittest.TestCase):
             description="SSEM_SUMO_E2E_PRODUCTION_BUILD",
         )
         print("SSEM_SUMO_E2E_PRODUCTION_BUILD=PASS", flush=True)
+        self.assertTrue(MAIN_EXECUTABLE.is_file(), MAIN_EXECUTABLE)
 
         recipes = run_checked(
             ["ninja", "-C", "cmake-cache", "-t", "commands", TARGET],
@@ -888,7 +882,7 @@ class TestSsemSumoE2e(unittest.TestCase):
         for marker in (
             "SUMO_PROFILE_LOADS",
             "SUMO_TLS_PARSED_TLS_1_LINK_2",
-            "SUMO_EXPLICIT_MAP_LANES_2_10_TO_GROUPS_17_23",
+            "SUMO_SPATEM_LINK_INDEX_2_IS_SIGNAL_GROUP_2",
             "SUMO_FRESH_SNAPSHOT_GRANTED_DURATION_8000",
             "SUMO_FRESH_PDU_UPER_ROUNDTRIP",
             "SUMO_FRESH_PDU_CONTAINS_NO_TRACI_IDENTITY",

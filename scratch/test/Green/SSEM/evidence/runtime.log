@@ -113,6 +113,49 @@ SSEM_SUMO_E2E=PASS
 
 # complementary 12.2.7 fixture regression (explicit unknown-lane event and veh_id added)
 # command: python3 scratch/test/run_tests.py --test Green/SSEM/test_ssem_sumo_controller.py
+
+# ===== 2026-12-26 SSEM SUMO/SPATEM mapping correction =====
+# current branch/HEAD: feat/ssem-e2e-closeout-12-2-15-17-20261225 / edf1f87 (working tree changes present)
+# profile schema: version 2; lane-pair -> SUMO linkIndex -> SPATEM signalGroup
+# source contract: SumoTrafficLightMapper::Map emits linkIndex as signalGroup
+# commands:
+#   python3 scratch/test/run_tests.py --test Green/SSEM/test_ssem_sumo_controller.py
+#   python3 scratch/test/run_tests.py --test Green/SSEM/test_ssem_spatem_consistency.py
+#   python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_sumo_e2e.py
+#   python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_robustness_matrix.py
+# results: controller 47/47; consistency 22/22; SUMO E2E 28/28; robustness 16 categories + direct negative matrix PASS
+# E2E compares the actual mapper output (signalGroup 2) with profile link 2 and runs the controller decision on the mapped group
+# full clean build and full repository suite: NOT RUN in this validation
+
+PASS SUMO_PROFILE_LOADS
+PASS SUMO_SPATEM_LINK_INDEX_2_IS_SIGNAL_GROUP_2
+PASS SUMO_MAP_PROFILE_EXPLICIT_LANE_PAIR_TO_SIGNAL_GROUP
+PASS SUMO_FRESH_SNAPSHOT_GRANTED_DURATION_8000
+PASS SUMO_STOPPED_SIGNAL_BLOCKS_GRANT
+SSEM_SUMO_E2E_CASES=28
+SSEM_SUMO_E2E_PASSED=28
+SSEM_SUMO_E2E_FAILED=0
+SSEM_SUMO_E2E=PASS
+SSEM_SUMO_CONTROLLER_CASES=47
+SSEM_SUMO_CONTROLLER_PASSED=47
+SSEM_SUMO_CONTROLLER_FAILED=0
+SSEM_SUMO_CONTROLLER=PASS
+
+# ===== 2026-12-27 first SSEM response latency gate =====
+# command: python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_synthetic_e2e.py
+# result: 1 executed, 0 failures, 0 errors; signed SREM to first signed SSEM processing response
+# fixture delay: 50 ms; measured from SREM RX admission to first processing decision: 50000 us
+PASS SSEM_FIRST_RESPONSE_PROCESSING
+PASS SSEM_FIRST_RESPONSE_UNDER_100MS
+SSEM_FIRST_RESPONSE_LATENCY_US=50000
+SSEM_SYNTHETIC_E2E=PASS
+SSEM_SPATEM_CONSISTENCY_CASES=22
+SSEM_SPATEM_CONSISTENCY_PASSED=22
+SSEM_SPATEM_CONSISTENCY_FAILED=0
+SSEM_SPATEM_CONSISTENCY=PASS
+SSEM_ROBUSTNESS_CATEGORIES=16
+SSEM_ROBUSTNESS_MATRIX=PASS
+SSEM_ROBUSTNESS_DIRECT=PASS
 # exit: 0
 PASS invalid_role_rejected
 PASS unknown_intersection_blocks_grant

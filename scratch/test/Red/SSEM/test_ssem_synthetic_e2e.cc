@@ -168,6 +168,7 @@ struct Evidence
     bool sremFieldsOk{false};
 
     bool processingDecision{false};
+    bool firstResponseLatencyOk{false};
     bool processingSigned{false};
     bool processingSecurityVerified{false};
     bool processingSspAuthorized{false};
@@ -185,6 +186,8 @@ struct Evidence
     std::string failure;
 
     std::uint64_t sremPacketId{0};
+    std::uint64_t sremReceivedAtSimUs{0};
+    std::uint64_t firstResponseAtSimUs{0};
     std::map<std::string, std::uint64_t> txPacketId;
     std::map<std::string, std::uint64_t> rxPacketId;
     std::map<std::string, std::string> txFingerprint;
@@ -853,6 +856,14 @@ int main(int argc, char** argv)
         {
             const auto now = std::chrono::microseconds(
                 Simulator::Now().GetMicroSeconds());
+            evidence.firstResponseAtSimUs =
+                static_cast<std::uint64_t>(now.count());
+            evidence.firstResponseLatencyOk =
+                evidence.firstResponseAtSimUs >=
+                    evidence.sremReceivedAtSimUs &&
+                evidence.firstResponseAtSimUs -
+                        evidence.sremReceivedAtSimUs <
+                    100000U;
             const auto decision = controller.Poll(now);
             const SsemStatusPackage* package =
                 decision.message.has_value()
@@ -1030,8 +1041,11 @@ int main(int argc, char** argv)
                     return;
                 }
 
+                evidence.sremReceivedAtSimUs =
+                    static_cast<std::uint64_t>(
+                        Simulator::Now().GetMicroSeconds());
                 Simulator::Schedule(
-                    MilliSeconds(200),
+                    MilliSeconds(50),
                     sendProcessingAndScheduleGranted);
             });
 
@@ -1260,6 +1274,9 @@ int main(int argc, char** argv)
             "SSEM_FIRST_RESPONSE_PROCESSING",
             evidence.processingDecision);
         passed &= Check(
+            "SSEM_FIRST_RESPONSE_UNDER_100MS",
+            evidence.firstResponseLatencyOk);
+        passed &= Check(
             "SSEM_PROCESSING_SIGNED_AID_637",
             evidence.processingSigned);
         passed &= Check(
@@ -1328,6 +1345,13 @@ int main(int argc, char** argv)
             evidence.grantedSspAuthorized &&
             evidence.grantedTransportOk;
 
+        if (evidence.firstResponseLatencyOk)
+        {
+            std::cout << "SSEM_FIRST_RESPONSE_LATENCY_US="
+                      << evidence.firstResponseAtSimUs -
+                             evidence.sremReceivedAtSimUs
+                      << '\n';
+        }
         std::cout
             << "SSEM_SYNTHETIC_E2E_SEMANTICS="
             << (semantics ? "PASS" : "FAIL") << '\n'

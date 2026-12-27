@@ -1200,3 +1200,9 @@ Cleaning... 88 files.
 [1175/1177] Building CXX object scratch/CMakeFiles/scratch_v2x_sumo.dir/v2x/v2x_sumo.cc.o
 [1176/1177] Building CXX object scratch/CMakeFiles/vanetza_vam_obj.dir/vanetza_integration/vam/emitter/vam_vru_runtime.cc.o
 [1177/1177] Linking CXX executable /home/mmendes/final/ns-3.47/build/scratch/ns3.47-v2x_sumo-default
+
+# ===== 2026-12-27 current clean production build =====
+# command: cmake --build cmake-cache --clean-first --target ns3.47-v2x_sumo-default -j2
+# result: PASS, 1177/1177 build steps, ns3.47-v2x_sumo-default linked
+# warnings: signedness comparison at scratch/vanetza_integration/srem/security/srem_ssp_validator.cc:68
+# warnings: signedness comparison at scratch/vanetza_integration/wrappers/vanetza/srem/vanetza_srem_codec.cc:188

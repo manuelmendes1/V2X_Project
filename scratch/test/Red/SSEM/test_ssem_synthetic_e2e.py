@@ -100,7 +100,6 @@ def run_checked(command, *, cwd, timeout, description):
 class TestSsemSyntheticE2e(unittest.TestCase):
     def test_signed_srem_drives_processing_then_granted_ssem_over_ns3(self):
         self.assertTrue(MAIN_SOURCE.is_file(), MAIN_SOURCE)
-        self.assertTrue(MAIN_EXECUTABLE.is_file(), MAIN_EXECUTABLE)
         self.assertTrue(TEST_SOURCE.is_file(), TEST_SOURCE)
 
         run_checked(
@@ -110,6 +109,7 @@ class TestSsemSyntheticE2e(unittest.TestCase):
             description="SSEM_SYNTHETIC_E2E_PRODUCTION_BUILD",
         )
         print("SSEM_SYNTHETIC_E2E_PRODUCTION_BUILD=PASS", flush=True)
+        self.assertTrue(MAIN_EXECUTABLE.is_file(), MAIN_EXECUTABLE)
 
         recipes = run_checked(
             ["ninja", "-C", "cmake-cache", "-t", "commands", TARGET],
