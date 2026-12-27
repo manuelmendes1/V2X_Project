@@ -54,7 +54,7 @@ class TestSsemSumoController(unittest.TestCase):
 
         scenario = json.loads(scenario_path.read_text(encoding="utf-8"))
         self.assertEqual(scenario["scenario_version"], 1)
-        self.assertEqual(scenario["profile_version"], 1)
+        self.assertEqual(scenario["profile_version"], 2)
         self.assertEqual(scenario["profile_kind"], "sumo_read_only")
         self.assertEqual(scenario["roles"], [5, 10])
         self.assertEqual(
@@ -70,10 +70,8 @@ class TestSsemSumoController(unittest.TestCase):
             tls["links"]["2"],
             {"inbound_lane": 2, "outbound_lane": 10},
         )
-        self.assertEqual(tls["lanes"]["2"]["signal_group"], 17)
-        self.assertEqual(tls["lanes"]["10"]["signal_group"], 23)
-        self.assertNotEqual(2, tls["lanes"]["2"]["signal_group"])
-        self.assertNotEqual(10, tls["lanes"]["10"]["signal_group"])
+        self.assertEqual(tls["lanes"]["2"]["movement"], "inbound")
+        self.assertEqual(tls["lanes"]["10"]["movement"], "outbound")
 
         request = scenario["requests"][0]
         self.assertEqual(request["station_id"], 4711)
@@ -99,8 +97,8 @@ class TestSsemSumoController(unittest.TestCase):
         self.assertEqual(map_fixture["map"]["intersection_id"], 42)
         self.assertEqual(map_fixture["map"]["revision"], 7)
         self.assertEqual(
-            map_fixture["map"]["lane_to_signal_group"],
-            {"2": 17, "10": 23},
+            map_fixture["map"]["movements"],
+            [{"inbound_lane": 2, "outbound_lane": 10, "signal_group": 2}],
         )
         intersection = map_fixture["spatem"]["intersections"][0]
         self.assertEqual(intersection["region"], 1)
@@ -111,7 +109,7 @@ class TestSsemSumoController(unittest.TestCase):
                 movement["signal_group"]
                 for movement in intersection["movements"]
             },
-            {17, 23},
+            {2},
         )
 
     def test_sumo_controller_contract(self):

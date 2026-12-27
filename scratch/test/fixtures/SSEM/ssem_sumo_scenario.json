@@ -1,9 +1,15 @@
 {
   "scenario_version": 1,
-  "profile_version": 1,
+  "profile_version": 2,
   "profile_kind": "sumo_read_only",
-  "roles": [5, 10],
-  "service_window_ms": {"start": 0, "end": 8000},
+  "roles": [
+    5,
+    10
+  ],
+  "service_window_ms": {
+    "start": 0,
+    "end": 8000
+  },
   "traffic_lights": {
     "tls_1": {
       "region": 1,
@@ -17,11 +23,9 @@
       },
       "lanes": {
         "2": {
-          "signal_group": 17,
           "movement": "inbound"
         },
         "10": {
-          "signal_group": 23,
           "movement": "outbound"
         }
       }
@@ -34,7 +38,8 @@
       "sequence": 5,
       "role": 10,
       "tls_id": "tls_1",
-      "link_index": 2
+      "link_index": 2,
+      "veh_id": "bus_1"
     }
   ],
   "events": [
@@ -52,9 +57,11 @@
       "tls_id": "tls_1",
       "link_index": 2,
       "revision": 7,
-      "movements": [
-        {"signal_group": 17, "movement_state": 6},
-        {"signal_group": 23, "movement_state": 6}
+        "movements": [
+          {
+          "signal_group": 2,
+          "movement_state": 6
+        }
       ]
     },
     {
@@ -64,6 +71,14 @@
       "link_index": 2,
       "revision": 7,
       "age_ms": 6000
+    },
+    {
+      "at_ms": 6500,
+      "kind": "snapshot_unknown_lane",
+      "tls_id": "tls_1",
+      "link_index": 2,
+      "lane": 99,
+      "revision": 7
     },
     {
       "at_ms": 7000,
@@ -79,8 +94,10 @@
       "link_index": 2,
       "revision": 7,
       "movements": [
-        {"signal_group": 17, "movement_state": 3},
-        {"signal_group": 23, "movement_state": 6}
+        {
+          "signal_group": 2,
+          "movement_state": 3
+        }
       ]
     },
     {

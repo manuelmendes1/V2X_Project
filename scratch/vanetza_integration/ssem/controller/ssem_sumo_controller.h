@@ -21,13 +21,15 @@ struct SsemSumoLinkResolution
     std::uint8_t linkIndex{0};
     std::uint8_t inboundLane{0};
     std::optional<std::uint8_t> outboundLane;
+    // The current SUMO→SPATEM adapter defines signalGroup = linkIndex.
     std::uint8_t inboundSignalGroup{0};
-    std::optional<std::uint8_t> outboundSignalGroup;
 };
 
 // Read-only policy adapter over neutral TLS/SPATEM snapshots. The explicit
-// profile maps SUMO TLS/link/lane identifiers to neutral ITS intersection,
-// lane and signal-group values. SUMO identifiers remain internal lookup keys;
+// profile maps SUMO TLS/link/lane identifiers to neutral ITS intersection
+// and movement values. In this repository's SPATEM adapter the SUMO
+// linkIndex is the signalGroup; lane identifiers are never signal groups.
+// SUMO identifiers remain internal lookup keys;
 // they are never copied into an SSEM message. No traffic-light control or
 // state-changing API is used.
 class SsemSumoController final : public ISsemDecisionPolicy
@@ -75,7 +77,6 @@ private:
         const SsemSumoTrafficLightProfile* trafficLight{nullptr};
         const SsemSumoLinkProfile* link{nullptr};
         std::uint8_t inboundSignalGroup{0};
-        std::optional<std::uint8_t> outboundSignalGroup;
         std::string reason;
     };
 

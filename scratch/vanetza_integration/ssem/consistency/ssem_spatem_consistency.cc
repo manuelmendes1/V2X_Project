@@ -1,6 +1,7 @@
 #include "vanetza_integration/ssem/consistency/ssem_spatem_consistency.h"
 
 #include <algorithm>
+#include <iterator>
 #include <string>
 
 #include "vanetza_integration/context/its_time/its_freshness_policy.h"
@@ -474,61 +475,46 @@ SsemSpatemConsistency::Evaluate(
     {
         bool mappingKnown = true;
 
-        const auto resolveLane =
-            [&](const SsemLaneAccess& lane,
-                const char* unknownWarning,
-                const char* missingMovementWarning) {
-                const auto mapping =
-                    map.laneToSignalGroup.find(lane.lane);
+        const auto movement = std::find_if(
+            map.movements.begin(),
+            map.movements.end(),
+            [&](const SsemMovementMap& candidate) {
+                return candidate.inboundLane ==
+                           responsePackage->inbound.lane &&
+                       candidate.outboundLane ==
+                           (responsePackage->outbound.has_value()
+                                ? std::optional<std::uint8_t>(
+                                      responsePackage->outbound->lane)
+                                : std::nullopt);
+            });
 
-                if (mapping == map.laneToSignalGroup.end())
-                {
-                    report.warnings.push_back(unknownWarning);
-                    return false;
-                }
-
-                if (mapping->first == mapping->second)
-                {
-                    report.warnings.push_back(
-                        "lane_id_equals_signal_group");
-                    return false;
-                }
-
-                if (!HasMovement(
-                        *matchedIntersection, mapping->second))
-                {
-                    report.warnings.push_back(
-                        missingMovementWarning);
-                    return false;
-                }
-
-                return true;
-            };
-
-        if (!resolveLane(
-                responsePackage->inbound,
-                "inbound_lane_mapping_unknown",
-                "inbound_signal_group_not_in_spatem"))
+        if (movement == map.movements.end())
         {
+            report.warnings.push_back(
+                responsePackage->outbound.has_value()
+                    ? "lane_pair_mapping_unknown"
+                    : "inbound_lane_mapping_unknown");
             mappingKnown = false;
         }
-
-        if (responsePackage->outbound.has_value())
+        else if (std::find_if(
+                     std::next(movement),
+                     map.movements.end(),
+                     [&](const SsemMovementMap& candidate) {
+                         return candidate.inboundLane ==
+                                    movement->inboundLane &&
+                                candidate.outboundLane ==
+                                    movement->outboundLane;
+                     }) != map.movements.end())
         {
-            if (!resolveLane(
-                    *responsePackage->outbound,
-                    "outbound_lane_mapping_unknown",
-                    "outbound_signal_group_not_in_spatem"))
-            {
-                mappingKnown = false;
-            }
-
-            if (responsePackage->outbound->lane ==
-                responsePackage->inbound.lane)
-            {
-                report.warnings.push_back(
-                    "inbound_outbound_lane_same");
-            }
+            report.warnings.push_back("lane_pair_mapping_ambiguous");
+            mappingKnown = false;
+        }
+        else if (!HasMovement(
+                     *matchedIntersection, movement->signalGroup))
+        {
+            report.warnings.push_back(
+                "mapped_signal_group_not_in_spatem");
+            mappingKnown = false;
         }
 
         report.laneMappingKnown = mappingKnown;
