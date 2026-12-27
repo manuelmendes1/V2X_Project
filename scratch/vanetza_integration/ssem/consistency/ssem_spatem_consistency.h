@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 #include "vanetza_integration/srem/types/srem_message.h"
@@ -30,14 +29,21 @@ struct SsemConsistencyReport
 };
 
 // Explicit topology profile, either a validated MAPEM profile or a declared
-// synthetic fixture. A lane resolves to a SPATEM signal group only through
-// laneToSignalGroup; the map is never inferred from lane numbers.
+// synthetic fixture. A lane pair resolves to a movement/signal group only
+// through this mapping; a lane identifier is never treated as a signal group.
+struct SsemMovementMap
+{
+    std::uint8_t inboundLane{0};
+    std::optional<std::uint8_t> outboundLane;
+    std::uint8_t signalGroup{0};
+};
+
 struct SsemMapProfile
 {
     std::optional<std::uint16_t> region;
     std::uint16_t intersectionId{0};
     std::optional<std::uint8_t> revision;
-    std::unordered_map<std::uint8_t, std::uint8_t> laneToSignalGroup;
+    std::vector<SsemMovementMap> movements;
 };
 
 class SsemCorrelation

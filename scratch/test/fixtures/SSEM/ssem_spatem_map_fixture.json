@@ -1,0 +1,31 @@
+{
+  "fixture_version": 1,
+  "fixture_kind": "explicit_sumo_spatem_map",
+  "map": {
+    "region": 1,
+    "intersection_id": 42,
+    "revision": 7,
+    "movements": [
+      {
+        "inbound_lane": 2,
+        "outbound_lane": 10,
+        "signal_group": 2
+      }
+    ]
+  },
+  "spatem": {
+    "station_id": 9001,
+    "intersections": [
+      {
+        "region": 1,
+        "intersection_id": 42,
+        "revision": 7,
+        "minute_of_year": 10000,
+        "d_second": 30000,
+        "movements": [
+          {"signal_group": 2, "phase_state": 6}
+        ]
+      }
+    ]
+  }
+}

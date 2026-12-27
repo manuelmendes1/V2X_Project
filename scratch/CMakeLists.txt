@@ -321,6 +321,8 @@ add_library(vanetza_ssem_obj OBJECT
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/adapter/ssem_srem_adapter.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/controller/ssem_controller.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/controller/ssem_synthetic_controller.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/source/ssem_sumo_profile.cc
+    ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/controller/ssem_sumo_controller.cc
     ${CMAKE_SOURCE_DIR}/scratch/vanetza_integration/ssem/service/ssem_service.cc
 )
 

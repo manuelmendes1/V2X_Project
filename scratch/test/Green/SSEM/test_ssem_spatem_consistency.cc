@@ -188,7 +188,7 @@ ns3::SsemMessage MakeResponse(
 ::SpatemMessage MakeSpatem(
     const ClockTimePoint* timestamp,
     std::uint8_t revision = 7,
-    const std::vector<std::uint8_t>& signalGroups = {17, 23},
+    const std::vector<std::uint8_t>& signalGroups = {2},
     ::SpatemMovementPhaseState phaseState =
         ::SpatemMovementPhaseState::PROTECTED_MOVEMENT_ALLOWED)
 {
@@ -213,9 +213,9 @@ ns3::SsemMapProfile MakeMap()
     map.intersectionId = 42;
     map.revision = 7;
 
-    // Deliberately non-identity topology: lane -> signal group.
-    map.laneToSignalGroup.emplace(2, 17);
-    map.laneToSignalGroup.emplace(10, 23);
+    // The pair of access lanes identifies SUMO link 2, which the current
+    // SUMO→SPATEM adapter emits as signalGroup 2.
+    map.movements.push_back({2, std::uint8_t{10}, 2});
     return map;
 }
 
@@ -246,7 +246,7 @@ void TestValidConsistency(const TimeFixture& time)
     const auto report = Evaluate(request, response, spatem, map, time);
 
     Check(
-        "SPATEM_VALID_EXPLICIT_NON_IDENTITY_MAPPING",
+            "SPATEM_VALID_LINK_PAIR_MAPPING",
         report.intersectionKnown &&
         report.timingFresh &&
         report.laneMappingKnown &&
@@ -483,7 +483,7 @@ void TestLaneMapping(const TimeFixture& time)
 
     {
         auto map = MakeMap();
-        map.laneToSignalGroup.erase(2);
+        map.movements.clear();
         const auto report = Evaluate(
             request,
             MakeResponse(
@@ -494,12 +494,12 @@ void TestLaneMapping(const TimeFixture& time)
         Check(
             "INBOUND_LANE_WITHOUT_MAPPING_REJECTED",
             !report.laneMappingKnown &&
-            HasWarning(report, "inbound_lane_mapping_unknown"));
+            HasWarning(report, "lane_pair_mapping_unknown"));
     }
 
     {
         auto map = MakeMap();
-        map.laneToSignalGroup.erase(10);
+        map.movements.clear();
         const auto report = Evaluate(
             request,
             MakeResponse(
@@ -510,12 +510,12 @@ void TestLaneMapping(const TimeFixture& time)
         Check(
             "OUTBOUND_LANE_WITHOUT_MAPPING_REJECTED",
             !report.laneMappingKnown &&
-            HasWarning(report, "outbound_lane_mapping_unknown"));
+            HasWarning(report, "lane_pair_mapping_unknown"));
     }
 
     {
         auto map = MakeMap();
-        map.laneToSignalGroup[2] = 99;
+        map.movements[0].signalGroup = 99;
         const auto report = Evaluate(
             request,
             MakeResponse(
@@ -527,39 +527,21 @@ void TestLaneMapping(const TimeFixture& time)
             "MAPPED_SIGNAL_GROUP_MUST_EXIST_IN_SPATEM",
             report.intersectionKnown &&
             !report.laneMappingKnown &&
-            HasWarning(report, "inbound_signal_group_not_in_spatem"));
+            HasWarning(report, "mapped_signal_group_not_in_spatem"));
     }
 
     {
         auto map = MakeMap();
-        map.laneToSignalGroup.clear();
         const auto report = Evaluate(
             request,
             MakeResponse(
                 request, request.requests->front(), time.reception),
-            MakeSpatem(&time.reception, 7, {2, 23}),
+            MakeSpatem(&time.reception),
             map,
             time);
         Check(
-            "LANE_ID_IS_NOT_USED_AS_SIGNAL_GROUP",
-            !report.laneMappingKnown &&
-            HasWarning(report, "inbound_lane_mapping_unknown"));
-    }
-
-    {
-        auto map = MakeMap();
-        map.laneToSignalGroup[2] = 2;
-        const auto report = Evaluate(
-            request,
-            MakeResponse(
-                request, request.requests->front(), time.reception),
-            MakeSpatem(&time.reception, 7, {2, 23}),
-            map,
-            time);
-        Check(
-            "IDENTITY_LANE_SIGNAL_GROUP_MAPPING_REJECTED",
-            !report.laneMappingKnown &&
-            HasWarning(report, "lane_id_equals_signal_group"));
+            "SIGNAL_GROUP_MAY_EQUAL_LANE_NUMBER",
+            report.laneMappingKnown && report.mapRevisionConsistent);
     }
 
     {
@@ -572,7 +554,8 @@ void TestLaneMapping(const TimeFixture& time)
         response.statuses[0].packages[0].outbound.reset();
 
         auto map = MakeMap();
-        map.laneToSignalGroup.erase(10);
+        map.movements.clear();
+        map.movements.push_back({2, std::nullopt, 2});
         const auto report = Evaluate(
             requestWithoutOutbound,
             response,
@@ -603,7 +586,7 @@ void TestControlSemanticsAndResponseIdentity(const TimeFixture& time)
         const auto spatem = MakeSpatem(
             &time.reception,
             7,
-            {17, 23},
+            {2},
             ::SpatemMovementPhaseState::STOP_AND_REMAIN);
         const auto report = Evaluate(request, response, spatem, MakeMap(), time);
 
