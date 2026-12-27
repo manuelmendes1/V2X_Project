@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <iostream>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -167,12 +168,12 @@ SsemTrafficSnapshot MakeSnapshot(
     std::uint16_t outboundState = 6)
 {
     (void)time;
+    (void)outboundState;
     SsemTrafficSnapshot snapshot{};
     snapshot.intersection = SsemIntersectionReference{region, intersectionId};
     snapshot.mapRevision = revision;
     snapshot.observedAt = MakeUtc(observedAt);
-    snapshot.movements.push_back(SsemMovementSnapshot{17, inboundState});
-    snapshot.movements.push_back(SsemMovementSnapshot{23, outboundState});
+    snapshot.movements.push_back(SsemMovementSnapshot{2, inboundState});
     return snapshot;
 }
 
@@ -247,7 +248,7 @@ SpatemMessage MakeSpatem(
     intersection.minuteOfYear = utc.minuteOfYear;
     intersection.dSecond = utc.dSecond;
 
-    for (const std::uint8_t signalGroup : {17U, 23U})
+    for (const std::uint8_t signalGroup : {2U})
     {
         SpatemMovement movement{};
         movement.signalGroup = signalGroup;
@@ -313,15 +314,50 @@ void TestProfileAndMapping()
             resolution.linkIndex == 2 && resolution.inboundLane == 2 &&
             resolution.outboundLane.has_value() &&
             *resolution.outboundLane == 10 &&
-            resolution.inboundSignalGroup == 17 &&
-            resolution.outboundSignalGroup.has_value() &&
-            *resolution.outboundSignalGroup == 23);
+            resolution.inboundSignalGroup == 2);
     Check(
-        "mapping_never_reuses_lane_as_signal_group",
-        resolution.inboundLane != resolution.inboundSignalGroup &&
-            resolution.outboundLane.has_value() &&
-            resolution.outboundSignalGroup.has_value() &&
-            *resolution.outboundLane != *resolution.outboundSignalGroup);
+        "movement_group_matches_spatem_link_index",
+        resolution.linkIndex == resolution.inboundSignalGroup);
+
+    std::ostringstream roles;
+    roles << '[';
+    for (std::uint16_t role = 0; role <= 256; ++role)
+    {
+        if (role != 0)
+        {
+            roles << ',';
+        }
+        roles << role;
+    }
+    roles << ']';
+    const auto largeRoleProfile =
+        std::string(R"({
+            "profile_version": 2,
+            "profile_kind": "sumo_read_only",
+            "roles": )") + roles.str() + R"(,
+            "service_window_ms": {"start": 0, "end": 8000},
+            "traffic_lights": {
+                "tls_1": {
+                    "region": 1,
+                    "intersection_id": 42,
+                    "links": {"2": {"inbound_lane": 2}},
+                    "lanes": {
+                        "2": {
+                            "movement": "inbound"
+                        }
+                    }
+                }
+            }
+        })";
+    SsemSumoProfile largeProfile;
+    const bool loadedLargeProfile = SsemSumoProfile::LoadFromJson(
+        largeRoleProfile, largeProfile, error);
+    Check(
+        "large_role_profile_loads",
+        loadedLargeProfile && largeProfile.HasRole(256));
+    Check(
+        "large_role_priority_rank_saturates",
+        loadedLargeProfile && largeProfile.RolePriorityRank(256) == 255);
 }
 
 void TestProfileValidationFailures()
@@ -334,7 +370,7 @@ void TestProfileValidationFailures()
         !SsemSumoProfile::LoadFromJson("{", profile, error));
 
     const std::string invalidVersion = R"({
-        "profile_version": 2,
+        "profile_version": 1,
         "profile_kind": "sumo_read_only",
         "roles": [5, 10],
         "service_window_ms": {"start": 0, "end": 8000},
@@ -343,7 +379,7 @@ void TestProfileValidationFailures()
                 "region": 1,
                 "intersection_id": 42,
                 "links": {"2": {"inbound_lane": 2}},
-                "lanes": {"2": {"signal_group": 17}}
+                "lanes": {"2": {"movement": "inbound"}}
             }
         }
     })";
@@ -352,8 +388,73 @@ void TestProfileValidationFailures()
         !SsemSumoProfile::LoadFromJson(
             invalidVersion, profile, error));
 
-    const std::string laneEqualsGroup = R"({
-        "profile_version": 1,
+    const std::string laneEqualsSignalGroupIsValid = R"({
+        "profile_version": 2,
+        "profile_kind": "sumo_read_only",
+        "roles": [10],
+        "service_window_ms": {"start": 0, "end": 8000},
+        "traffic_lights": {
+            "tls_1": {
+                "region": 1,
+                "intersection_id": 42,
+                "links": {"2": {"inbound_lane": 2}},
+                "lanes": {"2": {"movement": "inbound"}}
+            }
+        }
+    })";
+    Check(
+        "lane_id_equal_to_emitted_signal_group_is_valid",
+        SsemSumoProfile::LoadFromJson(
+            laneEqualsSignalGroupIsValid, profile, error));
+
+    const std::string unmappedLinkLane = R"({
+        "profile_version": 2,
+        "profile_kind": "sumo_read_only",
+        "roles": [10],
+        "service_window_ms": {"start": 0, "end": 8000},
+        "traffic_lights": {
+            "tls_1": {
+                "region": 1,
+                "intersection_id": 42,
+                "links": {"2": {"inbound_lane": 4}},
+                "lanes": {"2": {"movement": "inbound"}}
+            }
+        }
+    })";
+    Check(
+        "profile_rejects_link_to_unmapped_lane",
+        !SsemSumoProfile::LoadFromJson(
+            unmappedLinkLane, profile, error) &&
+            error == "link_inbound_lane_unmapped");
+
+    const std::string duplicateLanePair = R"({
+        "profile_version": 2,
+        "profile_kind": "sumo_read_only",
+        "roles": [10],
+        "service_window_ms": {"start": 0, "end": 8000},
+        "traffic_lights": {
+            "tls_1": {
+                "region": 1,
+                "intersection_id": 42,
+                "links": {
+                    "2": {"inbound_lane": 2, "outbound_lane": 10},
+                    "3": {"inbound_lane": 2, "outbound_lane": 10}
+                },
+                "lanes": {
+                    "2": {"movement": "inbound"},
+                    "10": {"movement": "outbound"}
+                }
+            }
+        }
+    })";
+    Check(
+        "profile_rejects_ambiguous_lane_pair",
+        !SsemSumoProfile::LoadFromJson(
+            duplicateLanePair, profile, error) &&
+            error == "duplicate_lane_pair");
+
+    const std::string laneSignalGroup = R"({
+        "profile_version": 2,
         "profile_kind": "sumo_read_only",
         "roles": [10],
         "service_window_ms": {"start": 0, "end": 8000},
@@ -367,30 +468,10 @@ void TestProfileValidationFailures()
         }
     })";
     Check(
-        "profile_rejects_lane_id_equal_to_signal_group",
+        "profile_rejects_signal_group_on_lane",
         !SsemSumoProfile::LoadFromJson(
-            laneEqualsGroup, profile, error) &&
-            error == "lane_id_equals_signal_group");
-
-    const std::string unmappedLinkLane = R"({
-        "profile_version": 1,
-        "profile_kind": "sumo_read_only",
-        "roles": [10],
-        "service_window_ms": {"start": 0, "end": 8000},
-        "traffic_lights": {
-            "tls_1": {
-                "region": 1,
-                "intersection_id": 42,
-                "links": {"2": {"inbound_lane": 4}},
-                "lanes": {"2": {"signal_group": 17}}
-            }
-        }
-    })";
-    Check(
-        "profile_rejects_link_to_unmapped_lane",
-        !SsemSumoProfile::LoadFromJson(
-            unmappedLinkLane, profile, error) &&
-            error == "link_inbound_lane_unmapped");
+            laneSignalGroup, profile, error) &&
+            error == "lane_signal_group_unsupported");
 
     SsemSumoProfile valid;
     if (!Check("profile_valid_reload", LoadFixtureProfile(valid)))
@@ -427,14 +508,15 @@ void TestProfileValidationFailures()
 
     SsemMapProfile builtMap;
     Check(
-        "build_map_profile_uses_explicit_lane_to_signal_group",
+        "build_map_profile_uses_link_pair_to_signal_group",
         controller.BuildMapProfile("tls_1", builtMap, error) &&
             builtMap.region.has_value() && *builtMap.region == 1 &&
             builtMap.intersectionId == 42 &&
             builtMap.revision.has_value() && *builtMap.revision == 7 &&
-            builtMap.laneToSignalGroup.size() == 2 &&
-            builtMap.laneToSignalGroup[2] == 17 &&
-            builtMap.laneToSignalGroup[10] == 23);
+            builtMap.movements.size() == 1 &&
+            builtMap.movements[0].inboundLane == 2 &&
+            builtMap.movements[0].outboundLane == std::uint8_t{10} &&
+            builtMap.movements[0].signalGroup == 2);
 }
 
 void TestSpatemConsistency(const TimeFixture& time)
@@ -645,7 +727,7 @@ void TestDecisions(const TimeFixture& time)
                 missingMovement.movements.begin(),
                 missingMovement.movements.end(),
                 [](const SsemMovementSnapshot& movement) {
-                    return movement.signalGroup == 23;
+                    return movement.signalGroup == 2;
                 }),
             missingMovement.movements.end());
         const auto missingDecision =

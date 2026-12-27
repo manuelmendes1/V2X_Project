@@ -108,13 +108,6 @@ SsemSumoController::ResolveLink(
         error = "sumo_lane_unmapped";
         return false;
     }
-    if (inbound->lane == inbound->signalGroup)
-    {
-        error = "lane_id_equals_signal_group";
-        return false;
-    }
-
-    std::optional<std::uint8_t> outboundSignalGroup;
     if (link->outboundLane.has_value())
     {
         const auto* outbound =
@@ -124,12 +117,6 @@ SsemSumoController::ResolveLink(
             error = "sumo_lane_unmapped";
             return false;
         }
-        if (outbound->lane == outbound->signalGroup)
-        {
-            error = "lane_id_equals_signal_group";
-            return false;
-        }
-        outboundSignalGroup = outbound->signalGroup;
     }
 
     output.region = trafficLight->region;
@@ -138,8 +125,7 @@ SsemSumoController::ResolveLink(
     output.linkIndex = link->linkIndex;
     output.inboundLane = link->inboundLane;
     output.outboundLane = link->outboundLane;
-    output.inboundSignalGroup = inbound->signalGroup;
-    output.outboundSignalGroup = outboundSignalGroup;
+    output.inboundSignalGroup = link->linkIndex;
     return true;
 }
 
@@ -161,7 +147,6 @@ SsemSumoController::BuildMapProfile(
 
     for (const auto& [linkIndex, link] : trafficLight->links)
     {
-        (void)linkIndex;
         if (m_profile.FindLane(*trafficLight, link.inboundLane) == nullptr)
         {
             error = "sumo_lane_unmapped";
@@ -173,20 +158,15 @@ SsemSumoController::BuildMapProfile(
             error = "sumo_lane_unmapped";
             return false;
         }
+        output.movements.push_back(SsemMovementMap{
+            link.inboundLane,
+            link.outboundLane,
+            linkIndex});
     }
 
     output.region = trafficLight->region;
     output.intersectionId = trafficLight->intersectionId;
     output.revision = trafficLight->revision;
-    for (const auto& [laneId, lane] : trafficLight->lanes)
-    {
-        if (laneId == lane.signalGroup)
-        {
-            error = "lane_id_equals_signal_group";
-            return false;
-        }
-        output.laneToSignalGroup.emplace(laneId, lane.signalGroup);
-    }
     return true;
 }
 
@@ -284,12 +264,6 @@ SsemSumoController::ResolveRequest(
         output.reason = "sumo_lane_unmapped";
         return false;
     }
-    if (inbound->lane == inbound->signalGroup)
-    {
-        output.reason = "lane_id_equals_signal_group";
-        return false;
-    }
-
     for (const auto& [linkIndex, link] : output.trafficLight->links)
     {
         (void)linkIndex;
@@ -319,7 +293,7 @@ SsemSumoController::ResolveRequest(
         return false;
     }
 
-    output.inboundSignalGroup = inbound->signalGroup;
+    output.inboundSignalGroup = output.link->linkIndex;
 
     if (command.outbound.has_value())
     {
@@ -331,12 +305,7 @@ SsemSumoController::ResolveRequest(
             output.reason = "sumo_lane_unmapped";
             return false;
         }
-        if (outbound->lane == outbound->signalGroup)
-        {
-            output.reason = "lane_id_equals_signal_group";
-            return false;
-        }
-        output.outboundSignalGroup = outbound->signalGroup;
+        (void)outbound;
     }
 
     return true;
@@ -546,14 +515,6 @@ SsemSumoController::Decide(
             else if (!MovementPermits(
                          snapshot,
                          context.inboundSignalGroup,
-                         reason))
-            {
-                // reason populated by MovementPermits
-            }
-            else if (context.outboundSignalGroup.has_value() &&
-                     !MovementPermits(
-                         snapshot,
-                         *context.outboundSignalGroup,
                          reason))
             {
                 // reason populated by MovementPermits
