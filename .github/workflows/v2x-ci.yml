@@ -54,6 +54,21 @@ jobs:
       - name: Build
         working-directory: ${{ env.NS3_WORKSPACE }}
         run: ./ns3 build -j4
+      - name: Provision external V3 CRL fixture
+        working-directory: ${{ env.NS3_WORKSPACE }}
+        run: |
+          vehicle_run="$(cat /home/mmendes/final/v2x-pki-lab/vehicle-run.txt)"
+          spatem_run="$(cat /home/mmendes/final/v2x-pki-lab/spatem-run.txt)"
+          crl_root="$(mktemp -d "${RUNNER_TEMP}/v2x-external-crl.XXXXXX")"
+          python3 scratch/test/Red/Security/generate_v3_crl_live.py \
+            --output-dir "${crl_root}" \
+            --vehicle-pki-run-dir "${vehicle_run}" \
+            --spatem-pki-run-dir "${spatem_run}"
+          {
+            echo "V2X_TEST_VEHICLE_PKI_RUN_DIR=${vehicle_run}"
+            echo "V2X_TEST_SPATEM_PKI_RUN_DIR=${spatem_run}"
+            echo "V2X_TEST_CRL_ROOT=${crl_root}"
+          } >> "${GITHUB_ENV}"
       - name: Full V2X suite
         working-directory: ${{ env.NS3_WORKSPACE }}
         run: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite all
