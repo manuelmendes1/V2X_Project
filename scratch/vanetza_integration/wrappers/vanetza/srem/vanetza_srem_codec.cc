@@ -141,9 +141,14 @@ FromAsn1(const vanetza::asn1::Srem& source, SremMessage& target, std::string& er
     }
 
     if (!message.srm.timeStamp || !message.srm.sequenceNumber ||
-        !message.srm.requests || message.srm.requests->list.count == 0)
+        !message.srm.requests)
     {
         error = "missing_srem_container";
+        return false;
+    }
+    if (message.srm.requests->list.count < 1)
+    {
+        error = "invalid_srem_request_count";
         return false;
     }
 
@@ -185,7 +190,7 @@ FromAsn1(const vanetza::asn1::Srem& source, SremMessage& target, std::string& er
 
     target.requests = std::vector<SremRequestPackage>{};
 
-    for (std::size_t i = 0; i < message.srm.requests->list.count; ++i)
+    for (int i = 0; i < message.srm.requests->list.count; ++i)
     {
         const auto& asnRequest = *message.srm.requests->list.array[i];
         SremRequestPackage request;

@@ -2,15 +2,13 @@
 title: "Etapa 12 — Roadmap V2X Release 2 — Especificação Mestre"
 status: "PROPOSED"
 type: "ARCHITECTURE AND MULTI-PROTOCOL DELIVERY SPECIFICATION"
-date: 2026-11-29
+date: 2026-12-27
 project: "ns-3.47 + Vanetza + SUMO V2X Integration"
 stage: "ETAPA 12"
 scope: "Shared protocol foundation and ten individual V2X protocol plans"
-baseline_commit: "754a4b4f366f2c2b788922f86dbfa48d63b3d8ae"
-baseline_audit_snapshot: "8e061910929c8888a692d84101d426bafb8e9cc4"
-baseline_planning_snapshot: "1266d8a264b3beb58c1854a54deca6d51d05309d"
-baseline_branch: "integration/v2x-f2c-pki-crl"
-baseline_worktree: "CLEAN during authoring; later external CI changes observed and must be preserved"
+baseline_commit: "b6a78d49351d0db6df5aa82a63dc5747626ad2fe"
+baseline_branch: "feat/ssem-e2e-closeout-12-2-15-17-20261225"
+baseline_worktree: "DIRTY — 20 modified/untracked paths observed 2026-12-27; preserve SREM/SSEM, evidence and plan work"
 upstream_vanetza_commit: "12eb84d6fac022d1b5d942bad08707a0c9a1291a"
 upstream_vanetza_version: "26.09"
 installed_vanetza_version: "26.02"
@@ -52,7 +50,7 @@ Esta etapa produz **documentação de planeamento**. Não implementa código, n�
 
 1. **Cobertura:** máxima cobertura viável, com dez planos individuais e exclusões fundamentadas.
 2. **Arquitetura:** kernel partilhado mínimo e módulos neutros finos por protocolo.
-3. **Vanetza:** o upstream 26.09 é referência para codecs/builders; a instalação local 26.02 só será substituída após um gate de compatibilidade e regressão.
+3. **Vanetza:** o upstream 26.09 foi construído e os seus 117 testes passaram isoladamente, mas a integração ns-3 falha numa incompatibilidade de tipo na API de `DefaultSignHeaderPolicy` e num `-Werror` do GCC 15. Manter a instalação 26.02 até haver correção upstream ou adaptação compatível e regressão da integração.
 4. **Normativa:** somente especificações Release 2 publicadas no baseline; drafts são registados separadamente.
 5. **Serviços transversais:** DCC, PKI/CRL, PoTi, LDM, SAEM e MRM são fundação partilhada, não planos duplicados por mensagem.
 6. **Destino:** `scratch/docs/<PROTOCOLO>/`, com índice mestre em `scratch/docs/RELEASE2/`.
@@ -65,11 +63,12 @@ Esta etapa produz **documentação de planeamento**. Não implementa código, n�
 
 | Elemento | Evidência | Interpretação |
 |---|---|---|
-| Commit atual | `754a4b4f366f2c2b788922f86dbfa48d63b3d8ae` | Baseline mais recente observado durante a escrita dos planos |
+| Commit atual | `b6a78d49351d0db6df5aa82a63dc5747626ad2fe` | Baseline em `origin/main`; árvore equivalente ao HEAD local `164f350` |
+| Snapshot histórico da escrita original | `754a4b4f366f2c2b788922f86dbfa48d63b3d8ae` | Baseline mais recente observado durante a escrita dos planos |
 | Snapshot inicial do audit | `8e061910929c8888a692d84101d426bafb8e9cc4` | Estado no início da auditoria |
-| Snapshot intermédio | `1266d8a264b3beb58c1854a54deca6d51d05309d` | Baseline usado pelos primeiros planos 12.0–12.2 |
-| Branch | `integration/v2x-f2c-pki-crl` | Branch de referência |
-| Worktree | Limpo durante a escrita; alterações CI externas depois | Revalidar sempre antes de implementação; snapshots sujos anteriores não são apagados |
+| Snapshot intermédio | `1266d8a264b3beb58c1854a54deca6d51d05309d` | Baseline histórico usado pelos primeiros planos 12.0–12.2 |
+| Branch | `feat/ssem-e2e-closeout-12-2-15-17-20261225` | Branch de trabalho local; `origin/main` em `b6a78d4` |
+| Worktree | 20 paths modificados/não rastreados no snapshot observado em 2026-12-27 | SREM/SSEM, evidência e planos; preservar e revalidar sempre antes de implementação |
 | Vanetza instalado | `~/opt/vanetza-cpm-gcc11`, versão 26.02 | Prefixo efetivamente ligado |
 | Vanetza upstream | `12eb84d6fac022d1b5d942bad08707a0c9a1291a`, versão 26.09 | Referência de capacidades, não baseline binário |
 | Produção | `scratch/CMakeLists.txt:437-456` | Um único executável `v2x_sumo`; alvos objeto por protocolo |
@@ -191,7 +190,7 @@ CAM e DENM não devem ser migrados na primeira fatia por serem caminhos crítico
 - Registar HEAD, branch, status e diff.
 - Inventariar todas as alterações PKI/CRL não commitadas.
 - Não apagar, fazer stash ou sobrescrever trabalho do utilizador.
-- A implementação futura fica bloqueada até existir branch/commit de baseline autorizado.
+- A autorização dada nesta conversa permite análise e alterações locais necessárias nesta branch; para alterações locais pendentes não autoriza stage, commit, push ou mudança de branch. Os PRs #72–#74 já integrados são histórico publicado e não autorizam novas publicações automáticas. Preservar todas as alterações preexistentes.
 
 ### 12.0.2 Compatibilidade Vanetza 26.02 ↔ 26.09
 
@@ -200,6 +199,7 @@ CAM e DENM não devem ser migrados na primeira fatia por serem caminhos crítico
 - Compilar e executar regressões CAM/DENM/SPATEM/CPM/VAM contra ambos os prefixos.
 - Decidir entre upgrade, backport seletivo ou manutenção do 26.02.
 - Não misturar headers de uma versão com bibliotecas de outra.
+- Resultado observado em 2026-12-27: manter 26.02. O upstream 26.09 build/ctest/install passou (117/117); o alvo ns-3 falha porque `DefaultSignHeaderPolicy` declara `vanetza::security::CertificateProvider`, incompatível com o provider V3 usado pelo projeto (`vanetza::security::v3::CertificateProvider`). O build isolado também encontrou `-Werror=free-nonheap-object` em `ns3_access_adapter.cc` com GCC 15. A regressão completa cruzada por cinco protocolos continua por executar.
 
 ### 12.0.3 Registry de dispatch e transporte
 

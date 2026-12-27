@@ -1,0 +1,24 @@
+{
+  "fixture_version": 1,
+  "message_type": "SREM",
+  "timestamp": {"minute_of_year": 12345, "d_second": 678},
+  "sequence_number": 7,
+  "requestor": {
+    "station_id": 4711,
+    "role": 2,
+    "vehicle_type": 5,
+    "name": "bus-1",
+    "route_name": "crossing-route"
+  },
+  "requests": [
+    {
+      "intersection": {"region": null, "id": 321},
+      "request_id": 42,
+      "request_type": "priorityRequest",
+      "inbound": {"lane": 3},
+      "outbound": {"lane": 7},
+      "estimated_arrival": {"minute_of_year": 12346, "d_second": 12},
+      "duration_ms": 1500
+    }
+  ]
+}
