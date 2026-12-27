@@ -2,17 +2,17 @@
 title: "Etapa 12.0 — Fundação Compartilhada — Plano de Implementação e Validação"
 status: "PROPOSED"
 type: "SHARED FOUNDATION IMPLEMENTATION AND VALIDATION PLAN"
-date: 2026-11-29
+date: 2026-12-27
 project: "ns-3.47 + Vanetza + SUMO V2X Integration"
 stage: "ETAPA 12.0"
 scope: "Baseline, compatibilidade Vanetza, ProtocolDescriptor, segurança, LDM, analyzer, harness e serviços transversais"
 spec_master: "[[ETAPA_12_ROADMAP_V2X_RELEASE2]]"
-baseline_commit_observed: "1266d8a264b3beb58c1854a54deca6d51d05309d"
+baseline_commit_observed: "b6a78d49351d0db6df5aa82a63dc5747626ad2fe"
 baseline_commit_spec_snapshot: "8e061910929c8888a692d84101d426bafb8e9cc4"
-baseline_branch: "integration/v2x-f2c-pki-crl"
-baseline_worktree: "DIRTY — cinco ficheiros PKI/CRL modificados e dois Security não rastreados concorrentes; preservação obrigatória"
+baseline_branch: "feat/ssem-e2e-closeout-12-2-15-17-20261225"
+baseline_worktree: "DIRTY — alterações SREM/SSEM, evidência e planos; 20 paths alterados/não rastreados observados em 2026-12-27"
 installed_vanetza_prefix: "/home/mmendes/opt/vanetza-cpm-gcc11"
-installed_vanetza_version_declared: "26.02 — confirmar no gate 12.0.2"
+installed_vanetza_version_declared: "26.02 — confirmado pelo prefixo e build de integração; gate de atualização 26.09 não passou"
 upstream_vanetza_commit: "12eb84d6fac022d1b5d942bad08707a0c9a1291a"
 upstream_vanetza_version: "26.09"
 previous_stage: "ETAPA 11 — VAM / DONE_WITH_SCOPE_LIMITS / TX-RX validado"
@@ -28,7 +28,7 @@ related_state:
 
 # Etapa 12.0 — Fundação Compartilhada — Plano de Implementação e Validação
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. A execução deste plano não está autorizada pela escrita do próprio plano.
+> **Autorização:** o pedido do utilizador neste thread autoriza implementar os planos aprovados, incluindo esta fundação. Trabalhar no checkout e branch atuais e preservar todas as alterações existentes. Para as alterações locais pendentes, não criar branch, stage, commit ou push sem pedido separado; os PRs #72–#74 já integrados são histórico publicado e não autorizam novas publicações automáticas. Esta autorização substitui a frase histórica de que o plano, por si só, não autorizava execução.
 
 **Goal:** Estabelecer uma fundação V2X partilhada, mínima e verificável que preserve o trabalho PKI/CRL, selecione uma base Vanetza compatível e prove transporte, segurança fail-closed, frescura, observabilidade e serviços transversais sem duplicar infraestrutura por protocolo.
 
@@ -40,9 +40,9 @@ related_state:
 
 ## Global Constraints
 
-- O HEAD observado em 2026-11-29 é `1266d8a264b3beb58c1854a54deca6d51d05309d`; o commit `8e061910929c8888a692d84101d426bafb8e9cc4` é o snapshot anterior da especificação mestre. A execução deve registar novamente HEAD, branch, status e diff antes de qualquer alteração.
-- O worktree está sujo: cinco ficheiros PKI/CRL modificados e dois ficheiros Security não rastreados que apareceram durante a escrita deste plano. É proibido limpar, restaurar, fazer stash, descartar ou sobrescrever essas alterações. Nenhuma implementação funcional começa antes de autorização explícita para criar branch/commit de baseline e de um novo inventário completo.
-- Novos ficheiros podem estar ignorados por `.gitignore:*`. Não alterar `.gitignore`, não usar `git add -f` e não fazer stage/commit/push sem autorização explícita e decisão de rastreabilidade.
+- O snapshot original de 2026-11-29 permanece histórico. O inventário atual usa como baseline `origin/main` `b6a78d49351d0db6df5aa82a63dc5747626ad2fe` (árvore equivalente ao HEAD local `164f350`), branch `feat/ssem-e2e-closeout-12-2-15-17-20261225`, worktree dirty com alterações SREM/SSEM, evidência e planos; confirmar `git status` novamente antes de cada fatia.
+- A autorização do utilizador cobre alterações de código e documentação neste checkout. Não fazer stash, reset, clean, descarte ou overwrite de alterações existentes. Para alterações locais pendentes, a autorização não cobre criar branch, stage, commit ou push; os PRs #72–#74 já integrados são histórico e não autorizam novo stage/commit/push automático.
+- Novos ficheiros podem estar ignorados por `.gitignore:*`. Não alterar `.gitignore`, não usar `git add -f` e não fazer stage/commit/push de alterações locais pendentes; a autorização atual é para preservar, reconciliar e validar localmente.
 - A instalação local declarada é Vanetza 26.02 em `/home/mmendes/opt/vanetza-cpm-gcc11`; o upstream auditado é 26.09 no commit `12eb84d6fac022d1b5d942bad08707a0c9a1291a`. Não misturar headers, bibliotecas, CMake ou símbolos de versões diferentes.
 - O build de produção mantém um único executável, `v2x_sumo`, definido em `scratch/CMakeLists.txt:475-480`. Testes usam o runner e `compile_commands.json`; não acrescentar executáveis de diagnóstico ao build de produção.
 - Segurança V3 é obrigatória. AID desconhecido, perfil não configurado, trust/issuer ausente, CRL inválida, cadeia inválida, SSP incompatível ou assinatura inválida rejeitam a mensagem. Não usar `DummySignService`, `DummyVerifyService` ou backend criptográfico nulo em produção.
@@ -111,9 +111,9 @@ A edição exata de TS 103 097 usada pelos certificados e pelo backend 26.02/26.
 
 | Gate | Questão | Evidência atual | Estado | Bloqueia |
 |---|---|---|---|---|
-| G-12.0.1 | Baseline autorizado e PKI/CRL preservado | HEAD e cinco diffs registados; sem autorização de commit | BLOCKED | Qualquer alteração funcional |
-| G-12.0.2 | Versão real do prefixo instalado e inventário de headers/libs | 26.02 declarado na spec; prefixo aponta para `vanetza-cpm-gcc11` | BLOCKED | Decisão de compatibilidade |
-| G-12.0.3 | Build e regressão equivalentes em 26.02 e 26.09 | Não executados nesta tarefa documental | BLOCKED | Upgrade, backport ou uso de APIs novas |
+| G-12.0.1 | Baseline autorizado e PKI/CRL preservado | A autorização da conversa cobre alterações locais na branch atual; para o trabalho local pendente não há autorização de stage/commit/push. Worktree preservada. | PASS - escopo local | Alterar branch ou publicar alterações |
+| G-12.0.2 | Versão real do prefixo instalado e inventário de headers/libs | Prefixo `/home/mmendes/opt/vanetza-cpm-gcc11`, Vanetza 26.02; builds locais confirmam a ligação | PASS - identificação | Decisão de compatibilidade |
+| G-12.0.3 | Build e regressão equivalentes em 26.02 e 26.09 | 26.09 upstream 117/117; integração ns-3 não compila por tipo de provider no header V3 e `-Werror=free-nonheap-object` com GCC 15; regressão cruzada cinco protocolos não executada | BLOCKED - incompatível | Upgrade, backport ou uso de APIs novas |
 | G-12.0.4 | Edição TS 103 097, SSP e backend criptográfico | AID/PSID confirmado; SSP e assinaturas da cadeia não validados | BLOCKED | Broker e migração segura |
 | G-12.0.5 | Protocolo da migração | SPATEM proposto por menor acoplamento; medição ainda não executada | BLOCKED | Troca do handler |
 | G-12.0.6 | Chave, TTL e ordenação LDM por protocolo | Políticas de frescura existem; LDM partilhada não existe | BLOCKED | Entrega persistente |
@@ -131,10 +131,10 @@ Um gate só muda para `PASS` com evidência da versão corrente. Logs histórico
 
 | Elemento | Evidência | Interpretação |
 |---|---|---|
-| HEAD | `1266d8a264b3beb58c1854a54deca6d51d05309d` | Commit `feat(v2x): add continuous PKI-backed CRL validation` |
-| Branch | `integration/v2x-f2c-pki-crl` | Trabalho PKI/CRL em curso |
-| Diff | 5 ficheiros, 87 inserções, 225 remoções | Deve ser preservado |
-| Ficheiros não rastreados | Nenhum no snapshot inicial; dois surgiram durante a escrita | Preservar e voltar a inventariar em 12.0.1 |
+| HEAD | `b6a78d49351d0db6df5aa82a63dc5747626ad2fe` | Baseline em `origin/main`; árvore equivalente ao HEAD local `164f350` |
+| Branch | `feat/ssem-e2e-closeout-12-2-15-17-20261225` | Branch de trabalho atual |
+| Worktree | 20 paths modificados/não rastreados no snapshot observado | SREM/SSEM, evidência e planos; preservar e inventariar antes de cada alteração |
+| Paths PKI/CRL históricos | Nenhum dos cinco paths listados em 12.0.1 está modificado agora | A geração CRL temporária de validação ficou em `/tmp`; não altera o checkout |
 | `git diff --check` | Sem erros na leitura desta tarefa | Validação textual, não funcional |
 | Upstream | `12eb84d6fac022d1b5d942bad08707a0c9a1291a`, Vanetza 26.09 | Fonte de referência |
 | Prefixo local | `/home/mmendes/opt/vanetza-cpm-gcc11` | Versão binária a confirmar em G-12.0.2 |
@@ -194,7 +194,7 @@ Os timestamps observados foram 11:12:16 UTC e 11:20:14 UTC. Os ficheiros foram a
 
 ### 3.4 Evidência build/runtime desta tarefa
 
-A T-011 produz apenas documentação. Nenhum build, teste de runtime ou cenário SUMO foi executado para evitar alterar outros caminhos. Por isso, o estado de implementação da fundação é `PROPOSED / BLOCKED`, não `PASS`.
+A auditoria e o relatório de 2026-12-26/27 executaram a suite global, um rerun do caso de CRL com fixtures temporárias e um build limpo do alvo de produção. Isso valida regressão e build do checkout, mas não fecha os contratos específicos de `ProtocolDescriptor`, broker de segurança, LDM, analyzer ou compatibilidade dual Vanetza. O estado da fundação continua parcial; os gates abaixo precisam de evidência própria.
 
 ---
 
@@ -630,7 +630,7 @@ Resultado esperado: `PASS`, exit 0, hashes iguais e os cinco paths preservados.
 
 - [ ] **Passo 5 — Fechar o gate de autorização**
 
-Registar a decisão explícita do utilizador sobre branch/commit de baseline e rastreabilidade dos ficheiros novos. Sem essa decisão, o artefacto fica local e G-12.0.1 permanece `BLOCKED`. Não fazer stash, reset, clean, stage ou commit.
+Registar a autorização já dada para análise e implementação local na branch atual, mantendo o limite de não criar branch, stage, commit ou push para o trabalho local pendente. Preservar todas as alterações preexistentes e manter evidência ignorada local até haver decisão de rastreabilidade. Não fazer stash, reset ou clean.
 
 **Entregável testável:** manifest + patch + hashes verificáveis; nenhuma alteração PKI/CRL.
 
@@ -1331,11 +1331,11 @@ Estado inicial desta tarefa documental: `PASS` apenas para inventário de fonte;
 |---|---|---|---|---|
 | FOUND-01 | HEAD/branch/status/diff registados | 12.0.1 | Manifesto Git | PASS - source |
 | FOUND-02 | Cinco alterações PKI/CRL preservadas | 12.0.1 | Patch e hashes | PASS - source |
-| FOUND-03 | Branch/commit de baseline autorizado | 12.0.1 | Decisão explícita | BLOCKED |
-| FOUND-04 | Prefixo 26.02 identificado sem mistura | 12.0.2 | Cache, headers, libs | BLOCKED |
-| FOUND-05 | 26.09 construído isolado | 12.0.2 | Build/ctest/install | NOT RUN |
-| FOUND-06 | Regressão dupla CAM/DENM/SPATEM/CPM/VAM | 12.0.2 | Logs por prefixo | NOT RUN |
-| FOUND-07 | Decisão Vanetza registada | 12.0.2 | Gate documental | BLOCKED |
+| FOUND-03 | Branch/commit de baseline autorizado para alterações locais | 12.0.1 | Trabalho local autorizado; PRs #72–#74 são histórico publicado | PASS - escopo local |
+| FOUND-04 | Prefixo 26.02 identificado sem mistura | 12.0.2 | Cache, headers, libs e build alvo | PASS |
+| FOUND-05 | 26.09 construído isolado | 12.0.2 | Build/ctest/install 117/117 | PASS upstream |
+| FOUND-06 | Regressão dupla CAM/DENM/SPATEM/CPM/VAM | 12.0.2 | Logs por prefixo | BLOCKED - a integração 26.09 não compila |
+| FOUND-07 | Decisão Vanetza registada | 12.0.2 | Manter 26.02 até compatibilidade demonstrada | PASS - decisão provisória |
 | FOUND-08 | Descriptor neutro sem tipos ASN.1 | 12.0.3 | Teste de compilação | NOT RUN |
 | FOUND-09 | Registro único e lookup fail-closed | 12.0.3 | Contrato C++ | NOT RUN |
 | FOUND-10 | Catálogo inicial com ports/AIDs/messageIds | 12.0.3 | Contrato C++ | NOT RUN |
@@ -1513,5 +1513,5 @@ Estes hashes são evidência dos cinco ficheiros rastreados observados durante a
 
 ---
 
-**Estado do documento:** PROPOSED — plano aprovado para execução futura somente após autorização do utilizador e fecho dos gates bloqueantes.
+**Estado do documento:** PROPOSED — execução autorizada nesta conversa. Gates funcionais/normativos continuam a bloquear apenas as fatias que dependem deles; o gate Vanetza 26.09 permanece bloqueado pela incompatibilidade documentada.
 **Próxima fase autorizada após aprovação:** 12.0.1 — Baseline e preservação PKI/CRL.

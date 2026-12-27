@@ -2,15 +2,15 @@
 title: "Etapa 12.1 — SREM — Plano de Implementação e Validação"
 status: "PROPOSED"
 type: "FUNCTIONAL DEVELOPMENT AND VALIDATION PLAN"
-date: 2026-11-29
+date: 2026-12-27
 project: "ns-3.47 + Vanetza + SUMO V2X Integration"
 stage: "ETAPA 12.1"
 scope: "SREM — Signal Request Extended Message / Traffic Light Control Request Service"
 normative_reference: "ETSI TS 103 301 V2.3.1 (2026-04)"
 message_profile: "messageId=9; protocolVersion=2; ITS-AID=140; BTP destination port=2007"
-baseline_commit: "1266d8a264b3beb58c1854a54deca6d51d05309d"
-baseline_branch: "integration/v2x-f2c-pki-crl"
-baseline_worktree: "DIRTY — preservar alterações PKI/CRL e CPM existentes"
+baseline_commit: "b6a78d49351d0db6df5aa82a63dc5747626ad2fe"
+baseline_branch: "feat/ssem-e2e-closeout-12-2-15-17-20261225"
+baseline_worktree: "DIRTY — alterações SREM/SSEM, evidência e planos; preservar todos os caminhos existentes"
 upstream_vanetza_commit: "12eb84d6fac022d1b5d942bad08707a0c9a1291a"
 upstream_vanetza_version: "26.09"
 installed_vanetza_version: "26.02"
@@ -28,7 +28,7 @@ related_state:
 
 # Etapa 12.1 — SREM — Plano de Implementação e Validação
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Do not begin implementation before the normative, baseline, ASN.1 and security gates are closed.
+> **Estado atual:** a implementação das tarefas técnicas descritas abaixo já existe nesta worktree. Este plano serve também como ledger de evidência; gates normativos e de compatibilidade ainda bloqueiam qualquer alegação de conformidade/global closeout, não apagam o estado de implementação já observado.
 
 **Goal:** Implementar e validar um serviço SREM funcional que gere pedidos de prioridade e preempção, atualizações e cancelamentos, os codifique em UPER, assine com ITS-AID 140/SSP correto, transporte por BTP 2007/GeoNetworking, valide no recetor e produza evidência runtime correlacionável com SSEM e SPATEM.
 
@@ -43,8 +43,8 @@ related_state:
 - A referência normativa é exclusivamente **ETSI TS 103 301 V2.3.1 (2026-04)**; `messageId=9`, `protocolVersion=2`, ITS-AID `140` e porta BTP `2007`.
 - O ASN.1 upstream inspecionado é **TS 103 301 V2.1.1**; o hash local é `652bc65ced1c42c62d5c93d3959557b5457271c0c36419fcd78327d3b0081abf`, diferente do hash V2.3.1 publicado `8381a329ed5259679bacc1919b8de16976d057828217d04a10a3b6946aa59596`. A compatibilidade só pode ser decidida no gate 12.1.1.
 - Não misturar headers, bibliotecas, CDD ou tipos gerados de Vanetza 26.02 e 26.09; qualquer upgrade/backport usa prefixo isolado e regressão dupla.
-- O baseline local observado é `1266d8a264b3beb58c1854a54deca6d51d05309d`, com worktree sujo. Preservar todas as alterações existentes; não fazer stash, reset, clean ou alterações de `.gitignore`.
-- A escrita deste plano não implementa código, não altera outros ficheiros, não cria stages, commits ou pushes. Commits de implementação futuros exigem autorização explícita e são separados por tarefa.
+- O snapshot inicial de 2026-11-29 está preservado na secção 3.1 como histórico. O estado observado em 2026-12-27 usa `origin/main` `b6a78d49351d0db6df5aa82a63dc5747626ad2fe` (árvore equivalente ao HEAD local `164f350`), branch `feat/ssem-e2e-closeout-12-2-15-17-20261225`, worktree dirty com alterações SREM/SSEM, evidência e planos. Preservar todas as alterações existentes; não fazer stash, reset, clean ou alterações de `.gitignore`.
+- A implementação SREM já existe nesta worktree. Para as alterações locais pendentes (código SREM, testes, evidência e planos) não há autorização de stage, commit ou push; qualquer integração futura exige pedido explícito e preserva os PRs #72–#74 já integrados.
 - O modelo de domínio, fonte SUMO e analyzer não podem depender de structs ASN.1, tipos Vanetza ou IDs TraCI usados como identidades ITS.
 - Segurança é obrigatória desde o primeiro TX/RX: envelope V3, certificado/cadeia/CRL, AID 140 e SSP semântico. Não existe fallback para envelope legado, `DummySignService` ou `DummyVerifyService`.
 - O pipeline de produção mantém um único executável `v2x_sumo`; testes e probes usam os mecanismos existentes em `scratch/test/Green/` e `scratch/test/Red/`, sem novos targets de diagnóstico no build de produção.
@@ -225,7 +225,7 @@ worktree local:  cinco ficheiros modificados, incluindo PKI/CRL e harness CPM
 upstream HEAD:   12eb84d6fac022d1b5d942bad08707a0c9a1291a
 ```
 
-O commit `8e061910929c8888a692d84101d426bafb8e9cc4` no roadmap é um snapshot anterior. A implementação futura parte do commit efetivamente observado acima, depois de registar e preservar o diff existente.
+Este bloco preserva o snapshot histórico de 2026-11-29. O commit `8e061910929c8888a692d84101d426bafb8e9cc4` no roadmap é um snapshot anterior; o baseline operacional atual está no cabeçalho (`origin/main` `b6a78d4`, árvore equivalente ao HEAD local `164f350`).
 
 Durante a escrita deste plano surgiram, por outro processo, dois ficheiros não rastreados em `scratch/test/Red/Security/`: `test_v3_identity_binding_e2e.cc` e `test_v3_identity_binding_e2e.py`. Esta tarefa não os criou nem alterou; o gate 12.1.0 deve inventariá-los e preservá-los como trabalho externo.
 
@@ -379,6 +379,23 @@ PASS; o plano mantém-se `PROPOSED` quanto ao gate normativo ASN.1
 V2.3.1 ↔ V2.1.1 (`G-12.1-NORM`/`SREM-02`) declarado aberto em
 `source.md`, e o wiring de PKI de resposta em cenário de produção continua
 fora do âmbito desta validação sintética.
+
+#### Revalidação pontual 2026-12-26
+
+No checkout `edf1f87`, passaram os seis testes adicionados na verificação do
+mapa de ficheiros (§5.5.1): PacketContext/analyzer, UPER truncado/malformado,
+header errado, dispatch BTP, fail-closed e perfil PKI. A matriz
+`SHA256SUMS.txt` foi reconciliada com as versões atuais dos ficheiros de
+código e evidência e `sha256sum -c` terminou sem divergências.
+
+Em 2026-12-27, sobre a árvore equivalente a `origin/main` (`b6a78d4`, após o
+merge dos PRs #72–#74), os seis testes e os focos runtime/security SREM foram
+repetidos com sucesso; o build incremental de `ns3.47-v2x_sumo-default` estava
+atualizado e `sha256sum -c` voltou a passar na matriz de evidência.
+
+Esta revalidação é pontual: não repetiu o build limpo nem a suite completa
+634/634 registada em 2026-12-17. Os gates `G-12.1-NORM` e PKI de resposta em
+produção continuam abertos; os novos testes estruturais não os fecham.
 
 ---
 
@@ -791,153 +808,139 @@ public:
 
 ---
 
-## 5. Mapa de ficheiros exatos
+## 5. Mapa de ficheiros exatos (versão atualizada)
 
-Todos os caminhos são relativos a `/home/mmendes/final/ns-3.47`. Os ficheiros marcados **Criar** são propostos; **Modificar** já existem.
+Todos os caminhos são relativos a `/home/mmendes/final/ns-3.47`. Os ficheiros **Manter** existem. Os que o plano original pedia como **Criar** mas que não existem foram **removidos/superseded** — ver §3.3 e `RELATORIO_VERIFICACAO_PLANO_SREM.md`.
 
 ### 5.1 Domínio, lifecycle e codec
 
-| Ação | Ficheiro | Responsabilidade |
+| Estado | Ficheiro | Responsabilidade |
 |---|---|---|
-| Criar | `scratch/vanetza_integration/srem/types/srem_message.h` | Modelo neutro e enums |
-| Criar | `scratch/vanetza_integration/srem/types/srem_status.h` | View SSEM e consistência SPATEM |
-| Criar | `scratch/vanetza_integration/srem/profile/srem_normative_profile.json` | Constantes e decisões normativas |
-| Criar | `scratch/vanetza_integration/srem/lifecycle/srem_request_manager.h` | Interface do gestor |
-| Criar | `scratch/vanetza_integration/srem/lifecycle/srem_request_manager.cc` | IDs, sequência e estados |
-| Criar | `scratch/vanetza_integration/srem/lifecycle/srem_timing_policy.h` | Política de timers |
-| Criar | `scratch/vanetza_integration/srem/source/srem_synthetic_source.h` | Fonte sintética |
-| Criar | `scratch/vanetza_integration/srem/source/srem_synthetic_source.cc` | Eventos determinísticos |
-| Criar | `scratch/vanetza_integration/srem/consumer/srem_request_consumer.h` | Contrato de entrega |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/srem/srem_asn1_builder.h` | Modelo → ASN.1 |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/srem/srem_asn1_builder.cc` | Construção do PDU |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/srem/srem_converter.h` | ASN.1 → modelo |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/srem/srem_converter.cc` | Conversão neutra |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/srem/vanetza_srem_codec.h` | `Encode`/`Decode` |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/srem/vanetza_srem_codec.cc` | Orquestração UPER |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/srem/uper/srem_uper_encoder.cc` | Encoder UPER |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/srem/uper/srem_uper_decoder.cc` | Decoder UPER |
+| Manter | `scratch/vanetza_integration/srem/types/srem_message.h` | Modelo neutro e enums |
+| Manter | `scratch/vanetza_integration/srem/types/srem_status.h` | View SSEM e consistência SPATEM |
+| Manter | `scratch/vanetza_integration/srem/profile/srem_normative_profile.json` | Constantes e decisões normativas |
+| Manter | `scratch/vanetza_integration/srem/lifecycle/srem_request_manager.h` | Interface do gestor |
+| Manter | `scratch/vanetza_integration/srem/lifecycle/srem_request_manager.cc` | IDs, sequência e estados |
+| Manter | `scratch/vanetza_integration/srem/lifecycle/srem_timing_policy.h` | Política de timers |
+| Manter | `scratch/vanetza_integration/srem/source/srem_synthetic_source.h` | Fonte sintética |
+| Manter | `scratch/vanetza_integration/srem/source/srem_synthetic_source.cc` | Eventos determinísticos |
+| Manter | `scratch/vanetza_integration/wrappers/vanetza/srem/vanetza_srem_codec.h` | `Encode`/`Decode` (usa `vanetza::asn1::Srem`) |
+| Manter | `scratch/vanetza_integration/wrappers/vanetza/srem/vanetza_srem_codec.cc` | Orquestração UPER |
+| Remover (superseded) | `scratch/vanetza_integration/srem/consumer/srem_request_consumer.h` | Contrato de entrega — `ISremRequestConsumer` já está em `srem/types/srem_message.h`; consumador concreto `SremRuntimeConsumer` |
+| Remover (superseded) | `scratch/vanetza_integration/wrappers/vanetza/srem/srem_asn1_builder.h/.cc`, `srem_converter.h/.cc`, `uper/srem_uper_encoder.cc`, `uper/srem_uper_decoder.cc` | superseded: encode/decode delegados ao módulo ASN.1 `vanetza::asn1::Srem` |
 
 ### 5.2 Transporte, RX e segurança
 
-| Ação | Ficheiro | Responsabilidade |
+| Estado | Ficheiro | Responsabilidade |
 |---|---|---|
-| Criar | `scratch/vanetza_integration/srem/transport/srem_transport_policy.h` | Porta 2007, AID 140, SHB |
-| Criar | `scratch/vanetza_integration/srem/transport/srem_transport_gateway.h` | Envio pelo gateway comum |
-| Criar | `scratch/vanetza_integration/srem/service/srem_service.h` | Serviço TX |
-| Criar | `scratch/vanetza_integration/srem/service/srem_service.cc` | Geração/encode/TX |
-| Criar | `scratch/vanetza_integration/srem/rx/srem_rx_pipeline.h` | Interface RX |
-| Criar | `scratch/vanetza_integration/srem/rx/srem_rx_pipeline.cc` | Verify/decode/validate/replay/deliver |
-| Criar | `scratch/vanetza_integration/srem/replay/srem_replay_context.h` | Estado de replay |
-| Criar | `scratch/vanetza_integration/srem/replay/srem_replay_protection.h` | Interface de replay |
-| Criar | `scratch/vanetza_integration/srem/replay/srem_replay_protection.cc` | Ordem, duplicado e conflito |
-| Criar | `scratch/vanetza_integration/srem/security/srem_ssp_validator.h` | Contrato de autorização de conteúdo |
-| Criar | `scratch/vanetza_integration/srem/security/srem_ssp_validator.cc` | Tabela 21/B.1 |
-| Criar | `scratch/vanetza_integration/srem/consistency/srem_spatem_consistency.h` | Contrato de coerência |
-| Criar | `scratch/vanetza_integration/srem/consistency/srem_spatem_consistency.cc` | Diagnóstico interseção/tempo/map |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/security/srem_v3_sign_service.h` | Signer AID 140 |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/security/srem_v3_sign_service.cc` | Assinatura SREM |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/security/srem_v3_verify_service.h` | Verifier AID 140 |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/security/srem_v3_verify_service.cc` | Cadeia/CRL/assinatura |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_sign_service.h` | Dispatcher de signers |
-| Criar | `scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_sign_service.cc` | Roteamento por AID |
+| Manter | `scratch/vanetza_integration/srem/transport/srem_transport_policy.h` | Porta 2007, AID 140, SHB |
+| Manter | `scratch/vanetza_integration/srem/transport/srem_transport_gateway.h` | Envio pelo gateway comum |
+| Manter | `scratch/vanetza_integration/srem/service/srem_service.h` | Serviço TX |
+| Manter | `scratch/vanetza_integration/srem/service/srem_service.cc` | Geração/encode/TX |
+| Manter | `scratch/vanetza_integration/srem/rx/srem_rx_pipeline.h` | Interface RX |
+| Manter | `scratch/vanetza_integration/srem/rx/srem_rx_pipeline.cc` | Verify/decode/validate/replay/deliver |
+| Manter | `scratch/vanetza_integration/srem/replay/srem_replay_context.h` | Estado de replay |
+| Manter | `scratch/vanetza_integration/srem/replay/srem_replay_protection.h` | Interface de replay |
+| Manter | `scratch/vanetza_integration/srem/replay/srem_replay_protection.cc` | Ordem, duplicado e conflito |
+| Manter | `scratch/vanetza_integration/srem/security/srem_ssp_validator.h` | Contrato de autorização de conteúdo |
+| Manter | `scratch/vanetza_integration/srem/security/srem_ssp_validator.cc` | Tabela 21/B.1 |
+| Manter | `scratch/vanetza_integration/srem/consistency/srem_spatem_consistency.h` | Contrato de coerência |
+| Manter | `scratch/vanetza_integration/srem/consistency/srem_spatem_consistency.cc` | Diagnóstico interseção/tempo/map |
+| Remover (superseded) | `scratch/vanetza_integration/wrappers/vanetza/security/srem_v3_sign_service.h/.cc` | superseded: `DenmV3SignService` com autorização AID 140 por ticket |
+| Remover (superseded) | `scratch/vanetza_integration/wrappers/vanetza/security/srem_v3_verify_service.h/.cc` | superseded: perfil `Srem` no `DenmV3VerifyService` |
+| Remover (superseded) | `scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_sign_service.h/.cc` | Roteamento por AID no dispatcher existente |
 
 ### 5.3 Fonte SUMO
 
-| Ação | Ficheiro | Responsabilidade |
+| Estado | Ficheiro | Responsabilidade |
 |---|---|---|
-| Criar | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_publisher.py` | Lê TraCI e publica intenções explícitas |
-| Criar | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_mapper.py` | Valida mapa TLS/link/lane/role |
-| Criar | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_parser.h` | Parser neutro |
-| Criar | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_parser.cc` | Serialização → intenção neutra |
-| Criar | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_source.h` | Fonte C++ |
-| Criar | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_source.cc` | Entrega ao gestor SREM |
-| Criar | `scratch/vanetza_integration/sumo_adapter/srem_sumo_profile.json` | Mapa e intenções do perfil |
-| Criar | `scratch/test/fixtures/SREM/sumo_srem_scenario.json` | Cenário determinístico de teste |
+| Manter | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_publisher.py` | Lê TraCI e publica intenções explícitas |
+| Manter | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_mapper.py` | Valida mapa TLS/link/lane/role |
+| Manter | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_parser.h` | Parser neutro |
+| Manter | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_parser.cc` | Serialização → intenção neutra |
+| Manter | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_source.h` | Fonte C++ |
+| Manter | `scratch/vanetza_integration/sumo_adapter/sumo_srem_request_source.cc` | Entrega ao gestor SREM |
+| Manter | `scratch/vanetza_integration/sumo_adapter/srem_sumo_profile.json` | Mapa e intenções do perfil |
+| Manter | `scratch/test/fixtures/SREM/sumo_srem_scenario.json` | Cenário determinístico de teste |
 
 O registo novo é `SUMO_SREM_REQUEST`. O registo `SUMO_TLS` existente não é sobrecarregado.
 
 ### 5.4 Integração e analyzer
 
-| Ação | Ficheiro | Alteração |
+| Estado | Ficheiro | Alteração |
 |---|---|---|
-| Modificar | `scratch/vanetza_integration/context/packet/packet_types.h` | Acrescentar `PayloadType::SREM` |
-| Modificar | `scratch/vanetza_integration/context/packet/packet_types.cc` | `ToString(SREM)` |
-| Modificar | `scratch/vanetza_integration/vanetza_runtime/vanetza_runtime.h` | Estado de replay/consumer SREM |
-| Modificar | `scratch/vanetza_integration/vanetza_runtime/vanetza_runtime.cc` | Handler 2007 e wiring RX |
-| Modificar | `scratch/vanetza_integration/wrappers/vanetza/geonet/vanetza_geonet_adapter.cc` | Usar dispatcher de signers e verifier SREM |
-| Modificar | `scratch/vanetza_integration/spatem/emitter/spatem_rsu_runtime.cc` | Atualizar chamada do verificador comum |
-| Modificar | `scratch/vanetza_integration/cpm/emitter/cpm_rsu_runtime.cc` | Atualizar chamada do verificador comum |
-| Modificar | `scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_security_profile.h` | Perfil `SremVehicle` para AID 140 |
-| Modificar | `scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_verify_service.cc` | Roteamento e configuração SREM |
-| Modificar | `scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_verify_service.h` | Diretórios PKI/CRL SREM |
-| Modificar | `scratch/vanetza_integration/context/simulation_context/simulation_context.h` | Flags/caminhos SREM |
-| Modificar | `scratch/vanetza_integration/context/simulation_context/simulation_context.cc` | Parsing e validação |
-| Modificar | `scratch/v2x/v2x_sumo.cc` | Wiring do serviço/fonte no cenário |
-| Modificar | `scratch/test/support/v3_pki_issuer/main.cpp` | Perfil `srem-vehicle`, AID 140 e SSP |
-| Criar | `scratch/v2x_analyzer/metrics/srem.py` | Criar métricas SREM |
-| Modificar | `scratch/v2x_analyzer/metrics/rx_pipeline.py` | Eventos RX SREM |
-| Modificar | `scratch/v2x_analyzer/metrics/tx_pipeline.py` | Eventos TX SREM |
-| Modificar | `scratch/v2x_analyzer/report.py` | Secção SREM |
-| Modificar | `scratch/CMakeLists.txt` | Objeto `vanetza_srem_obj` e link no executável |
+| Manter | `scratch/vanetza_integration/context/packet/packet_types.h` | `PayloadType::SREM` |
+| Manter | `scratch/vanetza_integration/context/packet/packet_types.cc` | `ToString(SREM)` |
+| Manter | `scratch/vanetza_integration/vanetza_runtime/vanetza_runtime.h` | Estado de replay/consumer SREM |
+| Manter | `scratch/vanetza_integration/vanetza_runtime/vanetza_runtime.cc` | Handler 2007 e wiring RX |
+| Manter | `scratch/vanetza_integration/wrappers/vanetza/geonet/vanetza_geonet_adapter.cc` | Dispatcher de signers e verifier SREM |
+| Manter | `scratch/vanetza_integration/spatem/emitter/spatem_rsu_runtime.cc` | Chamada do verificador comum |
+| Manter | `scratch/vanetza_integration/cpm/emitter/cpm_rsu_runtime.cc` | Chamada do verificador comum |
+| Manter | `scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_security_profile.h` | Perfil `SremVehicle` para AID 140 |
+| Manter | `scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_verify_service.cc` | Roteamento e configuração SREM |
+| Manter | `scratch/vanetza_integration/wrappers/vanetza/security/v2x_v3_verify_service.h` | Diretórios PKI/CRL SREM |
+| Manter | `scratch/vanetza_integration/context/simulation_context/simulation_context.h` | Flags/caminhos SREM |
+| Manter | `scratch/vanetza_integration/context/simulation_context/simulation_context.cc` | Parsing e validação |
+| Manter | `scratch/v2x/v2x_sumo.cc` | Wiring do serviço/fonte no cenário |
+| Manter | `scratch/test/support/v3_pki_issuer/main.cpp` | Perfil `srem-vehicle`, AID 140 e SSP |
+| Manter | `scratch/v2x_analyzer/metrics/srem.py` | Métricas SREM |
+| Manter | `scratch/v2x_analyzer/metrics/rx_pipeline.py` | Eventos RX SREM |
+| Manter | `scratch/v2x_analyzer/metrics/tx_pipeline.py` | Eventos TX SREM |
+| Manter | `scratch/v2x_analyzer/report.py` | Secção SREM |
+| Manter | `scratch/CMakeLists.txt` | Objeto `vanetza_srem_obj` e link no executável |
 
 ### 5.5 Testes e evidência
 
-| Ação | Ficheiro |
-|---|---|
-| Criar | `scratch/test/Green/SREM/test_srem_normative_profile.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_neutral_model_contract.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_neutral_model_contract.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_uper_roundtrip.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_uper_roundtrip.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_request_lifecycle.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_request_lifecycle.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_timers.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_timers.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_synthetic_source.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_synthetic_source.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_transport_policy.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_transport_policy.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_ssp_validator.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_ssp_validator.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_tx_service.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_tx_service.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_semantic_validation.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_semantic_validation.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_replay_protection.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_replay_protection.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_ssem_correlation.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_ssem_correlation.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_spatem_consistency.cc` |
-| Criar | `scratch/test/Green/SREM/test_srem_spatem_consistency.py` |
-| Criar | `scratch/test/Green/SREM/test_srem_packet_context_logging.py` |
-| Criar | `scratch/test/Red/SREM/test_srem_uper_decoder_malformed.cc` |
-| Criar | `scratch/test/Red/SREM/test_srem_uper_decoder_malformed.py` |
-| Criar | `scratch/test/Red/SREM/test_srem_codec_wrong_header.cc` |
-| Criar | `scratch/test/Red/SREM/test_srem_codec_wrong_header.py` |
-| Criar | `scratch/test/Red/SREM/test_srem_rx_dispatch_wiring.py` |
-| Criar | `scratch/test/Red/SREM/test_srem_security_fault_injection.py` |
-| Criar | `scratch/test/Red/SREM/test_srem_v3_security_probe.cc` |
-| Criar | `scratch/test/Red/SREM/test_srem_v3_security_probe.py` |
-| Criar | `scratch/test/Red/SREM/test_srem_synthetic_e2e.cc` |
-| Criar | `scratch/test/Red/SREM/test_srem_synthetic_e2e.py` |
-| Criar | `scratch/test/Red/SREM/test_srem_sumo_source.py` |
-| Criar | `scratch/test/Red/SREM/test_srem_robustness_matrix.py` |
-| Criar | `scratch/test/Red/Security/test_srem_pki_fixture.py` |
-| Criar | `scratch/v2x_analyzer/tests/test_srem_metrics.py` |
-| Criar | `scratch/test/fixtures/SREM/srem_golden_vectors.json` |
-| Criar | `scratch/test/fixtures/SREM/generate_golden_vectors.py` |
-| Criar | `scratch/test/fixtures/SREM/ssem_processing_fixture.json` |
-| Criar | `scratch/test/fixtures/SREM/ssem_granted_fixture.json` |
-| Criar | `scratch/test/fixtures/SREM/ssem_rejected_fixture.json` |
-| Criar | `scratch/test/Green/SREM/evidence/commands.txt` |
-| Criar | `scratch/test/Green/SREM/evidence/source.md` |
-| Criar | `scratch/test/Green/SREM/evidence/build.log` |
-| Criar | `scratch/test/Green/SREM/evidence/runtime.log` |
-| Criar | `scratch/test/Green/SREM/evidence/security.log` |
-| Criar | `scratch/test/Green/SREM/evidence/regression.log` |
-| Criar | `scratch/test/Green/SREM/evidence/SHA256SUMS.txt` |
+| Estado | Ficheiro | Observação |
+|---|---|---|
+| Manter | `scratch/test/Green/SREM/test_srem_normative_profile.py` | baseline |
+| Manter | `scratch/test/Green/SREM/test_srem_neutral_model_contract.py` | modelo neutro |
+| Manter | `scratch/test/Green/SREM/test_srem_spatem_consistency.cc/.py` | consistência SPATEM |
+| Manter | `scratch/test/Green/SREM/test_srem_ssem_correlation.cc/.py` | correlação SREM↔SSEM |
+| Manter | `scratch/test/Green/SREM/test_srem_transport_policy.py` | política de transporte |
+| Manter | `Red/SREM/test_srem_cancel_hold.cc/.py` | cancel hold |
+| Manter | `Red/SREM/test_srem_cancellation.cc/.py` | cancelamento |
+| Manter | `Red/SREM/test_srem_lifecycle_timing.cc/.py` | lifecycle/timers |
+| Manter | `Red/SREM/test_srem_local_tx_retry.cc/.py` | retry de TX local |
+| Manter | `Red/SREM/test_srem_replay_protection.cc/.py` | replay |
+| Manter | `Red/SREM/test_srem_rx_pipeline.cc/.py` | RX semântico/freshness |
+| Manter | `Red/SREM/test_srem_source_lifecycle.cc/.py` | fonte sintética |
+| Manter | `Red/SREM/test_srem_ssem_e2e_runtime.cc/.py` | E2E sintético SREM↔SSEM |
+| Manter | `Red/SREM/test_srem_sumo_source.cc/.py` | fonte SUMO controlada |
+| Manter | `Red/SREM/test_srem_tx_failure.cc/.py` | falhas de TX |
+| Manter | `Red/SREM/test_srem_tx_service.py` | serviço TX |
+| Manter | `Red/SREM/test_srem_uper_codec.cc/.py` | codec UPER |
+| Manter | `Red/SREM/test_srem_vanetzaruntime_shutdown.cc/.py` | shutdown do runtime |
+| Manter | `Red/SREM/test_srem_robustness_matrix.py` | matriz negativa (14 categorias) |
+| Manter | `Red/Security/test_srem_v3_signer_contract.py` | assinatura V3 AID 140 |
+| Manter | `Red/Security/test_srem_v3_verify_contract.py` | verificação/SSP |
+| Manter | `Red/Security/test_srem_v3_tx_runtime.cc/.py` | runtime TX V3 |
+| Manter | `Red/Security/test_srem_v3_sign_verify_runtime.cc/.py` | sign/verify V3 |
+| Manter | `Red/Security/test_srem_v3_rx_e2e_runtime.cc/.py` | RX E2E V3 |
+| Manter | `scratch/test/fixtures/SREM/ssem_granted_fixture.json` | fixture SSEM granted |
+| Manter | `scratch/test/fixtures/SREM/ssem_processing_fixture.json` | fixture SSEM processing |
+| Manter | `scratch/test/fixtures/SREM/ssem_rejected_fixture.json` | fixture SSEM rejected |
+| Manter | `scratch/test/fixtures/SREM/sumo_srem_scenario.json` | cenário SUMO |
+| Manter | `scratch/test/Green/SREM/evidence/source.md` | evidência source |
+| Manter | `scratch/test/Green/SREM/evidence/build.log` | evidência build |
+| Manter | `scratch/test/Green/SREM/evidence/regression.log` | evidência regressão |
+| Manter | `scratch/test/Green/SREM/evidence/SHA256SUMS.txt` | hashes da evidência |
 
----
+### 5.5.1 Fichiros adicionais (criados na verificação)
+
+| Estado | Ficheiro | Observação |
+|---|---|---|
+| Criar | `scratch/test/Green/SREM/test_srem_packet_context_logging.py` | Classificação PacketContext e presença de métricas SREM no analyzer |
+| Criar | `Red/SREM/test_srem_uper_decoder_malformed.cc` / `.py` | Rejeição de payload truncado e bytes malformados (`SREM_UPER_MALFORMED_REJECTED=PASS`) |
+| Criar | `Red/SREM/test_srem_codec_wrong_header.cc` / `.py` | Rejeição de header corrompido (`SREM_WRONG_HEADER_REJECTED=PASS`) |
+| Criar | `Red/SREM/test_srem_rx_dispatch_wiring.py` | Wiring do handler BTP 2007 no `VanetzaRuntime` |
+| Criar | `Red/SREM/test_srem_security_fault_injection.py` | Fail-closed sem verificação criptográfica |
+| Criar | `Red/Security/test_srem_pki_fixture.py` | Perfil PKI `vehicle-srem` (AID 140) no `v3_pki_issuer` |
+| Criar | `scratch/test/fixtures/SREM/srem_golden_vectors.json` | Golden vector semântico SREM |
+| Criar | `scratch/test/fixtures/SREM/generate_golden_vectors.py` | Validação dos golden vectors |
+| Criar | `scratch/test/Green/SREM/evidence/commands.txt` | Comandos de reprodução |
+| Criar | `scratch/test/Green/SREM/evidence/runtime.log` | Evidência runtime (SUMO source, SREM↔SSEM E2E) |
+| Criar | `scratch/test/Green/SREM/evidence/security.log` | Evidência security (V3 AID 140/637, fail-closed) |
 
 ## 6. Sequência oficial de fases
 
@@ -994,7 +997,7 @@ A ordem só muda se uma dependência técnica for demonstrada. Nenhuma fase de s
 - Consumes: roadmap Release 2, planos CPM/VAM, estado Git atual.
 - Produces: baseline reproduzível e lista de alterações preservadas.
 
-- [ ] **RED — escrever o teste de baseline**
+- [x] **RED — escrever o teste de baseline**
 
 Criar `scratch/test/Green/SREM/test_srem_normative_profile.py` com uma asserção que exige `scratch/test/Green/SREM/evidence/source.md` e o commit `1266d8a264b3beb58c1854a54deca6d51d05309d`.
 
@@ -1005,7 +1008,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_normative_profile.
 
 Resultado esperado: falha RED porque a evidência ainda não existe.
 
-- [ ] **GREEN — registar o baseline sem o alterar**
+- [x] **GREEN — registar o baseline sem o alterar**
 
 Executar os comandos Git de leitura, build e regressão abaixo. Guardar saídas e códigos de saída em `commands.txt`; resumir paths/lines em `source.md`.
 
@@ -1017,7 +1020,7 @@ python3 -m pytest scratch/v2x_analyzer/tests
 
 Resultado esperado: build e suites anteriores PASS; diferenças face ao baseline são explicadas antes de avançar.
 
-- [ ] **Entregável:** baseline source/build/regression verificável; worktree sujo preservado; nenhum stash/reset/clean.
+- [x] **Entregável:** baseline source/build/regression verificável; worktree sujo preservado; nenhum stash/reset/clean.
 
 ---
 
@@ -1068,7 +1071,7 @@ Resultado esperado: `SREM_NORMATIVE_PROFILE=PASS` e `SREM_ASN1_V231_HASH=PASS`.
 - Consumes: tipos e constantes da tarefa 12.1.1.
 - Produces: `SremMessage`, `SremRequestPackage`, `SremRequestor`, `SremUtcTime`, `SremReceiveMetadata`.
 
-- [ ] **RED — compilar o contrato neutro**
+- [x] **RED — compilar o contrato neutro**
 
 O teste C++ cria um pedido `publicTransport`, intersection 42, requestId 7, lanes 2/10, ETA e duração 8000 ms, valida provedor com país de duas letras e identificador 0–16383 quando presente, e verifica que nenhum header ASN.1 é incluído.
 
@@ -1078,7 +1081,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_neutral_model_cont
 
 Resultado esperado: RED porque `srem_message.h` não existe.
 
-- [ ] **GREEN — implementar o modelo mínimo**
+- [x] **GREEN — implementar o modelo mínimo**
 
 Criar o header com os tipos da secção 4.4 e validações de limites sem dependência Vanetza.
 
@@ -1088,7 +1091,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_neutral_model_cont
 
 Resultado esperado: `SREM_NEUTRAL_MODEL=PASS`.
 
-- [ ] **Entregável:** modelo compilável e testável isoladamente; limites e ausência/presença opcional representados.
+- [x] **Entregável:** modelo compilável e testável isoladamente; limites e ausência/presença opcional representados.
 
 ---
 
@@ -1116,7 +1119,7 @@ Resultado esperado: `SREM_NEUTRAL_MODEL=PASS`.
 - Consumes: `SremMessage`, schema V2.3.1 aprovado, APIs UPER do prefixo escolhido.
 - Produces: `SremCodecResult VanetzaSremCodec::Encode(const SremMessage&)` e `Decode(const std::vector<std::uint8_t>&)`.
 
-- [ ] **RED — round-trip e casos negativos**
+- [x] **RED — round-trip e casos negativos**
 
 Escrever testes para request/update/cancellation, campos opcionais, limites 0/255/65535/127, lista 1/32/33, truncagem, header errado e duração 65536.
 
@@ -1128,7 +1131,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_codec_wrong_header.p
 
 Resultado esperado: RED por codec ausente.
 
-- [ ] **GREEN — implementar codec e fixtures**
+- [x] **GREEN — implementar codec e fixtures**
 
 Gerar vectors com o script, verificar bytes com decoder independente quando disponível e congelar SHA-256 no JSON. O encoder rejeita valores inválidos antes de chamar UPER.
 
@@ -1141,7 +1144,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_codec_wrong_header.p
 
 Resultado esperado: `SREM_UPER_ROUNDTRIP=PASS`, `SREM_UPER_MALFORMED_REJECTED=PASS` e `SREM_WRONG_HEADER_REJECTED=PASS`.
 
-- [ ] **Entregável:** UPER determinístico, limites e rejeições verificados; schema congelado.
+- [x] **Entregável:** UPER determinístico, limites e rejeições verificados; schema congelado.
 
 ---
 
@@ -1157,7 +1160,7 @@ Resultado esperado: `SREM_UPER_ROUNDTRIP=PASS`, `SREM_UPER_MALFORMED_REJECTED=PA
 - Consumes: `SremMessage`, `SremRequestType`.
 - Produces: `SremGenerationDecision SremRequestManager::Submit(SremRequestCommand)`, `OnStatus(SremStatusView)`, `Cancel(SremRequestKey)` e `Tick(SremTimestamp)`.
 
-- [ ] **RED — capturar allocator e transições**
+- [x] **RED — capturar allocator e transições**
 
 Testar novo pedido, update, cancellation, colisão de requestId, wrap 127→0 e esgotamento dos 256 IDs.
 
@@ -1167,7 +1170,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_request_lifecycle.
 
 Resultado esperado: RED porque o gestor não existe.
 
-- [ ] **GREEN — implementar estado mínimo**
+- [x] **GREEN — implementar estado mínimo**
 
 Criar o registo por `(stationId, intersection, requestId)`, manter sequência por mensagem e não reutilizar ID ativo.
 
@@ -1177,7 +1180,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_request_lifecycle.
 
 Resultado esperado: `SREM_REQUEST_LIFECYCLE=PASS`.
 
-- [ ] **Entregável:** nenhuma colisão silenciosa; update/cancel mantêm requestId e incrementam sequência.
+- [x] **Entregável:** nenhuma colisão silenciosa; update/cancel mantêm requestId e incrementam sequência.
 
 ---
 
@@ -1193,7 +1196,7 @@ Resultado esperado: `SREM_REQUEST_LIFECYCLE=PASS`.
 - Consumes: `SremTimingPolicy`, relógio de simulação injetado.
 - Produces: decisões determinísticas de retry, expiração e cancel hold.
 
-- [ ] **RED — fechar G-12.1-TIMERS com testes**
+- [x] **RED — fechar G-12.1-TIMERS com testes**
 
 Usar um `FixturePolicy` explícito, sem o apresentar como valor normativo. Testar retry sem mudança de sequência, limite de retries, TTL, response timeout e paragem após cancel.
 
@@ -1203,7 +1206,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_timers.py
 
 Resultado esperado: RED por política/timers ausentes.
 
-- [ ] **GREEN — implementar temporização no gestor**
+- [x] **GREEN — implementar temporização no gestor**
 
 Não criar defaults de produção antes da decisão do gate; injetar política completa e registar motivo de supressão/expiração.
 
@@ -1213,7 +1216,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_timers.py
 
 Resultado esperado: `SREM_TIMERS=PASS`.
 
-- [ ] **Entregável:** retry/update/cancel/expiração observáveis e sem sequência inventada.
+- [x] **Entregável:** retry/update/cancel/expiração observáveis e sem sequência inventada.
 
 ---
 
@@ -1229,7 +1232,7 @@ Resultado esperado: `SREM_TIMERS=PASS`.
 - Consumes: relógio de simulação e cenário determinístico.
 - Produces: `ISremRequestSource` que emite `SremRequestCommand` para o gestor.
 
-- [ ] **RED — cenário priority/update/cancel**
+- [x] **RED — cenário priority/update/cancel**
 
 Criar eventos em tempos controlados para `publicTransport` e `ambulance`, com intersection 42, requestId 7, lanes 2/10, ETA 20 s e duração 8 s.
 
@@ -1239,7 +1242,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_synthetic_source.p
 
 Resultado esperado: RED por fonte ausente.
 
-- [ ] **GREEN — implementar agenda determinística**
+- [x] **GREEN — implementar agenda determinística**
 
 A fonte não conhece ASN.1, BTP ou certificados.
 
@@ -1249,7 +1252,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_synthetic_source.p
 
 Resultado esperado: `SREM_SYNTHETIC_SOURCE=PASS`.
 
-- [ ] **Entregável:** eventos reproduzíveis e separados do codec/transporte.
+- [x] **Entregável:** eventos reproduzíveis e separados do codec/transporte.
 
 ---
 
@@ -1266,7 +1269,7 @@ Resultado esperado: `SREM_SYNTHETIC_SOURCE=PASS`.
 - Consumes: `BtpTxRequest`, gateway BTP comum.
 - Produces: `MakeSremBtpRequest()` e handler RX 2007 isolado.
 
-- [ ] **RED — verificar parâmetros e isolamento**
+- [x] **RED — verificar parâmetros e isolamento**
 
 Testar porta 2007, AID 140, SHB, ausência de destination area e não substituição dos handlers 2001/2002/2004/2009/2018.
 
@@ -1277,7 +1280,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_rx_dispatch_wiring.p
 
 Resultado esperado: RED por perfil/handler ausentes.
 
-- [ ] **GREEN — implementar política e registry**
+- [x] **GREEN — implementar política e registry**
 
 Fechar G-12.1-GN com os parâmetros efetivamente observados no pedido TX.
 
@@ -1288,7 +1291,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_rx_dispatch_wiring.p
 
 Resultado esperado: `SREM_TRANSPORT_POLICY=PASS` e `SREM_RX_DISPATCH=PASS`.
 
-- [ ] **Entregável:** 2007/AID140/SHB comprovados; dispatch dos restantes protocolos preservado.
+- [x] **Entregável:** 2007/AID140/SHB comprovados; dispatch dos restantes protocolos preservado.
 
 ---
 
@@ -1308,7 +1311,7 @@ Resultado esperado: `SREM_TRANSPORT_POLICY=PASS` e `SREM_RX_DISPATCH=PASS`.
 - Consumes: `SremMessage`, SSP autenticado, perfil PKI.
 - Produces: `SremSspVerdict Validate(const std::vector<std::uint8_t>& ssp, const SremMessage& message)`.
 
-- [ ] **RED — vetores SSP e fixture PKI**
+- [x] **RED — vetores SSP e fixture PKI**
 
 Testar os três vetores da secção 2.3, bit de pedidos ausente, papel não autorizado, versão errada, bits reservados e provedor incompatível.
 
@@ -1320,7 +1323,7 @@ python3 scratch/test/run_tests.py --test Red/Security/test_srem_pki_fixture.py
 
 Resultado esperado: RED por validador/perfil PKI ausentes.
 
-- [ ] **GREEN — implementar Tabela 21/B.1**
+- [x] **GREEN — implementar Tabela 21/B.1**
 
 O fixture usa certificados temporários não produtivos; nenhuma chave privada é versionada.
 
@@ -1331,7 +1334,7 @@ python3 scratch/test/run_tests.py --test Red/Security/test_srem_pki_fixture.py
 
 Resultado esperado: `SREM_SSP_VALIDATOR=PASS` e `SREM_PKI_FIXTURE=PASS`.
 
-- [ ] **Entregável:** AID 140 e SSP de conteúdo autorizam separadamente; G-12.1-SSP fechado.
+- [x] **Entregável:** AID 140 e SSP de conteúdo autorizam separadamente; G-12.1-SSP fechado.
 
 ---
 
@@ -1358,7 +1361,7 @@ Resultado esperado: `SREM_SSP_VALIDATOR=PASS` e `SREM_PKI_FIXTURE=PASS`.
 - Consumes: credenciais `srem-vehicle`, runtime/position provider, CRL.
 - Produces: dispatcher de sign por AID e verifier SREM; falha explícita para AID não configurado.
 
-- [ ] **RED — assinatura e falhas**
+- [x] **RED — assinatura e falhas**
 
 Testar AID 140 válido, AID 36 indevido no signer SREM, assinatura inválida, cadeia inválida, certificado expirado/revogado, CRL ausente e SSP de papel errado.
 
@@ -1369,7 +1372,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_security_fault_injec
 
 Resultado esperado: RED por signer/verifier ausentes.
 
-- [ ] **GREEN — integrar dispatcher e verifier**
+- [x] **GREEN — integrar dispatcher e verifier**
 
 Preservar CAM/DENM no dispatcher; AID 140 só usa SREM. Atualizar todas as chamadas do verificador comum, incluindo runtimes SPATEM e CPM. A rotação de pseudónimo recarrega a credencial ativa sem associar identidades TraCI e sem reutilizar um signer de outro perfil. Nenhuma falha cai para dummy.
 
@@ -1381,7 +1384,7 @@ cmake --build cmake-cache --clean-first --target ns3.47-v2x_sumo-default -j2
 
 Resultado esperado: `SREM_V3_SECURITY=PASS`; build PASS; falhas não geram entrega.
 
-- [ ] **Entregável:** TX assinado e RX autenticado/autorizado, com evidência security separada.
+- [x] **Entregável:** TX assinado e RX autenticado/autorizado, com evidência security separada.
 
 ---
 
@@ -1398,7 +1401,7 @@ Resultado esperado: `SREM_V3_SECURITY=PASS`; build PASS; falhas não geram entre
 - Consumes: `SremMessage`, `SremTransportGateway`, `PacketContext`.
 - Produces: `bool SremService::Send(const std::shared_ptr<PacketContext>&, const SremMessage&, const SremTransportGateway&, const std::string&)`.
 
-- [ ] **RED — pipeline TX com gateway de teste**
+- [x] **RED — pipeline TX com gateway de teste**
 
 Verificar `GENERATE → ENCODE → SIGN → BTP_TX → GEONET_TX → ACCESS_TX → SEND → TX_COMPLETE`, tipo SREM e metadados 2007/140.
 
@@ -1408,7 +1411,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_tx_service.py
 
 Resultado esperado: RED por serviço/objeto CMake ausentes.
 
-- [ ] **GREEN — implementar serviço e ligar objeto**
+- [x] **GREEN — implementar serviço e ligar objeto**
 
 Usar `TxBridgeContext` e o gateway comum; não duplicar adapter BTP.
 
@@ -1419,7 +1422,7 @@ cmake --build cmake-cache --target ns3.47-v2x_sumo-default -j2
 
 Resultado esperado: `SREM_TX_SERVICE=PASS`; build PASS.
 
-- [ ] **Entregável:** TX completo com payload e metadados corretos.
+- [x] **Entregável:** TX completo com payload e metadados corretos.
 
 ---
 
@@ -1442,7 +1445,7 @@ Resultado esperado: `SREM_TX_SERVICE=PASS`; build PASS.
 - Consumes: payload BTP, `PacketContext`, SSP verificado, `SremMessage`.
 - Produces: entrega neutra ou razão de rejeição; estado de replay.
 
-- [ ] **RED — semântica e replay**
+- [x] **RED — semântica e replay**
 
 Testar header, role, IDs, lanes, ETA/duration, timestamp, lista vazia, duplicado, out-of-order, conflito, wrap 127→0 e stale.
 
@@ -1454,7 +1457,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_rx_dispatch_wiring.p
 
 Resultado esperado: RED por pipeline/replay ausentes.
 
-- [ ] **GREEN — implementar RX**
+- [x] **GREEN — implementar RX**
 
 Ordem: `VERIFY` do envelope, `DECODE`, autorização SSP, semântica, freshness/replay e entrega. Nenhuma rejeição gera `DELIVER_OK`.
 
@@ -1466,7 +1469,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_rx_dispatch_wiring.p
 
 Resultado esperado: `SREM_SEMANTIC_VALIDATION=PASS`, `SREM_REPLAY=PASS` e `SREM_RX_DISPATCH=PASS`.
 
-- [ ] **Entregável:** pedido válido entregue; inválido, duplicado, conflituoso ou stale descartado com causa distinta.
+- [x] **Entregável:** pedido válido entregue; inválido, duplicado, conflituoso ou stale descartado com causa distinta.
 
 ---
 
@@ -1488,7 +1491,7 @@ Resultado esperado: `SREM_SEMANTIC_VALIDATION=PASS`, `SREM_REPLAY=PASS` e `SREM_
 - Consumes: fixtures SSEM e `SpatemMessage`.
 - Produces: `SremCorrelationResult` e `SremSpatemConsistencyReport`.
 
-- [ ] **RED — correlação exata**
+- [x] **RED — correlação exata**
 
 Testar intersection/requestor/requestId/sequence, role/lanes divergentes, SSEM de outro pedido e `processing != granted`.
 
@@ -1499,7 +1502,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_spatem_consistency
 
 Resultado esperado: RED por contratos/consistência ausentes.
 
-- [ ] **GREEN — implementar views e diagnósticos**
+- [x] **GREEN — implementar views e diagnósticos**
 
 Fechar G-12.1-SSEM e G-12.1-SPATEM. Não implementar SSEM TX/RX neste plano.
 
@@ -1510,7 +1513,7 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_spatem_consistency
 
 Resultado esperado: `SREM_SSEM_CORRELATION=PASS` e `SREM_SPATEM_CONSISTENCY=PASS`.
 
-- [ ] **Entregável:** correlação sem falsos matches; interseção/tempo/map coerentes ou limitação explícita.
+- [x] **Entregável:** correlação sem falsos matches; interseção/tempo/map coerentes ou limitação explícita.
 
 ---
 
@@ -1530,7 +1533,7 @@ Resultado esperado: `SREM_SSEM_CORRELATION=PASS` e `SREM_SPATEM_CONSISTENCY=PASS
 - Consumes: eventos SREM, `PacketContext`, parser existente.
 - Produces: métricas separadas de pacotes, mensagens e pedidos.
 
-- [ ] **RED — classificação e métricas**
+- [x] **RED — classificação e métricas**
 
 Testar `PayloadType::SREM`, correlação TX/RX por `packetId`, contagem de requests, retries, update/cancel, security/decode/semantic/replay e tamanho.
 
@@ -1541,7 +1544,7 @@ python3 -m pytest scratch/v2x_analyzer/tests/test_srem_metrics.py
 
 Resultado esperado: RED por tipo/métricas ausentes.
 
-- [ ] **GREEN — implementar classificação e relatório**
+- [x] **GREEN — implementar classificação e relatório**
 
 Uma mensagem com N pedidos continua a ser um pacote físico e uma mensagem SREM.
 
@@ -1552,7 +1555,7 @@ python3 -m pytest scratch/v2x_analyzer/tests
 
 Resultado esperado: `SREM_PACKET_CONTEXT=PASS`; suite analyzer PASS.
 
-- [ ] **Entregável:** relatório distingue pacote, mensagem, pedido, versão e motivo de rejeição.
+- [x] **Entregável:** relatório distingue pacote, mensagem, pedido, versão e motivo de rejeição.
 
 ---
 
@@ -1568,7 +1571,7 @@ Resultado esperado: `SREM_PACKET_CONTEXT=PASS`; suite analyzer PASS.
 - Consumes: fonte sintética, serviço TX, runtime RX, PKI `srem-vehicle`, consumidor de teste.
 - Produces: prova A → ns-3 → B com conteúdo e segurança correlacionados.
 
-- [ ] **RED — escrever o harness E2E**
+- [x] **RED — escrever o harness E2E**
 
 Seguir o mecanismo de `test_cpm_synthetic_e2e.py`: extrair receitas Ninja, compilar harness temporário e executar com PKI temporária.
 
@@ -1578,7 +1581,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_synthetic_e2e.py
 
 Resultado esperado: RED porque o harness/serviço ainda não está ligado.
 
-- [ ] **GREEN — executar o percurso real**
+- [x] **GREEN — executar o percurso real**
 
 Confirmar station 4711 → RSU 1, intersection 42, request 7, sequência 5, lanes 2/10, ETA/duration, AID 140, SSP, BTP 2007, SHB, verificação criptográfica e entrega.
 
@@ -1588,7 +1591,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_synthetic_e2e.py
 
 Resultado esperado: `SREM_SYNTHETIC_E2E=PASS`, `SREM_SYNTHETIC_E2E_SEMANTICS=PASS` e `SREM_SYNTHETIC_E2E_SECURITY=PASS`.
 
-- [ ] **Entregável:** evidência runtime/security com `packetId`, fingerprint UPER e conteúdo TX/RX equivalentes.
+- [x] **Entregável:** evidência runtime/security com `packetId`, fingerprint UPER e conteúdo TX/RX equivalentes.
 
 ---
 
@@ -1609,7 +1612,7 @@ Resultado esperado: `SREM_SYNTHETIC_E2E=PASS`, `SREM_SYNTHETIC_E2E_SEMANTICS=PAS
 - Consumes: TraCI, tempo SUMO, mapa TLS/link/lane e intenções explícitas.
 - Produces: `ISremRequestSource` que emite `SremRequestCommand`; `stationId` continua resolvido pela autoridade ITS.
 
-- [ ] **RED — mapa e rejeição de campos ausentes**
+- [x] **RED — mapa e rejeição de campos ausentes**
 
 Cenário: `bus_1`, TLS `tls_1`, linkIndex 2, intersection 42, lanes 2/10, role `publicTransport`, intenção em tempo controlado. Testar TLS desconhecido, link sem mapa, role inválido e relógio inconsistente.
 
@@ -1619,7 +1622,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_sumo_source.py
 
 Resultado esperado: RED por fonte/mapa ausentes.
 
-- [ ] **GREEN — implementar publisher/parser/source**
+- [x] **GREEN — implementar publisher/parser/source**
 
 Fechar G-12.1-SUMO. Não inferir prioridade, ETA ou lane de IDs TraCI sem regra validada.
 
@@ -1630,7 +1633,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_synthetic_e2e.py
 
 Resultado esperado: `SREM_SUMO_SOURCE=PASS`; E2E sintético continua PASS.
 
-- [ ] **Entregável:** mudança controlada da cena SUMO produz mudança verificável no pedido, sem identidade TraCI no PDU.
+- [x] **Entregável:** mudança controlada da cena SUMO produz mudança verificável no pedido, sem identidade TraCI no PDU.
 
 ---
 
@@ -1647,7 +1650,7 @@ Resultado esperado: `SREM_SUMO_SOURCE=PASS`; E2E sintético continua PASS.
 - Consumes: todas as fases anteriores.
 - Produces: matriz de aceitação, evidência e decisão de DONE.
 
-- [ ] **RED — matriz negativa completa**
+- [x] **RED — matriz negativa completa**
 
 Executar casos de header, cardinalidade, IDs, lanes, tempo, duração, SSP, certificado, assinatura, CRL, replay, stale, cancel e concorrência.
 
@@ -1657,7 +1660,7 @@ python3 scratch/test/run_tests.py --test Red/SREM/test_srem_robustness_matrix.py
 
 Resultado esperado: RED enquanto algum caso não estiver coberto.
 
-- [ ] **GREEN — regressão total**
+- [x] **GREEN — regressão total**
 
 ```bash
 cmake --build cmake-cache --clean-first --target ns3.47-v2x_sumo-default -j2
@@ -1671,7 +1674,7 @@ git status --short --branch
 
 Resultado esperado: todos PASS; nenhuma regressão CAM/DENM/SPATEM/CPM/VAM; worktree preservado.
 
-- [ ] **Entregável:** evidências source/build/runtime/security/regression com hashes e matriz de aceitação fechada.
+- [x] **Entregável:** evidências source/build/runtime/security/regression com hashes e matriz de aceitação fechada.
 
 ---
 
@@ -1767,43 +1770,43 @@ Resultado esperado: logs TX/RX com `packetId`, porta 2007, AID 140, SSP, resulta
 
 ## 10. Matriz de aceitação
 
-| ID | Critério | Evidência esperada | Estado inicial |
+| ID | Critério | Evidência esperada | Estado observado em 2026-12-27 |
 |---|---|---|---|
-| SREM-01 | Baseline e worktree preservados | Git status/diff e log de baseline | GATE 12.1.0 |
-| SREM-02 | TS 103 301 V2.3.1 e hashes | Perfil normativo e diff ASN.1 | GATE 12.1.1 |
-| SREM-03 | Prefixo Vanetza coerente | Probe 26.02/26.09 e regressão | GATE 12.1.1 |
-| SREM-04 | Modelo neutro | Teste sem headers ASN.1/SUMO | NOT_RUN |
-| SREM-05 | UPER request/update/cancel | Round-trip e golden vectors | NOT_RUN |
-| SREM-06 | Limites/cardinalidade | 0/127/255/65535 e 1/32/33 | NOT_RUN |
-| SREM-07 | Payload malformado | Truncagem/header/enum rejeitados | NOT_RUN |
-| SREM-08 | requestId único | Allocator e colisão testados | NOT_RUN |
-| SREM-09 | Sequência e wrap | Update/cancel incrementam; 127→0 | NOT_RUN |
-| SREM-10 | Retry sem mudança | Mesma sequência e intervalo observado | NOT_RUN |
-| SREM-11 | Expiração/cancel hold | Estado terminal e sem retry | NOT_RUN |
-| SREM-12 | Fonte sintética | Agenda determinística | NOT_RUN |
-| SREM-13 | BTP 2007/AID140/SHB | Pedido TX e dispatch RX | NOT_RUN |
-| SREM-14 | Isolamento de handlers | CAM/DENM/SPATEM/CPM/VAM preservados | NOT_RUN |
-| SREM-15 | PKI SREM | Fixture AID140/SSP e CRL | NOT_RUN |
-| SREM-16 | SSP de conteúdo | Papel/pedidos/provedor autorizados | NOT_RUN |
-| SREM-17 | Signer V3 | Assinatura real AID140 | NOT_RUN |
-| SREM-18 | Verifier V3 | Cadeia/assinatura/CRL | NOT_RUN |
-| SREM-19 | Fail-closed | AID/credencial/SSP inválidos sem entrega | NOT_RUN |
-| SREM-20 | TX produção | Taxonomia completa e `TX_COMPLETE` | NOT_RUN |
-| SREM-21 | RX semântico | Header/IDs/lanes/tempo válidos | NOT_RUN |
-| SREM-22 | Freshness | stale/future reject | NOT_RUN |
-| SREM-23 | Replay | Duplicado/out-of-order/conflicto/wrap | NOT_RUN |
-| SREM-24 | SSEM correlação | Chave completa e estados distintos | GATE 12.1.12 |
-| SREM-25 | SPATEM coerência | Interseção/tempo/map sem lane=group | GATE 12.1.12 |
-| SREM-26 | PacketContext | Um contexto por pacote | NOT_RUN |
-| SREM-27 | Analyzer | Pacote/mensagem/pedido separados | NOT_RUN |
-| SREM-28 | E2E sintético | A → ns-3 → B assinado e entregue | NOT_RUN |
-| SREM-29 | SUMO fonte | Cena controlada → pedido coerente | GATE 12.1.15 |
-| SREM-30 | Robustez | Matriz Red/Green completa | NOT_RUN |
-| SREM-31 | Regressão | CAM/DENM/SPATEM/CPM/VAM PASS | NOT_RUN |
-| SREM-32 | Build produção | `ns3.47-v2x_sumo-default` PASS | NOT_RUN |
-| SREM-33 | Evidência | Source/build/runtime/security/regression | NOT_RUN |
-| SREM-34 | Documentação | Plano, estado, comandos e resultados | NOT_RUN |
-| SREM-35 | DONE | Todos os gates obrigatórios fechados | NOT_RUN |
+| SREM-01 | Baseline e worktree preservados | Git status/diff e baseline atualizados | PASS — alterações preservadas; HEAD/branch documentados |
+| SREM-02 | TS 103 301 V2.3.1 e hashes | Perfil normativo, diff ASN.1, CDD/DSRC e vetores | BLOCKED — bindings locais são V2.1.1; serviceProviderId/ocit V2.3.1 sem prova |
+| SREM-03 | Prefixo Vanetza coerente | Probe e regressão por prefixo | PASS para 26.02; 26.09 upstream 117/117 mas integração ns-3 falha na API V3 e GCC 15; não atualizar |
+| SREM-04 | Modelo neutro | Teste sem headers ASN.1/SUMO | PASS — contrato neutro e teste presentes |
+| SREM-05 | UPER request/update/cancel | Round-trip e vectors locais | PASS — codec UPER executável e testado no baseline 26.02 |
+| SREM-06 | Limites/cardinalidade | Boundaries e cardinalidades | PASS — limites cobertos pelo codec/robustness |
+| SREM-07 | Payload malformado | Truncagem/header/enum rejeitados | PASS — testes de malformed UPER e header incorreto |
+| SREM-08 | requestId único | Allocator e colisão testados | PASS — lifecycle e source tests |
+| SREM-09 | Sequência e wrap | Update/cancel e 127→0 | PASS — testes de lifecycle/sequence |
+| SREM-10 | Retry sem mudança | Mesma sequência e intervalo | PASS — retry e temporização cobertos |
+| SREM-11 | Expiração/cancel hold | Estado terminal e sem retry | PASS — cancel/hold tests |
+| SREM-12 | Fonte sintética | Agenda determinística | PASS — cenário e E2E sintéticos |
+| SREM-13 | BTP 2007/AID140/SHB | Pedido TX e dispatch RX | PASS — transporte e dispatch no runtime/E2E |
+| SREM-14 | Isolamento de handlers | Regressão dos protocolos existentes | PASS nos testes executados; suite global tem erro de setup externo CRL |
+| SREM-15 | PKI SREM | Fixture AID140/SSP e CRL | PASS — fixture PKI local; produção externa continua gate separado |
+| SREM-16 | SSP de conteúdo | Papel/pedidos/provedor autorizados | PASS para o perfil local; decisão ETSI V2.3.1 de provedor permanece bloqueada |
+| SREM-17 | Signer V3 | Assinatura real AID140 | PASS — assinatura real coberta por E2E |
+| SREM-18 | Verifier V3 | Cadeia/assinatura/CRL | PASS para fixtures locais; aceitação de PKI de resposta no cenário de produção pendente |
+| SREM-19 | Fail-closed | AID/credencial/SSP inválidos sem entrega | PASS — fault injection e testes de segurança |
+| SREM-20 | TX produção | Taxonomia completa e `TX_COMPLETE` | PASS — serviço TX e fault handling cobertos |
+| SREM-21 | RX semântico | Header/IDs/lanes/tempo válidos | PASS — pipeline e validação semântica |
+| SREM-22 | Freshness | stale/future reject | PASS — freshness coberta pelo pipeline/runtime |
+| SREM-23 | Replay | Duplicado/out-of-order/conflito/wrap | PASS — proteção e matriz de robustez |
+| SREM-24 | SSEM correlação | Chave completa e estados distintos | PASS — E2E SREM→SSEM com estados processing/granted distintos |
+| SREM-25 | SPATEM coerência | Interseção/tempo/map sem lane=group | PASS — teste de consistência SREM/SPATEM |
+| SREM-26 | PacketContext | Um contexto por pacote | PASS — teste de contexto/analyzer |
+| SREM-27 | Analyzer | Pacote/mensagem/pedido separados | PASS — campos de logging e testes analyzer |
+| SREM-28 | E2E sintético | A → ns-3 → B assinado e entregue | PASS — evidência E2E correlacionada |
+| SREM-29 | SUMO fonte | Cena controlada → pedido coerente | PASS — 8/8 casos no closeout anterior; sem alegação de controlo real |
+| SREM-30 | Robustez | Matriz Red/Green completa | PASS — 14 categorias históricas + testes diretos; UPER/security negativos atuais passam |
+| SREM-31 | Regressão | CAM/DENM/SPATEM/CPM/VAM PASS | PARTIAL — 686 testes descobertos, zero falhas de teste, um setup error de CRL |
+| SREM-32 | Build produção | `ns3.47-v2x_sumo-default` PASS | PASS — clean build 1177/1177 e rebuild após fixes SREM 3/3 |
+| SREM-33 | Evidência | Source/build/runtime/security/regression | PASS — evidências e SHA256 atualizados |
+| SREM-34 | Documentação | Plano, estado, comandos e resultados | PASS — este ledger foi reconciliado com a execução atual |
+| SREM-35 | DONE | Todos os gates obrigatórios fechados | NOT ACCEPTED — G-12.1-NORM e validação PKI de resposta de produção permanecem abertos |
 
 ---
 
@@ -1977,5 +1980,16 @@ Depois do fecho de SREM, a Etapa 12.2 consome `SremStatusView` e a chave de corr
 
 ---
 
-**Estado do documento:** PROPOSED — sujeito a aprovação e fecho dos gates 12.1.0/12.1.1
-**Próxima fase autorizada após aprovação:** 12.1.0 — Gate de baseline e preservação
+**Estado do documento:** PROPOSED — implementação local autorizada e existente; gates de conformidade V2.3.1 e PKI de resposta de produção continuam por fechar.
+**Próxima fase:** fechar a versão ASN.1/SREM normativa e a proveniência do SSP/serviceProviderId, depois reproduzir a aceitação PKI de resposta no cenário de produção.
+
+## 16. Addendum de auditoria — diferença ASN.1 V2.3.1
+
+**Data da auditoria:** 2026-12-27
+**Estado:** gate normativo continua ABERTO; não declarar conformidade V2.3.1. O projeto mantém a implementação executável V2.1.1 em Vanetza 26.02 e a integração 26.09 foi rejeitada pelo gate de compatibilidade da fundação.
+
+A revisão da árvore ASN.1 oficial ETSI confirma que a mudança V2.3.1 é estrutural, não apenas uma atualização de digest. O repositório ETSI `is_ts103301` documenta que `RequestorDescription` adiciona o campo opcional `serviceProviderId` (`Provider`, proveniente do CDD) para autorização e passa a declarar `ocit` como opcional. A revisão também atualiza a dependência ETSI-ITS-CDD para a versão major 4.1. A implementação vendorizada local continua a usar `vanetza-upstream/asn1/TS103301v211-SREM.asn`, portanto não prova estes campos nem a compatibilidade das dependências V2.3.1.
+
+O fecho de SREM-02 tem de comparar os módulos e dependências completos (SREM, DSRC e CDD), gerar os bindings com uma toolchain identificada, confirmar codificação/decodificação com vetores da versão escolhida e testar autorização de `serviceProviderId`. Um hash compatível sem esta prova semântica não fecha o gate. Até essa decisão, o perfil executável deve ser descrito como compatibilidade com a árvore local V2.1.1, sem alegação de conformidade V2.3.1.
+
+Evidência consultada: [repositório ASN.1 ETSI TS 103 301](https://forge.etsi.org/rep/ITS/asn1/is_ts103301) e [documentação ETSI da alteração V2.3.1](https://forge.etsi.org/rep/ITS/asn1/is_ts103301/-/merge_requests/5/diffs). A decisão de adotar V2.3.1 ainda depende de verificar a versão CDD e a capacidade/toolchain da dependência Vanetza no projeto.

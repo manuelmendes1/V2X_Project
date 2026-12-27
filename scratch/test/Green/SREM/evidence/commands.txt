@@ -1,0 +1,67 @@
+# ETAPA 12.1 SREM — commands evidence
+# command: cmake --build cmake-cache --clean-first --target ns3.47-v2x_sumo-default -j2
+# exit: 0
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite all
+# exit: 0
+# command: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scratch /home/mmendes/final/v2x-analyzer-venv/bin/python -m pytest scratch/v2x_analyzer/tests
+# exit: 0
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite red --test Red/SREM/test_srem_sumo_source.py
+# exit: 0
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite red --test Red/SREM/test_srem_ssem_e2e_runtime.py
+# exit: 0
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite red --test Red/SREM/test_srem_uper_codec.py
+# exit: 0
+# command: git diff --check
+# exit: 0
+
+# ETAPA 12.1/12.2 — validações locais observadas no checkout edf1f87 (2026-12-26)
+# command: python3 scratch/test/run_tests.py --suite green --test Green/SSEM/test_ssem_sumo_controller.py
+# exit: 0; SSEM_SUMO_CONTROLLER_CASES=45; PASSED=45; FAILED=0
+# command: python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_synthetic_e2e.py
+# exit: 0; SSEM_SYNTHETIC_E2E=PASS; build/compile/link PASS
+# command: python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_sumo_e2e.py
+# exit: 0; SSEM_SUMO_E2E_CASES=28; PASSED=28; FAILED=0
+# command: python3 scratch/test/run_tests.py --suite green --test Green/SREM/test_srem_packet_context_logging.py
+# exit: 0; 2 executados, 0 falhas, 0 erros
+# command: python3 scratch/test/run_tests.py --suite red --test Red/SREM/test_srem_uper_decoder_malformed.py
+# exit: 0; SREM_UPER_MALFORMED_REJECTED=PASS
+# command: python3 scratch/test/run_tests.py --suite red --test Red/SREM/test_srem_codec_wrong_header.py
+# exit: 0; SREM_WRONG_HEADER_REJECTED=PASS
+# command: python3 scratch/test/run_tests.py --suite red --test Red/SREM/test_srem_rx_dispatch_wiring.py
+# exit: 0; 1 executado, 0 falhas, 0 erros
+# command: python3 scratch/test/run_tests.py --suite red --test Red/SREM/test_srem_security_fault_injection.py
+# exit: 0; 1 executado, 0 falhas, 0 erros
+# command: python3 scratch/test/run_tests.py --suite red --test Red/Security/test_srem_pki_fixture.py
+# exit: 0; 1 executado, 0 falhas, 0 erros
+# command: sha256sum -c scratch/test/Green/SREM/evidence/SHA256SUMS.txt
+# exit: 0; todos os itens verificados após reconciliar cinco hashes históricos
+
+# ETAPA 12.1 — revalidação dos fixes de codec/SSP (2026-12-27)
+# command: cmake --build cmake-cache --target ns3.47-v2x_sumo-default -j2
+# exit: 0; ninja: no work to do
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Green/SREM/test_srem_packet_context_logging.py
+# exit: 0; Ran 2 tests
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_uper_decoder_malformed.py
+# exit: 0; SREM_UPER_MALFORMED_REJECTED=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_codec_wrong_header.py
+# exit: 0; SREM_WRONG_HEADER_REJECTED=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_rx_dispatch_wiring.py
+# exit: 0; Ran 1 test
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_security_fault_injection.py
+# exit: 0; Ran 1 test
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Security/test_srem_pki_fixture.py
+# exit: 0; Ran 1 test
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_sumo_source.py
+# exit: 0; SREM_SUMO_SOURCE=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_ssem_e2e_runtime.py
+# exit: 0; SREM_SSEM_E2E=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_uper_codec.py
+# exit: 0; SREM_UPER_CODEC=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Security/test_srem_v3_tx_runtime.py
+# exit: 0; SREM_V3_TX_E2E=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Security/test_srem_v3_sign_verify_runtime.py
+# exit: 0; SREM_V3_SIGN_VERIFY=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Security/test_srem_v3_rx_e2e_runtime.py
+# exit: 0; SREM_RX_E2E=PASS
+# command: sha256sum -c scratch/test/Green/SREM/evidence/SHA256SUMS.txt
+# exit: 0; hashes refreshed for srem_ssp_validator.cc and vanetza_srem_codec.cc

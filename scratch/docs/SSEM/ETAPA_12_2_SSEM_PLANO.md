@@ -2,15 +2,15 @@
 title: "Etapa 12.2 — SSEM — Plano de Implementação e Validação"
 status: "PROPOSED"
 type: "FUNCTIONAL DEVELOPMENT AND VALIDATION PLAN"
-date: 2026-11-29
+date: 2026-12-27
 project: "ns-3.47 + Vanetza + SUMO V2X Integration"
 stage: "ETAPA 12.2"
 scope: "SSEM — Signal Status Extended Message / Traffic Light Control Status Service"
 normative_reference: "ETSI TS 103 301 V2.3.1 (2026-04)"
 message_profile: "messageId=10; protocolVersion=2; ITS-AID=637; BTP destination port=2008; SSP=0x01"
-baseline_commit: "1266d8a264b3beb58c1854a54deca6d51d05309d"
-baseline_branch: "integration/v2x-f2c-pki-crl"
-baseline_worktree: "DIRTY — preservar alterações PKI/CRL, CPM e testes Security existentes"
+baseline_commit: "b6a78d49351d0db6df5aa82a63dc5747626ad2fe"
+baseline_branch: "feat/ssem-e2e-closeout-12-2-15-17-20261225"
+baseline_worktree: "DIRTY — alterações SREM/SSEM e evidência; preservar todos os caminhos existentes"
 upstream_vanetza_commit: "12eb84d6fac022d1b5d942bad08707a0c9a1291a"
 upstream_vanetza_version: "26.09"
 installed_vanetza_version: "26.02"
@@ -35,7 +35,7 @@ related_state:
 
 # Etapa 12.2 — SSEM — Plano de Implementação e Validação
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Do not begin implementation before the normative, baseline, ASN.1, SREM-contract and security gates are closed.
+> **Estado atual:** a implementação das tarefas técnicas descritas abaixo já existe nesta worktree. Este plano serve também como ledger de evidência; gates normativos e de compatibilidade ainda bloqueiam qualquer alegação de conformidade/global closeout, não apagam o estado de implementação já observado.
 
 **Goal:** Implementar e validar um serviço SSEM funcional que receba pedidos SREM verificados, mantenha um registo correlacionável por interseção/requestor/requestId/requestSequence, aplique uma política TLS sintética determinística, produza estados SSEM por interseção, os codifique em UPER, assine com ITS-AID 637/SSP `0x01`, transporte por BTP 2008/GeoNetworking e entregue respostas verificadas ao requestor e a consumidores adjacentes.
 
@@ -50,8 +50,8 @@ related_state:
 - A referência normativa é exclusivamente **ETSI TS 103 301 V2.3.1 (2026-04)**; `messageId=10`, `protocolVersion=2`, ITS-AID `637`, porta BTP `2008` e SSP de um octeto `0x01`.
 - O ASN.1 upstream inspecionado é **TS 103 301 V2.1.1**; o hash local é `802c6fe528fc9c64fb879d42da9427bf0a1c685f1a755ee2cdc255ede42f3b35`. A compatibilidade com V2.3.1, o hash publicado e os imports CDD/DSRC só podem ser decididos no gate 12.2.1.
 - Não misturar headers, bibliotecas, CDD ou tipos gerados de Vanetza 26.02 e 26.09; qualquer upgrade/backport usa prefixo isolado e regressão dupla.
-- O baseline local observado é `1266d8a264b3beb58c1854a54deca6d51d05309d`, branch `integration/v2x-f2c-pki-crl`, com worktree sujo. Preservar todas as alterações existentes; não fazer stash, reset, clean ou alterações de `.gitignore`.
-- A escrita deste plano não implementa código, não altera outros ficheiros, não cria stages, commits ou pushes. Commits de implementação futuros exigem autorização explícita e são separados por tarefa.
+- Baseline inicial histórico: `1266d8a264b3beb58c1854a54deca6d51d05309d`, branch `integration/v2x-f2c-pki-crl`. Estado observado em 2026-12-27: `origin/main` `b6a78d49351d0db6df5aa82a63dc5747626ad2fe` (árvore equivalente ao HEAD local `164f350`), branch `feat/ssem-e2e-closeout-12-2-15-17-20261225`, worktree com alterações SREM/SSEM, evidência e planos. Preservar todas as alterações existentes; não fazer stash, reset, clean ou alterações de `.gitignore`.
+- A autorização desta conversa cobre implementação e documentação locais na branch atual. Para as alterações locais pendentes (SREM/SSEM, evidência e planos) não há autorização de criar branch, stage, commit ou push; a integração dos PRs #72–#74 é histórico publicado e não autoriza automaticamente novas publicações.
 - O modelo de domínio, o controlador TLS, a fonte SUMO e o analyzer não podem depender de structs ASN.1, tipos Vanetza ou IDs TraCI usados como identidades ITS.
 - Segurança é obrigatória desde o primeiro TX/RX: envelope V3, certificado/cadeia/CRL, AID 637 e SSP `0x01`. Não existe fallback para envelope legado, `DummySignService` ou `DummyVerifyService`.
 - O pipeline de produção mantém um único executável `v2x_sumo`; testes e probes usam os mecanismos existentes em `scratch/test/Green/` e `scratch/test/Red/`, sem novos targets de diagnóstico no build de produção.
@@ -219,7 +219,7 @@ O vetor mínimo positivo é `01`. Vetores negativos obrigatórios são `00`, `02
 | G-12.2-LIMITS | Que cardinalidade cabe no perfil BTP/GN? | Tamanho 1×1, 32×1, 1×32 e 32×32; seleção sem truncagem silenciosa | Geração de mensagens grandes |
 | G-12.2-PKI | Que credenciais RSU AID 637/SSP `0x01` estão disponíveis? | Manifesto, cadeia, CRL, relógio e rotação de identidade | Segurança de produção |
 | G-12.2-GN | BTP-B/SHB, lifetime, traffic class e destino estão corretos? | Pedido TX efetivo e restrições do adapter | Transporte runtime |
-| G-12.2-MAP | TLS/link/lane/intersection/signal group estão mapeados? | Mapa explícito ou MAPEM validado; `laneId != signalGroup` | Concessão automática em SUMO |
+| G-12.2-MAP | TLS/link/lane/intersection/signal group estão mapeados? | Mapa explícito de par de lanes→link SUMO; o mapper do projeto declara `signalGroup = linkIndex`; grupo observado tem de existir no SPATEM | Concessão automática em SUMO |
 | G-12.2-CANCEL | Como responder a cancellation sem enum próprio? | Teste de remoção, revisão das restantes respostas e supressão de SSEM vazio | Correlação SREM/SSEM |
 
 ---
@@ -238,7 +238,7 @@ sha256sum /home/mmendes/Documents/Qoder/2026-11-29/e471f35c/vanetza-upstream/asn
 git -C /home/mmendes/final/ns-3.47 diff --check
 ```
 
-Resultado observado:
+Snapshot histórico observado (2026-11-29; o baseline operacional atual está no cabeçalho):
 
 ```text
 HEAD local:      1266d8a264b3beb58c1854a54deca6d51d05309d
@@ -337,17 +337,104 @@ verificados com `sha256sum -c`).
 | ID | Critério | Resultado | Evidência |
 |---|---|---|---|
 | SSEM-36 | Robustez | PASS | 16 categorias e verificações diretas C++; `SSEM_ROBUSTNESS_MATRIX=PASS`, `SSEM_ROBUSTNESS_DIRECT=PASS` |
-| SSEM-37 | Regressão | PASS | suite completa 680/680, 0 falhas, 0 erros; CAM/DENM/SPATEM/CPM/VAM/SREM/SSEM incluídos |
-| SSEM-38 | Build produção | PASS | `ns3.47-v2x_sumo-default` 1177/1177, exit 0, 55 s, `g++-11`, Vanetza 26.02 |
-| SSEM-39 | Evidência | PASS | source/build/runtime/security/regression + `SHA256SUMS.txt` validado |
-| SSEM-40 | DONE | PASS técnico | closeout 12.2.17 sob a baseline V2.1.1 documentada em `ETAPA_12_2_NORMATIVE_BASELINE_DECISION.md` |
+| SSEM-37 | Regressão global | PARTIAL | 686 testes descobertos; zero falhas de teste, um erro de `setUpClass` na classe de CRL por ambiente; a classe passou isoladamente com fixtures temporárias. Não declarar suite integral PASS. |
+| SSEM-38 | Build produção | PASS | Build limpo anterior 1177/1177; build incremental após fixes SREM compilou e ligou o alvo `ns3.47-v2x_sumo-default` (3/3 passos) |
+| SSEM-39 | Evidência | PASS | source/build/runtime/security/regression + hashes SSEM atualizados; `git diff --check` limpo |
+| SSEM-40 | DONE | NOT ACCEPTED — gates globais abertos | E2E SUMO/SPATEM fechado no mapper atual; G-12.2-NORM e G-12.2-VANETZA continuam abertos e a suite global teve erro de setup ambiental |
 
-**Estado do plano:** o closeout técnico e de regressão da 12.2.17 está PASS,
-com E2E sintético e E2E SUMO controlado read-only aprovados. A validação
-permanece sintética/SUMO controlado, sem controlo real de semáforos,
-interoperabilidade OTA ou certificação ETSI; a decisão de baseline V2.1.1 é
-mantida e não constitui uma declaração de conformidade com TS 103 301
-V2.3.1.
+**Estado do plano:** os closeouts técnicos SSEM (incluindo E2E sintético,
+SUMO controlado e coerência com o mapper SPATEM) estão aprovados no âmbito
+descrito. A suite global atual tem um erro de setup ambiental de CRL, e os
+gates G-12.2-NORM e G-12.2-VANETZA permanecem abertos; por isso, SSEM-40 não
+está aceite como DONE global. A validação permanece sintética/SUMO controlado,
+sem controlo real de semáforos, interoperabilidade OTA ou certificação ETSI.
+A baseline ASN.1 V2.1.1 não constitui declaração de conformidade com TS 103
+301 V2.3.1.
+
+### 3.5 Atualização 2026-12-26 — achado de revisão SUMO/SPATEM
+
+A revisão do PR #73 identificou uma lacuna entre o mapa usado pelo teste
+controlado e o identificador emitido pelo caminho SPATEM do repositório:
+
+- `SumoTrafficLightMapper::Map()` preenche `SpatemMovement.signalGroup` com
+  `SumoTrafficLightState.linkIndex`;
+- `scratch/test/fixtures/SSEM/ssem_sumo_scenario.json` configura os lanes 2 e
+  10 com os grupos 17 e 23, respetivamente, para `linkIndex` 2;
+- `SsemSumoController::MovementPermits()` compara igualdade exata entre o
+  grupo do profile e `SsemTrafficSnapshot.movements[].signalGroup`;
+- o harness SUMO constrói snapshots de grupos 17/23 e, por isso, não demonstra
+  que esses grupos chegam através do mapper SPATEM atual.
+
+Consequência observada inicialmente: os resultados de `SSEM_SUMO_E2E=PASS`
+validavam o harness, mas não provavam compatibilidade com snapshots produzidos
+pelo caminho SPATEM. A lacuna foi corrigida no profile v2 e confirmada pelo
+teste integrado descrito abaixo; o registo histórico desta revisão não deve
+ser usado como estado atual do gate:
+
+1. usar o par explícito inbound/outbound para resolver o movimento SUMO;
+2. obter o `signalGroup` do movimento através do contrato do mapper SPATEM
+   (`signalGroup = linkIndex` nesta implementação); e
+3. testar o sinal produzido pelo mapper contra o mapa e a decisão do SSEM.
+
+Não atribuir grupos a lanes individuais: uma lane não identifica por si só
+um movimento controlado. O profile agora resolve o par de lanes para o link
+SUMO e o grupo usado na decisão é o `linkIndex`, que o mapper SPATEM realmente
+emite. A integração só fecha com um teste que passa pelo mapper real e mostra
+que o snapshot resultante usa esse mesmo grupo.
+
+Na mesma revisão foram corrigidos dois problemas locais nos PRs #73/#74:
+`RolePriorityRank()` limita o índice antes de o converter para `uint8_t`, e
+os harnesses E2E verificam o executável depois de o comando Ninja poder
+criá-lo. Em 2026-12-26, a validação desta baseline passou:
+
+- `Green/SSEM/test_ssem_sumo_controller.py`: 45/45 verificações C++ e os dois
+  casos Python; inclui um profile com 257 papéis e confirma rank 255;
+- `Red/SSEM/test_ssem_synthetic_e2e.py`: 1/1, build/link do harness e
+  `SSEM_SYNTHETIC_E2E=PASS`;
+- `Red/SSEM/test_ssem_sumo_e2e.py`: 3/3, 28/28 casos do cenário e
+  `SSEM_SUMO_E2E=PASS`.
+
+Estes resultados verificam os dois fixes locais e os contratos já testados.
+O fixture foi atualizado para o grupo produzido pelo mapper. O controlador
+Green passou 45/45, a consistência SPATEM 22/22 e o E2E SUMO 28/28; o E2E
+agora compara o `signalGroup` real do mapper com o profile e alimenta a decisão
+com o snapshot desse movimento. A evidência anterior permanece histórica e
+deve ser acompanhada pelo addendum atualizado no runtime log e por hashes
+refrescados.
+
+**Estado revisto:** a lacuna SUMO/SPATEM foi fechada para o contrato atual do
+repositório. O profile/controller usa par de lanes→linkIndex; o E2E passa pelo
+`SumoTrafficLightMapper::Map()`, compara o grupo emitido ao grupo resolvido e
+concede apenas quando esse movimento está permissivo. A consistência SSEM ↔
+SPATEM usa o mesmo mapeamento e exige que o grupo exista na interseção.
+`SSEM-31` passa no âmbito SUMO controlado. A matriz atualizada em 2026-12-27
+regista separadamente a suite global (um erro de setup CRL) e os gates
+normativo/Vanetza ainda abertos; a evidência de build limpo 1177/1177 já
+existe.
+
+### 3.6 Atualização 2026-12-27 — correção e revalidação
+
+O profile SUMO subiu de versão 1 para 2 porque o contrato de topologia mudou:
+as lanes declaram só a função de acesso; `links` declara o par inbound/outbound
+e esse link é resolvido ao `signalGroup` emitido pelo mapper. O parser rejeita
+profiles v1 e o campo obsoleto `signal_group` dentro de uma lane, e rejeita
+pares de lanes duplicados que tornariam a resolução ambígua.
+
+Validação nesta worktree:
+
+| Comando | Resultado |
+|---|---|
+| `python3 scratch/test/run_tests.py --test Green/SSEM/test_ssem_sumo_controller.py` | PASS, 47/47 verificações C++ + 2 testes Python |
+| `python3 scratch/test/run_tests.py --test Green/SSEM/test_ssem_spatem_consistency.py` | PASS, 22/22 verificações |
+| `python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_sumo_e2e.py` | PASS, 3/3 testes Python e 28/28 casos; mapper real, build/link E2E |
+| `python3 scratch/test/run_tests.py --test Red/SSEM/test_ssem_robustness_matrix.py` | PASS, 16 categorias e matriz negativa direta |
+
+O E2E confirma `SumoTrafficLightMapper::Map(linkIndex=2) → signalGroup=2`,
+alimenta o controlador com esse snapshot e verifica grant no movimento
+permissivo, bloqueio no movimento parado, freshness, revisão, lanes e
+identidade. A matriz `scratch/test/Green/SSEM/evidence/runtime.log` conserva
+os resultados anteriores como histórico e acrescenta os resultados atuais.
+Esta revalidação de 2026-12-27 foi focada nos testes acima; não repetiu o build limpo 1177/1177 nem a suite global, cujo estado atual é PARTIAL por um erro de setup CRL ambiental (686 testes descobertos, zero falhas de teste; a classe de CRL passa isoladamente com fixtures temporárias).
 
 ---
 
@@ -864,7 +951,8 @@ O diagnóstico compara:
 
 Regras obrigatórias:
 
-- `laneId != signalGroup`;
+- lane e signal group são domínios independentes; não impor desigualdade
+  numérica nem deduzir grupo a partir de uma lane;
 - `granted` não significa que o sinal está verde;
 - SPATEM stale ou mapa desconhecido bloqueia concessão automática no perfil SUMO;
 - o perfil sintético pode usar um mapa fixture explícito, identificado como tal;
@@ -878,8 +966,9 @@ Regras obrigatórias:
 
 ```text
 tlsId -> intersectionId/region
-linkIndex -> inboundOn/outboundOn
-lane -> movement/signalGroup
+linkIndex -> inboundLane/outboundLane
+linkIndex -> signalGroup (contrato do mapper SUMO→SPATEM deste repositório)
+lane -> movement (sem inferir signalGroup)
 role permitido
 janela de serviço
 ```
@@ -1919,48 +2008,48 @@ Resultado esperado: logs TX/RX com `packetId`, porta 2008, AID 637, SSP, resulta
 
 ## 10. Matriz de aceitação
 
-| ID | Critério | Evidência esperada | Estado inicial |
+| ID | Critério | Evidência esperada | Estado observado em 2026-12-27 |
 |---|---|---|---|
-| SSEM-01 | Baseline e worktree preservados | Git status/diff e log de baseline | GATE 12.2.0 |
-| SSEM-02 | TS 103 301 V2.3.1 e hashes | Perfil normativo e diff ASN.1 | GATE 12.2.1 |
-| SSEM-03 | Prefixo Vanetza coerente | Probe 26.02/26.09 e regressão | GATE 12.2.1 |
-| SSEM-04 | Modelo neutro | Teste sem headers ASN.1/SUMO | NOT_RUN |
-| SSEM-05 | Estados 0–7 | Enum e codec | NOT_RUN |
-| SSEM-06 | UPER round-trip | Golden vectors | NOT_RUN |
-| SSEM-07 | Limites/cardinalidade | 0/127/255/65535 e 1/32/33 | NOT_RUN |
-| SSEM-08 | Payload malformado | Truncagem/header/enum rejeitados | NOT_RUN |
-| SSEM-09 | Registry correlacionado | Chave completa e isolamento | NOT_RUN |
-| SSEM-10 | Update/retry/conflito | Mesma chave e sequências distintas | NOT_RUN |
-| SSEM-11 | Três sequências | Eco SREM, interseção e mensagem | NOT_RUN |
-| SSEM-12 | Wrap 127→0 | Aritmética serial | NOT_RUN |
-| SSEM-13 | Repetição | Mesmo conteúdo e mesmas sequências | NOT_RUN |
-| SSEM-14 | Latência inicial | Resposta <100 ms no perfil direto | GATE 12.2.5 |
-| SSEM-15 | Cancelamento | Sem enum novo e sem SSEM vazio | GATE 12.2.13 |
-| SSEM-16 | Controlador sintético | Transições determinísticas | NOT_RUN |
-| SSEM-17 | SUMO read-only | Mapa/freshness e fase inalterada | GATE 12.2.7 |
-| SSEM-18 | BTP 2008/AID637/SHB | Pedido TX e dispatch RX | NOT_RUN |
-| SSEM-19 | Isolamento de handlers | CAM/DENM/SPATEM/CPM/VAM/SREM preservados | NOT_RUN |
-| SSEM-20 | PKI SSEM | Fixture AID637/SSP e CRL | NOT_RUN |
-| SSEM-21 | SSP exato | `01` aceite; negativos rejeitados | NOT_RUN |
-| SSEM-22 | Signer V3 | Assinatura real AID637 | NOT_RUN |
-| SSEM-23 | Verifier V3 | Cadeia/assinatura/CRL | NOT_RUN |
-| SSEM-24 | Fail-closed | AID/credencial/SSP inválidos sem entrega | NOT_RUN |
-| SSEM-25 | TX produção | Taxonomia completa e `TX_COMPLETE` | NOT_RUN |
-| SSEM-26 | RX semântico | Header/IDs/lanes/tempo válidos | NOT_RUN |
-| SSEM-27 | Freshness | stale/future reject | NOT_RUN |
-| SSEM-28 | Replay | Duplicado/out-of-order/conflito/wrap | NOT_RUN |
-| SSEM-29 | Multi-interseção atómica | Sem atualização parcial | NOT_RUN |
-| SSEM-30 | Correlação SREM | Chave completa e estados distintos | GATE 12.2.13 |
-| SSEM-31 | Coerência SPATEM/MAPEM | Interseção/tempo/map sem lane=group | GATE 12.2.13 |
+| SSEM-01 | Baseline e worktree preservados | Git status/diff e log de baseline | PASS — baseline atual registada; alterações preservadas |
+| SSEM-02 | TS 103 301 V2.3.1 e hashes | Perfil normativo e diff ASN.1 | BLOCKED — baseline executável V2.1.1; não provar V2.3.1 |
+| SSEM-03 | Prefixo Vanetza coerente | Probe 26.02/26.09 e regressão | PASS com 26.02; integração 26.09 falha em tipo do provider e `-Werror` GCC 15 |
+| SSEM-04 | Modelo neutro | Teste sem headers ASN.1/SUMO | PASS — modelo e contratos implementados/testados |
+| SSEM-05 | Estados 0–7 | Enum e codec | PASS — enum/validação e codec presentes |
+| SSEM-06 | UPER round-trip | Golden vectors | PASS — codec UPER executado no baseline 26.02 |
+| SSEM-07 | Limites/cardinalidade | 0/127/255/65535 e 1/32/33 | PASS — boundaries e robustez cobertos |
+| SSEM-08 | Payload malformado | Truncagem/header/enum rejeitados | PASS — decode negativo e headers inválidos |
+| SSEM-09 | Registry correlacionado | Chave completa e isolamento | PASS — request registry testado |
+| SSEM-10 | Update/retry/conflito | Mesma chave e sequências distintas | PASS — update, duplicado e conflito testados |
+| SSEM-11 | Três sequências | Eco SREM, interseção e mensagem | PASS — testes de sequence numbers |
+| SSEM-12 | Wrap 127→0 | Aritmética serial | PASS — wrap coberto pelos testes de sequência |
+| SSEM-13 | Repetição | Mesmo conteúdo e mesmas sequências | PASS — política timing/retry testada |
+| SSEM-14 | Latência inicial | Resposta <100 ms no perfil direto | PASS — E2E sintético mediu 50000 µs entre admissão RX do SREM e a primeira decisão/resposta SSEM assinada |
+| SSEM-15 | Cancelamento | Sem enum novo e sem SSEM vazio | PASS — registry/correlation e cancel tests |
+| SSEM-16 | Controlador sintético | Transições determinísticas | PASS — synthetic E2E 1/1 |
+| SSEM-17 | SUMO read-only | Mapa/freshness e fase inalterada | PASS — controller 47/47 e E2E 28/28; TLS não alterado |
+| SSEM-18 | BTP 2008/AID637/SHB | Pedido TX e dispatch RX | PASS — transport policy e E2E |
+| SSEM-19 | Isolamento de handlers | CAM/DENM/SPATEM/CPM/VAM/SREM preservados | PASS nos casos de protocolo; suite global tem setup CRL pendente |
+| SSEM-20 | PKI SSEM | Fixture AID637/SSP e CRL | PASS para fixtures/runtime; PKI de produção continua com gate de aceitação |
+| SSEM-21 | SSP exato | `01` aceite; negativos rejeitados | PASS — validator e testes negativos |
+| SSEM-22 | Signer V3 | Assinatura real AID637 | PASS — assinatura real observada no E2E |
+| SSEM-23 | Verifier V3 | Cadeia/assinatura/CRL | PASS com fixtures de teste; cobertura de produção limitada ao perfil observado |
+| SSEM-24 | Fail-closed | AID/credencial/SSP inválidos sem entrega | PASS — fault injection/robustness |
+| SSEM-25 | TX produção | Taxonomia completa e `TX_COMPLETE` | PASS — serviço TX e fault handling implementados/testados |
+| SSEM-26 | RX semântico | Header/IDs/lanes/tempo válidos | PASS — pipeline e semantic validation |
+| SSEM-27 | Freshness | stale/future reject | PASS — stale/future e freshness testados |
+| SSEM-28 | Replay | Duplicado/out-of-order/conflito/wrap | PASS — replay protection testada |
+| SSEM-29 | Multi-interseção atómica | Sem atualização parcial | PASS — registry/controller tests |
+| SSEM-30 | Correlação SREM | Chave completa e estados distintos | PASS — E2E correlaciona SREM→SSEM processing/granted |
+| SSEM-31 | Coerência SPATEM/MAPEM | Interseção/tempo e par lane→link→signalGroup demonstrados | PASS — mapper real; controller 47/47, consistency 22/22, E2E SUMO 28/28 |
 | SSEM-32 | PacketContext | Um contexto por pacote | NOT_RUN |
 | SSEM-33 | Analyzer | Pacote/mensagem/interseção/resposta separados | NOT_RUN |
-| SSEM-34 | E2E sintético | SREM→RSU→SSEM→veículo assinado | NOT_RUN |
-| SSEM-35 | SUMO E2E | Cena controlada → resposta coerente | NOT_RUN |
-| SSEM-36 | Robustez | Matriz Red/Green completa | NOT_RUN |
-| SSEM-37 | Regressão | CAM/DENM/SPATEM/CPM/VAM/SREM PASS | NOT_RUN |
-| SSEM-38 | Build produção | `ns3.47-v2x_sumo-default` PASS | NOT_RUN |
-| SSEM-39 | Evidência | Source/build/runtime/security/regression | NOT_RUN |
-| SSEM-40 | DONE | Todos os gates obrigatórios fechados | NOT_RUN |
+| SSEM-34 | E2E sintético | SREM→RSU→SSEM→veículo assinado | PASS targeted 2026-12-26 |
+| SSEM-35 | SUMO E2E | Cena controlada → resposta coerente | PASS targeted 2026-12-26 (28/28) |
+| SSEM-36 | Robustez | Matriz Red/Green completa | PASS targeted 2026-12-26 (16 categorias + matriz direta) |
+| SSEM-37 | Regressão global | CAM/DENM/SPATEM/CPM/VAM/SREM/SSEM | PARTIAL — 686 descobertos; 0 falhas de teste e 1 erro ambiental de `setUpClass` CRL; teste CRL passou isoladamente com fixtures |
+| SSEM-38 | Build produção | `ns3.47-v2x_sumo-default` PASS | PASS — clean build 1177/1177; rebuild posterior do alvo passou 3/3 |
+| SSEM-39 | Evidência | Source/build/runtime/security/regression | PASS — hashes atualizados; fixes signedness SREM compilados |
+| SSEM-40 | DONE | Todos os gates obrigatórios fechados | NOT ACCEPTED — G-12.2-NORM/G-12.2-VANETZA abertos; suite global com setup ambiental pendente |
 
 ---
 
@@ -2143,5 +2232,5 @@ O codec e o modelo neutro podem progredir independentemente de SREM depois do ga
 
 ---
 
-**Estado do documento:** PROPOSED — com gate 12.2.1 encerrado por decisão documentada de baseline
-**Próxima fase autorizada após aprovação:** 12.2.0 — Gate de baseline e preservação
+**Estado do documento:** PROPOSED — implementação SSEM existente; baseline ASN.1 V2.1.1 aprovada como perfil local, sem declaração de conformidade V2.3.1. G-12.2-VANETZA e o closeout global continuam abertos.
+**Próxima fase:** fechar a compatibilidade Vanetza escolhida ou manter 26.02 explicitamente, resolver setup ambiental da suite global e fechar evidência normativa antes de declarar SSEM-40 DONE.

@@ -66,8 +66,9 @@ SremSspValidator::Validate(
         }
         if (provider.identifier != 0 &&
             (provider.identifier & 0xFFFFU) !=
-                ((static_cast<std::uint16_t>(ssp[5]) << 8U) |
-                 static_cast<std::uint16_t>(ssp[6])))
+                static_cast<std::uint32_t>(
+                    (static_cast<std::uint16_t>(ssp[5]) << 8U) |
+                    static_cast<std::uint16_t>(ssp[6])))
         {
             return {false, "service_provider_identifier_mismatch"};
         }

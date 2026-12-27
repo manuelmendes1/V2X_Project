@@ -1,0 +1,15 @@
+# ETAPA 12.1 SREM — security evidence
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite red --test Red/Security/test_srem_v3_tx_runtime.py
+# exit: 0
+SREM_V3_TX_E2E=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite red --test Red/Security/test_srem_v3_sign_verify_runtime.py
+# exit: 0
+SREM_V3_SIGN_VERIFY=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --suite red --test Red/Security/test_srem_v3_rx_e2e_runtime.py
+# exit: 0
+PASS SREM_ONLY_CAM_REJECTED
+PASS SREM_WRONG_TRUST_ANCHOR_REJECTED
+SREM_VERIFY_CONFIRM_AID=PASS
+SREM_VERIFY_CONFIRM_PERMISSIONS=PASS
+SREM_SUCCESS_CERTIFICATE_ID_PUBLISHED=PASS
+SREM_TAMPER_REJECTED=PASS
