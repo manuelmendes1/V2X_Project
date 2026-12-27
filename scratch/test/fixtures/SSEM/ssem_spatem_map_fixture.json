@@ -5,10 +5,13 @@
     "region": 1,
     "intersection_id": 42,
     "revision": 7,
-    "lane_to_signal_group": {
-      "2": 17,
-      "10": 23
-    }
+    "movements": [
+      {
+        "inbound_lane": 2,
+        "outbound_lane": 10,
+        "signal_group": 2
+      }
+    ]
   },
   "spatem": {
     "station_id": 9001,
@@ -20,8 +23,7 @@
         "minute_of_year": 10000,
         "d_second": 30000,
         "movements": [
-          {"signal_group": 17, "phase_state": 6},
-          {"signal_group": 23, "phase_state": 6}
+          {"signal_group": 2, "phase_state": 6}
         ]
       }
     ]

@@ -1,6 +1,7 @@
 #include "vanetza_integration/ssem/source/ssem_sumo_profile.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <fstream>
 #include <limits>
 #include <map>
@@ -509,6 +510,16 @@ bool ParseTrafficLight(
         {
             return false;
         }
+        for (const auto& [existingIndex, existing] : output.links)
+        {
+            (void)existingIndex;
+            if (existing.inboundLane == link.inboundLane &&
+                existing.outboundLane == link.outboundLane)
+            {
+                error = "duplicate_lane_pair";
+                return false;
+            }
+        }
         if (!output.links.emplace(link.linkIndex, link).second)
         {
             error = "duplicate_link_index";
@@ -547,27 +558,14 @@ bool ParseTrafficLight(
             error = "invalid_lane_object";
             return false;
         }
-
-        std::int64_t signalGroup = 0;
-        if (!ReadInteger(
-                laneValue,
-                "signal_group",
-                0,
-                255,
-                signalGroup,
-                error))
+        if (laneValue.Find("signal_group") != nullptr)
         {
-            return false;
-        }
-        if (laneNumber == signalGroup)
-        {
-            error = "lane_id_equals_signal_group";
+            error = "lane_signal_group_unsupported";
             return false;
         }
 
         SsemSumoLaneProfile lane;
         lane.lane = static_cast<std::uint8_t>(laneNumber);
-        lane.signalGroup = static_cast<std::uint8_t>(signalGroup);
         if (const auto* movement = laneValue.Find("movement"))
         {
             if (movement->type != JsonValue::Type::String ||
@@ -630,7 +628,7 @@ SsemSumoProfile::LoadFromJson(
 
     std::int64_t version = 0;
     if (!ReadInteger(root, "profile_version", 0, 255, version, error) ||
-        version != 1)
+        version != 2)
     {
         if (error.empty())
         {
@@ -761,8 +759,10 @@ SsemSumoProfile::RolePriorityRank(std::uint16_t role) const noexcept
         return static_cast<std::uint8_t>(
             std::min<std::size_t>(roles.size(), 255U));
     }
-    return static_cast<std::uint8_t>(
+    const auto rank = static_cast<std::size_t>(
         std::distance(roles.begin(), found));
+    return static_cast<std::uint8_t>(
+        std::min<std::size_t>(rank, 255U));
 }
 
 const SsemSumoTrafficLightProfile*

@@ -30,7 +30,6 @@ struct SsemSumoLinkProfile
 struct SsemSumoLaneProfile
 {
     std::uint8_t lane{0};
-    std::uint8_t signalGroup{0};
     std::string movement;
 };
 

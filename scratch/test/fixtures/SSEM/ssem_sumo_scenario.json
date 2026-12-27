@@ -1,6 +1,6 @@
 {
   "scenario_version": 1,
-  "profile_version": 1,
+  "profile_version": 2,
   "profile_kind": "sumo_read_only",
   "roles": [
     5,
@@ -23,11 +23,9 @@
       },
       "lanes": {
         "2": {
-          "signal_group": 17,
           "movement": "inbound"
         },
         "10": {
-          "signal_group": 23,
           "movement": "outbound"
         }
       }
@@ -59,13 +57,9 @@
       "tls_id": "tls_1",
       "link_index": 2,
       "revision": 7,
-      "movements": [
-        {
-          "signal_group": 17,
-          "movement_state": 6
-        },
-        {
-          "signal_group": 23,
+        "movements": [
+          {
+          "signal_group": 2,
           "movement_state": 6
         }
       ]
@@ -101,12 +95,8 @@
       "revision": 7,
       "movements": [
         {
-          "signal_group": 17,
+          "signal_group": 2,
           "movement_state": 3
-        },
-        {
-          "signal_group": 23,
-          "movement_state": 6
         }
       ]
     },
