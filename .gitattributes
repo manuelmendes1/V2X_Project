@@ -1,0 +1,7 @@
+# Official ETSI ASN.1 sources are vendored byte-for-byte (hashes checked);
+# keep their upstream trailing whitespace out of the patch whitespace gate.
+scratch/docs/SREM/normative/v211/*.asn whitespace=-blank-at-eol,-blank-at-eof
+scratch/docs/SREM/normative/v231/*.asn whitespace=-blank-at-eol,-blank-at-eof
+
+# Audit output quotes normalized upstream ASN.1 tokens, including their spacing.
+scratch/docs/SREM/normative/evidence/asn1_audit.txt whitespace=-blank-at-eol
