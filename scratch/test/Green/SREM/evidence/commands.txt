@@ -65,3 +65,43 @@
 # exit: 0; SREM_RX_E2E=PASS
 # command: sha256sum -c scratch/test/Green/SREM/evidence/SHA256SUMS.txt
 # exit: 0; hashes refreshed for srem_ssp_validator.cc and vanetza_srem_codec.cc
+
+# ETAPA 12.1.1 — gate normativo SREM (2026-12-29)
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/docs/SREM/normative/scripts/audit_asn1.py
+# exit: 0; SREM_ASN1_V231_HASH=PASS; ASN1_AUDIT_FAILURES=0; ASN1_AUDIT=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/docs/SREM/normative/scripts/collect_probe_evidence.py --asn1c /tmp/opencode/srem-toolchain-r5-20261228/asn1c --skeletons /tmp/opencode/srem-toolchain-r5-20261228/skeletons --work-dir /tmp/opencode/srem-v231-gate-20261228 --evidence-dir scratch/docs/SREM/normative/evidence --jobs 16
+# exit: 0; SREM_NORMATIVE_PROBE_EVIDENCE=PASS; HOME_PATH_SCAN=PASS; RAW_C_FILES=547; NORMALIZED_H_FILES=550; COMPILE_WARNINGS=0; COMPILE_ERRORS=0; LINKED_BINARIES=2
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Green/SREM/test_srem_normative_profile.py
+# exit: 0; 3 executado(s), 0 falha(s), 0 erro(s); SREM_NORMATIVE_PROFILE=PASS; SREM_ASN1_V231_HASH=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Green/SREM/test_srem_neutral_model_contract.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s)
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Green/SREM/test_srem_packet_context_logging.py
+# exit: 0; 2 executado(s), 0 falha(s), 0 erro(s)
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Green/SREM/test_srem_ssem_correlation.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s); SREM_SSEM_CORRELATION=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Green/SREM/test_srem_spatem_consistency.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s); SREM_SPATEM_CONSISTENCY=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Green/SREM/test_srem_transport_policy.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s)
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_codec_wrong_header.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s); SREM_WRONG_HEADER_REJECTED=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_uper_decoder_malformed.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s); SREM_UPER_MALFORMED_REJECTED=PASS
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_security_fault_injection.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s)
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_rx_dispatch_wiring.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s)
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_v3_signer_contract.py
+# exit: 0; 3 executado(s), 0 falha(s), 0 erro(s)
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_v3_verify_contract.py
+# exit: 0; 2 executado(s), 0 falha(s), 0 erro(s)
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/Security/test_srem_pki_fixture.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s)
+# command: PYTHONDONTWRITEBYTECODE=1 python3 scratch/test/run_tests.py --test Red/SREM/test_srem_uper_codec.py
+# exit: 0; 1 executado(s), 0 falha(s), 0 erro(s); SREM_UPER_CODEC=PASS
+# command: (cd ../open_code_manuel_workspace/ASN1_V2.3.1 && sha256sum -c SHA256SUMS.txt)
+# exit: 0; 10/10 OK
+# command: git diff --check
+# exit: 0
+# command: sha256sum -c scratch/test/Green/SREM/evidence/SHA256SUMS.txt
+# exit: 0; todos os itens verificados (evidência SREM + gate normativo V2.3.1)

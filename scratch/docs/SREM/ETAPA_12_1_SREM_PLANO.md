@@ -2,15 +2,15 @@
 title: "Etapa 12.1 — SREM — Plano de Implementação e Validação"
 status: "PROPOSED"
 type: "FUNCTIONAL DEVELOPMENT AND VALIDATION PLAN"
-date: 2026-12-27
+date: 2026-12-29
 project: "ns-3.47 + Vanetza + SUMO V2X Integration"
 stage: "ETAPA 12.1"
 scope: "SREM — Signal Request Extended Message / Traffic Light Control Request Service"
 normative_reference: "ETSI TS 103 301 V2.3.1 (2026-04)"
 message_profile: "messageId=9; protocolVersion=2; ITS-AID=140; BTP destination port=2007"
-baseline_commit: "b6a78d49351d0db6df5aa82a63dc5747626ad2fe"
-baseline_branch: "feat/ssem-e2e-closeout-12-2-15-17-20261225"
-baseline_worktree: "DIRTY — alterações SREM/SSEM, evidência e planos; preservar todos os caminhos existentes"
+baseline_commit: "a53fa4e9e4874a0e836165be0c489fb2aa0f7e4b"
+baseline_branch: "feat/srem-normative-gate-12-1-1-20261228"
+baseline_worktree: "DIRTY — alterações SREM/SSEM e trabalho pré-existente não relacionado; preservar todos os caminhos existentes"
 upstream_vanetza_commit: "12eb84d6fac022d1b5d942bad08707a0c9a1291a"
 upstream_vanetza_version: "26.09"
 installed_vanetza_version: "26.02"
@@ -28,7 +28,7 @@ related_state:
 
 # Etapa 12.1 — SREM — Plano de Implementação e Validação
 
-> **Estado atual:** a implementação das tarefas técnicas descritas abaixo já existe nesta worktree. Este plano serve também como ledger de evidência; gates normativos e de compatibilidade ainda bloqueiam qualquer alegação de conformidade/global closeout, não apagam o estado de implementação já observado.
+> **Estado atual:** a implementação das tarefas técnicas descritas abaixo já existe nesta worktree. Este plano serve também como ledger de evidência; o gate normativo `G-12.1-NORM`/`G-12.1-VANETZA` (tarefa 12.1.1) foi encerrado com desvio documentado em 2026-12-29, mantendo a baseline executável V2.1.1/Vanetza 26.02 e sem alegação de conformidade V2.3.1. A validação PKI de resposta em produção continua aberta e impede qualquer alegação de conformidade/global closeout, não apagando o estado de implementação já observado.
 
 **Goal:** Implementar e validar um serviço SREM funcional que gere pedidos de prioridade e preempção, atualizações e cancelamentos, os codifique em UPER, assine com ITS-AID 140/SSP correto, transporte por BTP 2007/GeoNetworking, valide no recetor e produza evidência runtime correlacionável com SSEM e SPATEM.
 
@@ -43,8 +43,8 @@ related_state:
 - A referência normativa é exclusivamente **ETSI TS 103 301 V2.3.1 (2026-04)**; `messageId=9`, `protocolVersion=2`, ITS-AID `140` e porta BTP `2007`.
 - O ASN.1 upstream inspecionado é **TS 103 301 V2.1.1**; o hash local é `652bc65ced1c42c62d5c93d3959557b5457271c0c36419fcd78327d3b0081abf`, diferente do hash V2.3.1 publicado `8381a329ed5259679bacc1919b8de16976d057828217d04a10a3b6946aa59596`. A compatibilidade só pode ser decidida no gate 12.1.1.
 - Não misturar headers, bibliotecas, CDD ou tipos gerados de Vanetza 26.02 e 26.09; qualquer upgrade/backport usa prefixo isolado e regressão dupla.
-- O snapshot inicial de 2026-11-29 está preservado na secção 3.1 como histórico. O estado observado em 2026-12-27 usa `origin/main` `b6a78d49351d0db6df5aa82a63dc5747626ad2fe` (árvore equivalente ao HEAD local `164f350`), branch `feat/ssem-e2e-closeout-12-2-15-17-20261225`, worktree dirty com alterações SREM/SSEM, evidência e planos. Preservar todas as alterações existentes; não fazer stash, reset, clean ou alterações de `.gitignore`.
-- A implementação SREM já existe nesta worktree. Para as alterações locais pendentes (código SREM, testes, evidência e planos) não há autorização de stage, commit ou push; qualquer integração futura exige pedido explícito e preserva os PRs #72–#74 já integrados.
+- O snapshot inicial de 2026-11-29 está preservado na secção 3.1 como histórico. O baseline operacional em 2026-12-29 é `origin/main` `a53fa4e9e4874a0e836165be0c489fb2aa0f7e4b` (merge do PR #76), branch `feat/srem-normative-gate-12-1-1-20261228`, worktree dirty com alterações SREM/SSEM e trabalho pré-existente não relacionado. Preservar todas as alterações existentes; não fazer stash, reset ou clean. A única alteração de `.gitignore` autorizada neste gate é a allowlist de `scratch/docs/SREM/ETAPA_12_1_NORMATIVE_BASELINE_DECISION.md` e `scratch/docs/SREM/normative/**`.
+- A implementação SREM já existe nesta worktree. Este gate 12.1.1 versiona apenas os artefactos normativos SREM, decisão, perfil, teste e evidência; alterações não relacionadas pré-existentes (incluindo `scratch/CMakeLists.txt`, analyzer e integrações de outros protocolos) são preservadas e não entram no commit. A publicação usa PR novo sobre `origin/main` `a53fa4e`, preservando os PRs já integrados.
 - O modelo de domínio, fonte SUMO e analyzer não podem depender de structs ASN.1, tipos Vanetza ou IDs TraCI usados como identidades ITS.
 - Segurança é obrigatória desde o primeiro TX/RX: envelope V3, certificado/cadeia/CRL, AID 140 e SSP semântico. Não existe fallback para envelope legado, `DummySignService` ou `DummyVerifyService`.
 - O pipeline de produção mantém um único executável `v2x_sumo`; testes e probes usam os mecanismos existentes em `scratch/test/Green/` e `scratch/test/Red/`, sem novos targets de diagnóstico no build de produção.
@@ -225,7 +225,7 @@ worktree local:  cinco ficheiros modificados, incluindo PKI/CRL e harness CPM
 upstream HEAD:   12eb84d6fac022d1b5d942bad08707a0c9a1291a
 ```
 
-Este bloco preserva o snapshot histórico de 2026-11-29. O commit `8e061910929c8888a692d84101d426bafb8e9cc4` no roadmap é um snapshot anterior; o baseline operacional atual está no cabeçalho (`origin/main` `b6a78d4`, árvore equivalente ao HEAD local `164f350`).
+Este bloco preserva o snapshot histórico de 2026-11-29. O commit `8e061910929c8888a692d84101d426bafb8e9cc4` no roadmap é um snapshot anterior; o baseline operacional atual está no cabeçalho (`origin/main` `a53fa4e`, branch `feat/srem-normative-gate-12-1-1-20261228`).
 
 Durante a escrita deste plano surgiram, por outro processo, dois ficheiros não rastreados em `scratch/test/Red/Security/`: `test_v3_identity_binding_e2e.cc` e `test_v3_identity_binding_e2e.py`. Esta tarefa não os criou nem alterou; o gate 12.1.0 deve inventariá-los e preservá-los como trabalho externo.
 
@@ -270,8 +270,9 @@ Durante a escrita deste plano surgiram, por outro processo, dois ficheiros não 
 9. métricas do analyzer: integradas em `metrics/srem.py` e `report.py`;
 10. E2E completo e conformidade UPER/V3: **em aberto**; a SREM não tem ainda par SSEM em runtime.
 
-O plano mantém-se PROPOSED quanto ao gate normativo; a lista anterior
-descrevia o estado de 2026-11 e não reflecte o código atual.
+O plano mantém-se PROPOSED quanto ao gate de PKI de resposta em produção;
+o gate normativo foi encerrado com desvio documentado em 2026-12-29. A lista
+anterior descrevia o estado de 2026-11 e não reflecte o código atual.
 
 ### 3.4 Actualização 2026-12-16 — produtor/responder SSEM
 
@@ -371,14 +372,15 @@ A tarefa 12.1.16 foi executada após o build de produção limpo:
 
 Evidência persistida em `scratch/test/Green/SREM/evidence/`:
 `build.log` (log completo do build limpo), `regression.log` (comandos,
-códigos de saída, durações e marcadores) e `SHA256SUMS.txt` (60 ficheiros
-de evidência, implementação e testes verificados com `sha256sum -c`).
+códigos de saída, durações e marcadores) e `SHA256SUMS.txt` (60 ficheiros no snapshot original; 110 ficheiros
+verificados com `sha256sum -c` no gate normativo de 2026-12-29).
 
 **Estado do plano:** o closeout técnico e de regressão da 12.1.16 está
-PASS; o plano mantém-se `PROPOSED` quanto ao gate normativo ASN.1
-V2.3.1 ↔ V2.1.1 (`G-12.1-NORM`/`SREM-02`) declarado aberto em
-`source.md`, e o wiring de PKI de resposta em cenário de produção continua
-fora do âmbito desta validação sintética.
+PASS. Em 2026-12-29 o gate normativo `G-12.1-NORM`/`SREM-02` foi encerrado
+com desvio documentado (baseline executável V2.1.1/Vanetza 26.02, bindings
+V2.3.1 apenas em prova isolada, sem alegação de conformidade V2.3.1); o
+wiring de PKI de resposta em cenário de produção continua fora do âmbito
+desta validação sintética.
 
 #### Revalidação pontual 2026-12-26
 
@@ -394,8 +396,10 @@ repetidos com sucesso; o build incremental de `ns3.47-v2x_sumo-default` estava
 atualizado e `sha256sum -c` voltou a passar na matriz de evidência.
 
 Esta revalidação é pontual: não repetiu o build limpo nem a suite completa
-634/634 registada em 2026-12-17. Os gates `G-12.1-NORM` e PKI de resposta em
-produção continuam abertos; os novos testes estruturais não os fecham.
+634/634 registada em 2026-12-17. Na altura, os gates `G-12.1-NORM` e PKI de
+resposta em produção continuavam abertos; o gate normativo foi encerrado com
+desvio documentado em 2026-12-29, mantendo-se aberta a validação PKI de
+resposta em produção.
 
 ---
 
@@ -1035,7 +1039,7 @@ Resultado esperado: build e suites anteriores PASS; diferenças face ao baseline
 - Consumes: `TS103301v211-SREM.asn`, TS 103 301 V2.3.1, CDD/DSRC, prefixos Vanetza.
 - Produces: perfil normativo congelado e decisão de prefixo.
 
-- [ ] **RED — exigir o perfil e os hashes**
+- [x] **RED — exigir o perfil e os hashes**
 
 Adicionar asserções para `messageId=9`, `protocolVersion=2`, AID 140, porta 2007, SSP versão 3 e hash V2.3.1 `8381a329ed5259679bacc1919b8de16976d057828217d04a10a3b6946aa59596`.
 
@@ -1045,18 +1049,28 @@ python3 scratch/test/run_tests.py --test Green/SREM/test_srem_normative_profile.
 
 Resultado esperado: RED por perfil ausente ou hash divergente.
 
-- [ ] **GREEN — fechar G-12.1-NORM e G-12.1-VANETZA**
+- [x] **GREEN — fechar G-12.1-NORM e G-12.1-VANETZA**
 
 Obter o módulo `release2_v2.3.1` e dependências CDD/DSRC; comparar constraints, enums, imports e campos com o arquivo V2.1.1. Compilar um probe nos prefixos isolados 26.02/26.09. Criar o JSON apenas com a decisão aprovada.
 
 ```bash
-sha256sum /home/mmendes/Documents/Qoder/2026-11-29/e471f35c/vanetza-upstream/asn1/TS103301v211-SREM.asn
+sha256sum scratch/docs/SREM/normative/v211/TS103301v211-SREM.asn
 python3 scratch/test/run_tests.py --test Green/SREM/test_srem_normative_profile.py
 ```
 
 Resultado esperado: `SREM_NORMATIVE_PROFILE=PASS` e `SREM_ASN1_V231_HASH=PASS`.
 
-- [ ] **Entregável:** decisão escrita de schema/prefixo; nenhum header de uma versão ligado a biblioteca de outra.
+Resultado observado em 2026-12-29: cinco módulos V2.3.1 verificados por
+SHA-256 e auditados estruturalmente (`SREM_ASN1_V231_HASH=PASS`,
+`ASN1_AUDIT=PASS`); bindings r5 gerados/normalizados/compilados e probes
+UPER positivos/negativos executados em isolamento
+(`SREM_NORMATIVE_PROBE_EVIDENCE=PASS`, `SREM_PROBE_VALIDATION=PASS`,
+`SREM_NEGATIVE_CONFORMANCE=PASS`). Decisão: manter Vanetza 26.02 /
+TS 103 301 V2.1.1 em produção, sem alegação de conformidade V2.3.1; dois
+gaps de enumeração extensível r5 e a ausência de serialização de
+`serviceProviderId`/`ocit` no codec 26.02 ficam documentados.
+
+- [x] **Entregável:** decisão escrita de schema/prefixo; nenhum header de uma versão ligado a biblioteca de outra (`scratch/docs/SREM/ETAPA_12_1_NORMATIVE_BASELINE_DECISION.md`).
 
 ---
 
@@ -1770,11 +1784,11 @@ Resultado esperado: logs TX/RX com `packetId`, porta 2007, AID 140, SSP, resulta
 
 ## 10. Matriz de aceitação
 
-| ID | Critério | Evidência esperada | Estado observado em 2026-12-27 |
+| ID | Critério | Evidência esperada | Estado observado em 2026-12-29 |
 |---|---|---|---|
 | SREM-01 | Baseline e worktree preservados | Git status/diff e baseline atualizados | PASS — alterações preservadas; HEAD/branch documentados |
-| SREM-02 | TS 103 301 V2.3.1 e hashes | Perfil normativo, diff ASN.1, CDD/DSRC e vetores | BLOCKED — bindings locais são V2.1.1; serviceProviderId/ocit V2.3.1 sem prova |
-| SREM-03 | Prefixo Vanetza coerente | Probe e regressão por prefixo | PASS para 26.02; 26.09 upstream 117/117 mas integração ns-3 falha na API V3 e GCC 15; não atualizar |
+| SREM-02 | TS 103 301 V2.3.1 e hashes | Perfil normativo, diff ASN.1, CDD/DSRC e vetores | PASS com desvio documentado — V2.3.1 verificado (hash/diff/imports/bindings/probes isolados); produção mantém V2.1.1/26.02 sem alegação de conformidade V2.3.1 |
+| SREM-03 | Prefixo Vanetza coerente | Probe e regressão por prefixo | PASS — decisão KEEP_26_02; 26.09 rejeitado (API V3/GCC 15 e SREM V2.1.1 no mesmo hash); sem ligação cruzada de headers |
 | SREM-04 | Modelo neutro | Teste sem headers ASN.1/SUMO | PASS — contrato neutro e teste presentes |
 | SREM-05 | UPER request/update/cancel | Round-trip e vectors locais | PASS — codec UPER executável e testado no baseline 26.02 |
 | SREM-06 | Limites/cardinalidade | Boundaries e cardinalidades | PASS — limites cobertos pelo codec/robustness |
@@ -1787,7 +1801,7 @@ Resultado esperado: logs TX/RX com `packetId`, porta 2007, AID 140, SSP, resulta
 | SREM-13 | BTP 2007/AID140/SHB | Pedido TX e dispatch RX | PASS — transporte e dispatch no runtime/E2E |
 | SREM-14 | Isolamento de handlers | Regressão dos protocolos existentes | PASS nos testes executados; suite global tem erro de setup externo CRL |
 | SREM-15 | PKI SREM | Fixture AID140/SSP e CRL | PASS — fixture PKI local; produção externa continua gate separado |
-| SREM-16 | SSP de conteúdo | Papel/pedidos/provedor autorizados | PASS para o perfil local; decisão ETSI V2.3.1 de provedor permanece bloqueada |
+| SREM-16 | SSP de conteúdo | Papel/pedidos/provedor autorizados | PASS para o perfil V2.1.1 local (modelo neutro e validador SSP comparam provedor quando presente); `serviceProviderId`/`ocit` V2.3.1 só provados em bindings isolados, não serializados no codec 26.02 |
 | SREM-17 | Signer V3 | Assinatura real AID140 | PASS — assinatura real coberta por E2E |
 | SREM-18 | Verifier V3 | Cadeia/assinatura/CRL | PASS para fixtures locais; aceitação de PKI de resposta no cenário de produção pendente |
 | SREM-19 | Fail-closed | AID/credencial/SSP inválidos sem entrega | PASS — fault injection e testes de segurança |
@@ -1806,7 +1820,7 @@ Resultado esperado: logs TX/RX com `packetId`, porta 2007, AID 140, SSP, resulta
 | SREM-32 | Build produção | `ns3.47-v2x_sumo-default` PASS | PASS — clean build 1177/1177 e rebuild após fixes SREM 3/3 |
 | SREM-33 | Evidência | Source/build/runtime/security/regression | PASS — evidências e SHA256 atualizados |
 | SREM-34 | Documentação | Plano, estado, comandos e resultados | PASS — este ledger foi reconciliado com a execução atual |
-| SREM-35 | DONE | Todos os gates obrigatórios fechados | NOT ACCEPTED — G-12.1-NORM e validação PKI de resposta de produção permanecem abertos |
+| SREM-35 | DONE | Todos os gates obrigatórios fechados | NOT ACCEPTED — G-12.1-NORM encerrado com desvio documentado; validação PKI de resposta de produção permanece aberta |
 
 ---
 
@@ -1948,7 +1962,7 @@ Critérios adicionais:
 
 ## 14. Próximo passo após aprovação
 
-Executar **12.1.0** e **12.1.1** antes de criar código dependente de ASN.1. Se o gate normativo não fechar uma combinação coerente entre TS 103 301 V2.3.1, CDD/DSRC e Vanetza, a implementação permanece bloqueada.
+A tarefa **12.1.0** e o gate **12.1.1** foram executados; o gate normativo encerrou com desvio documentado (baseline executável V2.1.1/Vanetza 26.02; bindings V2.3.1 isolados apenas como prova, sem ligação cruzada de headers e sem alegação de conformidade V2.3.1). O próximo passo bloqueante é a validação PKI de resposta em produção.
 
 Depois do fecho de SREM, a Etapa 12.2 consome `SremStatusView` e a chave de correlação para implementar SSEM sem duplicar identidade, transporte ou análise.
 
@@ -1980,16 +1994,23 @@ Depois do fecho de SREM, a Etapa 12.2 consome `SremStatusView` e a chave de corr
 
 ---
 
-**Estado do documento:** PROPOSED — implementação local autorizada e existente; gates de conformidade V2.3.1 e PKI de resposta de produção continuam por fechar.
-**Próxima fase:** fechar a versão ASN.1/SREM normativa e a proveniência do SSP/serviceProviderId, depois reproduzir a aceitação PKI de resposta no cenário de produção.
+**Estado do documento:** PROPOSED — implementação local autorizada e existente; gate normativo `G-12.1-NORM`/`G-12.1-VANETZA` encerrado com desvio documentado em 2026-12-29; validação PKI de resposta de produção continua por fechar.
+**Próxima fase:** reproduzir a aceitação PKI de resposta no cenário de produção; qualquer adoção futura de V2.3.1 em produção exige novo prefixo compatível (ou bindings isolados aprovados), integração de `serviceProviderId`/`ocit`, resolução/verificação dos gaps de enumeração e regressão completa.
 
 ## 16. Addendum de auditoria — diferença ASN.1 V2.3.1
 
-**Data da auditoria:** 2026-12-27
-**Estado:** gate normativo continua ABERTO; não declarar conformidade V2.3.1. O projeto mantém a implementação executável V2.1.1 em Vanetza 26.02 e a integração 26.09 foi rejeitada pelo gate de compatibilidade da fundação.
+**Data da auditoria:** 2026-12-27; **reconciliação:** 2026-12-29
+**Estado:** gate `G-12.1-NORM`/`G-12.1-VANETZA` encerrado com desvio documentado; não declarar conformidade V2.3.1 para o codec de produção. O projeto mantém a implementação executável V2.1.1 em Vanetza 26.02 (`vanetza::asn1::Srem`) e a integração 26.09 foi rejeitada pelo gate de compatibilidade.
 
-A revisão da árvore ASN.1 oficial ETSI confirma que a mudança V2.3.1 é estrutural, não apenas uma atualização de digest. O repositório ETSI `is_ts103301` documenta que `RequestorDescription` adiciona o campo opcional `serviceProviderId` (`Provider`, proveniente do CDD) para autorização e passa a declarar `ocit` como opcional. A revisão também atualiza a dependência ETSI-ITS-CDD para a versão major 4.1. A implementação vendorizada local continua a usar `vanetza-upstream/asn1/TS103301v211-SREM.asn`, portanto não prova estes campos nem a compatibilidade das dependências V2.3.1.
+A revisão da árvore ASN.1 oficial ETSI confirma que a mudança V2.3.1 é estrutural, não apenas uma atualização de digest. O repositório ETSI `is_ts103301` documenta que `RequestorDescription` adiciona o campo opcional `serviceProviderId` (`Provider`, proveniente do CDD) para autorização e passa a declarar `ocit` como opcional. A revisão também atualiza a dependência ETSI-ITS-CDD para `major-version-4 (4) minor-version-1 (1)` (CDD 4.1), coincidindo com o OID do módulo e o import de `SREM-PDU-Descriptions.asn`; o README oficial continha a versão 4.4 e foi corrigido/registado. A implementação vendorizada local continua a usar `vanetza-upstream/asn1/TS103301v211-SREM.asn` como baseline executável, portanto não declara conformidade V2.3.1.
 
-O fecho de SREM-02 tem de comparar os módulos e dependências completos (SREM, DSRC e CDD), gerar os bindings com uma toolchain identificada, confirmar codificação/decodificação com vetores da versão escolhida e testar autorização de `serviceProviderId`. Um hash compatível sem esta prova semântica não fecha o gate. Até essa decisão, o perfil executável deve ser descrito como compatibilidade com a árvore local V2.1.1, sem alegação de conformidade V2.3.1.
+O fecho de SREM-02 comparou os módulos e dependências completos (SREM, DSRC, REGION, AddGrpC e CDD), verificou os hashes oficiais, gerou os bindings V2.3.1 com toolchain identificada (`asn1c-NOGIT-2026-12-22`, SHA-256 `5255c65ce40345b7524641ee66a8860ad308441a94d7713a84f83ee4623fcd96`), compilou 547 objetos gerados + 213 de skeleton sem warnings/erros e executou dois probes isolados. Resultados versionados em `scratch/docs/SREM/normative/evidence/`: `SREM_ASN1_V231_HASH=PASS`, `ASN1_AUDIT=PASS`, `SREM_REQUESTOR_DESCRIPTION_UPER=PASS` (7/7 vetores, incluindo `ocit` e `serviceProviderId`), `SREM_NEGATIVE_CONFORMANCE=PASS` (13 escalares inválidos rejeitados, cardinalidades regionais 1..4 e lista 1..32, controlo `CountryCode` de 10 bits), `SREM_PROBE_VALIDATION=PASS` e `SREM_NORMATIVE_PROBE_EVIDENCE=PASS`. Ficam documentados dois gaps de enumeração extensível r5 (`BatteryStatus_EXTENSION_4` e `PriorityRequestType_EXTENSION_4`) e a ausência de serialização de `serviceProviderId`/`ocit` no codec 26.02, apesar de o modelo neutro ter `SremServiceProvider` e o validador SSP comparar país/identificador quando presentes.
 
-Evidência consultada: [repositório ASN.1 ETSI TS 103 301](https://forge.etsi.org/rep/ITS/asn1/is_ts103301) e [documentação ETSI da alteração V2.3.1](https://forge.etsi.org/rep/ITS/asn1/is_ts103301/-/merge_requests/5/diffs). A decisão de adotar V2.3.1 ainda depende de verificar a versão CDD e a capacidade/toolchain da dependência Vanetza no projeto.
+Decisão e evidência completas:
+- `scratch/docs/SREM/ETAPA_12_1_NORMATIVE_BASELINE_DECISION.md`
+- `scratch/docs/SREM/normative/V211_V231_COMPATIBILITY_REPORT.md`
+- `scratch/docs/SREM/normative/evidence/` e manifestos SHA-256
+- `scratch/vanetza_integration/srem/profile/srem_normative_profile.json`
+- `scratch/test/Green/SREM/test_srem_normative_profile.py` (`SREM_NORMATIVE_PROFILE=PASS`, `SREM_ASN1_V231_HASH=PASS`)
+
+Evidência consultada: [repositório ASN.1 ETSI TS 103 301](https://forge.etsi.org/rep/ITS/asn1/is_ts103301) e [documentação ETSI da alteração V2.3.1](https://forge.etsi.org/rep/ITS/asn1/is_ts103301/-/merge_requests/5/diffs). A adoção de V2.3.1 em produção continua a exigir novo prefixo compatível (ou bindings isolados aprovados), integração semântica de provider/ocit, resolução/verificação dos gaps de enum e regressão completa.

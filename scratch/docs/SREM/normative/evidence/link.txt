@@ -1,0 +1,2 @@
+LINK gcc -O2 build/probes/requestor_description_uper_probe.o @build/objects.rsp -lm -o build/requestor_description_uper_probe RC=0
+LINK gcc -O2 build/probes/negative_conformance_probe.o @build/objects.rsp -lm -o build/negative_conformance_probe RC=0

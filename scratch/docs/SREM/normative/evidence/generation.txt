@@ -1,0 +1,1446 @@
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 54 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+WARNING: Parameterized type REG-EXT-ID-AND-TYPE expected for REG-EXT-ID-AND-TYPE at line 55 in inputs/DSRC.asn
+Compiled raw/AccelerationChange.c
+Compiled raw/AccelerationChange.h
+Compiled raw/AccelerationConfidence.c
+Compiled raw/AccelerationConfidence.h
+Compiled raw/AccelerationControl.c
+Compiled raw/AccelerationControl.h
+Compiled raw/AccelerationMagnitudeValue.c
+Compiled raw/AccelerationMagnitudeValue.h
+Compiled raw/AccelerationValue.c
+Compiled raw/AccelerationValue.h
+Compiled raw/AccessTechnologyClass.c
+Compiled raw/AccessTechnologyClass.h
+Compiled raw/AccidentSubCauseCode.c
+Compiled raw/AccidentSubCauseCode.h
+Compiled raw/AdverseWeatherCondition-AdhesionSubCauseCode.c
+Compiled raw/AdverseWeatherCondition-AdhesionSubCauseCode.h
+Compiled raw/AdverseWeatherCondition-ExtremeWeatherConditionSubCauseCode.c
+Compiled raw/AdverseWeatherCondition-ExtremeWeatherConditionSubCauseCode.h
+Compiled raw/AdverseWeatherCondition-PrecipitationSubCauseCode.c
+Compiled raw/AdverseWeatherCondition-PrecipitationSubCauseCode.h
+Compiled raw/AdverseWeatherCondition-VisibilitySubCauseCode.c
+Compiled raw/AdverseWeatherCondition-VisibilitySubCauseCode.h
+Compiled raw/AirHumidity.c
+Compiled raw/AirHumidity.h
+Compiled raw/AltitudeConfidence.c
+Compiled raw/AltitudeConfidence.h
+Compiled raw/AltitudeValue.c
+Compiled raw/AltitudeValue.h
+Compiled raw/AngleConfidence.c
+Compiled raw/AngleConfidence.h
+Compiled raw/AngularSpeedConfidence.c
+Compiled raw/AngularSpeedConfidence.h
+Compiled raw/AngularAccelerationConfidence.c
+Compiled raw/AngularAccelerationConfidence.h
+Compiled raw/AxlesCount.c
+Compiled raw/AxlesCount.h
+Compiled raw/BarometricPressure.c
+Compiled raw/BarometricPressure.h
+Compiled raw/BogiesCount.c
+Compiled raw/BogiesCount.h
+Compiled raw/CardinalNumber1B.c
+Compiled raw/CardinalNumber1B.h
+Compiled raw/CardinalNumber3b.c
+Compiled raw/CardinalNumber3b.h
+Compiled raw/CartesianAngleValue.c
+Compiled raw/CartesianAngleValue.h
+Compiled raw/CartesianAngularAccelerationComponentValue.c
+Compiled raw/CartesianAngularAccelerationComponentValue.h
+Compiled raw/CartesianAngularVelocityComponentValue.c
+Compiled raw/CartesianAngularVelocityComponentValue.h
+Compiled raw/CauseCodeType.c
+Compiled raw/CauseCodeType.h
+Compiled raw/CartesianCoordinateSmall.c
+Compiled raw/CartesianCoordinateSmall.h
+Compiled raw/CartesianCoordinate.c
+Compiled raw/CartesianCoordinate.h
+Compiled raw/CartesianCoordinateLarge.c
+Compiled raw/CartesianCoordinateLarge.h
+Compiled raw/CenDsrcTollingZoneID.c
+Compiled raw/CenDsrcTollingZoneID.h
+Compiled raw/ClusterBreakupReason.c
+Compiled raw/ClusterBreakupReason.h
+Compiled raw/ClusterLeaveReason.c
+Compiled raw/ClusterLeaveReason.h
+Compiled raw/CollisionRiskSubCauseCode.c
+Compiled raw/CollisionRiskSubCauseCode.h
+Compiled raw/ConfidenceLevel.c
+Compiled raw/ConfidenceLevel.h
+Compiled raw/CoordinateConfidence.c
+Compiled raw/CoordinateConfidence.h
+Compiled raw/CorrelationCellValue.c
+Compiled raw/CorrelationCellValue.h
+Compiled raw/CountryCode.c
+Compiled raw/CountryCode.h
+Compiled raw/CurvatureCalculationMode.c
+Compiled raw/CurvatureCalculationMode.h
+Compiled raw/CurvatureConfidence.c
+Compiled raw/CurvatureConfidence.h
+Compiled raw/CurvatureValue.c
+Compiled raw/CurvatureValue.h
+Compiled raw/DangerousEndOfQueueSubCauseCode.c
+Compiled raw/DangerousEndOfQueueSubCauseCode.h
+Compiled raw/DangerousGoodsBasic.c
+Compiled raw/DangerousGoodsBasic.h
+Compiled raw/DangerousSituationSubCauseCode.c
+Compiled raw/DangerousSituationSubCauseCode.h
+Compiled raw/DeltaAltitude.c
+Compiled raw/DeltaAltitude.h
+Compiled raw/DeltaLatitude.c
+Compiled raw/DeltaLatitude.h
+Compiled raw/DeltaLongitude.c
+Compiled raw/DeltaLongitude.h
+Compiled raw/DeltaTimeMilliSecondPositive.c
+Compiled raw/DeltaTimeMilliSecondPositive.h
+Compiled raw/DeltaTimeMilliSecondSigned.c
+Compiled raw/DeltaTimeMilliSecondSigned.h
+Compiled raw/DeltaTimeQuarterSecond.c
+Compiled raw/DeltaTimeQuarterSecond.h
+Compiled raw/DeltaTimeTenthOfSecond.c
+Compiled raw/DeltaTimeTenthOfSecond.h
+Compiled raw/DeltaTimeSecond.c
+Compiled raw/DeltaTimeSecond.h
+Compiled raw/DeltaTimeTenSeconds.c
+Compiled raw/DeltaTimeTenSeconds.h
+Compiled raw/Direction.c
+Compiled raw/Direction.h
+Compiled raw/DriveDirection.c
+Compiled raw/DriveDirection.h
+Compiled raw/DrivingLaneStatus.c
+Compiled raw/DrivingLaneStatus.h
+Compiled raw/EmbarkationStatus.c
+Compiled raw/EmbarkationStatus.h
+Compiled raw/EmergencyPriority.c
+Compiled raw/EmergencyPriority.h
+Compiled raw/EmergencyVehicleApproachingSubCauseCode.c
+Compiled raw/EmergencyVehicleApproachingSubCauseCode.h
+Compiled raw/EnergyStorageType.c
+Compiled raw/EnergyStorageType.h
+Compiled raw/EuVehicleCategoryL.c
+Compiled raw/EuVehicleCategoryL.h
+Compiled raw/EuVehicleCategoryM.c
+Compiled raw/EuVehicleCategoryM.h
+Compiled raw/EuVehicleCategoryN.c
+Compiled raw/EuVehicleCategoryN.h
+Compiled raw/EuVehicleCategoryO.c
+Compiled raw/EuVehicleCategoryO.h
+Compiled raw/ExteriorLights.c
+Compiled raw/ExteriorLights.h
+Compiled raw/GenerationDeltaTime.c
+Compiled raw/GenerationDeltaTime.h
+Compiled raw/HardShoulderStatus.c
+Compiled raw/HardShoulderStatus.h
+Compiled raw/HazardousLocation-AnimalOnTheRoadSubCauseCode.c
+Compiled raw/HazardousLocation-AnimalOnTheRoadSubCauseCode.h
+Compiled raw/HazardousLocation-DangerousCurveSubCauseCode.c
+Compiled raw/HazardousLocation-DangerousCurveSubCauseCode.h
+Compiled raw/HazardousLocation-ObstacleOnTheRoadSubCauseCode.c
+Compiled raw/HazardousLocation-ObstacleOnTheRoadSubCauseCode.h
+Compiled raw/HazardousLocation-SurfaceConditionSubCauseCode.c
+Compiled raw/HazardousLocation-SurfaceConditionSubCauseCode.h
+Compiled raw/HeadingConfidence.c
+Compiled raw/HeadingConfidence.h
+Compiled raw/HeadingValue.c
+Compiled raw/HeadingValue.h
+Compiled raw/HeightLonCarr.c
+Compiled raw/HeightLonCarr.h
+Compiled raw/HumanPresenceOnTheRoadSubCauseCode.c
+Compiled raw/HumanPresenceOnTheRoadSubCauseCode.h
+Compiled raw/HumanProblemSubCauseCode.c
+Compiled raw/HumanProblemSubCauseCode.h
+Compiled raw/Identifier1B.c
+Compiled raw/Identifier1B.h
+Compiled raw/Identifier2B.c
+Compiled raw/Identifier2B.h
+Compiled raw/ImpassabilitySubCauseCode.c
+Compiled raw/ImpassabilitySubCauseCode.h
+Compiled raw/InformationQuality.c
+Compiled raw/InformationQuality.h
+Compiled raw/InterferenceManagementZoneType.c
+Compiled raw/InterferenceManagementZoneType.h
+Compiled raw/Iso3833VehicleType.c
+Compiled raw/Iso3833VehicleType.h
+Compiled raw/IssuerIdentifier.c
+Compiled raw/IssuerIdentifier.h
+Compiled raw/IviIdentificationNumber.c
+Compiled raw/IviIdentificationNumber.h
+Compiled raw/LanePosition.c
+Compiled raw/LanePosition.h
+Compiled raw/LaneType.c
+Compiled raw/LaneType.h
+Compiled raw/ETSI-ITS-CDD_LaneWidth.c
+Compiled raw/ETSI-ITS-CDD_LaneWidth.h
+Compiled raw/Latitude.c
+Compiled raw/Latitude.h
+Compiled raw/LateralAccelerationValue.c
+Compiled raw/LateralAccelerationValue.h
+Compiled raw/LightBarSirenInUse.c
+Compiled raw/LightBarSirenInUse.h
+Compiled raw/Longitude.c
+Compiled raw/Longitude.h
+Compiled raw/LongitudinalAccelerationValue.c
+Compiled raw/LongitudinalAccelerationValue.h
+Compiled raw/LongitudinalLanePositionValue.c
+Compiled raw/LongitudinalLanePositionValue.h
+Compiled raw/LongitudinalLanePositionConfidence.c
+Compiled raw/LongitudinalLanePositionConfidence.h
+Compiled raw/MatrixIncludedComponents.c
+Compiled raw/MatrixIncludedComponents.h
+Compiled raw/MessageId.c
+Compiled raw/MessageId.h
+Compiled raw/NumberOfOccupants.c
+Compiled raw/NumberOfOccupants.h
+Compiled raw/ObjectPerceptionQuality.c
+Compiled raw/ObjectPerceptionQuality.h
+Compiled raw/ObjectDimensionValue.c
+Compiled raw/ObjectDimensionValue.h
+Compiled raw/ObjectDimensionConfidence.c
+Compiled raw/ObjectDimensionConfidence.h
+Compiled raw/ObjectFace.c
+Compiled raw/ObjectFace.h
+Compiled raw/OpeningDaysHours.c
+Compiled raw/OpeningDaysHours.h
+Compiled raw/OrdinalNumber1B.c
+Compiled raw/OrdinalNumber1B.h
+Compiled raw/OrdinalNumber3b.c
+Compiled raw/OrdinalNumber3b.h
+Compiled raw/OtherSubClass.c
+Compiled raw/OtherSubClass.h
+Compiled raw/PathDeltaTime.c
+Compiled raw/PathDeltaTime.h
+Compiled raw/PathId.c
+Compiled raw/PathId.h
+Compiled raw/PerformanceClass.c
+Compiled raw/PerformanceClass.h
+Compiled raw/PhoneNumber.c
+Compiled raw/PhoneNumber.h
+Compiled raw/PosCentMass.c
+Compiled raw/PosCentMass.h
+Compiled raw/PositioningSolutionType.c
+Compiled raw/PositioningSolutionType.h
+Compiled raw/PositionOfOccupants.c
+Compiled raw/PositionOfOccupants.h
+Compiled raw/PosFrontAx.c
+Compiled raw/PosFrontAx.h
+Compiled raw/Position1d.c
+Compiled raw/Position1d.h
+Compiled raw/PosLonCarr.c
+Compiled raw/PosLonCarr.h
+Compiled raw/PosPillar.c
+Compiled raw/PosPillar.h
+Compiled raw/PostCrashSubCauseCode.c
+Compiled raw/PostCrashSubCauseCode.h
+Compiled raw/PrecipitationIntensity.c
+Compiled raw/PrecipitationIntensity.h
+Compiled raw/ProtectedZoneId.c
+Compiled raw/ProtectedZoneId.h
+Compiled raw/ProtectedZoneRadius.c
+Compiled raw/ProtectedZoneRadius.h
+Compiled raw/ProtectedZoneType.c
+Compiled raw/ProtectedZoneType.h
+Compiled raw/PtActivationData.c
+Compiled raw/PtActivationData.h
+Compiled raw/PtActivationType.c
+Compiled raw/PtActivationType.h
+Compiled raw/RailwayLevelCrossingSubCauseCode.c
+Compiled raw/RailwayLevelCrossingSubCauseCode.h
+Compiled raw/RelevanceDistance.c
+Compiled raw/RelevanceDistance.h
+Compiled raw/RelevanceTrafficDirection.c
+Compiled raw/RelevanceTrafficDirection.h
+Compiled raw/RequestResponseIndication.c
+Compiled raw/RequestResponseIndication.h
+Compiled raw/RescueAndRecoveryWorkInProgressSubCauseCode.c
+Compiled raw/RescueAndRecoveryWorkInProgressSubCauseCode.h
+Compiled raw/RoadSectionId.c
+Compiled raw/RoadSectionId.h
+Compiled raw/RoadType.c
+Compiled raw/RoadType.h
+Compiled raw/RoadworksSubCauseCode.c
+Compiled raw/RoadworksSubCauseCode.h
+Compiled raw/SafeDistanceIndicator.c
+Compiled raw/SafeDistanceIndicator.h
+Compiled raw/SemiAxisLength.c
+Compiled raw/SemiAxisLength.h
+Compiled raw/SensorType.c
+Compiled raw/SensorType.h
+Compiled raw/SensorTypes.c
+Compiled raw/SensorTypes.h
+Compiled raw/SequenceNumber.c
+Compiled raw/SequenceNumber.h
+Compiled raw/SignalViolationSubCauseCode.c
+Compiled raw/SignalViolationSubCauseCode.h
+Compiled raw/SlowVehicleSubCauseCode.c
+Compiled raw/SlowVehicleSubCauseCode.h
+Compiled raw/SpecialTransportType.c
+Compiled raw/SpecialTransportType.h
+Compiled raw/SpeedConfidence.c
+Compiled raw/SpeedConfidence.h
+Compiled raw/SpeedLimit.c
+Compiled raw/SpeedLimit.h
+Compiled raw/SpeedValue.c
+Compiled raw/SpeedValue.h
+Compiled raw/StoredInformationType.c
+Compiled raw/StoredInformationType.h
+Compiled raw/VelocityComponentValue.c
+Compiled raw/VelocityComponentValue.h
+Compiled raw/StabilityLossProbability.c
+Compiled raw/StabilityLossProbability.h
+Compiled raw/StandardLength12b.c
+Compiled raw/StandardLength12b.h
+Compiled raw/StandardLength3b.c
+Compiled raw/StandardLength3b.h
+Compiled raw/StandardLength9b.c
+Compiled raw/StandardLength9b.h
+Compiled raw/StandardLength1B.c
+Compiled raw/StandardLength1B.h
+Compiled raw/StandardLength2B.c
+Compiled raw/StandardLength2B.h
+Compiled raw/StationarySince.c
+Compiled raw/StationarySince.h
+Compiled raw/StationaryVehicleSubCauseCode.c
+Compiled raw/StationaryVehicleSubCauseCode.h
+Compiled raw/StationId.c
+Compiled raw/StationId.h
+Compiled raw/StationID.c
+Compiled raw/StationID.h
+Compiled raw/StationType.c
+Compiled raw/StationType.h
+Compiled raw/SteeringWheelAngleConfidence.c
+Compiled raw/SteeringWheelAngleConfidence.h
+Compiled raw/SteeringWheelAngleValue.c
+Compiled raw/SteeringWheelAngleValue.h
+Compiled raw/SubCauseCodeType.c
+Compiled raw/SubCauseCodeType.h
+Compiled raw/Temperature.c
+Compiled raw/Temperature.h
+Compiled raw/TimestampIts.c
+Compiled raw/TimestampIts.h
+Compiled raw/TrafficConditionSubCauseCode.c
+Compiled raw/TrafficConditionSubCauseCode.h
+Compiled raw/TrafficDirection.c
+Compiled raw/TrafficDirection.h
+Compiled raw/TrafficParticipantType.c
+Compiled raw/TrafficParticipantType.h
+Compiled raw/TrafficRule.c
+Compiled raw/TrafficRule.h
+Compiled raw/TrailerPresenceInformation.c
+Compiled raw/TrailerPresenceInformation.h
+Compiled raw/TrajectoryInterceptionProbability.c
+Compiled raw/TrajectoryInterceptionProbability.h
+Compiled raw/TrajectoryInterceptionConfidence.c
+Compiled raw/TrajectoryInterceptionConfidence.h
+Compiled raw/TransmissionInterval.c
+Compiled raw/TransmissionInterval.h
+Compiled raw/TurningDirection.c
+Compiled raw/TurningDirection.h
+Compiled raw/TurningRadius.c
+Compiled raw/TurningRadius.h
+Compiled raw/UsageIndication.c
+Compiled raw/UsageIndication.h
+Compiled raw/ValidityDuration.c
+Compiled raw/ValidityDuration.h
+Compiled raw/VDS.c
+Compiled raw/VDS.h
+Compiled raw/VehicleBreakdownSubCauseCode.c
+Compiled raw/VehicleBreakdownSubCauseCode.h
+Compiled raw/ETSI-ITS-CDD_VehicleHeight.c
+Compiled raw/ETSI-ITS-CDD_VehicleHeight.h
+Compiled raw/VehicleLengthConfidenceIndication.c
+Compiled raw/VehicleLengthConfidenceIndication.h
+Compiled raw/VehicleLengthValue.c
+Compiled raw/VehicleLengthValue.h
+Compiled raw/VehicleMass.c
+Compiled raw/VehicleMass.h
+Compiled raw/VehicleRole.c
+Compiled raw/VehicleRole.h
+Compiled raw/VehicleWidth.c
+Compiled raw/VehicleWidth.h
+Compiled raw/VerticalAccelerationValue.c
+Compiled raw/VerticalAccelerationValue.h
+Compiled raw/VruClusterProfiles.c
+Compiled raw/VruClusterProfiles.h
+Compiled raw/VruDeviceUsage.c
+Compiled raw/VruDeviceUsage.h
+Compiled raw/VruEnvironment.c
+Compiled raw/VruEnvironment.h
+Compiled raw/VruMovementControl.c
+Compiled raw/VruMovementControl.h
+Compiled raw/VruSubProfilePedestrian.c
+Compiled raw/VruSubProfilePedestrian.h
+Compiled raw/VruSubProfileBicyclist.c
+Compiled raw/VruSubProfileBicyclist.h
+Compiled raw/VruSubProfileMotorcyclist.c
+Compiled raw/VruSubProfileMotorcyclist.h
+Compiled raw/VruSubProfileAnimal.c
+Compiled raw/VruSubProfileAnimal.h
+Compiled raw/VruSizeClass.c
+Compiled raw/VruSizeClass.h
+Compiled raw/VruSpecificExteriorLights.c
+Compiled raw/VruSpecificExteriorLights.h
+Compiled raw/WheelBaseVehicle.c
+Compiled raw/WheelBaseVehicle.h
+Compiled raw/Wgs84AngleConfidence.c
+Compiled raw/Wgs84AngleConfidence.h
+Compiled raw/Wgs84AngleValue.c
+Compiled raw/Wgs84AngleValue.h
+Compiled raw/WMInumber.c
+Compiled raw/WMInumber.h
+Compiled raw/WrongWayDrivingSubCauseCode.c
+Compiled raw/WrongWayDrivingSubCauseCode.h
+Compiled raw/YawRateConfidence.c
+Compiled raw/YawRateConfidence.h
+Compiled raw/YawRateValue.c
+Compiled raw/YawRateValue.h
+Compiled raw/Acceleration3dWithConfidence.c
+Compiled raw/Acceleration3dWithConfidence.h
+Compiled raw/AccelerationPolarWithZ.c
+Compiled raw/AccelerationPolarWithZ.h
+Compiled raw/AccelerationCartesian.c
+Compiled raw/AccelerationCartesian.h
+Compiled raw/AccelerationComponent.c
+Compiled raw/AccelerationComponent.h
+Compiled raw/AccelerationChangeIndication.c
+Compiled raw/AccelerationChangeIndication.h
+Compiled raw/AccelerationMagnitude.c
+Compiled raw/AccelerationMagnitude.h
+Compiled raw/ActionId.c
+Compiled raw/ActionId.h
+Compiled raw/ActionID.c
+Compiled raw/ActionID.h
+Compiled raw/ActionIdList.c
+Compiled raw/ActionIdList.h
+Compiled raw/Altitude.c
+Compiled raw/Altitude.h
+Compiled raw/BasicContainer.c
+Compiled raw/BasicContainer.h
+Compiled raw/BasicLaneConfiguration.c
+Compiled raw/BasicLaneConfiguration.h
+Compiled raw/BasicLaneInformation.c
+Compiled raw/BasicLaneInformation.h
+Compiled raw/CartesianAngle.c
+Compiled raw/CartesianAngle.h
+Compiled raw/CartesianAngularVelocityComponent.c
+Compiled raw/CartesianAngularVelocityComponent.h
+Compiled raw/CartesianAngularAccelerationComponent.c
+Compiled raw/CartesianAngularAccelerationComponent.h
+Compiled raw/CartesianCoordinateWithConfidence.c
+Compiled raw/CartesianCoordinateWithConfidence.h
+Compiled raw/CartesianPosition3d.c
+Compiled raw/CartesianPosition3d.h
+Compiled raw/CartesianPosition3dWithConfidence.c
+Compiled raw/CartesianPosition3dWithConfidence.h
+Compiled raw/CauseCode.c
+Compiled raw/CauseCode.h
+Compiled raw/CauseCodeChoice.c
+Compiled raw/CauseCodeChoice.h
+Compiled raw/CauseCodeV2.c
+Compiled raw/CauseCodeV2.h
+Compiled raw/CenDsrcTollingZone.c
+Compiled raw/CenDsrcTollingZone.h
+Compiled raw/CircularShape.c
+Compiled raw/CircularShape.h
+Compiled raw/ClosedLanes.c
+Compiled raw/ClosedLanes.h
+Compiled raw/ClusterBreakupInfo.c
+Compiled raw/ClusterBreakupInfo.h
+Compiled raw/ClusterJoinInfo.c
+Compiled raw/ClusterJoinInfo.h
+Compiled raw/ClusterLeaveInfo.c
+Compiled raw/ClusterLeaveInfo.h
+Compiled raw/CorrelationColumn.c
+Compiled raw/CorrelationColumn.h
+Compiled raw/Curvature.c
+Compiled raw/Curvature.h
+Compiled raw/DangerousGoodsExtended.c
+Compiled raw/DangerousGoodsExtended.h
+Compiled raw/DeltaReferencePosition.c
+Compiled raw/DeltaReferencePosition.h
+Compiled raw/DigitalMap.c
+Compiled raw/DigitalMap.h
+Compiled raw/EllipticalShape.c
+Compiled raw/EllipticalShape.h
+Compiled raw/EulerAnglesWithConfidence.c
+Compiled raw/EulerAnglesWithConfidence.h
+Compiled raw/EuVehicleCategoryCode.c
+Compiled raw/EuVehicleCategoryCode.h
+Compiled raw/EventHistory.c
+Compiled raw/EventHistory.h
+Compiled raw/EventPoint.c
+Compiled raw/EventPoint.h
+Compiled raw/EventZone.c
+Compiled raw/EventZone.h
+Compiled raw/GeoPosition.c
+Compiled raw/GeoPosition.h
+Compiled raw/GeneralizedLanePosition.c
+Compiled raw/GeneralizedLanePosition.h
+Compiled raw/GeneralizedLanePositions.c
+Compiled raw/GeneralizedLanePositions.h
+Compiled raw/Heading.c
+Compiled raw/Heading.h
+Compiled raw/HeadingChangeIndication.c
+Compiled raw/HeadingChangeIndication.h
+Compiled raw/InterferenceManagementChannel.c
+Compiled raw/InterferenceManagementChannel.h
+Compiled raw/InterferenceManagementZone.c
+Compiled raw/InterferenceManagementZone.h
+Compiled raw/InterferenceManagementZoneDefinition.c
+Compiled raw/InterferenceManagementZoneDefinition.h
+Compiled raw/InterferenceManagementInfo.c
+Compiled raw/InterferenceManagementInfo.h
+Compiled raw/InterferenceManagementInfoPerChannel.c
+Compiled raw/InterferenceManagementInfoPerChannel.h
+Compiled raw/InterferenceManagementZones.c
+Compiled raw/InterferenceManagementZones.h
+Compiled raw/IntersectionReferenceId.c
+Compiled raw/IntersectionReferenceId.h
+Compiled raw/ItineraryPath.c
+Compiled raw/ItineraryPath.h
+Compiled raw/ItsPduHeader.c
+Compiled raw/ItsPduHeader.h
+Compiled raw/IvimReference.c
+Compiled raw/IvimReference.h
+Compiled raw/IvimReferences.c
+Compiled raw/IvimReferences.h
+Compiled raw/LanePositionAndType.c
+Compiled raw/LanePositionAndType.h
+Compiled raw/LanePositionOptions.c
+Compiled raw/LanePositionOptions.h
+Compiled raw/LanePositionWithLateralDetails.c
+Compiled raw/LanePositionWithLateralDetails.h
+Compiled raw/LateralAcceleration.c
+Compiled raw/LateralAcceleration.h
+Compiled raw/LongitudinalAcceleration.c
+Compiled raw/LongitudinalAcceleration.h
+Compiled raw/LongitudinalLanePosition.c
+Compiled raw/LongitudinalLanePosition.h
+Compiled raw/LowerTriangularPositiveSemidefiniteMatrices.c
+Compiled raw/LowerTriangularPositiveSemidefiniteMatrices.h
+Compiled raw/LowerTriangularPositiveSemidefiniteMatrix.c
+Compiled raw/LowerTriangularPositiveSemidefiniteMatrix.h
+Compiled raw/LowerTriangularPositiveSemidefiniteMatrixColumns.c
+Compiled raw/LowerTriangularPositiveSemidefiniteMatrixColumns.h
+Compiled raw/MapemConfiguration.c
+Compiled raw/MapemConfiguration.h
+Compiled raw/MapemElementReference.c
+Compiled raw/MapemElementReference.h
+Compiled raw/MapemLaneList.c
+Compiled raw/MapemLaneList.h
+Compiled raw/MapemConnectionList.c
+Compiled raw/MapemConnectionList.h
+Compiled raw/MapPosition.c
+Compiled raw/MapPosition.h
+Compiled raw/MapReference.c
+Compiled raw/MapReference.h
+Compiled raw/MapReferences.c
+Compiled raw/MapReferences.h
+Compiled raw/MessageRateHz.c
+Compiled raw/MessageRateHz.h
+Compiled raw/MessageSegmentationInfo.c
+Compiled raw/MessageSegmentationInfo.h
+Compiled raw/MetaInformation.c
+Compiled raw/MetaInformation.h
+Compiled raw/MitigationForTechnologies.c
+Compiled raw/MitigationForTechnologies.h
+Compiled raw/MitigationPerTechnologyClass.c
+Compiled raw/MitigationPerTechnologyClass.h
+Compiled raw/ObjectClass.c
+Compiled raw/ObjectClass.h
+Compiled raw/ObjectClassDescription.c
+Compiled raw/ObjectClassDescription.h
+Compiled raw/ObjectClassWithConfidence.c
+Compiled raw/ObjectClassWithConfidence.h
+Compiled raw/ObjectDimension.c
+Compiled raw/ObjectDimension.h
+Compiled raw/OccupiedLanesWithConfidence.c
+Compiled raw/OccupiedLanesWithConfidence.h
+Compiled raw/Path.c
+Compiled raw/Path.h
+Compiled raw/PathDeltaTimeChoice.c
+Compiled raw/PathDeltaTimeChoice.h
+Compiled raw/PathExtended.c
+Compiled raw/PathExtended.h
+Compiled raw/PathHistory.c
+Compiled raw/PathHistory.h
+Compiled raw/PathPredicted.c
+Compiled raw/PathPredicted.h
+Compiled raw/PathPredicted2.c
+Compiled raw/PathPredicted2.h
+Compiled raw/PathPredictedList.c
+Compiled raw/PathPredictedList.h
+Compiled raw/PathPoint.c
+Compiled raw/PathPoint.h
+Compiled raw/PathPointPredicted.c
+Compiled raw/PathPointPredicted.h
+Compiled raw/PathReferences.c
+Compiled raw/PathReferences.h
+Compiled raw/PerceivedObject.c
+Compiled raw/PerceivedObject.h
+Compiled raw/PolygonalShape.c
+Compiled raw/PolygonalShape.h
+Compiled raw/PosConfidenceEllipse.c
+Compiled raw/PosConfidenceEllipse.h
+Compiled raw/PositionConfidenceEllipse.c
+Compiled raw/PositionConfidenceEllipse.h
+Compiled raw/PositionOfPillars.c
+Compiled raw/PositionOfPillars.h
+Compiled raw/ProtectedCommunicationZone.c
+Compiled raw/ProtectedCommunicationZone.h
+Compiled raw/ProtectedCommunicationZonesRSU.c
+Compiled raw/ProtectedCommunicationZonesRSU.h
+Compiled raw/Provider.c
+Compiled raw/Provider.h
+Compiled raw/PtActivation.c
+Compiled raw/PtActivation.h
+Compiled raw/RadialShape.c
+Compiled raw/RadialShape.h
+Compiled raw/RadialShapes.c
+Compiled raw/RadialShapes.h
+Compiled raw/RadialShapesList.c
+Compiled raw/RadialShapesList.h
+Compiled raw/RadialShapeDetails.c
+Compiled raw/RadialShapeDetails.h
+Compiled raw/RectangularShape.c
+Compiled raw/RectangularShape.h
+Compiled raw/ReferencePosition.c
+Compiled raw/ReferencePosition.h
+Compiled raw/ReferencePositionWithConfidence.c
+Compiled raw/ReferencePositionWithConfidence.h
+Compiled raw/RestrictedTypes.c
+Compiled raw/RestrictedTypes.h
+Compiled raw/RoadConfigurationSection.c
+Compiled raw/RoadConfigurationSection.h
+Compiled raw/RoadConfigurationSectionList.c
+Compiled raw/RoadConfigurationSectionList.h
+Compiled raw/RoadSectionDefinition.c
+Compiled raw/RoadSectionDefinition.h
+Compiled raw/RoadSegmentReferenceId.c
+Compiled raw/RoadSegmentReferenceId.h
+Compiled raw/SafeDistanceIndication.c
+Compiled raw/SafeDistanceIndication.h
+Compiled raw/SequenceOfCartesianPosition3d.c
+Compiled raw/SequenceOfCartesianPosition3d.h
+Compiled raw/SequenceOfIdentifier1B.c
+Compiled raw/SequenceOfIdentifier1B.h
+Compiled raw/SequenceOfSafeDistanceIndication.c
+Compiled raw/SequenceOfSafeDistanceIndication.h
+Compiled raw/SequenceOfTrajectoryInterceptionIndication.c
+Compiled raw/SequenceOfTrajectoryInterceptionIndication.h
+Compiled raw/Shape.c
+Compiled raw/Shape.h
+Compiled raw/Speed.c
+Compiled raw/Speed.h
+Compiled raw/StabilityChangeIndication.c
+Compiled raw/StabilityChangeIndication.h
+Compiled raw/SteeringWheelAngle.c
+Compiled raw/SteeringWheelAngle.h
+Compiled raw/Traces.c
+Compiled raw/Traces.h
+Compiled raw/TracesExtended.c
+Compiled raw/TracesExtended.h
+Compiled raw/TrafficIslandPosition.c
+Compiled raw/TrafficIslandPosition.h
+Compiled raw/TrailerData.c
+Compiled raw/TrailerData.h
+Compiled raw/TrajectoryInterceptionIndication.c
+Compiled raw/TrajectoryInterceptionIndication.h
+Compiled raw/VarLengthNumber.c
+Compiled raw/VarLengthNumber.h
+Compiled raw/Ext1.c
+Compiled raw/Ext1.h
+Compiled raw/Ext2.c
+Compiled raw/Ext2.h
+Compiled raw/Ext3.c
+Compiled raw/Ext3.h
+Compiled raw/VerticalAcceleration.c
+Compiled raw/VerticalAcceleration.h
+Compiled raw/VehicleIdentification.c
+Compiled raw/VehicleIdentification.h
+Compiled raw/VehicleLength.c
+Compiled raw/VehicleLength.h
+Compiled raw/VehicleLengthV2.c
+Compiled raw/VehicleLengthV2.h
+Compiled raw/Velocity3dWithConfidence.c
+Compiled raw/Velocity3dWithConfidence.h
+Compiled raw/VelocityCartesian.c
+Compiled raw/VelocityCartesian.h
+Compiled raw/VelocityComponent.c
+Compiled raw/VelocityComponent.h
+Compiled raw/VelocityPolarWithZ.c
+Compiled raw/VelocityPolarWithZ.h
+Compiled raw/VruClusterInformation.c
+Compiled raw/VruClusterInformation.h
+Compiled raw/VruExteriorLights.c
+Compiled raw/VruExteriorLights.h
+Compiled raw/VruProfileAndSubprofile.c
+Compiled raw/VruProfileAndSubprofile.h
+Compiled raw/Wgs84Angle.c
+Compiled raw/Wgs84Angle.h
+Compiled raw/YawRate.c
+Compiled raw/YawRate.h
+Compiled raw/RegionalExtension.c
+Compiled raw/RegionalExtension.h
+Compiled raw/MapData.c
+Compiled raw/MapData.h
+Compiled raw/RTCMcorrections.c
+Compiled raw/RTCMcorrections.h
+Compiled raw/SPAT.c
+Compiled raw/SPAT.h
+Compiled raw/SignalRequestMessage.c
+Compiled raw/SignalRequestMessage.h
+Compiled raw/SignalStatusMessage.c
+Compiled raw/SignalStatusMessage.h
+Compiled raw/AdvisorySpeed.c
+Compiled raw/AdvisorySpeed.h
+Compiled raw/AdvisorySpeedList.c
+Compiled raw/AdvisorySpeedList.h
+Compiled raw/AntennaOffsetSet.c
+Compiled raw/AntennaOffsetSet.h
+Compiled raw/ComputedLane.c
+Compiled raw/ComputedLane.h
+Compiled raw/ConnectsToList.c
+Compiled raw/ConnectsToList.h
+Compiled raw/ConnectingLane.c
+Compiled raw/ConnectingLane.h
+Compiled raw/Connection.c
+Compiled raw/Connection.h
+Compiled raw/ConnectionManeuverAssist.c
+Compiled raw/ConnectionManeuverAssist.h
+Compiled raw/DataParameters.c
+Compiled raw/DataParameters.h
+Compiled raw/DDateTime.c
+Compiled raw/DDateTime.h
+Compiled raw/EnabledLaneList.c
+Compiled raw/EnabledLaneList.h
+Compiled raw/FullPositionVector.c
+Compiled raw/FullPositionVector.h
+Compiled raw/GenericLane.c
+Compiled raw/GenericLane.h
+Compiled raw/IntersectionAccessPoint.c
+Compiled raw/IntersectionAccessPoint.h
+Compiled raw/IntersectionGeometry.c
+Compiled raw/IntersectionGeometry.h
+Compiled raw/IntersectionGeometryList.c
+Compiled raw/IntersectionGeometryList.h
+Compiled raw/IntersectionReferenceID.c
+Compiled raw/IntersectionReferenceID.h
+Compiled raw/IntersectionState.c
+Compiled raw/IntersectionState.h
+Compiled raw/IntersectionStateList.c
+Compiled raw/IntersectionStateList.h
+Compiled raw/LaneAttributes.c
+Compiled raw/LaneAttributes.h
+Compiled raw/LaneDataAttribute.c
+Compiled raw/LaneDataAttribute.h
+Compiled raw/LaneDataAttributeList.c
+Compiled raw/LaneDataAttributeList.h
+Compiled raw/LaneList.c
+Compiled raw/LaneList.h
+Compiled raw/LaneSharing.c
+Compiled raw/LaneSharing.h
+Compiled raw/LaneTypeAttributes.c
+Compiled raw/LaneTypeAttributes.h
+Compiled raw/ManeuverAssistList.c
+Compiled raw/ManeuverAssistList.h
+Compiled raw/MovementEvent.c
+Compiled raw/MovementEvent.h
+Compiled raw/MovementEventList.c
+Compiled raw/MovementEventList.h
+Compiled raw/MovementList.c
+Compiled raw/MovementList.h
+Compiled raw/MovementState.c
+Compiled raw/MovementState.h
+Compiled raw/NodeAttributeSetXY.c
+Compiled raw/NodeAttributeSetXY.h
+Compiled raw/NodeAttributeXY.c
+Compiled raw/NodeAttributeXY.h
+Compiled raw/NodeAttributeXYList.c
+Compiled raw/NodeAttributeXYList.h
+Compiled raw/Node-LLmD-64b.c
+Compiled raw/Node-LLmD-64b.h
+Compiled raw/Node-XY-20b.c
+Compiled raw/Node-XY-20b.h
+Compiled raw/Node-XY-22b.c
+Compiled raw/Node-XY-22b.h
+Compiled raw/Node-XY-24b.c
+Compiled raw/Node-XY-24b.h
+Compiled raw/Node-XY-26b.c
+Compiled raw/Node-XY-26b.h
+Compiled raw/Node-XY-28b.c
+Compiled raw/Node-XY-28b.h
+Compiled raw/Node-XY-32b.c
+Compiled raw/Node-XY-32b.h
+Compiled raw/NodeListXY.c
+Compiled raw/NodeListXY.h
+Compiled raw/NodeOffsetPointXY.c
+Compiled raw/NodeOffsetPointXY.h
+Compiled raw/NodeXY.c
+Compiled raw/NodeXY.h
+Compiled raw/NodeSetXY.c
+Compiled raw/NodeSetXY.h
+Compiled raw/OcitRequestorDescriptionContainer.c
+Compiled raw/OcitRequestorDescriptionContainer.h
+Compiled raw/OverlayLaneList.c
+Compiled raw/OverlayLaneList.h
+Compiled raw/PositionalAccuracy.c
+Compiled raw/PositionalAccuracy.h
+Compiled raw/PositionConfidenceSet.c
+Compiled raw/PositionConfidenceSet.h
+Compiled raw/Position3D.c
+Compiled raw/Position3D.h
+Compiled raw/PreemptPriorityList.c
+Compiled raw/PreemptPriorityList.h
+Compiled raw/RegulatorySpeedLimit.c
+Compiled raw/RegulatorySpeedLimit.h
+Compiled raw/RequestorDescription.c
+Compiled raw/RequestorDescription.h
+Compiled raw/RequestorPositionVector.c
+Compiled raw/RequestorPositionVector.h
+Compiled raw/RequestorType.c
+Compiled raw/RequestorType.h
+Compiled raw/RestrictionClassAssignment.c
+Compiled raw/RestrictionClassAssignment.h
+Compiled raw/RestrictionClassList.c
+Compiled raw/RestrictionClassList.h
+Compiled raw/RestrictionUserType.c
+Compiled raw/RestrictionUserType.h
+Compiled raw/RestrictionUserTypeList.c
+Compiled raw/RestrictionUserTypeList.h
+Compiled raw/RoadLaneSetList.c
+Compiled raw/RoadLaneSetList.h
+Compiled raw/RoadSegmentReferenceID.c
+Compiled raw/RoadSegmentReferenceID.h
+Compiled raw/RoadSegment.c
+Compiled raw/RoadSegment.h
+Compiled raw/RoadSegmentList.c
+Compiled raw/RoadSegmentList.h
+Compiled raw/RTCMheader.c
+Compiled raw/RTCMheader.h
+Compiled raw/RTCMmessageList.c
+Compiled raw/RTCMmessageList.h
+Compiled raw/SegmentAttributeXYList.c
+Compiled raw/SegmentAttributeXYList.h
+Compiled raw/SignalControlZone.c
+Compiled raw/SignalControlZone.h
+Compiled raw/SignalRequesterInfo.c
+Compiled raw/SignalRequesterInfo.h
+Compiled raw/SignalRequest.c
+Compiled raw/SignalRequest.h
+Compiled raw/SignalRequestList.c
+Compiled raw/SignalRequestList.h
+Compiled raw/SignalRequestPackage.c
+Compiled raw/SignalRequestPackage.h
+Compiled raw/SignalStatus.c
+Compiled raw/SignalStatus.h
+Compiled raw/SignalStatusList.c
+Compiled raw/SignalStatusList.h
+Compiled raw/SignalStatusPackageList.c
+Compiled raw/SignalStatusPackageList.h
+Compiled raw/SignalStatusPackage.c
+Compiled raw/SignalStatusPackage.h
+Compiled raw/SpeedandHeadingandThrottleConfidence.c
+Compiled raw/SpeedandHeadingandThrottleConfidence.h
+Compiled raw/SpeedLimitList.c
+Compiled raw/SpeedLimitList.h
+Compiled raw/SpeedLimitType.c
+Compiled raw/SpeedLimitType.h
+Compiled raw/TimeChangeDetails.c
+Compiled raw/TimeChangeDetails.h
+Compiled raw/TimeMark.c
+Compiled raw/TimeMark.h
+Compiled raw/TransmissionAndSpeed.c
+Compiled raw/TransmissionAndSpeed.h
+Compiled raw/VehicleID.c
+Compiled raw/VehicleID.h
+Compiled raw/AdvisorySpeedType.c
+Compiled raw/AdvisorySpeedType.h
+Compiled raw/AllowedManeuvers.c
+Compiled raw/AllowedManeuvers.h
+Compiled raw/Angle.c
+Compiled raw/Angle.h
+Compiled raw/ApproachID.c
+Compiled raw/ApproachID.h
+Compiled raw/BasicVehicleRole.c
+Compiled raw/BasicVehicleRole.h
+Compiled raw/DDay.c
+Compiled raw/DDay.h
+Compiled raw/DeltaAngle.c
+Compiled raw/DeltaAngle.h
+Compiled raw/DeltaTime.c
+Compiled raw/DeltaTime.h
+Compiled raw/DescriptiveName.c
+Compiled raw/DescriptiveName.h
+Compiled raw/DHour.c
+Compiled raw/DHour.h
+Compiled raw/DMinute.c
+Compiled raw/DMinute.h
+Compiled raw/DMonth.c
+Compiled raw/DMonth.h
+Compiled raw/DOffset.c
+Compiled raw/DOffset.h
+Compiled raw/DrivenLineOffsetLg.c
+Compiled raw/DrivenLineOffsetLg.h
+Compiled raw/DrivenLineOffsetSm.c
+Compiled raw/DrivenLineOffsetSm.h
+Compiled raw/DSecond.c
+Compiled raw/DSecond.h
+Compiled raw/DYear.c
+Compiled raw/DYear.h
+Compiled raw/Elevation.c
+Compiled raw/Elevation.h
+Compiled raw/ElevationConfidence.c
+Compiled raw/ElevationConfidence.h
+Compiled raw/FuelType.c
+Compiled raw/FuelType.h
+Compiled raw/GNSSstatus.c
+Compiled raw/GNSSstatus.h
+Compiled raw/HeadingConfidenceDSRC.c
+Compiled raw/HeadingConfidenceDSRC.h
+Compiled raw/HeadingDSRC.c
+Compiled raw/HeadingDSRC.h
+Compiled raw/IntersectionID.c
+Compiled raw/IntersectionID.h
+Compiled raw/IntersectionStatusObject.c
+Compiled raw/IntersectionStatusObject.h
+Compiled raw/LaneAttributes-Barrier.c
+Compiled raw/LaneAttributes-Barrier.h
+Compiled raw/LaneAttributes-Bike.c
+Compiled raw/LaneAttributes-Bike.h
+Compiled raw/LaneAttributes-Crosswalk.c
+Compiled raw/LaneAttributes-Crosswalk.h
+Compiled raw/LaneAttributes-Parking.c
+Compiled raw/LaneAttributes-Parking.h
+Compiled raw/LaneAttributes-Sidewalk.c
+Compiled raw/LaneAttributes-Sidewalk.h
+Compiled raw/LaneAttributes-Striping.c
+Compiled raw/LaneAttributes-Striping.h
+Compiled raw/LaneAttributes-TrackedVehicle.c
+Compiled raw/LaneAttributes-TrackedVehicle.h
+Compiled raw/LaneAttributes-Vehicle.c
+Compiled raw/LaneAttributes-Vehicle.h
+Compiled raw/LaneConnectionID.c
+Compiled raw/LaneConnectionID.h
+Compiled raw/LaneDirection.c
+Compiled raw/LaneDirection.h
+Compiled raw/LaneID.c
+Compiled raw/LaneID.h
+Compiled raw/LayerID.c
+Compiled raw/LayerID.h
+Compiled raw/LayerType.c
+Compiled raw/LayerType.h
+Compiled raw/ETSI-ITS-DSRC_LaneWidth.c
+Compiled raw/ETSI-ITS-DSRC_LaneWidth.h
+Compiled raw/LineNumber.c
+Compiled raw/LineNumber.h
+Compiled raw/MergeDivergeNodeAngle.c
+Compiled raw/MergeDivergeNodeAngle.h
+Compiled raw/MinuteOfTheYear.c
+Compiled raw/MinuteOfTheYear.h
+Compiled raw/MovementPhaseState.c
+Compiled raw/MovementPhaseState.h
+Compiled raw/MsgCount.c
+Compiled raw/MsgCount.h
+Compiled raw/Offset-B09.c
+Compiled raw/Offset-B09.h
+Compiled raw/Offset-B10.c
+Compiled raw/Offset-B10.h
+Compiled raw/Offset-B11.c
+Compiled raw/Offset-B11.h
+Compiled raw/Offset-B12.c
+Compiled raw/Offset-B12.h
+Compiled raw/Offset-B13.c
+Compiled raw/Offset-B13.h
+Compiled raw/Offset-B14.c
+Compiled raw/Offset-B14.h
+Compiled raw/Offset-B16.c
+Compiled raw/Offset-B16.h
+Compiled raw/PedestrianBicycleDetect.c
+Compiled raw/PedestrianBicycleDetect.h
+Compiled raw/PositionConfidence.c
+Compiled raw/PositionConfidence.h
+Compiled raw/PrioritizationResponseStatus.c
+Compiled raw/PrioritizationResponseStatus.h
+Compiled raw/PriorityLevel.c
+Compiled raw/PriorityLevel.h
+Compiled raw/PriorityRequestType.c
+Compiled raw/PriorityRequestType.h
+Compiled raw/RegionId.c
+Compiled raw/RegionId.h
+Compiled raw/ReportingPoint.c
+Compiled raw/ReportingPoint.h
+Compiled raw/RequestID.c
+Compiled raw/RequestID.h
+Compiled raw/RequestImportanceLevel.c
+Compiled raw/RequestImportanceLevel.h
+Compiled raw/RequestSubRole.c
+Compiled raw/RequestSubRole.h
+Compiled raw/RestrictionAppliesTo.c
+Compiled raw/RestrictionAppliesTo.h
+Compiled raw/RestrictionClassID.c
+Compiled raw/RestrictionClassID.h
+Compiled raw/RoadRegulatorID.c
+Compiled raw/RoadRegulatorID.h
+Compiled raw/RoadSegmentID.c
+Compiled raw/RoadSegmentID.h
+Compiled raw/RoadwayCrownAngle.c
+Compiled raw/RoadwayCrownAngle.h
+Compiled raw/RouteNumber.c
+Compiled raw/RouteNumber.h
+Compiled raw/RTCMmessage.c
+Compiled raw/RTCMmessage.h
+Compiled raw/RTCM-Revision.c
+Compiled raw/RTCM-Revision.h
+Compiled raw/Scale-B12.c
+Compiled raw/Scale-B12.h
+Compiled raw/SignalGroupID.c
+Compiled raw/SignalGroupID.h
+Compiled raw/SegmentAttributeXY.c
+Compiled raw/SegmentAttributeXY.h
+Compiled raw/SemiMajorAxisAccuracy.c
+Compiled raw/SemiMajorAxisAccuracy.h
+Compiled raw/SemiMajorAxisOrientation.c
+Compiled raw/SemiMajorAxisOrientation.h
+Compiled raw/SemiMinorAxisAccuracy.c
+Compiled raw/SemiMinorAxisAccuracy.h
+Compiled raw/SpeedAdvice.c
+Compiled raw/SpeedAdvice.h
+Compiled raw/SpeedConfidenceDSRC.c
+Compiled raw/SpeedConfidenceDSRC.h
+Compiled raw/TemporaryID.c
+Compiled raw/TemporaryID.h
+Compiled raw/ThrottleConfidence.c
+Compiled raw/ThrottleConfidence.h
+Compiled raw/TimeConfidence.c
+Compiled raw/TimeConfidence.h
+Compiled raw/TimeIntervalConfidence.c
+Compiled raw/TimeIntervalConfidence.h
+Compiled raw/TourNumber.c
+Compiled raw/TourNumber.h
+Compiled raw/TrainLength.c
+Compiled raw/TrainLength.h
+Compiled raw/TransitDirection.c
+Compiled raw/TransitDirection.h
+Compiled raw/TransitVehicleOccupancy.c
+Compiled raw/TransitVehicleOccupancy.h
+Compiled raw/TransitVehicleStatus.c
+Compiled raw/TransitVehicleStatus.h
+Compiled raw/TransmissionState.c
+Compiled raw/TransmissionState.h
+Compiled raw/ETSI-ITS-DSRC_VehicleHeight.c
+Compiled raw/ETSI-ITS-DSRC_VehicleHeight.h
+Compiled raw/VehicleType.c
+Compiled raw/VehicleType.h
+Compiled raw/Velocity.c
+Compiled raw/Velocity.h
+Compiled raw/VersionId.c
+Compiled raw/VersionId.h
+Compiled raw/WaitOnStopline.c
+Compiled raw/WaitOnStopline.h
+Compiled raw/ZoneLength.c
+Compiled raw/ZoneLength.h
+Compiled raw/ConnectionManeuverAssist-addGrpC.c
+Compiled raw/ConnectionManeuverAssist-addGrpC.h
+Compiled raw/ConnectionTrajectory-addGrpC.c
+Compiled raw/ConnectionTrajectory-addGrpC.h
+Compiled raw/IntersectionState-addGrpC.c
+Compiled raw/IntersectionState-addGrpC.h
+Compiled raw/LaneAttributes-addGrpC.c
+Compiled raw/LaneAttributes-addGrpC.h
+Compiled raw/MapData-addGrpC.c
+Compiled raw/MapData-addGrpC.h
+Compiled raw/MovementEvent-addGrpC.c
+Compiled raw/MovementEvent-addGrpC.h
+Compiled raw/NodeAttributeSet-addGrpC.c
+Compiled raw/NodeAttributeSet-addGrpC.h
+Compiled raw/Position3D-addGrpC.c
+Compiled raw/Position3D-addGrpC.h
+Compiled raw/RestrictionUserType-addGrpC.c
+Compiled raw/RestrictionUserType-addGrpC.h
+Compiled raw/RequestorDescription-addGrpC.c
+Compiled raw/RequestorDescription-addGrpC.h
+Compiled raw/SignalStatusPackage-addGrpC.c
+Compiled raw/SignalStatusPackage-addGrpC.h
+Compiled raw/ItsStationPosition.c
+Compiled raw/ItsStationPosition.h
+Compiled raw/ItsStationPositionList.c
+Compiled raw/ItsStationPositionList.h
+Compiled raw/Node.c
+Compiled raw/Node.h
+Compiled raw/NodeLink.c
+Compiled raw/NodeLink.h
+Compiled raw/PrioritizationResponse.c
+Compiled raw/PrioritizationResponse.h
+Compiled raw/PrioritizationResponseList.c
+Compiled raw/PrioritizationResponseList.h
+Compiled raw/SignalHeadLocation.c
+Compiled raw/SignalHeadLocation.h
+Compiled raw/SignalHeadLocationList.c
+Compiled raw/SignalHeadLocationList.h
+Compiled raw/BatteryStatus.c
+Compiled raw/BatteryStatus.h
+Compiled raw/EmissionType.c
+Compiled raw/EmissionType.h
+Compiled raw/ExceptionalCondition.c
+Compiled raw/ExceptionalCondition.h
+Compiled raw/PtvRequestType.c
+Compiled raw/PtvRequestType.h
+Compiled raw/RejectedReason.c
+Compiled raw/RejectedReason.h
+Compiled raw/TimeReference.c
+Compiled raw/TimeReference.h
+Compiled raw/SREM.c
+Compiled raw/SREM.h
+Compiled raw/EXTERNAL.c
+Compiled raw/EXTERNAL.h
+Generated asn_constant.h

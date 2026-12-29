@@ -263,6 +263,10 @@ scratch/sumo/**/*.pfx
 !/docs/development/ADR-004-TRANSPORTE-NATIVO.md
 !/scratch/docs/RELEASE2/ETAPA_12_IMPLEMENTACAO_POR_PROTOCOLO.md
 !/scratch/docs/SSEM/ETAPA_12_2_NORMATIVE_BASELINE_DECISION.md
+!/scratch/docs/SREM/
+!/scratch/docs/SREM/ETAPA_12_1_NORMATIVE_BASELINE_DECISION.md
+!/scratch/docs/SREM/normative/
+!/scratch/docs/SREM/normative/**
 !/docs/superpowers/
 !/docs/superpowers/specs/
 !/docs/superpowers/specs/*.md
