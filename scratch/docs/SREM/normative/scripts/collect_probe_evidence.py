@@ -187,7 +187,11 @@ def preserve_failed_evidence(staging_dir: Path, evidence_dir: Path) -> Path:
         )
     )
     failed_dir = failed_root / "evidence"
-    os.replace(staging_dir, failed_dir)
+    try:
+        os.replace(staging_dir, failed_dir)
+    except Exception:
+        failed_root.rmdir()
+        raise
     return failed_dir
 
 
@@ -202,7 +206,11 @@ def publish_evidence(staging_dir: Path, evidence_dir: Path) -> None:
             )
         )
         backup_dir = backup_root / "previous"
-        os.replace(evidence_dir, backup_dir)
+        try:
+            os.replace(evidence_dir, backup_dir)
+        except Exception:
+            backup_root.rmdir()
+            raise
 
     try:
         os.replace(staging_dir, evidence_dir)
@@ -216,12 +224,10 @@ def publish_evidence(staging_dir: Path, evidence_dir: Path) -> None:
             backup_root.rmdir()
         raise
 
-    if backup_dir is not None:
-        if backup_dir.is_dir() and not backup_dir.is_symlink():
-            shutil.rmtree(backup_dir)
-        else:
-            backup_dir.unlink()
-        backup_root.rmdir()
+    # Publication succeeded. Cleanup of the old snapshot is best-effort and
+    # must not turn a successful publish into a reported failed run.
+    if backup_root is not None:
+        shutil.rmtree(backup_root, ignore_errors=True)
 
 
 def run_built_binary(binary_name: str, work_dir: Path) -> subprocess.CompletedProcess[str]:
