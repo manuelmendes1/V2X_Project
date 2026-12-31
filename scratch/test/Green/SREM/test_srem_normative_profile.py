@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import subprocess
 import unittest
 from pathlib import Path
@@ -124,7 +125,7 @@ class SremNormativeProfileTests(unittest.TestCase):
             "PROVIDER_V231_FIELDS=countryCode:CountryCode,providerIdentifier:IssuerIdentifier",
             "COUNTRYCODE_V231=BIT STRING ( SIZE ( 10 ) )",
             "ISSUERIDENTIFIER_V231=INTEGER ( 0 .. 16383 )",
-            "OFFICIAL_README_CDD_VERSION_DISCREPANCY=RESOLVED_FROM_PARSED_MODULE_OID_AND_SREM_IMPORT",
+            "OFFICIAL_README_CDD_VERSION_DISCREPANCY=RESOLVED_TO_4.1_NOT_4.4",
         ):
             self.assertIn(marker, audit)
 
@@ -177,9 +178,12 @@ class SremNormativeProfileTests(unittest.TestCase):
         print("SREM_ASN1_V231_HASH=PASS")
 
     def test_worktree_preserved_and_repository_visible(self):
+        repository_root = Path(
+            os.environ.get("GITHUB_WORKSPACE", str(self.root))
+        ).resolve()
         result = subprocess.run(
             ["git", "status", "--short", "--branch"],
-            cwd=self.root,
+            cwd=repository_root,
             text=True,
             capture_output=True,
             check=False,
@@ -203,7 +207,7 @@ class SremNormativeProfileTests(unittest.TestCase):
         for relative_path in visible_paths:
             check = subprocess.run(
                 ["git", "check-ignore", "--no-index", relative_path],
-                cwd=self.root,
+                cwd=repository_root,
                 text=True,
                 capture_output=True,
                 check=False,

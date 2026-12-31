@@ -56,6 +56,15 @@ class SremNormativeScriptTests(unittest.TestCase):
         self.assertEqual(AUDIT.cdd_version_from_oids(oid_41, oid_44), ("4.1", False))
         self.assertEqual(AUDIT.cdd_version_from_oids("unknown", "unknown"), (None, False))
 
+
+    def test_audit_script_has_no_hardcoded_cdd_resolution(self):
+        source = (SCRIPTS / "audit_asn1.py").read_text(encoding="utf-8")
+        self.assertNotIn("RESOLVED_TO_4.1_NOT_4.4", source)
+        self.assertIn(
+            "cdd_version_from_oids(cdd_oid, srem_cdd_oid)",
+            source,
+        )
+
     def test_missing_requestor_description_header_records_failure(self):
         failures = []
         with tempfile.TemporaryDirectory() as temporary:
