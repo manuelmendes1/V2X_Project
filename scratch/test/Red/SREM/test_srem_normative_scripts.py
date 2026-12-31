@@ -1,4 +1,7 @@
+import contextlib
 import importlib.util
+import io
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,6 +66,29 @@ class SremNormativeScriptTests(unittest.TestCase):
         self.assertIn(
             "cdd_version_from_oids(cdd_oid, srem_cdd_oid)",
             source,
+        )
+
+    def test_audit_runs_against_the_v231_modules_and_reports_parsed_version(self):
+        original_argv = sys.argv
+        output = io.StringIO()
+        try:
+            sys.argv = [
+                "audit_asn1.py",
+                "--normative-root",
+                str(NORMATIVE),
+            ]
+            with contextlib.redirect_stdout(output):
+                result = AUDIT.main()
+        finally:
+            sys.argv = original_argv
+
+        report = output.getvalue()
+        self.assertEqual(result, 0, report)
+        self.assertIn("CDD_V231_VERSION=4.1", report)
+        self.assertIn(
+            "OFFICIAL_README_CDD_VERSION_DISCREPANCY="
+            "RESOLVED_FROM_PARSED_MODULE_OID_AND_SREM_IMPORT",
+            report,
         )
 
     def test_missing_requestor_description_header_records_failure(self):
