@@ -124,7 +124,7 @@ class SremNormativeProfileTests(unittest.TestCase):
             "PROVIDER_V231_FIELDS=countryCode:CountryCode,providerIdentifier:IssuerIdentifier",
             "COUNTRYCODE_V231=BIT STRING ( SIZE ( 10 ) )",
             "ISSUERIDENTIFIER_V231=INTEGER ( 0 .. 16383 )",
-            "OFFICIAL_README_CDD_VERSION_DISCREPANCY=RESOLVED_TO_4.1_NOT_4.4",
+            "OFFICIAL_README_CDD_VERSION_DISCREPANCY=RESOLVED_FROM_PARSED_MODULE_OID_AND_SREM_IMPORT",
         ):
             self.assertIn(marker, audit)
 
@@ -185,6 +185,13 @@ class SremNormativeProfileTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0)
+        status_lines = result.stdout.splitlines()
+        branch_headers = [line for line in status_lines if line.startswith("## ")]
+        self.assertEqual(len(branch_headers), 1, result.stdout)
+        changed_paths = [
+            line for line in status_lines if line and not line.startswith("## ")
+        ]
+        self.assertEqual(changed_paths, [], msg=f"Worktree is not clean:\n{result.stdout}")
 
         visible_paths = (
             "scratch/docs/SREM/ETAPA_12_1_NORMATIVE_BASELINE_DECISION.md",

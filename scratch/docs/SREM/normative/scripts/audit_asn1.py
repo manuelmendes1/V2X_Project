@@ -265,8 +265,6 @@ def definition_kind(definition: str) -> str:
     match = KIND_RE.match(rhs)
     if match:
         kind = re.sub(r"\s+", " ", match.group(0))
-        if rhs[len(match.group(0)) :].lstrip().startswith("OF"):
-            return kind.replace(" ", "_") + "_OF"
         return kind.replace(" ", "_")
     return "OTHER"
 
@@ -375,6 +373,21 @@ def count_pattern(definitions: dict[str, str], pattern: str) -> int:
 
 def bool_marker(value: bool) -> str:
     return "PASS" if value else "FAIL"
+
+
+def cdd_version_from_oids(module_oid: str, imported_oid: str) -> tuple[str | None, bool]:
+    major = re.search(r"\bmajor-version-(\d+)\s*\(\s*(\d+)\s*\)", module_oid)
+    minor = re.search(r"\bminor-version-(\d+)\s*\(\s*(\d+)\s*\)", module_oid)
+    if not major or not minor:
+        return None, False
+
+    major_label, major_value = (int(major.group(1)), int(major.group(2)))
+    minor_label, minor_value = (int(minor.group(1)), int(minor.group(2)))
+    version = f"{major_label}.{minor_label}"
+    oid_labels_match_values = (
+        major_label == major_value and minor_label == minor_value
+    )
+    return version, oid_labels_match_values and module_oid == imported_oid
 
 
 def main() -> int:
@@ -569,15 +582,17 @@ def main() -> int:
     srem_cdd_oid = next(
         (oid for module, oid, _ in srem_imports if module == "ETSI-ITS-CDD"), ""
     )
-    cdd_v231_ok = (
-        "major-version-4 (4) minor-version-1 (1)" in cdd_oid
-        and cdd_oid == srem_cdd_oid
-    )
+    cdd_version, cdd_v231_ok = cdd_version_from_oids(cdd_oid, srem_cdd_oid)
     lines.append(f"CDD_V231_OID={cdd_oid}")
     lines.append(f"SREM_V231_IMPORT_CDD_OID={srem_cdd_oid}")
-    lines.append("CDD_V231_VERSION=4.1")
+    lines.append(f"CDD_V231_VERSION={cdd_version or 'UNKNOWN'}")
     lines.append(
-        "OFFICIAL_README_CDD_VERSION_DISCREPANCY=RESOLVED_TO_4.1_NOT_4.4"
+        "OFFICIAL_README_CDD_VERSION_DISCREPANCY="
+        + (
+            "RESOLVED_FROM_PARSED_MODULE_OID_AND_SREM_IMPORT"
+            if cdd_v231_ok
+            else "UNRESOLVED"
+        )
     )
     lines.append(f"CDD_V231_VERSION_MATCH_IMPORTS={bool_marker(cdd_v231_ok)}")
     if not cdd_v231_ok:

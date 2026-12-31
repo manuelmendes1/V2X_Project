@@ -15,6 +15,8 @@
 
 typedef int (*check_fn)(const RequestorDescription_t *);
 
+static const uint8_t PROVIDER_COUNTRY_CODE[2] = {0xA5, 0xC0};
+
 static RequestorDescription_t *new_base(void)
 {
     RequestorDescription_t *rd =
@@ -100,8 +102,6 @@ static int add_ocit(RequestorDescription_t *rd)
 
 static int add_provider(RequestorDescription_t *rd)
 {
-    static const uint8_t country[2] = {0xA5, 0xC0};
-
     rd->serviceProviderId =
         calloc(1, sizeof(*rd->serviceProviderId));
 
@@ -109,17 +109,17 @@ static int add_provider(RequestorDescription_t *rd)
         return -1;
 
     rd->serviceProviderId->countryCode.buf =
-        malloc(sizeof(country));
+        malloc(sizeof(PROVIDER_COUNTRY_CODE));
 
     if (!rd->serviceProviderId->countryCode.buf)
         return -1;
 
     memcpy(
         rd->serviceProviderId->countryCode.buf,
-        country,
-        sizeof(country));
+        PROVIDER_COUNTRY_CODE,
+        sizeof(PROVIDER_COUNTRY_CODE));
 
-    rd->serviceProviderId->countryCode.size = sizeof(country);
+    rd->serviceProviderId->countryCode.size = sizeof(PROVIDER_COUNTRY_CODE);
     rd->serviceProviderId->countryCode.bits_unused = 6;
     rd->serviceProviderId->providerIdentifier = 16383;
 
@@ -233,35 +233,31 @@ static int check_ocit(const RequestorDescription_t *rd)
 
 static int check_provider(const RequestorDescription_t *rd)
 {
-    static const uint8_t country[2] = {0xA5, 0xC0};
-
     return check_base(rd) &&
         rd->serviceProviderId &&
-        rd->serviceProviderId->countryCode.size == 2 &&
+        rd->serviceProviderId->countryCode.size == sizeof(PROVIDER_COUNTRY_CODE) &&
         rd->serviceProviderId->countryCode.bits_unused == 6 &&
         memcmp(
             rd->serviceProviderId->countryCode.buf,
-            country,
-            sizeof(country)) == 0 &&
+            PROVIDER_COUNTRY_CODE,
+            sizeof(PROVIDER_COUNTRY_CODE)) == 0 &&
         rd->serviceProviderId->providerIdentifier == 16383 &&
         !rd->ocit;
 }
 
 static int check_both_extensions(const RequestorDescription_t *rd)
 {
-    static const uint8_t country[2] = {0xA5, 0xC0};
-
     return check_base(rd) &&
         rd->ocit &&
         rd->ocit->version &&
         *rd->ocit->version == 7 &&
         rd->serviceProviderId &&
-        rd->serviceProviderId->countryCode.size == 2 &&
+        rd->serviceProviderId->countryCode.size == sizeof(PROVIDER_COUNTRY_CODE) &&
         rd->serviceProviderId->countryCode.bits_unused == 6 &&
         memcmp(
             rd->serviceProviderId->countryCode.buf,
-            country,
-            sizeof(country)) == 0 &&
+            PROVIDER_COUNTRY_CODE,
+            sizeof(PROVIDER_COUNTRY_CODE)) == 0 &&
         rd->serviceProviderId->providerIdentifier == 16383;
 }
 
