@@ -1,0 +1,347 @@
+SREM_NORMATIVE_ASN1_AUDIT
+NORMATIVE_ROOT=scratch/docs/SREM/normative
+
+===== 1. SHA-256 =====
+HASH v211/TS103301v211-SREM.asn=652bc65ced1c42c62d5c93d3959557b5457271c0c36419fcd78327d3b0081abf EXPECTED=652bc65ced1c42c62d5c93d3959557b5457271c0c36419fcd78327d3b0081abf PASS
+HASH v211/TS102894-2v131-CDD.asn=b9cf27ce23ac80061414d708301724aece3e9df759bbe7448a45f51807c224eb EXPECTED=b9cf27ce23ac80061414d708301724aece3e9df759bbe7448a45f51807c224eb PASS
+HASH v211/ISO-TS-19091-DSRC.raw.asn=6f485362b58219f3b2e6924e0b831a4a9525560b9bb47998d8968d09558c267c EXPECTED=6f485362b58219f3b2e6924e0b831a4a9525560b9bb47998d8968d09558c267c PASS
+HASH v211/ISO-TS-19091-REGION.raw.asn=3e8a4c0ef07058fd9edb3ecde1b6e9d48b86c730272215339169dd2fbce410db EXPECTED=3e8a4c0ef07058fd9edb3ecde1b6e9d48b86c730272215339169dd2fbce410db PASS
+HASH v211/ISO-TS-19091-AddGrpC.raw.asn=6592ef36315dd3f6dfef15406a9f18d5d05692bc6270592ee94ed5396b45f136 EXPECTED=6592ef36315dd3f6dfef15406a9f18d5d05692bc6270592ee94ed5396b45f136 PASS
+HASH v211/ISO-TS-19091-addgrp-C-2018.asn=c0721da1fab4104fb3a6b4cb6c0d66133d4155c3d4bcb5bf5d6a34484bfb09d2 EXPECTED=c0721da1fab4104fb3a6b4cb6c0d66133d4155c3d4bcb5bf5d6a34484bfb09d2 PASS
+HASH v211/ISO-TS-19091-addgrp-C-2018.raw.asn=2cd45b7bd19974a36281112d8bb944e1883f48d285436f98e5c3cc809d35d6e4 EXPECTED=2cd45b7bd19974a36281112d8bb944e1883f48d285436f98e5c3cc809d35d6e4 PASS
+HASH v231/SREM-PDU-Descriptions.asn=8381a329ed5259679bacc1919b8de16976d057828217d04a10a3b6946aa59596 EXPECTED=8381a329ed5259679bacc1919b8de16976d057828217d04a10a3b6946aa59596 PASS
+HASH v231/DSRC.asn=c6c1de963ec43302da11aa491d8936d924e70a11f0d4732e23bcefde2e33339d EXPECTED=c6c1de963ec43302da11aa491d8936d924e70a11f0d4732e23bcefde2e33339d PASS
+HASH v231/DSRC-region.asn=55b2592f630a0104a2d03db7faebd387c50a4345471969585faafa621b67c55a EXPECTED=55b2592f630a0104a2d03db7faebd387c50a4345471969585faafa621b67c55a PASS
+HASH v231/DSRC-addgrp-C.asn=a5a97244c826797fc7dab4cf506a04fd1ec6a6369c31a9315b4d6ee5a4146da5 EXPECTED=a5a97244c826797fc7dab4cf506a04fd1ec6a6369c31a9315b4d6ee5a4146da5 PASS
+HASH v231/ETSI-ITS-CDD.asn=5b256fd75281a1403d8c6293409d59096f946faefa784ff99461c98f2c7d72b6 EXPECTED=5b256fd75281a1403d8c6293409d59096f946faefa784ff99461c98f2c7d72b6 PASS
+SREM_ASN1_V231_HASH=PASS
+
+===== 2. MODULE IDENTIFIERS, IMPORTS, DEFINITIONS =====
+--- MODULE SREM ---
+V211_FILE=v211/TS103301v211-SREM.asn
+V211_MODULE=SREM-PDU-Descriptions
+V211_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) srem (3) version2 (2)
+V231_FILE=v231/SREM-PDU-Descriptions.asn
+V231_MODULE=SREM-PDU-Descriptions
+V231_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) srem (3) version2 (2)
+MODULE_NAME_SAME=YES
+MODULE_OID_SAME=YES
+DEFINITIONS_V211=1 DEFINITIONS_V231=1 COMMON=1 CHANGED=0 ADDED=0 REMOVED=0
+KINDS_V211=SEQUENCE:1
+KINDS_V231=SEQUENCE:1
+CONSTRAINT_COUNTS_V211=SIZE:0,WITH_COMPONENTS:0,OPTIONAL:0,EXTENSION_MARKERS:0
+CONSTRAINT_COUNTS_V231=SIZE:0,WITH_COMPONENTS:0,OPTIONAL:0,EXTENSION_MARKERS:0
+IMPORT_CHANGED=DSRC V211=('iso (1) standard (0) signalizedIntersection (19091) profilec(2) dsrc (2) version2 (2)', 'SignalRequestMessage') V231=None
+IMPORT_CHANGED=ETSI-ITS-CDD V211=None V231=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) 102894 cdd (2) major-version-4 (4) minor-version-1 (1)', 'ItsPduHeader')
+IMPORT_CHANGED=ETSI-ITS-DSRC V211=None V231=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) major-version-2 (2) minor-version-1 (1)', 'SignalRequestMessage')
+IMPORT_CHANGED=ITS-Container V211=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts (102894) cdd (2) version (2)', 'ItsPduHeader') V231=None
+IMPORT_V231 FROM ETSI-ITS-DSRC {itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) major-version-2 (2) minor-version-1 (1)} SYMBOLS=SignalRequestMessage
+IMPORT_V231 FROM ETSI-ITS-CDD {itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) 102894 cdd (2) major-version-4 (4) minor-version-1 (1)} SYMBOLS=ItsPduHeader
+
+--- MODULE DSRC ---
+V211_FILE=v211/ISO-TS-19091-DSRC.raw.asn
+V211_MODULE=DSRC
+V211_OID=iso (1) standard (0) signalizedIntersection (19091) profilec(2) dsrc (2) version2 (2)
+V231_FILE=v231/DSRC.asn
+V231_MODULE=ETSI-ITS-DSRC
+V231_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) major-version-2 (2) minor-version-1 (1)
+MODULE_NAME_SAME=NO
+MODULE_OID_SAME=NO
+DEFINITIONS_V211=172 DEFINITIONS_V231=180 COMMON=171 CHANGED=2 ADDED=9 REMOVED=1
+KINDS_V211=BIT_STRING:14,BOOLEAN:2,CHOICE:7,CLASS:1,ENUMERATED:22,IA5String:1,INTEGER:49,OCTET_STRING:2,SEQUENCE:74
+KINDS_V231=BIT_STRING:14,BOOLEAN:2,CHOICE:7,CLASS:1,ENUMERATED:22,IA5String:1,INTEGER:56,OCTET_STRING:2,SEQUENCE:75
+CONSTRAINT_COUNTS_V211=SIZE:68,WITH_COMPONENTS:0,OPTIONAL:136,EXTENSION_MARKERS:45
+CONSTRAINT_COUNTS_V231=SIZE:68,WITH_COMPONENTS:0,OPTIONAL:146,EXTENSION_MARKERS:46
+ADDED_DEFINITIONS=LineNumber,OcitRequestorDescriptionContainer,PriorityLevel,ReportingPoint,RouteNumber,TourNumber,TrainLength,TransitDirection,VersionId
+REMOVED_DEFINITIONS=DSRCmsgID
+CHANGED_DEFINITIONS=BasicVehicleRole,RequestorDescription
+IMPORT_CHANGED=ETSI-ITS-CDD V211=None V231=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) 102894 cdd (2) major-version-4 (4) minor-version-1 (1)', 'Longitude,Latitude,Provider,StationID,Iso3833VehicleType')
+IMPORT_CHANGED=ETSI-ITS-DSRC-REGION V211=None V231=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) region (1) major-version-2 (2) minor-version-1 (1)', 'Reg-AdvisorySpeed,Reg-ComputedLane,Reg-ConnectionManeuverAssist,Reg-GenericLane,Reg-IntersectionGeometry,Reg-IntersectionState,Reg-LaneAttributes,Reg-MapData,Reg-LaneDataAttribute,Reg-MovementEvent,Reg-MovementState,Reg-NodeAttributeSetXY,Reg-NodeOffsetPointXY,Reg-Position3D,Reg-RequestorDescription,Reg-RequestorType,Reg-RestrictionUserType,Reg-RoadSegment,Reg-RTCMcorrections,Reg-SignalControlZone,Reg-SignalRequestPackage,Reg-SignalRequest,Reg-SignalStatus,Reg-SignalStatusPackage,Reg-SignalRequestMessage,Reg-SignalStatusMessage,Reg-SPAT')
+IMPORT_CHANGED=ElectronicRegistrationIdentificationVehicleDataModule V211=('iso(1) standard(0) iso24534 (24534) vehicleData (1) version1 (1)', 'Iso3833VehicleType') V231=None
+IMPORT_CHANGED=ITS-Container V211=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts (102894) cdd (2) version (2)', 'Longitude,Latitude,StationID') V231=None
+IMPORT_CHANGED=REGION V211=('iso (1) standard (0) signalizedIntersection (19091) profilec(2) region (1) version2 (2)', 'Reg-AdvisorySpeed,Reg-ComputedLane,Reg-ConnectionManeuverAssist,Reg-GenericLane,Reg-IntersectionGeometry,Reg-IntersectionState,Reg-LaneAttributes,Reg-MapData,Reg-LaneDataAttribute,Reg-MovementEvent,Reg-MovementState,Reg-NodeAttributeSetXY,Reg-NodeOffsetPointXY,Reg-Position3D,Reg-RequestorDescription,Reg-RequestorType,Reg-RestrictionUserType,Reg-RoadSegment,Reg-RTCMcorrections,Reg-SignalControlZone,Reg-SignalRequestPackage,Reg-SignalRequest,Reg-SignalStatus,Reg-SignalStatusPackage,Reg-SignalRequestMessage,Reg-SignalStatusMessage,Reg-SPAT') V231=None
+IMPORT_V231 FROM ETSI-ITS-CDD {itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) 102894 cdd (2) major-version-4 (4) minor-version-1 (1)} SYMBOLS=Longitude,Latitude,Provider,StationID,Iso3833VehicleType
+IMPORT_V231 FROM ETSI-ITS-DSRC-REGION {itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) region (1) major-version-2 (2) minor-version-1 (1)} SYMBOLS=Reg-AdvisorySpeed,Reg-ComputedLane,Reg-ConnectionManeuverAssist,Reg-GenericLane,Reg-IntersectionGeometry,Reg-IntersectionState,Reg-LaneAttributes,Reg-MapData,Reg-LaneDataAttribute,Reg-MovementEvent,Reg-MovementState,Reg-NodeAttributeSetXY,Reg-NodeOffsetPointXY,Reg-Position3D,Reg-RequestorDescription,Reg-RequestorType,Reg-RestrictionUserType,Reg-RoadSegment,Reg-RTCMcorrections,Reg-SignalControlZone,Reg-SignalRequestPackage,Reg-SignalRequest,Reg-SignalStatus,Reg-SignalStatusPackage,Reg-SignalRequestMessage,Reg-SignalStatusMessage,Reg-SPAT
+
+--- MODULE CDD ---
+V211_FILE=v211/TS102894-2v131-CDD.asn
+V211_MODULE=ITS-Container
+V211_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts (102894) cdd (2) version (2)
+V231_FILE=v231/ETSI-ITS-CDD.asn
+V231_MODULE=ETSI-ITS-CDD
+V231_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) 102894 cdd (2) major-version-4 (4) minor-version-1 (1)
+MODULE_NAME_SAME=NO
+MODULE_OID_SAME=NO
+DEFINITIONS_V211=135 DEFINITIONS_V231=339 COMMON=134 CHANGED=58 ADDED=205 REMOVED=1
+KINDS_V211=BIT_STRING:8,BOOLEAN:1,ENUMERATED:17,IA5String:2,INTEGER:71,NumericString:1,OCTET_STRING:1,OTHER:1,SEQUENCE:32,UTF8String:1
+KINDS_V231=BIT_STRING:14,BOOLEAN:2,CHOICE:13,ENUMERATED:31,IA5String:2,INTEGER:144,NumericString:1,OCTET_STRING:1,OTHER:2,SEQUENCE:128,UTF8String:1
+CONSTRAINT_COUNTS_V211=SIZE:22,WITH_COMPONENTS:0,OPTIONAL:14,EXTENSION_MARKERS:14
+CONSTRAINT_COUNTS_V231=SIZE:57,WITH_COMPONENTS:24,OPTIONAL:94,EXTENSION_MARKERS:102
+ADDED_DEFINITIONS=Acceleration3dWithConfidence,AccelerationCartesian,AccelerationChange,AccelerationChangeIndication,AccelerationComponent,AccelerationMagnitude,AccelerationMagnitudeValue,AccelerationPolarWithZ,AccelerationValue,AccessTechnologyClass,ActionId,ActionIdList,AirHumidity,AngleConfidence,AngularAccelerationConfidence,AngularSpeedConfidence,AxlesCount,BarometricPressure,BasicContainer,BasicLaneConfiguration,BasicLaneInformation,BogiesCount,CardinalNumber1B,CardinalNumber3b,CartesianAngle,CartesianAngleValue,CartesianAngularAccelerationComponent,CartesianAngularAccelerationComponentValue,CartesianAngularVelocityComponent,CartesianAngularVelocityComponentValue,CartesianCoordinate,CartesianCoordinateLarge,CartesianCoordinateSmall,CartesianCoordinateWithConfidence,CartesianPosition3d,CartesianPosition3dWithConfidence,CauseCodeChoice,CauseCodeV2,CircularShape,ClusterBreakupInfo,ClusterBreakupReason,ClusterJoinInfo,ClusterLeaveInfo,ClusterLeaveReason,ConfidenceLevel,CoordinateConfidence,CorrelationCellValue,CorrelationColumn,CountryCode,DeltaTimeMilliSecondPositive,DeltaTimeMilliSecondSigned,DeltaTimeQuarterSecond,DeltaTimeSecond,DeltaTimeTenSeconds,DeltaTimeTenthOfSecond,Direction,EllipticalShape,EuVehicleCategoryCode,EuVehicleCategoryL,EuVehicleCategoryM,EuVehicleCategoryN,EuVehicleCategoryO,EulerAnglesWithConfidence,EventZone,Ext1,Ext2,Ext3,GeneralizedLanePosition,GeneralizedLanePositions,GenerationDeltaTime,GeoPosition,HeadingChangeIndication,Identifier1B,Identifier2B,ImpassabilitySubCauseCode,InterferenceManagementChannel,InterferenceManagementInfo,InterferenceManagementInfoPerChannel,InterferenceManagementZone,InterferenceManagementZoneDefinition,InterferenceManagementZoneType,InterferenceManagementZones,IntersectionReferenceId,Iso3833VehicleType,IssuerIdentifier,IviIdentificationNumber,IvimReference,IvimReferences,LanePositionAndType,LanePositionOptions,LanePositionWithLateralDetails,LaneType,LaneWidth,LongitudinalLanePosition,LongitudinalLanePositionConfidence,LongitudinalLanePositionValue,LowerTriangularPositiveSemidefiniteMatrices,LowerTriangularPositiveSemidefiniteMatrix,LowerTriangularPositiveSemidefiniteMatrixColumns,MapPosition,MapReference,MapReferences,MapemConfiguration,MapemConnectionList,MapemElementReference,MapemLaneList,MatrixIncludedComponents,MessageId,MessageRateHz,MessageSegmentationInfo,MetaInformation,MitigationForTechnologies,MitigationPerTechnologyClass,ObjectClass,ObjectClassDescription,ObjectClassWithConfidence,ObjectDimension,ObjectDimensionConfidence,ObjectDimensionValue,ObjectFace,ObjectPerceptionQuality,OccupiedLanesWithConfidence,OrdinalNumber1B,OrdinalNumber3b,OtherSubClass,Path,PathDeltaTimeChoice,PathExtended,PathId,PathPointPredicted,PathPredicted,PathPredicted2,PathPredictedList,PathReferences,PerceivedObject,PolygonalShape,Position1d,PositionConfidenceEllipse,PrecipitationIntensity,ProtectedZoneId,Provider,RadialShape,RadialShapeDetails,RadialShapes,RadialShapesList,RailwayLevelCrossingSubCauseCode,RectangularShape,ReferencePositionWithConfidence,RoadConfigurationSection,RoadConfigurationSectionList,RoadSectionDefinition,RoadSectionId,RoadSegmentReferenceId,SafeDistanceIndication,SafeDistanceIndicator,SensorType,SensorTypes,SequenceOfCartesianPosition3d,SequenceOfIdentifier1B,SequenceOfSafeDistanceIndication,SequenceOfTrajectoryInterceptionIndication,Shape,StabilityChangeIndication,StabilityLossProbability,StandardLength12b,StandardLength1B,StandardLength2B,StandardLength3b,StandardLength9b,StationId,StoredInformationType,TracesExtended,TrafficIslandPosition,TrafficParticipantType,TrailerData,TrailerPresenceInformation,TrajectoryInterceptionConfidence,TrajectoryInterceptionIndication,TrajectoryInterceptionProbability,TurningDirection,UsageIndication,VarLengthNumber,VehicleHeight,VehicleLengthV2,Velocity3dWithConfidence,VelocityCartesian,VelocityComponent,VelocityComponentValue,VelocityPolarWithZ,VruClusterInformation,VruClusterProfiles,VruDeviceUsage,VruEnvironment,VruExteriorLights,VruMovementControl,VruProfileAndSubprofile,VruSizeClass,VruSpecificExteriorLights,VruSubProfileAnimal,VruSubProfileBicyclist,VruSubProfileMotorcyclist,VruSubProfilePedestrian,Wgs84Angle,Wgs84AngleConfidence,Wgs84AngleValue
+REMOVED_DEFINITIONS=ProtectedZoneID
+CHANGED_DEFINITIONS=AccelerationConfidence,ActionID,AltitudeValue,CauseCodeType,CenDsrcTollingZone,CenDsrcTollingZoneID,CollisionRiskSubCauseCode,CurvatureValue,DangerousSituationSubCauseCode,DeltaAltitude,DeltaLatitude,DeltaLongitude,HazardousLocation-AnimalOnTheRoadSubCauseCode,HazardousLocation-SurfaceConditionSubCauseCode,HeadingConfidence,HeadingValue,HeightLonCarr,HumanPresenceOnTheRoadSubCauseCode,InformationQuality,ItsPduHeader,LanePosition,LateralAccelerationValue,Latitude,Longitude,LongitudinalAccelerationValue,NumberOfOccupants,PathDeltaTime,PosCentMass,PosFrontAx,PosLonCarr,PosPillar,PositioningSolutionType,ProtectedCommunicationZone,ProtectedZoneRadius,RescueAndRecoveryWorkInProgressSubCauseCode,SemiAxisLength,SpeedConfidence,SpeedLimit,SpeedValue,StationType,StationaryVehicleSubCauseCode,SteeringWheelAngleConfidence,SteeringWheelAngleValue,Temperature,TimestampIts,Traces,TrafficConditionSubCauseCode,TrafficRule,TransmissionInterval,TurningRadius,VehicleBreakdownSubCauseCode,VehicleLengthValue,VehicleMass,VehicleRole,VehicleWidth,VerticalAccelerationValue,WheelBaseVehicle,YawRateValue
+
+--- MODULE REGION ---
+V211_FILE=v211/ISO-TS-19091-REGION.raw.asn
+V211_MODULE=REGION
+V211_OID=iso (1) standard (0) signalizedIntersection (19091) profilec (2) region (1) version2 (2)
+V231_FILE=v231/DSRC-region.asn
+V231_MODULE=ETSI-ITS-DSRC-REGION
+V231_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) region (1) major-version-2 (2) minor-version-1 (1)
+MODULE_NAME_SAME=NO
+MODULE_OID_SAME=NO
+DEFINITIONS_V211=27 DEFINITIONS_V231=27 COMMON=27 CHANGED=0 ADDED=0 REMOVED=0
+KINDS_V211=OBJECT/EXTENSION:27
+KINDS_V231=OBJECT/EXTENSION:27
+CONSTRAINT_COUNTS_V211=SIZE:0,WITH_COMPONENTS:0,OPTIONAL:0,EXTENSION_MARKERS:27
+CONSTRAINT_COUNTS_V231=SIZE:0,WITH_COMPONENTS:0,OPTIONAL:0,EXTENSION_MARKERS:27
+IMPORT_CHANGED=AddGrpC V211=('iso (1) standard (0) signalizedIntersection (19091) profilec(2) addgrpc (0) version2 (2)', 'ConnectionManeuverAssist-addGrpC,ConnectionTrajectory-addGrpC,IntersectionState-addGrpC,LaneAttributes-addGrpC,MapData-addGrpC,MovementEvent-addGrpC,NodeAttributeSet-addGrpC,Position3D-addGrpC,RequestorDescription-addGrpC,RestrictionUserType-addGrpC,SignalStatusPackage-addGrpC') V231=None
+IMPORT_CHANGED=DSRC V211=('iso (1) standard (0) signalizedIntersection (19091) profilec(2) dsrc (2) version2 (2)', 'addGrpC,REG-EXT-ID-AND-TYPE') V231=None
+IMPORT_CHANGED=ETSI-ITS-DSRC V211=None V231=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) major-version-2 (2) minor-version-1 (1)', 'addGrpC,REG-EXT-ID-AND-TYPE')
+IMPORT_CHANGED=ETSI-ITS-DSRC-AddGrpC V211=None V231=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) addgrpc (0) major-version-2 (2) minor-version-1 (1)', 'ConnectionManeuverAssist-addGrpC,ConnectionTrajectory-addGrpC,IntersectionState-addGrpC,LaneAttributes-addGrpC,MapData-addGrpC,MovementEvent-addGrpC,NodeAttributeSet-addGrpC,Position3D-addGrpC,RequestorDescription-addGrpC,RestrictionUserType-addGrpC,SignalStatusPackage-addGrpC')
+IMPORT_V231 FROM ETSI-ITS-DSRC {itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) major-version-2 (2) minor-version-1 (1)} SYMBOLS=addGrpC,REG-EXT-ID-AND-TYPE
+IMPORT_V231 FROM ETSI-ITS-DSRC-AddGrpC {itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) addgrpc (0) major-version-2 (2) minor-version-1 (1)} SYMBOLS=ConnectionManeuverAssist-addGrpC,ConnectionTrajectory-addGrpC,IntersectionState-addGrpC,LaneAttributes-addGrpC,MapData-addGrpC,MovementEvent-addGrpC,NodeAttributeSet-addGrpC,Position3D-addGrpC,RequestorDescription-addGrpC,RestrictionUserType-addGrpC,SignalStatusPackage-addGrpC
+
+--- MODULE AddGrpC ---
+V211_FILE=v211/ISO-TS-19091-AddGrpC.raw.asn
+V211_MODULE=AddGrpC
+V211_OID=iso (1) standard (0) signalizedIntersection (19091) profilec (2) addgrpc (0) version2 (2)
+V231_FILE=v231/DSRC-addgrp-C.asn
+V231_MODULE=ETSI-ITS-DSRC-AddGrpC
+V231_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) addgrpc (0) major-version-2 (2) minor-version-1 (1)
+MODULE_NAME_SAME=NO
+MODULE_OID_SAME=NO
+DEFINITIONS_V211=25 DEFINITIONS_V231=25 COMMON=25 CHANGED=0 ADDED=0 REMOVED=0
+KINDS_V211=ENUMERATED:5,INTEGER:1,SEQUENCE:19
+KINDS_V231=ENUMERATED:5,INTEGER:1,SEQUENCE:19
+CONSTRAINT_COUNTS_V211=SIZE:4,WITH_COMPONENTS:0,OPTIONAL:21,EXTENSION_MARKERS:20
+CONSTRAINT_COUNTS_V231=SIZE:4,WITH_COMPONENTS:0,OPTIONAL:21,EXTENSION_MARKERS:20
+IMPORT_CHANGED=DSRC V211=('iso (1) standard (0) signalizedIntersection (19091) profilec(2) dsrc (2) version2 (2)', 'DeltaTime,FuelType,IntersectionID,LaneConnectionID,LaneID,NodeOffsetPointXY,NodeSetXY,PrioritizationResponseStatus,SignalGroupID,VehicleHeight') V231=None
+IMPORT_CHANGED=ETSI-ITS-CDD V211=None V231=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) 102894 cdd (2) major-version-4 (4) minor-version-1 (1)', 'Altitude,DeltaAltitude,StationID,VehicleMass')
+IMPORT_CHANGED=ETSI-ITS-DSRC V211=None V231=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) major-version-2 (2) minor-version-1 (1)', 'DeltaTime,FuelType,IntersectionID,LaneConnectionID,LaneID,NodeOffsetPointXY,NodeSetXY,PrioritizationResponseStatus,SignalGroupID,VehicleHeight')
+IMPORT_CHANGED=ITS-Container V211=('itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts (102894) cdd (2) version (2)', 'Altitude,DeltaAltitude,StationID,VehicleMass') V231=None
+IMPORT_V231 FROM ETSI-ITS-DSRC {itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) dsrc (6) major-version-2 (2) minor-version-1 (1)} SYMBOLS=DeltaTime,FuelType,IntersectionID,LaneConnectionID,LaneID,NodeOffsetPointXY,NodeSetXY,PrioritizationResponseStatus,SignalGroupID,VehicleHeight
+IMPORT_V231 FROM ETSI-ITS-CDD {itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) 102894 cdd (2) major-version-4 (4) minor-version-1 (1)} SYMBOLS=Altitude,DeltaAltitude,StationID,VehicleMass
+
+===== 3. CHANGED DEFINITIONS DETAIL =====
+MODULE SREM: NO_CHANGED_COMMON_DEFINITIONS
+MODULE DSRC: CHANGED_COMMON_DEFINITIONS_COUNT=2
+  CHANGED_DEFINITION BasicVehicleRole KIND_V211=ENUMERATED KIND_V231=ENUMERATED
+    ENUM_ADDED=tram
+  CHANGED_DEFINITION RequestorDescription KIND_V211=SEQUENCE KIND_V231=SEQUENCE
+    FIELD_ADDED=ocit,serviceProviderId
+
+MODULE CDD: CHANGED_COMMON_DEFINITIONS_COUNT=58
+  CHANGED_DEFINITION AccelerationConfidence KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=AccelerationConfidence : : = INTEGER { pointOneMeterPerSecSquared ( 1 ) , outOfRange ( 101 ) , unavailable ( 102 ) } ( 0 .. 102 )
+    NEW=AccelerationConfidence : : = INTEGER { outOfRange ( 101 ) , unavailable ( 102 ) } ( 0 .. 102 )
+  CHANGED_DEFINITION ActionID KIND_V211=SEQUENCE KIND_V231=SEQUENCE
+    FIELD_ADDED=originatingStationId
+    FIELD_REMOVED=originatingStationID
+  CHANGED_DEFINITION AltitudeValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=AltitudeValue : : = INTEGER { referenceEllipsoidSurface ( 0 ) , oneCentimeter ( 1 ) , unavailable ( 800001 ) } ( - 100000 .. 800001 )
+    NEW=AltitudeValue : : = INTEGER { negativeOutOfRange ( - 100000 ) , postiveOutOfRange ( 800000 ) , unavailable ( 800001 ) } ( - 100000 .. 800001 )
+  CHANGED_DEFINITION CauseCodeType KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=CauseCodeType : : = INTEGER { reserved ( 0 ) , trafficCondition ( 1 ) , accident ( 2 ) , roadworks ( 3 ) , impassability ( 5 ) , adverseWeatherCondition-Adhesion ( 6 ) , aquaplannning ( 7 ) , hazardousLocation-SurfaceCondition ( 9 ) , hazardousLocation-ObstacleOnTheRoad ( 10 ) , hazardousLocation-AnimalOnTheRoad ( 11 ) , humanPresenceOnTheRoad ( 12 ) , wrongWayDriving ( 14 ) , rescueAndRecoveryWor
+    NEW=CauseCodeType : : = INTEGER { trafficCondition ( 1 ) , accident ( 2 ) , roadworks ( 3 ) , impassability ( 5 ) , adverseWeatherCondition-Adhesion ( 6 ) , aquaplaning ( 7 ) , hazardousLocation-SurfaceCondition ( 9 ) , hazardousLocation-ObstacleOnTheRoad ( 10 ) , hazardousLocation-AnimalOnTheRoad ( 11 ) , humanPresenceOnTheRoad ( 12 ) , wrongWayDriving ( 14 ) , rescueAndRecoveryWorkInProgress ( 15 ) 
+  CHANGED_DEFINITION CenDsrcTollingZone KIND_V211=SEQUENCE KIND_V231=SEQUENCE
+    FIELD_ADDED=cenDsrcTollingZoneId
+    FIELD_REMOVED=cenDsrcTollingZoneID
+  CHANGED_DEFINITION CenDsrcTollingZoneID KIND_V211=OTHER KIND_V231=OTHER
+    OLD=CenDsrcTollingZoneID : : = ProtectedZoneID
+    NEW=CenDsrcTollingZoneID : : = ProtectedZoneId
+  CHANGED_DEFINITION CollisionRiskSubCauseCode KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=CollisionRiskSubCauseCode : : = INTEGER { unavailable ( 0 ) , longitudinalCollisionRisk ( 1 ) , crossingCollisionRisk ( 2 ) , lateralCollisionRisk ( 3 ) , vulnerableRoadUser ( 4 ) } ( 0 .. 255 )
+    NEW=CollisionRiskSubCauseCode : : = INTEGER { unavailable ( 0 ) , longitudinalCollisionRisk ( 1 ) , crossingCollisionRisk ( 2 ) , lateralCollisionRisk ( 3 ) , vulnerableRoadUser ( 4 ) , collisionRiskWithPedestrian ( 5 ) , collisionRiskWithCyclist ( 6 ) , collisionRiskWithMotorVehicle ( 7 ) } ( 0 .. 255 )
+  CHANGED_DEFINITION CurvatureValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=CurvatureValue : : = INTEGER { straight ( 0 ) , unavailable ( 1023 ) } ( - 1023 .. 1023 )
+    NEW=CurvatureValue : : = INTEGER { outOfRangeNegative ( - 1023 ) , straight ( 0 ) , outOfRangePositive ( 1022 ) , unavailable ( 1023 ) } ( - 1023 .. 1023 )
+  CHANGED_DEFINITION DangerousSituationSubCauseCode KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=DangerousSituationSubCauseCode : : = INTEGER { unavailable ( 0 ) , emergencyElectronicBrakeEngaged ( 1 ) , preCrashSystemEngaged ( 2 ) , espEngaged ( 3 ) , absEngaged ( 4 ) , aebEngaged ( 5 ) , brakeWarningEngaged ( 6 ) , collisionRiskWarningEngaged ( 7 ) } ( 0 .. 255 )
+    NEW=DangerousSituationSubCauseCode : : = INTEGER { unavailable ( 0 ) , emergencyElectronicBrakeEngaged ( 1 ) , preCrashSystemEngaged ( 2 ) , espEngaged ( 3 ) , absEngaged ( 4 ) , ebEngaged ( 5 ) , brakeWarningEngaged ( 6 ) , collisionRiskWarningEngaged ( 7 ) } ( 0 .. 255 )
+  CHANGED_DEFINITION DeltaAltitude KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=DeltaAltitude : : = INTEGER { oneCentimeterUp ( 1 ) , oneCentimeterDown ( - 1 ) , unavailable ( 12800 ) } ( - 12700 .. 12800 )
+    NEW=DeltaAltitude : : = INTEGER { negativeOutOfRange ( - 12700 ) , positiveOutOfRange ( 12799 ) , unavailable ( 12800 ) } ( - 12700 .. 12800 )
+  CHANGED_DEFINITION DeltaLatitude KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=DeltaLatitude : : = INTEGER { oneMicrodegreeNorth ( 10 ) , oneMicrodegreeSouth ( - 10 ) , unavailable ( 131072 ) } ( - 131071 .. 131072 )
+    NEW=DeltaLatitude : : = INTEGER { unavailable ( 131072 ) } ( - 131071 .. 131072 )
+  CHANGED_DEFINITION DeltaLongitude KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=DeltaLongitude : : = INTEGER { oneMicrodegreeEast ( 10 ) , oneMicrodegreeWest ( - 10 ) , unavailable ( 131072 ) } ( - 131071 .. 131072 )
+    NEW=DeltaLongitude : : = INTEGER { unavailable ( 131072 ) } ( - 131071 .. 131072 )
+  CHANGED_DEFINITION HazardousLocation-AnimalOnTheRoadSubCauseCode KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=HazardousLocation-AnimalOnTheRoadSubCauseCode : : = INTEGER { unavailable ( 0 ) , wildAnimals ( 1 ) , herdOfAnimals ( 2 ) , smallAnimals ( 3 ) , largeAnimals ( 4 ) } ( 0 .. 255 )
+    NEW=HazardousLocation-AnimalOnTheRoadSubCauseCode : : = INTEGER { unavailable ( 0 ) , wildAnimals ( 1 ) , herdOfAnimals ( 2 ) , smallAnimals ( 3 ) , largeAnimals ( 4 ) , wildAnimalsSmall ( 5 ) , wildAnimalsLarge ( 6 ) , domesticAnimals ( 7 ) , domesticAnimalsSmall ( 8 ) , domesticAnimalsLarge ( 9 ) } ( 0 .. 255 )
+  CHANGED_DEFINITION HazardousLocation-SurfaceConditionSubCauseCode KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=HazardousLocation-SurfaceConditionSubCauseCode : : = INTEGER { unavailable ( 0 ) , rockfalls ( 1 ) , earthquakeDamage ( 2 ) , sewerCollapse ( 3 ) , subsidence ( 4 ) , snowDrifts ( 5 ) , stormDamage ( 6 ) , burstPipe ( 7 ) , volcanoEruption ( 8 ) , fallingIce ( 9 ) } ( 0 .. 255 )
+    NEW=HazardousLocation-SurfaceConditionSubCauseCode : : = INTEGER { unavailable ( 0 ) , rockfalls ( 1 ) , earthquakeDamage ( 2 ) , sewerCollapse ( 3 ) , subsidence ( 4 ) , snowDrifts ( 5 ) , stormDamage ( 6 ) , burstPipe ( 7 ) , volcanoEruption ( 8 ) , fallingIce ( 9 ) , fire ( 10 ) } ( 0 .. 255 )
+  CHANGED_DEFINITION HeadingConfidence KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=HeadingConfidence : : = INTEGER { equalOrWithinZeroPointOneDegree ( 1 ) , equalOrWithinOneDegree ( 10 ) , outOfRange ( 126 ) , unavailable ( 127 ) } ( 1 .. 127 )
+    NEW=HeadingConfidence : : = INTEGER { outOfRange ( 126 ) , unavailable ( 127 ) } ( 1 .. 127 )
+  CHANGED_DEFINITION HeadingValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=HeadingValue : : = INTEGER { wgs84North ( 0 ) , wgs84East ( 900 ) , wgs84South ( 1800 ) , wgs84West ( 2700 ) , unavailable ( 3601 ) } ( 0 .. 3601 )
+    NEW=HeadingValue : : = INTEGER { wgs84North ( 0 ) , wgs84East ( 900 ) , wgs84South ( 1800 ) , wgs84West ( 2700 ) , doNotUse ( 3600 ) , unavailable ( 3601 ) } ( 0 .. 3601 )
+  CHANGED_DEFINITION HeightLonCarr KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=HeightLonCarr : : = INTEGER { oneCentimeter ( 1 ) , unavailable ( 100 ) } ( 1 .. 100 )
+    NEW=HeightLonCarr : : = INTEGER { outOfRange ( 99 ) , unavailable ( 100 ) } ( 1 .. 100 )
+  CHANGED_DEFINITION HumanPresenceOnTheRoadSubCauseCode KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=HumanPresenceOnTheRoadSubCauseCode : : = INTEGER { unavailable ( 0 ) , childrenOnRoadway ( 1 ) , cyclistOnRoadway ( 2 ) , motorcyclistOnRoadway ( 3 ) } ( 0 .. 255 )
+    NEW=HumanPresenceOnTheRoadSubCauseCode : : = INTEGER { unavailable ( 0 ) , childrenOnRoadway ( 1 ) , cyclistOnRoadway ( 2 ) , motorcyclistOnRoadway ( 3 ) , pedestrian ( 4 ) , ordinary-pedestrian ( 5 ) , road-worker ( 6 ) , first-responder ( 7 ) , lightVruVehicle ( 8 ) , bicyclist ( 9 ) , wheelchair-user ( 10 ) , horse-and-rider ( 11 ) , rollerskater ( 12 ) , e-scooter ( 13 ) , personal-transporter ( 1
+  CHANGED_DEFINITION InformationQuality KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=InformationQuality : : = INTEGER { unavailable ( 0 ) , lowest ( 1 ) , highest ( 7 ) } ( 0 .. 7 )
+    NEW=InformationQuality : : = INTEGER ( 0 .. 7 )
+  CHANGED_DEFINITION ItsPduHeader KIND_V211=SEQUENCE KIND_V231=SEQUENCE
+    FIELD_ADDED=messageId,stationId
+    FIELD_REMOVED=messageID,stationID
+    FIELD_CHANGED=protocolVersion: INTEGER ( 0 .. 255 ) -> OrdinalNumber1B
+  CHANGED_DEFINITION LanePosition KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=LanePosition : : = INTEGER { offTheRoad ( - 1 ) , innerHardShoulder ( 0 ) , innermostDrivingLane ( 1 ) , secondLaneFromInside ( 2 ) , outerHardShoulder ( 14 ) } ( - 1 .. 14 )
+    NEW=LanePosition : : = INTEGER { offTheRoad ( - 1 ) , innerHardShoulder ( 0 ) , outerHardShoulder ( 14 ) } ( - 1 .. 14 )
+  CHANGED_DEFINITION LateralAccelerationValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=LateralAccelerationValue : : = INTEGER { pointOneMeterPerSecSquaredToRight ( - 1 ) , pointOneMeterPerSecSquaredToLeft ( 1 ) , unavailable ( 161 ) } ( - 160 .. 161 )
+    NEW=LateralAccelerationValue : : = INTEGER { negativeOutOfRange ( - 160 ) , positiveOutOfRange ( 160 ) , unavailable ( 161 ) } ( - 160 .. 161 )
+  CHANGED_DEFINITION Latitude KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=Latitude : : = INTEGER { oneMicrodegreeNorth ( 10 ) , oneMicrodegreeSouth ( - 10 ) , unavailable ( 900000001 ) } ( - 900000000 .. 900000001 )
+    NEW=Latitude : : = INTEGER { unavailable ( 900000001 ) } ( - 900000000 .. 900000001 )
+  CHANGED_DEFINITION Longitude KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=Longitude : : = INTEGER { oneMicrodegreeEast ( 10 ) , oneMicrodegreeWest ( - 10 ) , unavailable ( 1800000001 ) } ( - 1800000000 .. 1800000001 )
+    NEW=Longitude : : = INTEGER { valueNotUsed ( - 1800000000 ) , unavailable ( 1800000001 ) } ( - 1800000000 .. 1800000001 )
+  CHANGED_DEFINITION LongitudinalAccelerationValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=LongitudinalAccelerationValue : : = INTEGER { pointOneMeterPerSecSquaredForward ( 1 ) , pointOneMeterPerSecSquaredBackward ( - 1 ) , unavailable ( 161 ) } ( - 160 .. 161 )
+    NEW=LongitudinalAccelerationValue : : = INTEGER { negativeOutOfRange ( - 160 ) , positiveOutOfRange ( 160 ) , unavailable ( 161 ) } ( - 160 .. 161 )
+  CHANGED_DEFINITION NumberOfOccupants KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=NumberOfOccupants : : = INTEGER { oneOccupant ( 1 ) , unavailable ( 127 ) } ( 0 .. 127 )
+    NEW=NumberOfOccupants : : = INTEGER { outOfRange ( 126 ) , unavailable ( 127 ) } ( 0 .. 127 )
+  CHANGED_DEFINITION PathDeltaTime KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=PathDeltaTime : : = INTEGER { tenMilliSecondsInPast ( 1 ) } ( 1 .. 65535 , ... )
+    NEW=PathDeltaTime : : = INTEGER ( 1 .. 65535 , ... )
+  CHANGED_DEFINITION PosCentMass KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=PosCentMass : : = INTEGER { tenCentimeters ( 1 ) , unavailable ( 63 ) } ( 1 .. 63 )
+    NEW=PosCentMass : : = INTEGER { tenCentimetres ( 1 ) , outOfRange ( 62 ) , unavailable ( 63 ) } ( 1 .. 63 )
+  CHANGED_DEFINITION PosFrontAx KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=PosFrontAx : : = INTEGER { tenCentimeters ( 1 ) , unavailable ( 20 ) } ( 1 .. 20 )
+    NEW=PosFrontAx : : = INTEGER { outOfRange ( 19 ) , unavailable ( 20 ) } ( 1 .. 20 )
+  CHANGED_DEFINITION PosLonCarr KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=PosLonCarr : : = INTEGER { oneCentimeter ( 1 ) , unavailable ( 127 ) } ( 1 .. 127 )
+    NEW=PosLonCarr : : = INTEGER { outOfRange ( 126 ) , unavailable ( 127 ) } ( 1 .. 127 )
+  CHANGED_DEFINITION PosPillar KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=PosPillar : : = INTEGER { tenCentimeters ( 1 ) , unavailable ( 30 ) } ( 1 .. 30 )
+    NEW=PosPillar : : = INTEGER { outOfRange ( 29 ) , unavailable ( 30 ) } ( 1 .. 30 )
+  CHANGED_DEFINITION PositioningSolutionType KIND_V211=ENUMERATED KIND_V231=ENUMERATED
+    ENUM_ADDED=manuallyByOperator
+  CHANGED_DEFINITION ProtectedCommunicationZone KIND_V211=SEQUENCE KIND_V231=SEQUENCE
+    FIELD_ADDED=protectedZoneId
+    FIELD_REMOVED=protectedZoneID
+  CHANGED_DEFINITION ProtectedZoneRadius KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=ProtectedZoneRadius : : = INTEGER { oneMeter ( 1 ) } ( 1 .. 255 , ... )
+    NEW=ProtectedZoneRadius : : = INTEGER ( 1 .. 255 , ... )
+  CHANGED_DEFINITION RescueAndRecoveryWorkInProgressSubCauseCode KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=RescueAndRecoveryWorkInProgressSubCauseCode : : = INTEGER { unavailable ( 0 ) , emergencyVehicles ( 1 ) , rescueHelicopterLanding ( 2 ) , policeActivityOngoing ( 3 ) , medicalEmergencyOngoing ( 4 ) , childAbductionInProgress ( 5 ) } ( 0 .. 255 )
+    NEW=RescueAndRecoveryWorkInProgressSubCauseCode : : = INTEGER { unavailable ( 0 ) , emergencyVehicles ( 1 ) , rescueHelicopterLanding ( 2 ) , policeActivityOngoing ( 3 ) , medicalEmergencyOngoing ( 4 ) , childAbductionInProgress ( 5 ) , prioritizedVehicle ( 6 ) , rescueAndRecoveryVehicle ( 7 ) } ( 0 .. 255 )
+  CHANGED_DEFINITION SemiAxisLength KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=SemiAxisLength : : = INTEGER { oneCentimeter ( 1 ) , outOfRange ( 4094 ) , unavailable ( 4095 ) } ( 0 .. 4095 )
+    NEW=SemiAxisLength : : = INTEGER { doNotUse ( 0 ) , outOfRange ( 4094 ) , unavailable ( 4095 ) } ( 0 .. 4095 )
+  CHANGED_DEFINITION SpeedConfidence KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=SpeedConfidence : : = INTEGER { equalOrWithinOneCentimeterPerSec ( 1 ) , equalOrWithinOneMeterPerSec ( 100 ) , outOfRange ( 126 ) , unavailable ( 127 ) } ( 1 .. 127 )
+    NEW=SpeedConfidence : : = INTEGER { outOfRange ( 126 ) , unavailable ( 127 ) } ( 1 .. 127 )
+  CHANGED_DEFINITION SpeedLimit KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=SpeedLimit : : = INTEGER { oneKmPerHour ( 1 ) } ( 1 .. 255 )
+    NEW=SpeedLimit : : = INTEGER ( 1 .. 255 )
+  CHANGED_DEFINITION SpeedValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=SpeedValue : : = INTEGER { standstill ( 0 ) , oneCentimeterPerSec ( 1 ) , unavailable ( 16383 ) } ( 0 .. 16383 )
+    NEW=SpeedValue : : = INTEGER { standstill ( 0 ) , outOfRange ( 16382 ) , unavailable ( 16383 ) } ( 0 .. 16383 )
+  CHANGED_DEFINITION StationType KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=StationType : : = INTEGER { unknown ( 0 ) , pedestrian ( 1 ) , cyclist ( 2 ) , moped ( 3 ) , motorcycle ( 4 ) , passengerCar ( 5 ) , bus ( 6 ) , lightTruck ( 7 ) , heavyTruck ( 8 ) , trailer ( 9 ) , specialVehicles ( 10 ) , tram ( 11 ) , roadSideUnit ( 15 ) } ( 0 .. 255 )
+    NEW=StationType : : = INTEGER { unknown ( 0 ) , pedestrian ( 1 ) , cyclist ( 2 ) , moped ( 3 ) , motorcycle ( 4 ) , passengerCar ( 5 ) , bus ( 6 ) , lightTruck ( 7 ) , heavyTruck ( 8 ) , trailer ( 9 ) , specialVehicle ( 10 ) , tram ( 11 ) , lightVruVehicle ( 12 ) , animal ( 13 ) , roadSideUnit ( 15 ) } ( 0 .. 255 )
+  CHANGED_DEFINITION StationaryVehicleSubCauseCode KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=StationaryVehicleSubCauseCode : : = INTEGER { unavailable ( 0 ) , humanProblem ( 1 ) , vehicleBreakdown ( 2 ) , postCrash ( 3 ) , publicTransportStop ( 4 ) , carryingDangerousGoods ( 5 ) } ( 0 .. 255 )
+    NEW=StationaryVehicleSubCauseCode : : = INTEGER { unavailable ( 0 ) , humanProblem ( 1 ) , vehicleBreakdown ( 2 ) , postCrash ( 3 ) , publicTransportStop ( 4 ) , carryingDangerousGoods ( 5 ) , vehicleOnFire ( 6 ) } ( 0 .. 255 )
+  CHANGED_DEFINITION SteeringWheelAngleConfidence KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=SteeringWheelAngleConfidence : : = INTEGER { equalOrWithinOnePointFiveDegree ( 1 ) , outOfRange ( 126 ) , unavailable ( 127 ) } ( 1 .. 127 )
+    NEW=SteeringWheelAngleConfidence : : = INTEGER { outOfRange ( 126 ) , unavailable ( 127 ) } ( 1 .. 127 )
+  CHANGED_DEFINITION SteeringWheelAngleValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=SteeringWheelAngleValue : : = INTEGER { straight ( 0 ) , onePointFiveDegreesToRight ( - 1 ) , onePointFiveDegreesToLeft ( 1 ) , unavailable ( 512 ) } ( - 511 .. 512 )
+    NEW=SteeringWheelAngleValue : : = INTEGER { negativeOutOfRange ( - 511 ) , positiveOutOfRange ( 511 ) , unavailable ( 512 ) } ( - 511 .. 512 )
+  CHANGED_DEFINITION Temperature KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=Temperature : : = INTEGER { equalOrSmallerThanMinus60Deg ( - 60 ) , oneDegreeCelsius ( 1 ) , equalOrGreaterThan67Deg ( 67 ) } ( - 60 .. 67 )
+    NEW=Temperature : : = INTEGER { equalOrSmallerThanMinus60Deg ( - 60 ) , equalOrGreaterThan67Deg ( 67 ) } ( - 60 .. 67 )
+  CHANGED_DEFINITION TimestampIts KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=TimestampIts : : = INTEGER { utcStartOf2004 ( 0 ) , oneMillisecAfterUTCStartOf2004 ( 1 ) } ( 0 .. 4398046511103 )
+    NEW=TimestampIts : : = INTEGER ( 0 .. 4398046511103 )
+  CHANGED_DEFINITION Traces KIND_V211=SEQUENCE KIND_V231=SEQUENCE
+  CHANGED_DEFINITION TrafficConditionSubCauseCode KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=TrafficConditionSubCauseCode : : = INTEGER { unavailable ( 0 ) , increasedVolumeOfTraffic ( 1 ) , trafficJamSlowlyIncreasing ( 2 ) , trafficJamIncreasing ( 3 ) , trafficJamStronglyIncreasing ( 4 ) , trafficStationary ( 5 ) , trafficJamSlightlyDecreasing ( 6 ) , trafficJamDecreasing ( 7 ) , trafficJamStronglyDecreasing ( 8 ) } ( 0 .. 255 )
+    NEW=TrafficConditionSubCauseCode : : = INTEGER { unavailable ( 0 ) , increasedVolumeOfTraffic ( 1 ) , trafficJamSlowlyIncreasing ( 2 ) , trafficJamIncreasing ( 3 ) , trafficJamStronglyIncreasing ( 4 ) , trafficJam ( 5 ) , trafficJamSlightlyDecreasing ( 6 ) , trafficJamDecreasing ( 7 ) , trafficJamStronglyDecreasing ( 8 ) , trafficJamStable ( 9 ) } ( 0 .. 255 ) TrafficDirection : : = ENUMERATED { allTr
+  CHANGED_DEFINITION TrafficRule KIND_V211=ENUMERATED KIND_V231=ENUMERATED
+    ENUM_ADDED=passToLeftOrRight
+  CHANGED_DEFINITION TransmissionInterval KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=TransmissionInterval : : = INTEGER { oneMilliSecond ( 1 ) , tenSeconds ( 10000 ) } ( 1 .. 10000 )
+    NEW=TransmissionInterval : : = INTEGER ( 1 .. 10000 )
+  CHANGED_DEFINITION TurningRadius KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=TurningRadius : : = INTEGER { point4Meters ( 1 ) , unavailable ( 255 ) } ( 1 .. 255 )
+    NEW=TurningRadius : : = INTEGER { outOfRange ( 254 ) , unavailable ( 255 ) } ( 1 .. 255 )
+  CHANGED_DEFINITION VehicleBreakdownSubCauseCode KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=VehicleBreakdownSubCauseCode : : = INTEGER { unavailable ( 0 ) , lackOfFuel ( 1 ) , lackOfBatteryPower ( 2 ) , engineProblem ( 3 ) , transmissionProblem ( 4 ) , engineCoolingProblem ( 5 ) , brakingSystemProblem ( 6 ) , steeringProblem ( 7 ) , tyrePuncture ( 8 ) , tyrePressureProblem ( 9 ) } ( 0 .. 255 )
+    NEW=VehicleBreakdownSubCauseCode : : = INTEGER { unavailable ( 0 ) , lackOfFuel ( 1 ) , lackOfBatteryPower ( 2 ) , engineProblem ( 3 ) , transmissionProblem ( 4 ) , engineCoolingProblem ( 5 ) , brakingSystemProblem ( 6 ) , steeringProblem ( 7 ) , tyrePuncture ( 8 ) , tyrePressureProblem ( 9 ) , vehicleOnFire ( 10 ) } ( 0 .. 255 )
+  CHANGED_DEFINITION VehicleLengthValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=VehicleLengthValue : : = INTEGER { tenCentimeters ( 1 ) , outOfRange ( 1022 ) , unavailable ( 1023 ) } ( 1 .. 1023 )
+    NEW=VehicleLengthValue : : = INTEGER { outOfRange ( 1022 ) , unavailable ( 1023 ) } ( 1 .. 1023 )
+  CHANGED_DEFINITION VehicleMass KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=VehicleMass : : = INTEGER { hundredKg ( 1 ) , unavailable ( 1024 ) } ( 1 .. 1024 )
+    NEW=VehicleMass : : = INTEGER { outOfRange ( 1023 ) , unavailable ( 1024 ) } ( 1 .. 1024 )
+  CHANGED_DEFINITION VehicleRole KIND_V211=ENUMERATED KIND_V231=ENUMERATED
+    ENUM_ADDED=rfu1,rfu2,uvar
+    ENUM_REMOVED=reserved1,reserved2,reserved3
+  CHANGED_DEFINITION VehicleWidth KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=VehicleWidth : : = INTEGER { tenCentimeters ( 1 ) , outOfRange ( 61 ) , unavailable ( 62 ) } ( 1 .. 62 )
+    NEW=VehicleWidth : : = INTEGER { outOfRange ( 61 ) , unavailable ( 62 ) } ( 1 .. 62 )
+  CHANGED_DEFINITION VerticalAccelerationValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=VerticalAccelerationValue : : = INTEGER { pointOneMeterPerSecSquaredUp ( 1 ) , pointOneMeterPerSecSquaredDown ( - 1 ) , unavailable ( 161 ) } ( - 160 .. 161 )
+    NEW=VerticalAccelerationValue : : = INTEGER { negativeOutOfRange ( - 160 ) , positiveOutOfRange ( 160 ) , unavailable ( 161 ) } ( - 160 .. 161 )
+  CHANGED_DEFINITION WheelBaseVehicle KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=WheelBaseVehicle : : = INTEGER { tenCentimeters ( 1 ) , unavailable ( 127 ) } ( 1 .. 127 )
+    NEW=WheelBaseVehicle : : = INTEGER { outOfRange ( 126 ) , unavailable ( 127 ) } ( 1 .. 127 )
+  CHANGED_DEFINITION YawRateValue KIND_V211=INTEGER KIND_V231=INTEGER
+    OLD=YawRateValue : : = INTEGER { straight ( 0 ) , degSec-000-01ToRight ( - 1 ) , degSec-000-01ToLeft ( 1 ) , unavailable ( 32767 ) } ( - 32766 .. 32767 )
+    NEW=YawRateValue : : = INTEGER { negativeOutOfRange ( - 32766 ) , positiveOutOfRange ( 32766 ) , unavailable ( 32767 ) } ( - 32766 .. 32767 )
+
+MODULE REGION: NO_CHANGED_COMMON_DEFINITIONS
+MODULE AddGrpC: NO_CHANGED_COMMON_DEFINITIONS
+===== 4. REQUIRED V2.3.1 STRUCTURAL FACTS =====
+REQUESTORDESCRIPTION_V211_FIELDS=id,type,position,name,routeName,transitStatus,transitOccupancy,transitSchedule,regional
+REQUESTORDESCRIPTION_V231_FIELDS=id,type,position,name,routeName,transitStatus,transitOccupancy,transitSchedule,regional,ocit,serviceProviderId
+REQUESTORDESCRIPTION_DIFF=ADDED:ocit,serviceProviderId REMOVED: CHANGED:
+REQUESTORDESCRIPTION_V231_EXTENSIONS=PASS
+PROVIDER_V231_FIELDS=countryCode:CountryCode,providerIdentifier:IssuerIdentifier
+PROVIDER_V231_SHAPE=PASS
+COUNTRYCODE_V231=BIT STRING ( SIZE ( 10 ) )
+COUNTRYCODE_V231_SHAPE=PASS
+ISSUERIDENTIFIER_V231=INTEGER ( 0 .. 16383 )
+ISSUERIDENTIFIER_V231_SHAPE=PASS
+CDD_V231_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) 102894 cdd (2) major-version-4 (4) minor-version-1 (1)
+SREM_V231_IMPORT_CDD_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) 102894 cdd (2) major-version-4 (4) minor-version-1 (1)
+CDD_V231_VERSION=4.1
+OFFICIAL_README_CDD_VERSION_DISCREPANCY=RESOLVED_TO_4.1_NOT_4.4
+CDD_V231_VERSION_MATCH_IMPORTS=PASS
+SREM_V231_MODULE=SREM-PDU-Descriptions
+SREM_V231_OID=itu-t (0) identified-organization (4) etsi (0) itsDomain (5) wg1 (1) ts103301 (103301) srem (3) version2 (2)
+
+===== 5. TARGETED CHANGED FACTS =====
+FACT BasicVehicleRole V211=ENUMERATED { basicVehicle ( 0 ) , publicTransport ( 1 ) , specialTransport ( 2 ) , dangerousGoods ( 3 ) , roadWork ( 4 ) , roadRescue ( 5 ) , emergency ( 6 ) , safetyCar ( 7 ) , none-unknown ( 8 ) , truck ( 9 ) , motorcycle ( 10 ) , roadSideSource ( 11 ) , police ( 12 ) , fire ( 13 ) , ambulance ( 1
+FACT BasicVehicleRole V231=ENUMERATED { basicVehicle ( 0 ) , publicTransport ( 1 ) , specialTransport ( 2 ) , dangerousGoods ( 3 ) , roadWork ( 4 ) , roadRescue ( 5 ) , emergency ( 6 ) , safetyCar ( 7 ) , none-unknown ( 8 ) , truck ( 9 ) , motorcycle ( 10 ) , roadSideSource ( 11 ) , police ( 12 ) , fire ( 13 ) , ambulance ( 1
+FACT ProtectedZoneRadius V211=INTEGER { oneMeter ( 1 ) } ( 1 .. 255 , ... )
+FACT ProtectedZoneRadius V231=INTEGER ( 1 .. 255 , ... )
+FACT ItsPduHeader V211=SEQUENCE { protocolVersion INTEGER ( 0 .. 255 ) , messageID INTEGER { denm ( 1 ) , cam ( 2 ) , poi ( 3 ) , spatem ( 4 ) , mapem ( 5 ) , ivim ( 6 ) , ev-rsr ( 7 ) , tistpgtransaction ( 8 ) , srem ( 9 ) , ssem ( 10 ) , evcsn ( 11 ) , saem ( 12 ) , rtcmem ( 13 ) } ( 0 .. 255 ) , stationID StationID }
+FACT ItsPduHeader V231=SEQUENCE { protocolVersion OrdinalNumber1B , messageId MessageId , stationId StationId }
+FACT ActionID V211=SEQUENCE { originatingStationID StationID , sequenceNumber SequenceNumber }
+FACT ActionID V231=SEQUENCE { originatingStationId StationID , sequenceNumber SequenceNumber }
+FACT AccelerationConfidence V211=INTEGER { pointOneMeterPerSecSquared ( 1 ) , outOfRange ( 101 ) , unavailable ( 102 ) } ( 0 .. 102 )
+FACT AccelerationConfidence V231=INTEGER { outOfRange ( 101 ) , unavailable ( 102 ) } ( 0 .. 102 )
+FACT StationType V211=INTEGER { unknown ( 0 ) , pedestrian ( 1 ) , cyclist ( 2 ) , moped ( 3 ) , motorcycle ( 4 ) , passengerCar ( 5 ) , bus ( 6 ) , lightTruck ( 7 ) , heavyTruck ( 8 ) , trailer ( 9 ) , specialVehicles ( 10 ) , tram ( 11 ) , roadSideUnit ( 15 ) } ( 0 .. 255 )
+FACT StationType V231=INTEGER { unknown ( 0 ) , pedestrian ( 1 ) , cyclist ( 2 ) , moped ( 3 ) , motorcycle ( 4 ) , passengerCar ( 5 ) , bus ( 6 ) , lightTruck ( 7 ) , heavyTruck ( 8 ) , trailer ( 9 ) , specialVehicle ( 10 ) , tram ( 11 ) , lightVruVehicle ( 12 ) , animal ( 13 ) , roadSideUnit ( 15 ) } ( 0 .. 255 )
+FACT Latitude V211=INTEGER { oneMicrodegreeNorth ( 10 ) , oneMicrodegreeSouth ( - 10 ) , unavailable ( 900000001 ) } ( - 900000000 .. 900000001 )
+FACT Latitude V231=INTEGER { unavailable ( 900000001 ) } ( - 900000000 .. 900000001 )
+FACT ItsPduHeader_stationId_vs_stationID=PASS
+
+===== 6. RESULT =====
+ASN1_AUDIT_FAILURES=0
+ASN1_AUDIT=PASS
